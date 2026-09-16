@@ -193,6 +193,9 @@ producirlos.
 - **FR-026** Un administrador puede ver la lista de pedidos pagados, ordenados por fecha, buscar por código de pedido, y acceder al archivo de producción de cada pliego.
 - **FR-027** El sistema genera el archivo de cada pliego en PDF a 250 ppp, listo para producción.
 
+**Contacto**
+- **FR-028** El sitio muestra enlaces de contacto y redes sociales (visibles en cabecera o pie de página) para que el cliente pueda escribir fuera del flujo de compra.
+
 ## 5. Requisitos no funcionales
 
 - **NFR-01 Rendimiento** — El quitado de fondo responde en menos de 8 segundos para el 95 % de los casos.
@@ -216,6 +219,8 @@ producirlos.
 - **S-02** El cliente es responsable de los derechos de la imagen que sube; se incluye un aviso legal, no una verificación automática de copyright.
 - **S-03** La tienda opera desde España, en euros (EUR), con envíos nacionales en esta versión.
 - **S-04** Los acabados de lanzamiento son: Brillante, Mate y Holograma. El precio por copia de cada uno se configura desde el panel de administración (FR-025), no es un valor fijo en el código ni en esta spec.
+- **S-05** El nombre de marca de la tienda aún no está decidido; se usa un nombre provisional (ver `identidad-visual.md`) fácil de reemplazar antes de lanzar — es solo texto y branding, no afecta la arquitectura.
+- **S-06** Los datos legales de la empresa/autónomo (razón social, NIF/CIF, dirección fiscal) para el aviso legal y las condiciones de venta aún no están definidos. Se usa un placeholder marcado como pendiente; es obligatorio completarlo antes de operar realmente en España (normativa LSSI-CE de comercio electrónico), pero no bloquea el desarrollo.
 
 ## 8. Riesgos
 
@@ -226,6 +231,7 @@ producirlos.
 | El corte a sangre (0 mm de margen) queda mal calibrado frente al recorte real de SRA3 a A3 | Alto — producto físico defectuoso | Validar con una hoja de prueba impresa y recortada antes de lanzar, aunque los valores de FR-006 ya estén definidos |
 | Checkout largo genera abandono | Medio | Checkout como invitado si FR-014 lo permite, pasos mínimos, progreso visible |
 | Acomodar varios diseños distintos en una misma hoja (FR-006) deja más espacio desperdiciado que repetir un solo diseño | Medio | Usar un algoritmo de empaquetado que soporte piezas de tamaños distintos (no solo repetición uniforme) desde el diseño inicial del módulo |
+| Faltan los datos legales reales de la empresa (S-06) al momento de lanzar de verdad | Alto — no se puede operar legalmente en España sin ellos | Placeholder claramente marcado como pendiente; bloquea el lanzamiento a producción, no el desarrollo |
 
 ## 9. Preguntas abiertas
 
