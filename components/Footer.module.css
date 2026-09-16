@@ -1,0 +1,75 @@
+.footer {
+  margin-top: 5rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.interior {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 3rem 20px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.4fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.marca {
+  font-family: var(--font-marca), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.marcaAcento {
+  color: var(--brand);
+}
+
+.nota,
+.pendiente {
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin: 0;
+  max-width: 34ch;
+}
+
+.pendiente {
+  color: var(--faint);
+}
+
+.titulo {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 0.6rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+}
+
+.lista a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lista a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .interior {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}

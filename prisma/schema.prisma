@@ -1,0 +1,83 @@
+// Modelo de datos de specs/001-tienda-stickers/data-model.md
+//
+// Provider: SQLite en local (no requiere cuenta ni servidor), PostgreSQL en
+// producción (Neon, ADR-003). El esquema evita deliberadamente tipos Json y
+// enum nativos para que ambos funcionen sin cambios más allá del provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Acabado {
+  id                  String   @id @default(cuid())
+  nombre              String   @unique
+  precioPorCopiaCents Int
+  activo              Boolean  @default(true)
+  orden               Int      @default(0)
+  creadoEn            DateTime @default(now())
+  actualizadoEn       DateTime @updatedAt
+
+  pliegos Pliego[]
+}
+
+model Usuario {
+  id       String   @id @default(cuid())
+  email    String   @unique
+  creadoEn DateTime @default(now())
+
+  pedidos Pedido[]
+}
+
+model Pedido {
+  id            String   @id @default(cuid())
+  codigo        String   @unique
+  sessionToken  String
+  usuarioId     String?
+  estado        String   @default("borrador")
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+  pliegos Pliego[]
+
+  @@index([sessionToken])
+}
+
+model Pliego {
+  id              String   @id @default(cuid())
+  pedidoId        String
+  acabadoId       String
+  copiasCompletas Int      @default(1)
+  creadoEn        DateTime @default(now())
+  actualizadoEn   DateTime @updatedAt
+
+  pedido  Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  acabado Acabado          @relation(fields: [acabadoId], references: [id])
+  disenos DisenoEnPliego[]
+
+  @@index([pedidoId])
+}
+
+model DisenoEnPliego {
+  id                 String   @id @default(cuid())
+  pliegoId           String
+  imagenOriginalUrl  String
+  imagenProcesadaUrl String?
+  anchoMm            Int
+  altoMm             Int
+  copias             Int
+  posX               Int?
+  posY               Int?
+  orden              Int
+  creadoEn           DateTime @default(now())
+  actualizadoEn      DateTime @updatedAt
+
+  pliego Pliego @relation(fields: [pliegoId], references: [id], onDelete: Cascade)
+
+  @@index([pliegoId])
+}

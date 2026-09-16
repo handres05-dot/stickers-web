@@ -1,0 +1,37 @@
+.envoltura {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+.hoja {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pieza {
+  position: absolute;
+  object-fit: contain;
+}
+
+.vacio {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.9rem;
+}
+
+.pie {
+  color: var(--faint);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+}

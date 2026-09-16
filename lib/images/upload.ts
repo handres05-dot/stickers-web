@@ -1,0 +1,66 @@
+import { configCloudinary, firmar } from "./cloudinary";
+
+// FR-001: una o varias imágenes, JPG/PNG/WEBP, hasta 20 MB cada una.
+// Constitución, principio IX: el límite se comprueba en el navegador por
+// cortesía, y se vuelve a comprobar aquí porque es donde de verdad cuenta.
+
+export const FORMATOS_ACEPTADOS = ["image/jpeg", "image/png", "image/webp"] as const;
+export const TAMANO_MAXIMO_BYTES = 20 * 1024 * 1024;
+
+export type ImagenSubida = {
+  publicId: string;
+  url: string;
+  anchoPx: number;
+  altoPx: number;
+};
+
+export function validarArchivo(archivo: { type: string; size: number }): void {
+  if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
+    throw new Error("Formato no admitido. Sube una imagen JPG, PNG o WEBP.");
+  }
+  if (archivo.size > TAMANO_MAXIMO_BYTES) {
+    throw new Error("La imagen supera los 20 MB.");
+  }
+  if (archivo.size === 0) {
+    throw new Error("El archivo está vacío.");
+  }
+}
+
+export async function subirImagen(archivo: File): Promise<ImagenSubida> {
+  validarArchivo(archivo);
+
+  const { cloudName, apiKey, apiSecret } = configCloudinary();
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const carpeta = "disenos";
+
+  const firmados = { folder: carpeta, timestamp };
+  const formulario = new FormData();
+  formulario.append("file", archivo);
+  formulario.append("folder", carpeta);
+  formulario.append("timestamp", timestamp);
+  formulario.append("api_key", apiKey);
+  formulario.append("signature", firmar(firmados, apiSecret));
+
+  const respuesta = await fetch(
+    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+    { method: "POST", body: formulario },
+  );
+
+  if (!respuesta.ok) {
+    throw new Error(`Cloudinary rechazó la subida (${respuesta.status})`);
+  }
+
+  const datos = (await respuesta.json()) as {
+    public_id: string;
+    secure_url: string;
+    width: number;
+    height: number;
+  };
+
+  return {
+    publicId: datos.public_id,
+    url: datos.secure_url,
+    anchoPx: datos.width,
+    altoPx: datos.height,
+  };
+}

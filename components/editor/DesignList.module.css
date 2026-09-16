@@ -1,0 +1,131 @@
+.vacio {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 0.9rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.miniatura {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+
+.imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.estado {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.82);
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.controles {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.campo {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.filaTamano {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.rango {
+  flex: 1;
+  accent-color: var(--brand);
+}
+
+.valorMm {
+  color: var(--ink);
+  font-size: 0.85rem;
+  min-width: 4.2rem;
+  text-align: right;
+}
+
+.inputNumero {
+  width: 5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.accion {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accion:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.accion:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.aviso {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

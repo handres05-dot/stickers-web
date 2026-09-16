@@ -79,6 +79,18 @@ idempotencia), tipos `Json` y `enum` nativos (SQLite no los soporta bien,
 como ya documentaba el proyecto anterior), y Neon da un nivel gratuito
 suficiente para lanzar sin operar un servidor de base de datos propio.
 
+**Enmienda (2026-09-16), en desarrollo local: SQLite.** Para poder trabajar
+sin depender de que haya una cuenta de Neon creada, el desarrollo local usa
+SQLite (`file:./dev.db`). El esquema evita deliberadamente tipos `Json` y
+`enum` nativos, así que pasar a PostgreSQL es cambiar el `provider` en
+`prisma/schema.prisma` y la `DATABASE_URL`, sin tocar el modelo.
+
+**Enmienda (2026-09-16), versión de Prisma: 6, no 7.** Prisma 7 reorganizó
+su CLI alrededor de su plataforma alojada (comandos `contract`, `db sign`,
+`deploy`) y eliminó `prisma generate`. Para un proyecto que debe ser
+mantenible con la documentación y los ejemplos que hay hoy, se fija la
+versión 6, que cubre todo lo que necesitamos.
+
 ---
 
 ## ADR-004 · Autenticación de cliente y administrador

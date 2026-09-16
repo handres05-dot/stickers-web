@@ -1,0 +1,97 @@
+.pagina {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.titulo {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.entradilla {
+  color: var(--muted);
+  max-width: 56ch;
+  margin-bottom: 2rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.tarjeta {
+  display: grid;
+  gap: 0.35rem;
+  height: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.tarjeta:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.muestra {
+  display: block;
+  height: 96px;
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--line);
+}
+
+.muestra[data-acabado="Brillante"] {
+  background: linear-gradient(135deg, #fff 0%, #e9e4ee 45%, #fff 55%, #d9d3e0 100%);
+}
+
+.muestra[data-acabado="Mate"] {
+  background: linear-gradient(135deg, #f0ecea 0%, #e2dcd8 100%);
+}
+
+/* Único sitio donde se admite un degradado decorativo: la muestra del
+   acabado holográfico (identidad-visual.md, regla 4). */
+.muestra[data-acabado="Holograma"] {
+  background: linear-gradient(
+    115deg,
+    #cdeef2 0%,
+    #e6d2f5 22%,
+    #ffd9e6 44%,
+    #fff0c8 62%,
+    #cfeede 80%,
+    #d5e4ff 100%
+  );
+}
+
+.nombre {
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+
+.descripcion {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.precio {
+  margin-top: 0.4rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.precio small {
+  color: var(--faint);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 860px) {
+  .lista {
+    grid-template-columns: 1fr;
+  }
+}

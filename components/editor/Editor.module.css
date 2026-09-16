@@ -1,0 +1,127 @@
+/* Dos paneles del mismo tamaño: la imagen que se trabaja a la izquierda,
+   el pliego a la derecha. */
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--ink);
+  color: #fff;
+}
+
+.tituloPanel {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.acabado {
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+.cuerpo {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem;
+}
+
+.inputOculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.subir {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.error,
+.aviso {
+  margin: 0;
+  font-size: 0.86rem;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+}
+
+.error {
+  color: var(--brand-2);
+  background: color-mix(in srgb, var(--brand) 10%, white);
+}
+
+.aviso {
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.resumen {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.copiasHoja {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.inputNumero {
+  width: 5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.total {
+  margin: 0;
+  display: grid;
+  gap: 0.15rem;
+  text-align: right;
+}
+
+.totalEtiqueta {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.totalImporte {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: 1fr;
+  }
+}

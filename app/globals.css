@@ -1,0 +1,136 @@
+/* Tokens de identidad-visual.md. Cambiar un color aquí lo cambia en todo el
+   sitio: ningún componente define colores propios. */
+
+:root {
+  --paper: #faf6f0;
+  --card: #ffffff;
+  --ink: #1c1a1f;
+  --muted: #6b6570;
+  --faint: #a39da8;
+  --line: #e4dfe6;
+  --brand: #ff4b3e;
+  --brand-2: #e23b2f;
+  --accent: #0f8b6c;
+  --accent-2: #0c6e56;
+
+  --step-done-bg: #d8d3dc;
+  --step-todo-bg: #edeaf0;
+  --step-todo-circle: #c9c2ce;
+
+  --header-h: 64px;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(28, 26, 31, 0.06), 0 4px 16px rgba(28, 26, 31, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 650;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: inherit;
+}
+
+/* Datos: milímetros, precios, códigos de pedido — todo lo que se compara en
+   columna va en monoespaciada (identidad-visual.md). */
+.dato {
+  font-family: var(--font-dato), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El acento verde está reservado al foco de teclado y al paso activo. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.contenedor {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+/* Botón de acción principal: el coral solo como relleno de un botón
+   puntual, nunca como fondo de una superficie grande. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.boton:hover {
+  background: var(--brand-2);
+}
+
+.boton:active {
+  transform: translateY(1px);
+}
+
+.boton--secundario {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.boton--secundario:hover {
+  background: var(--card);
+  border-color: var(--ink);
+}

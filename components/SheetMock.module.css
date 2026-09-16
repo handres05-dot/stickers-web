@@ -1,0 +1,37 @@
+.envoltura {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+.hoja {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  rotate: 1.5deg;
+}
+
+.pieza {
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+
+.tono_a {
+  fill: color-mix(in srgb, var(--brand) 78%, white);
+}
+
+.tono_b {
+  fill: color-mix(in srgb, var(--ink) 82%, white);
+}
+
+.tono_c {
+  fill: color-mix(in srgb, var(--accent) 70%, white);
+}
+
+.pie {
+  color: var(--faint);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}

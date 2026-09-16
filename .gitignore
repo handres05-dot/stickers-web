@@ -2,6 +2,9 @@ node_modules/
 .next/
 .env
 *.log
+# Base de datos local de desarrollo (SQLite): cada máquina tiene la suya.
+*.db
+*.db-journal
 dist/
 build/
 .DS_Store

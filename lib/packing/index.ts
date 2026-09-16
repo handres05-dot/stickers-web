@@ -1,0 +1,194 @@
+// Empaquetado de piezas en un pliego (FR-006, FR-006a, FR-009).
+//
+// Función pura: no conoce la base de datos, ni Cloudinary, ni React. Recibe
+// piezas y devuelve posiciones. Por eso se puede probar exhaustivamente.
+//
+// Algoritmo: MaxRects con heurística "best short side fit". Mantiene una
+// lista de rectángulos libres máximos y, para cada pieza, elige el hueco
+// donde deja menos sobrante en su lado corto.
+
+export const HOJA_A3 = { anchoMm: 297, altoMm: 420 } as const;
+export const SEPARACION_MM = 3;
+
+export type Pieza = {
+  id: string;
+  anchoMm: number;
+  altoMm: number;
+  copias: number;
+};
+
+export type Colocacion = {
+  id: string;
+  copia: number;
+  x: number;
+  y: number;
+  anchoMm: number;
+  altoMm: number;
+};
+
+export type SinColocar = { id: string; copias: number };
+
+export type OpcionesEmpaquetado = {
+  anchoHojaMm: number;
+  altoHojaMm: number;
+  separacionMm: number;
+};
+
+export type ResultadoEmpaquetado = {
+  colocadas: Colocacion[];
+  sinColocar: SinColocar[];
+};
+
+type Rect = { x: number; y: number; w: number; h: number };
+
+export function empaquetar(
+  piezas: Pieza[],
+  opciones: OpcionesEmpaquetado,
+): ResultadoEmpaquetado {
+  const sep = opciones.separacionMm;
+
+  // El truco de la separación: se infla cada pieza y la propia hoja en
+  // `sep`. Así queda garantizado el hueco entre piezas vecinas, y al mismo
+  // tiempo una pieza pegada al borde sigue cabiendo entera — su "inflado"
+  // sobresale por fuera de la hoja real, que es justo lo que queremos al
+  // imprimir a sangre (FR-006: sin margen respecto al borde).
+  const hoja: Rect = {
+    x: 0,
+    y: 0,
+    w: opciones.anchoHojaMm + sep,
+    h: opciones.altoHojaMm + sep,
+  };
+
+  const unidades = piezas
+    .flatMap((pieza) =>
+      Array.from({ length: pieza.copias }, (_, copia) => ({ pieza, copia })),
+    )
+    // Las piezas grandes primero: colocar lo difícil cuando queda sitio.
+    // El desempate por id y número de copia hace el resultado determinista.
+    .sort((a, b) => {
+      const areaA = a.pieza.anchoMm * a.pieza.altoMm;
+      const areaB = b.pieza.anchoMm * b.pieza.altoMm;
+      if (areaA !== areaB) return areaB - areaA;
+      if (a.pieza.id !== b.pieza.id) return a.pieza.id < b.pieza.id ? -1 : 1;
+      return a.copia - b.copia;
+    });
+
+  let libres: Rect[] = [hoja];
+  const colocadas: Colocacion[] = [];
+  const faltantes = new Map<string, number>();
+
+  for (const { pieza, copia } of unidades) {
+    const w = pieza.anchoMm + sep;
+    const h = pieza.altoMm + sep;
+    const hueco = mejorHueco(libres, w, h);
+
+    if (!hueco) {
+      faltantes.set(pieza.id, (faltantes.get(pieza.id) ?? 0) + 1);
+      continue;
+    }
+
+    colocadas.push({
+      id: pieza.id,
+      copia,
+      x: hueco.x,
+      y: hueco.y,
+      anchoMm: pieza.anchoMm,
+      altoMm: pieza.altoMm,
+    });
+
+    const ocupado: Rect = { x: hueco.x, y: hueco.y, w, h };
+    libres = podar(libres.flatMap((libre) => partir(libre, ocupado)));
+  }
+
+  return {
+    colocadas,
+    sinColocar: piezas
+      .filter((pieza) => faltantes.has(pieza.id))
+      .map((pieza) => ({ id: pieza.id, copias: faltantes.get(pieza.id)! })),
+  };
+}
+
+/** Hueco donde la pieza deja menos sobrante en su lado corto. */
+function mejorHueco(libres: Rect[], w: number, h: number): Rect | null {
+  let mejor: Rect | null = null;
+  let mejorCorto = Infinity;
+  let mejorLargo = Infinity;
+
+  for (const libre of libres) {
+    if (libre.w < w || libre.h < h) continue;
+
+    const sobranteX = libre.w - w;
+    const sobranteY = libre.h - h;
+    const corto = Math.min(sobranteX, sobranteY);
+    const largo = Math.max(sobranteX, sobranteY);
+
+    const mejora =
+      corto < mejorCorto ||
+      (corto === mejorCorto && largo < mejorLargo) ||
+      // Desempate posicional: arriba y a la izquierda, para que el
+      // resultado no dependa del orden de la lista de huecos.
+      (corto === mejorCorto &&
+        largo === mejorLargo &&
+        mejor !== null &&
+        (libre.y < mejor.y || (libre.y === mejor.y && libre.x < mejor.x)));
+
+    if (mejora) {
+      mejor = libre;
+      mejorCorto = corto;
+      mejorLargo = largo;
+    }
+  }
+
+  return mejor;
+}
+
+/** Recorta un rectángulo libre contra uno ocupado, dejando los trozos que sobreviven. */
+function partir(libre: Rect, ocupado: Rect): Rect[] {
+  const seCruzan =
+    libre.x < ocupado.x + ocupado.w &&
+    ocupado.x < libre.x + libre.w &&
+    libre.y < ocupado.y + ocupado.h &&
+    ocupado.y < libre.y + libre.h;
+
+  if (!seCruzan) return [libre];
+
+  const trozos: Rect[] = [];
+
+  if (ocupado.y > libre.y) {
+    trozos.push({ x: libre.x, y: libre.y, w: libre.w, h: ocupado.y - libre.y });
+  }
+  if (ocupado.y + ocupado.h < libre.y + libre.h) {
+    const y = ocupado.y + ocupado.h;
+    trozos.push({ x: libre.x, y, w: libre.w, h: libre.y + libre.h - y });
+  }
+  if (ocupado.x > libre.x) {
+    trozos.push({ x: libre.x, y: libre.y, w: ocupado.x - libre.x, h: libre.h });
+  }
+  if (ocupado.x + ocupado.w < libre.x + libre.w) {
+    const x = ocupado.x + ocupado.w;
+    trozos.push({ x, y: libre.y, w: libre.x + libre.w - x, h: libre.h });
+  }
+
+  return trozos;
+}
+
+/** Quita los huecos que ya están contenidos dentro de otro hueco mayor. */
+function podar(libres: Rect[]): Rect[] {
+  return libres.filter(
+    (candidato, i) =>
+      candidato.w > 0 &&
+      candidato.h > 0 &&
+      !libres.some((otro, j) => i !== j && contiene(otro, candidato) &&
+        // Si son idénticos, conservar solo el primero.
+        !(contiene(candidato, otro) && j > i)),
+  );
+}
+
+function contiene(exterior: Rect, interior: Rect): boolean {
+  return (
+    interior.x >= exterior.x &&
+    interior.y >= exterior.y &&
+    interior.x + interior.w <= exterior.x + exterior.w &&
+    interior.y + interior.h <= exterior.y + exterior.h
+  );
+}
