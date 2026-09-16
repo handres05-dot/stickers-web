@@ -18,7 +18,7 @@ Holograma). Gestionado por el administrador (FR-025).
 |---|---|---|
 | `id` | string (cuid) | |
 | `nombre` | string | único, ej. "Brillante" |
-| `precioPorCopiaCents` | int | precio por copia en céntimos de EUR — entero para evitar errores de coma flotante en dinero |
+| `precioPorCopiaCents` | int | precio por copia en céntimos de EUR — entero para evitar errores de coma flotante en dinero. Valor inicial (seed) de los tres acabados: `500` = 5,00 €, editable desde el panel de administración (FR-025) |
 | `activo` | boolean | un acabado desactivado no aparece para clientes nuevos, pero no rompe pedidos ya creados con él |
 | `creadoEn`, `actualizadoEn` | datetime | |
 
@@ -182,6 +182,7 @@ nativo cuando la fase 5 defina todos sus valores posibles.)*
 
 ## 6. Fuera de esta versión (se modela en fase 4-5)
 
+- **Congelar el precio al pagar.** Hoy `Pliego` solo referencia `acabadoId`, así que el precio se lee siempre del catálogo vigente — correcto mientras el pedido es borrador (FR-015). Cuando llegue la fase 5, hay que guardar en el `Pliego` una copia del `precioPorCopiaCents` en el momento del pago, para que cambiar un precio en el panel de administración no altere retroactivamente lo que ya se cobró en pedidos anteriores.
 - Dirección de envío y método de envío (FR-017, 018).
 - Estados `pagado`/`en_producción`/`enviado` y su historial con timestamps (FR-024a) — el campo `Pedido.estado` ya existe, pero la tabla de historial append-only se añade cuando se implemente la fase 6.
 - Todo lo relacionado con Stripe (referencia de pago, importe cobrado, moneda) — fase 5.

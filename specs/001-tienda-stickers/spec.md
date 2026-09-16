@@ -218,7 +218,7 @@ producirlos.
 - **S-01** El pliego tiene tamaño fijo A3 (área de diseño), no a medida libre elegida por el cliente. La impresión física se produce sobre papel SRA3 (formato mayor que A3) para poder imprimir a sangre hasta el borde del A3 sin margen de seguridad; el recorte a A3 ocurre después de imprimir.
 - **S-02** El cliente es responsable de los derechos de la imagen que sube; se incluye un aviso legal, no una verificación automática de copyright.
 - **S-03** La tienda opera desde España, en euros (EUR), con envíos nacionales en esta versión.
-- **S-04** Los acabados de lanzamiento son: Brillante, Mate y Holograma. El precio por copia de cada uno se configura desde el panel de administración (FR-025), no es un valor fijo en el código ni en esta spec.
+- **S-04** Los acabados de lanzamiento son: Brillante, Mate y Holograma, los tres con un precio inicial de 5,00 € por copia. Ese precio es solo un valor de partida: se configura por acabado desde el panel de administración (FR-025), no es un valor fijo en el código ni en esta spec.
 - **S-05** El nombre de marca de la tienda aún no está decidido; se usa un nombre provisional (ver `identidad-visual.md`) fácil de reemplazar antes de lanzar — es solo texto y branding, no afecta la arquitectura.
 - **S-06** Los datos legales de la empresa/autónomo (razón social, NIF/CIF, dirección fiscal) para el aviso legal y las condiciones de venta aún no están definidos. Se usa un placeholder marcado como pendiente; es obligatorio completarlo antes de operar realmente en España (normativa LSSI-CE de comercio electrónico), pero no bloquea el desarrollo.
 
