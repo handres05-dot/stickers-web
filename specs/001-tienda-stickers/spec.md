@@ -14,10 +14,11 @@ mismo pedido.»
 ## 1. Resumen ejecutivo
 
 Una tienda en línea de venta de pliegos de stickers personalizados: el
-cliente sube una imagen, el sistema le quita el fondo, acomoda
-automáticamente tantas copias de la pieza como caben en un pliego del
-acabado elegido, y el cliente arma un pedido con uno o varios pliegos
-(iguales o de acabados distintos) antes de pagar en línea.
+cliente sube una o varias imágenes distintas, el sistema les quita el fondo
+automáticamente cuando lo pide, y acomoda tantas copias de cada diseño como
+caben en un pliego del acabado elegido — pudiendo mezclar varios diseños
+distintos en la misma hoja. El cliente arma un pedido con uno o varios
+pliegos (iguales o de acabados distintos) antes de pagar en línea.
 
 **Métrica de éxito:** un cliente nuevo completa el recorrido subir imagen →
 armar pliego → pagar en una sola sesión, sin soporte humano, con el importe
@@ -34,33 +35,39 @@ El cliente compra como invitado; crear cuenta es opcional (ver FR-014).
 
 ## 3. Historias de usuario
 
-### HU-1 — Subir y limpiar la imagen (P0)
-Como cliente, quiero subir una foto o diseño y quitarle el fondo, para ver
-solo la pieza que se va a imprimir.
+### HU-1 — Subir y limpiar imágenes (P0)
+Como cliente, quiero subir una o varias fotos o diseños distintos y
+quitarles el fondo, para ver solo las piezas que se van a imprimir.
 
 **Criterios de aceptación**
 1. **Dado** que subo una imagen válida, **cuando** confirmo la subida,
-   **entonces** veo una vista previa de la imagen original.
+   **entonces** veo una vista previa de la imagen original, y puedo subir
+   imágenes adicionales distintas al mismo pliego.
 2. **Dado** que tengo una imagen subida, **cuando** presiono "Quitar fondo",
-   **entonces** veo la vista previa actualizada con el fondo eliminado.
+   **entonces** veo la vista previa de esa imagen actualizada con el fondo
+   eliminado (el recorte se aplica por imagen, no a todas a la vez).
 3. **Dado** que el quitado de fondo falla, **cuando** eso ocurre,
    **entonces** el sistema me lo indica y me deja seguir con la imagen
    original en vez de bloquear el proceso.
 
 ### HU-2 — Elegir acabado y armar el pliego automáticamente (P0)
-Como cliente, quiero elegir un acabado y ver cuántas copias de mi pieza caben
-en un pliego, para saber qué estoy comprando antes de decidir cantidad.
+Como cliente, quiero elegir un acabado y ver cuántas copias de mis diseños
+caben en un pliego, para saber qué estoy comprando antes de decidir
+cantidad.
 
 **Criterios de aceptación**
 1. **Dado** que elegí un acabado, **cuando** entro al editor,
    **entonces** veo el precio por copia de ese acabado.
-2. **Dado** que tengo una pieza recortada, **cuando** el sistema arma el
-   pliego, **entonces** veo el mayor número de copias que caben respetando
-   el margen del pliego y la separación entre piezas, y el precio total
-   de la hoja (precio por copia × copias que caben).
-3. **Dado** que cambio el tamaño de mi pieza, **cuando** el cambio se aplica,
-   **entonces** el número de copias que caben y el precio total se
-   recalculan al instante.
+2. **Dado** que tengo una o varias piezas recortadas y le indiqué cuántas
+   copias quiero de cada una, **cuando** el sistema arma el pliego,
+   **entonces** veo todas las piezas acomodadas juntas en la hoja —
+   respetando la separación entre piezas y llegando hasta el borde de la
+   hoja — y el precio total (precio por copia × copias totales de todas las
+   piezas).
+3. **Dado** que cambio el tamaño o la cantidad de copias de cualquier
+   diseño, o añado/quito un diseño del pliego, **cuando** el cambio se
+   aplica, **entonces** el acomodo y el precio total se recalculan al
+   instante.
 
 ### HU-3 — Ajustar tamaño y cantidad dentro de límites (P1)
 Como cliente, quiero ajustar el tamaño de mi pieza dentro de un rango
@@ -87,8 +94,9 @@ para confirmar que es lo que quiero comprar.
 
 **Criterios de aceptación**
 1. **Dado** un pedido con uno o más pliegos, **cuando** llego al resumen,
-   **entonces** veo por cada pliego: acabado, número de piezas, copias
-   solicitadas de esa hoja, precio de la hoja y el total del pedido.
+   **entonces** veo por cada pliego: acabado, los diseños que contiene con
+   sus copias, copias completas del pliego solicitadas, precio de la hoja y
+   el total del pedido.
 2. **Dado** el resumen, **cuando** decido cambiar algo, **entonces** puedo
    editar o eliminar un pliego sin perder los demás.
 
@@ -139,28 +147,29 @@ producirlos.
 ## 4. Requisitos funcionales
 
 **Carga y edición de imagen**
-- **FR-001** El sistema permite subir una imagen en formato JPG, PNG o WEBP, hasta 20 MB.
-- **FR-001a** El sistema ajusta automáticamente la resolución de la imagen a la calidad justa para el tamaño físico de la pieza (sin que el cliente tenga que pensar en píxeles ni DPI), equilibrando calidad de impresión y tamaño de archivo.
-- **FR-002** El sistema quita el fondo de la imagen solo cuando el cliente lo pide explícitamente, nunca automáticamente al subir.
+- **FR-001** El sistema permite subir una o varias imágenes distintas (formato JPG, PNG o WEBP, hasta 20 MB cada una) a un mismo pliego.
+- **FR-001a** El sistema ajusta automáticamente la resolución de cada imagen a la calidad justa para el tamaño físico de su pieza (sin que el cliente tenga que pensar en píxeles ni DPI), equilibrando calidad de impresión y tamaño de archivo.
+- **FR-002** El sistema quita el fondo de una imagen solo cuando el cliente lo pide explícitamente para esa imagen, nunca automáticamente al subir.
 - **FR-003** Si el quitado de fondo falla, el sistema degrada a la imagen original sin bloquear el flujo y lo indica al cliente.
-- **FR-004** El sistema muestra una vista previa de la imagen antes y después de quitar el fondo.
+- **FR-004** El sistema muestra una vista previa de cada imagen antes y después de quitar el fondo.
 
 **Pliego y armado automático**
-- **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador.
-- **FR-006** El sistema acomoda automáticamente el mayor número de copias posible de la pieza dentro del pliego, sin margen respecto al borde de la hoja (las piezas pueden llegar hasta el borde, a sangre) y con una separación de 3 mm entre piezas. La disposición de las piezas en la hoja se optimiza para maximizar cuántas caben.
-- **FR-007** El cliente puede ajustar el tamaño de su pieza entre un mínimo de 20 mm × 20 mm y un máximo de 60 mm × 60 mm (cuadrado). El sistema reajusta la resolución de la imagen automáticamente al cambiar el tamaño (ver FR-001a).
-- **FR-008** Un pliego contiene un solo acabado; un pedido puede contener varios pliegos de acabados distintos.
-- **FR-009** El número de copias que caben se recalcula automáticamente cada vez que cambia el tamaño de la pieza.
+- **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.
+- **FR-006** El sistema acomoda automáticamente, dentro de un mismo pliego, todas las piezas que el cliente definió (una o varias imágenes distintas, cada una con su cantidad de copias), maximizando cuántas caben en total: sin margen respecto al borde de la hoja (las piezas pueden llegar hasta el borde, a sangre) y con una separación de 3 mm entre piezas.
+- **FR-006a** El cliente puede añadir varios diseños distintos a un mismo pliego, indicando cuántas copias quiere de cada uno, y puede quitar o modificar un diseño sin afectar a los demás del mismo pliego.
+- **FR-007** El cliente puede ajustar el tamaño de cada pieza, individualmente, entre un mínimo de 20 mm × 20 mm y un máximo de 60 mm × 60 mm (cuadrado). El sistema reajusta la resolución de la imagen automáticamente al cambiar el tamaño (ver FR-001a).
+- **FR-008** Un pliego contiene un solo acabado (aunque varios diseños distintos); un pedido puede contener varios pliegos de acabados distintos.
+- **FR-009** El acomodo de piezas en la hoja se recalcula automáticamente cada vez que cambia el tamaño o la cantidad de copias de cualquier diseño, o se añade o quita un diseño del pliego.
 
 **Pedido**
 - **FR-010** El cliente puede añadir múltiples pliegos a un mismo pedido antes de pagar.
-- **FR-011** El cliente indica cuántas copias completas de cada hoja desea.
-- **FR-012** El sistema muestra un resumen del pedido con, por cada pliego: acabado, piezas por hoja, copias solicitadas, precio de la hoja y total del pedido.
+- **FR-011** Además de la cantidad de copias por diseño dentro de una hoja (FR-006a), el cliente puede indicar cuántas copias completas e idénticas de esa misma hoja ya compuesta quiere imprimir (repetir el pliego entero tal cual quedó armado).
+- **FR-012** El sistema muestra un resumen del pedido con, por cada pliego: acabado, los diseños que contiene con sus copias por hoja, copias completas del pliego solicitadas, precio de la hoja y total del pedido.
 - **FR-013** El cliente puede editar o eliminar un pliego del pedido antes de pagar.
 - **FR-014** El cliente puede comprar como invitado, sin necesidad de crear una cuenta. El pedido en construcción persiste en la sesión del navegador mientras no lo confirme. Si el cliente crea una cuenta (opcional), puede además consultar el historial de sus pedidos anteriores.
 
 **Precio**
-- **FR-015** El precio de un pliego se calcula como: (precio por copia del acabado elegido) × (número de copias que caben en la hoja). El precio mostrado al cliente siempre se recalcula en el servidor a partir del catálogo de acabados vigente al momento del pago (nunca se confía en un precio enviado por el cliente).
+- **FR-015** El precio de un pliego se calcula como: (precio por copia del acabado elegido) × (suma de las copias de todos los diseños que caben en la hoja) × (copias completas del pliego solicitadas, FR-011). El precio mostrado al cliente siempre se recalcula en el servidor a partir del catálogo de acabados vigente al momento del pago (nunca se confía en un precio enviado por el cliente).
 - **FR-016** No hay descuentos por volumen ni cupones en esta versión; queda fuera de alcance (ver §6).
 
 **Envío**
@@ -216,6 +225,7 @@ producirlos.
 | Fraude de pago o contracargos | Medio-alto | Todo el manejo de tarjeta delegado al proveedor de pago; estado de pedido solo cambia por webhook firmado |
 | El corte a sangre (0 mm de margen) queda mal calibrado frente al recorte real de SRA3 a A3 | Alto — producto físico defectuoso | Validar con una hoja de prueba impresa y recortada antes de lanzar, aunque los valores de FR-006 ya estén definidos |
 | Checkout largo genera abandono | Medio | Checkout como invitado si FR-014 lo permite, pasos mínimos, progreso visible |
+| Acomodar varios diseños distintos en una misma hoja (FR-006) deja más espacio desperdiciado que repetir un solo diseño | Medio | Usar un algoritmo de empaquetado que soporte piezas de tamaños distintos (no solo repetición uniforme) desde el diseño inicial del módulo |
 
 ## 9. Preguntas abiertas
 
