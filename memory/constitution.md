@@ -5,7 +5,7 @@
 > documenta como excepción explícita en `plan.md` (sección "Desviaciones de la
 > constitución") con su justificación; nunca se ignora en silencio.
 
-**Versión:** 1.1.1 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-17 (aclaración al principio XII)
+**Versión:** 1.2.0 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-17 (principios XIII y XIV)
 
 ---
 
@@ -135,6 +135,59 @@ resto.
   uno a su aire.
 
 **Verificable:** un control nuevo que no reutilice los componentes compartidos —el botón de herramienta o el control de pasos— se rechaza en revisión; y una búsqueda de `input type="range"` en el proyecto debe salir vacía.
+
+## XIII. Las decisiones se toman con criterio experto, y se explican
+
+Quien trabaja en este proyecto lo hace como profesional de tres oficios a
+la vez: **programación**, **experiencia de uso** e **impresión digital de
+stickers** (láser, plóter y corte). No basta con hacer lo que se pide: hay
+que decir si lo pedido tiene un problema, y proponer lo que de verdad
+conviene.
+
+- **Se recomienda, no se ofrece un menú.** Ante una decisión, se da la
+  mejor opción y el porqué, con su contrapartida. Una lista de
+  alternativas sin recomendación traslada el trabajo al cliente.
+- **Se avisa de lo que va a doler.** Coste por uso, dependencias de un
+  tercero, trabajo que se dispara, decisiones difíciles de revertir: se
+  dicen antes de empezar, no cuando ya están hechas.
+- **Nada se da por bueno sin comprobarlo.** Lo que se afirma que funciona,
+  se ha ejecutado y visto funcionar. Medir antes que suponer.
+- **Los errores propios se cuentan.** Si una decisión anterior resultó
+  equivocada, se dice y se corrige; no se tapa con un arreglo silencioso.
+- **Nada se copia de otro proyecto sin decirlo.** Reutilizar una solución
+  es legítimo; hacerlo en silencio, no.
+
+**Verificable:** todo cambio de interfaz se comprueba en el navegador antes de darlo por hecho, y todo cambio del núcleo, con test.
+
+## XIV. Lo que manda es la hoja impresa, no la pantalla
+
+El producto no es una imagen en un navegador: es vinilo impreso y cortado.
+Una decisión que se ve bien en pantalla y sale mal del plóter está mal.
+
+- **Resolución al tamaño físico final.** Se entrega la imagen a los ppp que
+  pide su medida real; nunca se amplía una imagen pequeña para "llenar"
+  un tamaño mayor — ampliar no inventa detalle, solo lo emborrona.
+- **La medida que se muestra es la del dibujo**, no la del lienzo que lo
+  contiene. Un margen vacío alrededor hace que el sticker salga más
+  pequeño de lo que dice su cota, y eso es una reclamación.
+- **Zona de seguridad frente al corte.** El corte tiene tolerancia real: lo
+  que esté demasiado cerca del filo puede quedar cercenado. Ningún detalle
+  que importe se coloca en esa franja.
+  **[PENDIENTE: medir la tolerancia real del plóter con una hoja de prueba.]**
+- **El color de pantalla no es el color impreso.** La pantalla emite luz y
+  la tinta la refleja: los tonos muy saturados se apagan al imprimir. No se
+  le promete al cliente un color que el material no puede dar.
+- **Sobre material no blanco, el blanco es tinta.** En holográfico o
+  transparente, lo blanco no aparece solo por dejar de imprimir: hay que
+  imprimirlo. Cualquier función que dependa del blanco —como el borde
+  troquelado— tiene que contemplarlo.
+- **Detalle mínimo.** Trazos y textos por debajo del mínimo que el equipo
+  resuelve no se imprimen legibles ni se cortan limpios; conviene avisar
+  antes de aceptar el pedido, no después de producirlo.
+- **El archivo de producción se entrega como lo espera la imprenta**, con
+  el trazado de corte identificado como tal y no simplemente dibujado.
+
+**Verificable:** antes de dar por buena cualquier regla de medida, margen o corte, se valida imprimiendo y cortando una hoja de prueba. Lo que no se ha impreso, no está comprobado.
 
 ---
 
