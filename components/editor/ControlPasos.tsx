@@ -73,7 +73,10 @@ export function ControlPasos({
               if (!Number.isNaN(n)) onCambiar(acotar(n));
             }}
           />
-          {unidad && <span className={styles.unidad}>{unidad}</span>}
+          {/* La casilla de la unidad existe siempre, aunque esté vacía: así
+              los números de los tres contadores caen en la misma línea
+              vertical en vez de bailar según lleven "mm" o no. */}
+          <span className={styles.unidad}>{unidad ?? ""}</span>
         </span>
 
         <button
