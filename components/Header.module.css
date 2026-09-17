@@ -2,88 +2,90 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: var(--header-h);
-  background: var(--ink);
-  border-bottom: 3px solid var(--brand);
+  height: var(--cabecera-h);
+  background: var(--tinta);
+  border-bottom: 2px solid var(--tinta);
 }
 
 .interior {
   height: 100%;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding-inline: 20px;
+  padding-inline: 18px;
   display: flex;
   align-items: center;
-  gap: 2rem;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .logo {
-  font-family: var(--font-marca), system-ui, sans-serif;
-  font-size: 1.4rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: #fff;
   text-decoration: none;
-  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
 .logoAcento {
-  color: var(--brand);
+  color: var(--rosa);
 }
 
 .nav {
   display: flex;
-  gap: 1.5rem;
-  margin-left: auto;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .navLink {
+  display: none;
   color: #fff;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding-block: 0.4rem;
-  border-bottom: 2px solid transparent;
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
 }
 
 .navLink:hover {
-  border-bottom-color: var(--brand);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.contacto {
-  display: flex;
-  gap: 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  padding-left: 1.5rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.contactoLink {
-  color: var(--faint);
-  text-decoration: none;
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-
-.contactoLink:hover {
+/* Acción principal: siempre visible, también en móvil. 44px mínimo. */
+.accion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.4rem 1.1rem;
+  background: var(--rosa);
   color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background 0.15s ease;
 }
 
-@media (max-width: 720px) {
-  .contacto {
-    display: none;
-  }
+.accion:hover {
+  background: var(--rosa-oscuro);
+}
 
+@media (min-width: 768px) {
   .interior {
-    gap: 1rem;
+    padding-inline: 28px;
   }
 
-  .nav {
-    gap: 1rem;
+  .logo {
+    font-size: 1.4rem;
+  }
+
+  .navLink {
+    display: inline-flex;
+  }
+
+  .accion {
+    min-height: 44px;
   }
 }

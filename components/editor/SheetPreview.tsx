@@ -50,9 +50,7 @@ export function SheetPreview({
         )}
       </div>
 
-      <p className={`dato ${styles.pie}`}>
-        297 × 420 mm · separación 3 mm · a sangre hasta el borde
-      </p>
+      <p className={`dato ${styles.pie}`}>A3 · 297 × 420 mm</p>
     </div>
   );
 }

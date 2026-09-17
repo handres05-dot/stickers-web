@@ -61,6 +61,7 @@ export function DesignList({ disenos, onCambiar, onQuitarFondo, onEliminar }: Pr
                 Copias
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={200}
                   value={diseno.copias}

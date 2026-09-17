@@ -4,74 +4,68 @@ import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
 import { SheetMock } from "@/components/SheetMock";
 
+// Compra por impulso desde el móvil: la llamada a la acción aparece antes
+// de hacer scroll y se repite al final. Nada de página larga de marketing.
 export default async function Home() {
   const acabados = await acabadosActivos();
+  const desde = acabados[0]?.precioPorCopiaCents;
 
   return (
     <>
-      <section className={styles.hero}>
-        <div className={`contenedor ${styles.heroInterior}`}>
-          <div>
-            <p className={styles.sobretitulo}>Pliego A3 · impreso en España</p>
-            <h1>
-              Tus diseños, <span className={styles.subrayado}>llenando una hoja</span> de
-              stickers.
-            </h1>
-            <p className={styles.entradilla}>
-              Sube una imagen o varias, quítales el fondo de un clic y colócalas en
-              un pliego A3. Nosotros las acomodamos para que quepan todas las que
-              se pueda, y te lo imprimimos con el acabado que elijas.
-            </p>
-            <div className={styles.acciones}>
-              <Link href="/acabados" className="boton">
-                Crear mis stickers
-              </Link>
-              <span className={`dato ${styles.precioDesde}`}>
-                desde {acabados[0] ? formatearEuros(acabados[0].precioPorCopiaCents) : "—"} por
-                sticker
+      <section className={`contenedor ${styles.hero}`}>
+        <div className={styles.heroTexto}>
+          <p className={styles.etiqueta}>Pliego A3 · impreso en España</p>
+          <h1>
+            Tus dibujos,
+            <br />
+            <span className={styles.resaltado}>hechos stickers.</span>
+          </h1>
+          <p className={styles.entradilla}>
+            Sube tus imágenes, quítales el fondo de un toque y llena una hoja
+            entera. Para el portátil, el móvil, la botella o lo que se te
+            ocurra.
+          </p>
+          <div className={styles.acciones}>
+            <Link href="/acabados" className="boton">
+              Crear mis stickers
+            </Link>
+            {desde !== undefined && (
+              <span className={`dato ${styles.desde}`}>
+                desde {formatearEuros(desde)} por sticker
               </span>
-            </div>
+            )}
           </div>
-
-          <SheetMock />
         </div>
+
+        <SheetMock />
       </section>
 
       <section className={`contenedor ${styles.pasos}`}>
-        <h2>Cómo funciona</h2>
+        <h2>Tres pasos y ya</h2>
         <ol className={styles.listaPasos}>
-          <li>
-            <span className={`dato ${styles.numero}`}>01</span>
-            <h3>Sube tus diseños</h3>
-            <p>
-              Una foto, un dibujo, un logo. Puedes subir varios distintos y que
-              convivan en la misma hoja.
-            </p>
+          <li className="tarjeta">
+            <span className={`dato ${styles.numero}`}>1</span>
+            <h3>Sube lo que quieras</h3>
+            <p>Una foto, un dibujo, varios distintos. Todos caben en la misma hoja.</p>
           </li>
-          <li>
-            <span className={`dato ${styles.numero}`}>02</span>
+          <li className="tarjeta">
+            <span className={`dato ${styles.numero}`}>2</span>
             <h3>Quita el fondo</h3>
-            <p>
-              Un botón y la pieza queda recortada. Si no te convence, sigues con
-              tu imagen original.
-            </p>
+            <p>Un toque y tu dibujo queda recortado, listo para pegar.</p>
           </li>
-          <li>
-            <span className={`dato ${styles.numero}`}>03</span>
+          <li className="tarjeta">
+            <span className={`dato ${styles.numero}`}>3</span>
             <h3>Llenamos el pliego</h3>
-            <p>
-              Eliges el tamaño y cuántas copias quieres de cada uno; nosotros las
-              acomodamos para aprovechar la hoja entera.
-            </p>
+            <p>Eliges tamaño y cuántos quieres; nosotros aprovechamos la hoja entera.</p>
           </li>
         </ol>
       </section>
 
       <section className={`contenedor ${styles.acabados}`}>
-        <h2>Acabados</h2>
+        <h2>Elige tu acabado</h2>
         <ul className={styles.listaAcabados}>
           {acabados.map((acabado) => (
-            <li key={acabado.id} className={styles.acabado}>
+            <li key={acabado.id} className={`tarjeta ${styles.acabado}`}>
               <span className={styles.acabadoNombre}>{acabado.nombre}</span>
               <span className={`dato ${styles.acabadoPrecio}`}>
                 {formatearEuros(acabado.precioPorCopiaCents)}
@@ -80,6 +74,12 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+
+        <div className={styles.cierre}>
+          <Link href="/acabados" className="boton">
+            Empezar ahora
+          </Link>
+        </div>
       </section>
     </>
   );

@@ -1,17 +1,56 @@
 .barra {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
+  background: var(--papel);
+  border-bottom: 2px solid var(--tinta);
 }
 
-.lista {
-  width: 100%;
-  max-width: 1120px;
+/* --- Móvil: contador + barra fina --- */
+
+.movil {
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0.7rem 18px 0.8rem;
+}
+
+.movilTexto {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.movilTitulo {
+  color: var(--tinta);
+  font-weight: 500;
+}
+
+.progreso {
+  height: 6px;
+  background: var(--linea);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progresoRelleno {
+  display: block;
+  height: 100%;
+  background: var(--azul);
+  transition: width 0.3s ease;
+}
+
+/* --- Escritorio: los cuatro pasos con rótulo --- */
+
+.lista {
+  display: none;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 28px;
   list-style: none;
-  display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 6px;
 }
 
 .paso {
@@ -23,67 +62,48 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  padding: 0.7rem 1rem;
+  min-height: 46px;
+  padding: 0.6rem 1rem;
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .circulo {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
   border-radius: 50%;
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: 0.75rem;
   flex-shrink: 0;
 }
 
 .actual .enlace {
-  background: var(--accent);
+  background: var(--azul);
   color: #fff;
-}
-
-.actual .circulo {
-  background: #fff;
-  color: var(--accent);
 }
 
 .recorrido .enlace {
-  background: var(--step-done-bg);
-  color: var(--muted);
-}
-
-.recorrido .circulo {
-  background: var(--faint);
-  color: #fff;
+  color: var(--tinta);
 }
 
 .recorrido .enlace:hover {
-  color: var(--ink);
+  background: var(--hueso);
 }
 
 .pendiente .enlace {
-  background: var(--step-todo-bg);
-  color: var(--faint);
+  color: var(--gris-claro);
   cursor: default;
 }
 
-.pendiente .circulo {
-  background: var(--step-todo-circle);
-  color: #fff;
-}
-
-/* En pantallas estrechas se conservan los cuatro tramos y solo queda el
-   número (identidad-visual.md). */
-@media (max-width: 720px) {
-  .titulo {
+@media (min-width: 768px) {
+  .movil {
     display: none;
   }
 
-  .enlace {
-    justify-content: center;
-    padding-inline: 0.4rem;
+  .lista {
+    display: grid;
   }
 }

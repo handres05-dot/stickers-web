@@ -1,49 +1,45 @@
 .footer {
-  margin-top: 5rem;
-  border-top: 1px solid var(--line);
-  background: var(--card);
+  margin-top: 3.5rem;
+  border-top: 2px solid var(--tinta);
+  background: var(--papel);
 }
 
 .interior {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 3rem 20px;
+  padding: 2.5rem 18px;
   display: grid;
-  grid-template-columns: 2fr 1fr 1.4fr;
-  gap: 2.5rem;
-  align-items: start;
+  gap: 2rem;
 }
 
 .marca {
-  font-family: var(--font-marca), system-ui, sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   margin: 0 0 0.35rem;
 }
 
 .marcaAcento {
-  color: var(--brand);
+  color: var(--rosa);
 }
 
 .nota,
 .pendiente {
-  color: var(--muted);
-  font-size: 0.86rem;
+  color: var(--gris);
+  font-size: 0.88rem;
   margin: 0;
   max-width: 34ch;
 }
 
 .pendiente {
-  color: var(--faint);
+  color: var(--gris-claro);
 }
 
 .titulo {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--gris);
   margin: 0 0 0.6rem;
 }
 
@@ -52,24 +48,31 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.4rem;
-  font-size: 0.88rem;
+  gap: 0.15rem;
+  font-size: 0.95rem;
 }
 
+/* 44px de alto para el pulgar, también en los enlaces del pie. */
 .lista a {
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta);
   text-decoration: none;
+  font-weight: 500;
 }
 
 .lista a:hover {
+  color: var(--rosa);
   text-decoration: underline;
-  text-decoration-color: var(--brand);
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
 }
 
-@media (max-width: 720px) {
+@media (min-width: 768px) {
   .interior {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+    grid-template-columns: 2fr 1fr 1.4fr;
+    gap: 2.5rem;
+    padding: 3rem 28px;
+    align-items: start;
   }
 }

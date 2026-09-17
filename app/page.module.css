@@ -1,97 +1,91 @@
+/* Móvil primero: una columna. El escritorio es la ampliación. */
+
 .hero {
-  padding-block: clamp(2.5rem, 7vw, 5rem);
-}
-
-.heroInterior {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
+  gap: 2rem;
+  padding-block: 2.5rem 3rem;
 }
 
-.sobretitulo {
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 0.9rem;
+.etiqueta {
+  display: inline-block;
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
 }
 
-/* El coral como subrayado, nunca como fondo de una superficie grande. */
-.subrayado {
-  background: linear-gradient(var(--brand), var(--brand)) 0 88% / 100% 6px no-repeat;
-  padding-bottom: 2px;
+/* Bloque de color plano bajo la palabra clave: lenguaje de pegatina, y el
+   rosa queda contenido en vez de invadir el fondo. */
+.resaltado {
+  background: var(--rosa);
+  color: #fff;
+  padding: 0 0.3em;
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .entradilla {
   font-size: 1.08rem;
-  color: var(--muted);
-  max-width: 48ch;
-  margin-bottom: 1.8rem;
+  color: var(--gris);
+  max-width: 44ch;
+  margin-bottom: 1.6rem;
 }
 
 .acciones {
   display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
 }
 
-.precioDesde {
-  color: var(--faint);
-  font-size: 0.85rem;
+.desde {
+  color: var(--gris);
+  font-size: 0.9rem;
 }
 
-.pasos {
-  padding-block: clamp(2rem, 5vw, 3.5rem);
-}
-
-.listaPasos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.listaPasos li {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.listaPasos h3 {
-  font-size: 1.05rem;
-  margin: 0.6rem 0 0.4rem;
-}
-
-.listaPasos p {
-  color: var(--muted);
-  font-size: 0.92rem;
-  margin: 0;
-}
-
-.numero {
-  color: var(--brand);
-  font-weight: 500;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-}
-
+.pasos,
 .acabados {
-  padding-block: clamp(1rem, 4vw, 2.5rem);
+  padding-block: 1.5rem 2rem;
 }
 
+.listaPasos,
 .listaAcabados {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+}
+
+.listaPasos li {
+  padding: 1.3rem;
+}
+
+.listaPasos h3 {
+  font-size: 1.15rem;
+  margin: 0.5rem 0 0.4rem;
+}
+
+.listaPasos p {
+  color: var(--gris);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--azul);
+  color: #fff;
+  border: var(--borde);
+  border-radius: 50%;
+  font-size: 0.95rem;
 }
 
 .acabado {
@@ -99,30 +93,46 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 1.1rem 1.3rem;
 }
 
 .acabadoNombre {
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 1.1rem;
 }
 
 .acabadoPrecio {
-  color: var(--muted);
-  font-size: 0.95rem;
+  color: var(--gris);
 }
 
 .acabadoPrecio small {
-  color: var(--faint);
+  color: var(--gris-claro);
   font-size: 0.78rem;
 }
 
-@media (max-width: 860px) {
-  .heroInterior,
+.cierre {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 3rem;
+    padding-block: 4rem 4.5rem;
+  }
+
+  .acciones {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
   .listaPasos,
   .listaAcabados {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
   }
 }

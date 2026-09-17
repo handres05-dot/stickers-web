@@ -18,7 +18,7 @@ export function SheetMock() {
   return (
     <div className={styles.envoltura} aria-hidden="true">
       <svg viewBox="0 0 297 200" className={styles.hoja} role="presentation">
-        <rect x="0" y="0" width="297" height="200" fill="var(--card)" />
+        <rect x="0" y="0" width="297" height="200" fill="var(--papel)" />
         {PIEZAS.map((pieza, i) => (
           <rect
             key={i}

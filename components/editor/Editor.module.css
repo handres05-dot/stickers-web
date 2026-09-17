@@ -1,44 +1,58 @@
-/* Dos paneles del mismo tamaño: la imagen que se trabaja a la izquierda,
-   el pliego a la derecha. */
+/* Móvil primero. El pliego se queda fijo arriba mientras se tocan los
+   controles; la barra de compra, fija abajo. */
+
 .editor {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
+  gap: 1.25rem;
+  /* Espacio para que la barra de compra fija no tape el último control. */
+  padding-bottom: 5.5rem;
 }
 
-.panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
+.panelPliego {
+  position: sticky;
+  top: var(--cabecera-h);
+  z-index: 10;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  background: var(--hueso);
+  padding-block: 0.9rem;
 }
 
-.cabecera {
+.contador {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1.1rem;
-  background: var(--ink);
-  color: #fff;
-}
-
-.tituloPanel {
+  gap: 0.5rem;
   margin: 0;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+.contadorNumero {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 30px;
+  padding-inline: 0.4rem;
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 999px;
   font-size: 0.95rem;
-  font-weight: 600;
 }
 
-.acabado {
-  font-size: 0.78rem;
-  color: var(--faint);
+.acabadoChip {
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  padding: 0.1rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinta);
 }
 
-.cuerpo {
+.panelDisenos {
   display: grid;
   gap: 1rem;
-  padding: 1.1rem;
+  align-content: start;
 }
 
 .inputOculto {
@@ -50,78 +64,121 @@
 }
 
 .subir {
-  justify-self: start;
+  justify-self: stretch;
   cursor: pointer;
 }
 
 .error,
 .aviso {
   margin: 0;
-  font-size: 0.86rem;
-  border-radius: 8px;
-  padding: 0.7rem 0.9rem;
+  font-size: 0.88rem;
+  border: var(--borde);
+  border-radius: var(--radio);
+  padding: 0.75rem 0.9rem;
+  max-width: 44ch;
 }
 
+/* Aviso claro sin gritar: el rosa marca el borde, no inunda el bloque. */
 .error {
-  color: var(--brand-2);
-  background: color-mix(in srgb, var(--brand) 10%, white);
+  background: var(--papel);
+  border-color: var(--rosa);
+  color: var(--tinta);
+  font-weight: 500;
 }
 
 .aviso {
-  color: var(--muted);
-  background: var(--paper);
-  border: 1px solid var(--line);
-}
-
-.resumen {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
+  background: var(--papel);
+  color: var(--gris);
 }
 
 .copiasHoja {
   display: grid;
-  gap: 0.3rem;
-  font-size: 0.8rem;
-  color: var(--muted);
-  font-weight: 600;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--gris);
 }
 
 .inputNumero {
-  width: 5rem;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  background: var(--paper);
-  color: var(--ink);
+  width: 6rem;
+  min-height: 48px;
+  padding: 0.5rem 0.7rem;
+  border: var(--borde);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.barraCompra {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 18px calc(0.7rem + env(safe-area-inset-bottom));
+  background: var(--papel);
+  border-top: 2px solid var(--tinta);
 }
 
 .total {
   margin: 0;
   display: grid;
-  gap: 0.15rem;
-  text-align: right;
 }
 
 .totalEtiqueta {
   font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--muted);
-  font-weight: 700;
-}
-
-.totalImporte {
-  font-size: 1.5rem;
+  color: var(--gris);
   font-weight: 500;
 }
 
-@media (max-width: 900px) {
+.totalImporte {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.botonCompra {
+  flex: 1;
+  max-width: 15rem;
+}
+
+@media (min-width: 900px) {
   .editor {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 2rem;
+    padding-bottom: 0;
+  }
+
+  /* En escritorio: los diseños a la izquierda, el pliego a la derecha. */
+  .panelPliego {
+    order: 2;
+    position: sticky;
+    top: calc(var(--cabecera-h) + 1.5rem);
+    padding-block: 0;
+  }
+
+  .panelDisenos {
+    order: 1;
+  }
+
+  .barraCompra {
+    order: 3;
+    grid-column: 2;
+    position: static;
+    padding: 1rem 1.2rem;
+    border: var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+  }
+
+  .subir {
+    justify-self: start;
   }
 }

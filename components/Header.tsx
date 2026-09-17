@@ -1,10 +1,9 @@
 import Link from "next/link";
 import styles from "./Header.module.css";
-import { enlacesDeContacto } from "@/lib/contacto";
 
+// identidad-visual.md v2: en móvil, solo logo y una acción. Los enlaces de
+// contacto (FR-028) viven en el pie, donde no compiten con la compra.
 export function Header() {
-  const contacto = enlacesDeContacto();
-
   return (
     <header className={styles.header}>
       <div className={styles.interior}>
@@ -13,30 +12,13 @@ export function Header() {
         </Link>
 
         <nav className={styles.nav} aria-label="Principal">
-          <Link href="/acabados" className={styles.navLink}>
-            Crear sticker
-          </Link>
           <Link href="/pedido" className={styles.navLink}>
             Mi pedido
           </Link>
+          <Link href="/acabados" className={styles.accion}>
+            Crear
+          </Link>
         </nav>
-
-        {contacto.length > 0 && (
-          <ul className={styles.contacto}>
-            {contacto.map((enlace) => (
-              <li key={enlace.nombre}>
-                <a
-                  href={enlace.url}
-                  className={styles.contactoLink}
-                  target={enlace.externo ? "_blank" : undefined}
-                  rel={enlace.externo ? "noreferrer" : undefined}
-                >
-                  {enlace.nombre}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </header>
   );

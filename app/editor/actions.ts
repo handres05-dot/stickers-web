@@ -3,6 +3,7 @@
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
 import { quitarFondo } from "@/lib/images/cutout";
 import { urlVistaPrevia } from "@/lib/images/resolution";
+import { mensajeParaCliente } from "@/lib/errores";
 
 // Server Actions del editor. Todo lo que toca credenciales o cuesta dinero
 // pasa por aquí: el navegador nunca habla con Cloudinary directamente.
@@ -30,9 +31,15 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
       urlOriginal: urlVistaPrevia(subida.publicId, false),
     };
   } catch (error) {
+    // El detalle técnico se queda en el servidor (principio XI); al cliente
+    // solo le llega lo que puede entender y corregir.
+    console.error("[subida] fallo al subir un diseño:", error);
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "No se pudo subir la imagen.",
+      error: mensajeParaCliente(
+        error,
+        "No hemos podido subir tu imagen. Inténtalo otra vez en un momento.",
+      ),
     };
   }
 }

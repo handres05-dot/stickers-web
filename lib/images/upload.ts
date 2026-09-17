@@ -1,4 +1,5 @@
 import { configCloudinary, firmar } from "./cloudinary";
+import { ErrorDeCliente } from "@/lib/errores";
 
 // FR-001: una o varias imágenes, JPG/PNG/WEBP, hasta 20 MB cada una.
 // Constitución, principio IX: el límite se comprueba en el navegador por
@@ -16,13 +17,13 @@ export type ImagenSubida = {
 
 export function validarArchivo(archivo: { type: string; size: number }): void {
   if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
-    throw new Error("Formato no admitido. Sube una imagen JPG, PNG o WEBP.");
+    throw new ErrorDeCliente("Ese formato no vale. Sube una imagen JPG, PNG o WEBP.");
   }
   if (archivo.size > TAMANO_MAXIMO_BYTES) {
-    throw new Error("La imagen supera los 20 MB.");
+    throw new ErrorDeCliente("La imagen pesa más de 20 MB. Prueba con una más ligera.");
   }
   if (archivo.size === 0) {
-    throw new Error("El archivo está vacío.");
+    throw new ErrorDeCliente("El archivo está vacío.");
   }
 }
 

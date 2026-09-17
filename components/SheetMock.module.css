@@ -1,37 +1,38 @@
 .envoltura {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.7rem;
   justify-items: center;
 }
 
 .hoja {
   width: 100%;
-  max-width: 420px;
-  border-radius: 6px;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--line);
-  rotate: 1.5deg;
+  max-width: 400px;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  /* Giro solo en lo decorativo, nunca en algo que se pulsa. */
+  rotate: -1.5deg;
 }
 
 .pieza {
-  stroke: var(--card);
-  stroke-width: 1.5;
+  stroke: var(--tinta);
+  stroke-width: 2;
 }
 
 .tono_a {
-  fill: color-mix(in srgb, var(--brand) 78%, white);
+  fill: var(--rosa);
 }
 
 .tono_b {
-  fill: color-mix(in srgb, var(--ink) 82%, white);
+  fill: var(--azul);
 }
 
 .tono_c {
-  fill: color-mix(in srgb, var(--accent) 70%, white);
+  fill: #fcd34d;
 }
 
 .pie {
-  color: var(--faint);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  color: var(--gris);
+  font-size: 0.78rem;
 }

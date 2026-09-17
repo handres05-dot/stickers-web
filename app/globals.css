@@ -1,25 +1,30 @@
-/* Tokens de identidad-visual.md. Cambiar un color aquí lo cambia en todo el
-   sitio: ningún componente define colores propios. */
+/* Tokens de identidad-visual.md v2. Ningún componente define colores
+   propios: cambiar un valor aquí lo cambia en toda la tienda. */
 
 :root {
-  --paper: #faf6f0;
-  --card: #ffffff;
-  --ink: #1c1a1f;
-  --muted: #6b6570;
-  --faint: #a39da8;
-  --line: #e4dfe6;
-  --brand: #ff4b3e;
-  --brand-2: #e23b2f;
-  --accent: #0f8b6c;
-  --accent-2: #0c6e56;
+  --tinta: #14121a;
+  --papel: #ffffff;
+  --hueso: #f7f6f4;
+  --rosa: #e11d48;
+  --rosa-oscuro: #be123c;
+  --azul: #2563eb;
+  --azul-oscuro: #1d4ed8;
+  --gris: #5a5668;
+  --gris-claro: #8e8a9b;
+  --linea: #e3e0e6;
 
-  --step-done-bg: #d8d3dc;
-  --step-todo-bg: #edeaf0;
-  --step-todo-circle: #c9c2ce;
+  --borde: 2px solid var(--tinta);
+  --sombra: 4px 4px 0 var(--tinta);
+  --sombra-chica: 3px 3px 0 var(--tinta);
+  --radio: 14px;
 
-  --header-h: 64px;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgba(28, 26, 31, 0.06), 0 4px 16px rgba(28, 26, 31, 0.05);
+  --cabecera-h: 56px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cabecera-h: 64px;
+  }
 }
 
 * {
@@ -33,9 +38,9 @@ body {
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-ui), system-ui, sans-serif;
+  background: var(--hueso);
+  color: var(--tinta);
+  font-family: var(--font-principal), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -44,19 +49,18 @@ body {
 h1,
 h2,
 h3 {
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 700;
   margin: 0 0 0.5em;
 }
 
 h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 700;
+  font-size: clamp(2.25rem, 8vw, 4rem);
 }
 
 h2 {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 650;
+  font-size: clamp(1.6rem, 4.5vw, 2.5rem);
 }
 
 p {
@@ -67,16 +71,15 @@ a {
   color: inherit;
 }
 
-/* Datos: milímetros, precios, códigos de pedido — todo lo que se compara en
-   columna va en monoespaciada (identidad-visual.md). */
+/* Números que se comparan en columna: milímetros, precios, cantidades. */
 .dato {
-  font-family: var(--font-dato), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
-/* El acento verde está reservado al foco de teclado y al paso activo. */
+/* El azul está reservado a "dónde estás": paso actual y foco de teclado. */
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--azul);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -92,45 +95,69 @@ a {
 
 .contenedor {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding-inline: 20px;
+  padding-inline: 18px;
 }
 
-/* Botón de acción principal: el coral solo como relleno de un botón
-   puntual, nunca como fondo de una superficie grande. */
+@media (min-width: 768px) {
+  .contenedor {
+    padding-inline: 28px;
+  }
+}
+
+/* Botón: contorno negro y sombra dura, como una pegatina sobre el papel.
+   Mínimo 44px de alto para el pulgar. */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.5rem;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--brand);
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+  border: var(--borde);
+  border-radius: var(--radio);
+  background: var(--rosa);
   color: #fff;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--sombra);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
-.boton:hover {
-  background: var(--brand-2);
+.boton:hover:not(:disabled) {
+  background: var(--rosa-oscuro);
 }
 
-.boton:active {
-  transform: translateY(1px);
+/* Al pulsar, la pegatina se asienta sobre el papel. */
+.boton:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--tinta);
+}
+
+.boton:disabled {
+  background: var(--linea);
+  color: var(--gris-claro);
+  box-shadow: var(--sombra-chica);
+  cursor: not-allowed;
 }
 
 .boton--secundario {
-  background: transparent;
-  color: var(--ink);
-  border: 1.5px solid var(--line);
+  background: var(--papel);
+  color: var(--tinta);
 }
 
-.boton--secundario:hover {
-  background: var(--card);
-  border-color: var(--ink);
+.boton--secundario:hover:not(:disabled) {
+  background: var(--hueso);
+}
+
+/* Tarjeta con troquel. */
+.tarjeta {
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
 }
