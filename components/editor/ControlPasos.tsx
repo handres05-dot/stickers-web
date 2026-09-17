@@ -62,6 +62,9 @@ export function ControlPasos({
             type="number"
             inputMode="numeric"
             className={`dato ${styles.valor}`}
+            // La casilla se ajusta a las cifras que hay: con un ancho fijo
+            // sobra hueco dentro y el número deja de verse centrado.
+            style={{ width: `${String(valor).length + 0.7}ch` }}
             value={valor}
             min={min}
             max={max}
@@ -73,10 +76,7 @@ export function ControlPasos({
               if (!Number.isNaN(n)) onCambiar(acotar(n));
             }}
           />
-          {/* La casilla de la unidad existe siempre, aunque esté vacía: así
-              los números de los tres contadores caen en la misma línea
-              vertical en vez de bailar según lleven "mm" o no. */}
-          <span className={styles.unidad}>{unidad ?? ""}</span>
+          {unidad && <span className={styles.unidad}>{unidad}</span>}
         </span>
 
         <button

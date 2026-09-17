@@ -46,20 +46,20 @@
 }
 
 /* El valor manda: es lo que el cliente está decidiendo. Número y unidad
-   ocupan casillas de ancho fijo, así el número siempre cae en el mismo
-   sitio — con dos cifras, con tres, lleve unidad o no. */
+   se miden por su contenido y el conjunto va centrado, así que lo que se
+   ve queda en el medio del rectángulo. */
 .medida {
   flex: 1;
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.15rem;
   padding-inline: 0.2rem;
   border-inline: 2px solid var(--tinta);
 }
 
 .valor {
-  width: 2.6rem;
+  min-width: 1.4ch;
   padding: 0;
   border: 0;
   background: transparent;
@@ -68,7 +68,7 @@
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 1.2;
-  text-align: right;
+  text-align: center;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -84,10 +84,8 @@
 }
 
 .unidad {
-  width: 1.6rem;
   flex-shrink: 0;
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--gris);
-  text-align: left;
 }
