@@ -5,7 +5,7 @@
 > documenta como excepción explícita en `plan.md` (sección "Desviaciones de la
 > constitución") con su justificación; nunca se ignora en silencio.
 
-**Versión:** 1.0.0 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-16 (creación)
+**Versión:** 1.1.0 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-17 (principio XII)
 
 ---
 
@@ -107,6 +107,32 @@ datos personales en claro. Si algo falla en producción, debe poder
 reconstruirse la secuencia sin acceder a la base de datos.
 
 **Verificable:** cada camino de fallo del checkout tiene su propio log estructurado.
+
+## XII. Un control se diseña una vez y se repite igual en toda la tienda
+
+La interfaz se construye con piezas compartidas, no con controles nuevos
+cada vez. Quien aprende a usar algo en una pantalla ya sabe usarlo en el
+resto.
+
+- **Un único botón de herramienta** para todas: misma forma, mismo tamaño,
+  icono arriba y palabra debajo. Lo que distingue unas herramientas de
+  otras es **dónde están agrupadas**, no cómo se ven. Su estado activo se
+  marca rellenando el botón, para saber de un vistazo qué está aplicado.
+- **Nada de deslizadores.** Todo valor numérico se ajusta con flechas de
+  más y menos, y el número del centro se puede escribir para los saltos
+  largos. Un deslizador no se acierta con el pulgar, y aquí cada
+  milímetro cambia el resultado impreso.
+- **Un icono nunca va solo.** Siempre acompañado de su palabra: un icono
+  sin etiqueta obliga al cliente a adivinar.
+- **Ningún control por debajo de 44 px** de zona táctil, con 8 px de
+  separación entre ellos.
+- **Nada de emojis como iconos:** se ven distintos en cada teléfono y no se
+  pueden colorear.
+- **Compacto y alineado:** los controles de un mismo bloque comparten
+  alineación y anchura. Nada de huecos sueltos ni elementos flotando cada
+  uno a su aire.
+
+**Verificable:** un control nuevo que no reutilice los componentes compartidos —el botón de herramienta o el control de pasos— se rechaza en revisión; y una búsqueda de `input type="range"` en el proyecto debe salir vacía.
 
 ---
 

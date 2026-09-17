@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
 import { estiloDiseno, BORDE_MAX_MM, BORDE_MIN_MM, type DisenoEditor } from "./diseno";
 import {
   IconoBorde,
+  IconoCuadros,
   IconoPapelera,
   IconoQuitarFondo,
   IconoRecortar,
@@ -37,28 +39,40 @@ export function Workbench({
   onEliminar,
   onListo,
 }: Props) {
+  // Empieza encendido: nada más recortar, es cuando hace falta ver qué
+  // quedó transparente.
+  const [cuadros, setCuadros] = useState(true);
   const url = diseno.sinFondo && diseno.urlSinFondo ? diseno.urlSinFondo : diseno.urlOriginal;
   const ocupado = diseno.estado !== "listo";
   const recortado = diseno.sinFondo && Boolean(diseno.urlSinFondo);
 
   return (
     <section className={styles.mesa} aria-label="Zona de trabajo">
-      <div className={styles.lienzo}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={url}
-          alt="Tu diseño"
-          className={styles.imagen}
-          style={estiloDiseno(diseno, LADO_RENDER_PX)}
-        />
+      <div className={`${styles.lienzo} ${cuadros ? styles.conCuadros : ""}`}>
+        {/* El marco es la huella real del sticker; las cotas se dibujan
+            sobre él para que se vea hasta dónde llega la pieza (FR-036). */}
+        <div className={styles.marco}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={url}
+            alt="Tu diseño"
+            className={styles.imagen}
+            style={estiloDiseno(diseno, LADO_RENDER_PX)}
+          />
+
+          <span className={styles.cotaAncho} aria-hidden="true">
+            <span className={`dato ${styles.cotaTexto}`}>{diseno.anchoMm} mm</span>
+          </span>
+          <span className={styles.cotaAlto} aria-hidden="true">
+            <span className={`dato ${styles.cotaTexto}`}>{diseno.altoMm} mm</span>
+          </span>
+        </div>
+
         {ocupado && (
           <p className={styles.estado}>
             {diseno.estado === "subiendo" ? "Subiendo tu imagen…" : "Quitando el fondo…"}
           </p>
         )}
-        <span className={`dato ${styles.medidaLienzo}`} aria-hidden="true">
-          {diseno.anchoMm} × {diseno.altoMm} mm
-        </span>
       </div>
 
       {/* Todas del mismo ancho y repartidas por igual: sin huecos sueltos. */}
@@ -85,6 +99,18 @@ export function Workbench({
         >
           <IconoBorde />
           <span>Borde</span>
+        </button>
+
+        {/* FR-036: ayuda de vista. Muestra u oculta el cuadriculado que
+            distingue lo transparente de lo blanco. No se imprime. */}
+        <button
+          type="button"
+          className={`herramienta ${cuadros ? "herramienta--activa" : ""}`}
+          aria-pressed={cuadros}
+          onClick={() => setCuadros((v) => !v)}
+        >
+          <IconoCuadros />
+          <span>Transparencia</span>
         </button>
 
         <button type="button" className="herramienta" disabled title="Próximamente">
@@ -115,7 +141,7 @@ export function Workbench({
           unidad="mm"
           min={TAMANO_MIN_MM}
           max={TAMANO_MAX_MM}
-          paso={5}
+          paso={1}
           etiquetaMenos="Más pequeño"
           etiquetaMas="Más grande"
           pista={`${TAMANO_MIN_MM}–${TAMANO_MAX_MM} mm de lado`}
