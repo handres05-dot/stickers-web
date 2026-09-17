@@ -165,7 +165,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-033** El sistema muestra sobre la vista previa la medida física de la pieza (cotas en milímetros), para que el cliente sepa de qué tamaño real es su sticker. También es ayuda visual y no se imprime.
 - **FR-034** Al subir una imagen, el cliente la ve ampliada en una zona de trabajo donde puede apreciar el detalle y aplicarle las herramientas. Solo cuando está conforme la añade al pliego. Puede volver a abrir en esa misma zona cualquier diseño ya añadido, para seguir ajustándolo.
 - **FR-035** El cliente ajusta el tamaño de su pieza milímetro a milímetro, con un control de más y menos — no con un deslizador, que en un móvil es difícil de acertar con el pulgar.
-- **FR-036** Mientras trabaja una imagen, el cliente ve dibujadas sus cotas al lado, marcando hasta dónde llega la pieza. Puede además mostrar u ocultar el fondo a cuadros en esa vista.
+- **FR-036** Mientras trabaja una imagen, el cliente ve dibujadas sus cotas al lado, marcando hasta dónde llega la pieza. Esa zona muestra siempre el fondo a cuadros, que es donde se juzga si el recorte quedó bien.
 - **FR-037** El cliente puede eliminar el margen transparente o vacío que rodea a su dibujo, de modo que el dibujo ocupe de verdad el tamaño indicado. Sin esto, una imagen con mucho margen se imprime más pequeña de lo que dicen sus medidas.
 
 **Pliego y armado automático**

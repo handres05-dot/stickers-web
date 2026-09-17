@@ -14,7 +14,6 @@ import {
 } from "./diseno";
 import {
   IconoBorde,
-  IconoCuadros,
   IconoPapelera,
   IconoQuitarFondo,
   IconoRecortar,
@@ -48,9 +47,6 @@ export function Workbench({
   onEliminar,
   onListo,
 }: Props) {
-  // Empieza encendido: nada más recortar, es cuando hace falta ver qué
-  // quedó transparente.
-  const [cuadros, setCuadros] = useState(true);
   const lienzoRef = useRef<HTMLDivElement>(null);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   const [caja, setCaja] = useState<{ w: number; h: number } | null>(null);
@@ -83,7 +79,10 @@ export function Workbench({
 
   return (
     <section className={styles.mesa} aria-label="Zona de trabajo">
-      <div className={`${styles.lienzo} ${cuadros ? styles.conCuadros : ""}`}>
+      {/* El cuadriculado va siempre puesto: aquí es donde el cliente
+          juzga su recorte, y sin él no se distingue lo transparente de
+          lo blanco. */}
+      <div className={`${styles.lienzo} ${styles.conCuadros}`}>
         {/* Imagen y marco comparten este contenedor, así que comparten
             origen de coordenadas y no se descuadran. */}
         <div ref={lienzoRef} className={styles.area}>
@@ -160,18 +159,6 @@ export function Workbench({
         >
           <IconoBorde />
           <span>Borde</span>
-        </button>
-
-        {/* FR-036: ayuda de vista. Muestra u oculta el cuadriculado que
-            distingue lo transparente de lo blanco. No se imprime. */}
-        <button
-          type="button"
-          className={`herramienta ${cuadros ? "herramienta--activa" : ""}`}
-          aria-pressed={cuadros}
-          onClick={() => setCuadros((v) => !v)}
-        >
-          <IconoCuadros />
-          <span>Transparencia</span>
         </button>
 
         <button type="button" className="herramienta" disabled title="Próximamente">
