@@ -13,10 +13,11 @@
   top: var(--cabecera-h);
   z-index: 10;
   display: grid;
-  gap: 0.6rem;
+  gap: 0.45rem;
   justify-items: center;
   background: var(--hueso);
-  padding-block: 0.9rem;
+  padding-block: 0.6rem;
+  border-bottom: 2px solid var(--linea);
 }
 
 .contador {
@@ -47,6 +48,49 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--tinta);
+}
+
+/* Ayudas de vista: mismo idioma que las herramientas pero en tono menor —
+   sin relleno negro y con la nota "no se imprimen" al lado, para que nadie
+   piense que el cuadriculado sale en su sticker. */
+.vistas {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.vista {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.vista:hover {
+  border-color: var(--gris);
+  color: var(--tinta);
+}
+
+.vistaActiva {
+  border-color: var(--azul);
+  color: var(--azul);
+}
+
+.vistaNota {
+  font-size: 0.7rem;
+  color: var(--gris-claro);
 }
 
 .panelDisenos {
@@ -162,6 +206,7 @@
     position: sticky;
     top: calc(var(--cabecera-h) + 1.5rem);
     padding-block: 0;
+    border-bottom: 0;
   }
 
   .panelDisenos {

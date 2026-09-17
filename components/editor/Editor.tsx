@@ -9,6 +9,7 @@ import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
 import { recortarDiseno, subirDiseno } from "@/app/editor/actions";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
+import { IconoCotas, IconoCuadros } from "./iconos";
 
 const TAMANO_INICIAL_MM = 40;
 
@@ -20,6 +21,10 @@ export function Editor({ acabado }: Props) {
   const [disenos, setDisenos] = useState<DisenoEditor[]>([]);
   const [copiasCompletas, setCopiasCompletas] = useState(1);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
+  // Ayudas de vista (FR-032, FR-033): cambian lo que se ve, no lo que se
+  // imprime. Por eso viven aquí y no en las herramientas de cada diseño.
+  const [fondoCuadros, setFondoCuadros] = useState(false);
+  const [cotas, setCotas] = useState(false);
   const [subiendo, iniciarSubida] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
 
@@ -75,6 +80,7 @@ export function Editor({ acabado }: Props) {
           urlOriginal: URL.createObjectURL(archivo),
           urlSinFondo: null,
           sinFondo: false,
+          bordeMm: 0,
           anchoMm: TAMANO_INICIAL_MM,
           altoMm: TAMANO_INICIAL_MM,
           copias: 6,
@@ -146,13 +152,42 @@ export function Editor({ acabado }: Props) {
       {/* En móvil el pliego va arriba y se queda fijo: así el cliente ve
           cómo cambia mientras toca los controles de abajo. */}
       <section className={styles.panelPliego} aria-label="Vista previa del pliego">
-        <SheetPreview disenos={disenos} colocadas={acomodo.colocadas} />
+        <SheetPreview
+          disenos={disenos}
+          colocadas={acomodo.colocadas}
+          fondoCuadros={fondoCuadros}
+          cotas={cotas}
+        />
 
         <p className={styles.contador}>
           <span className={`dato ${styles.contadorNumero}`}>{acomodo.colocadas.length}</span>
           <span>{acomodo.colocadas.length === 1 ? "sticker" : "stickers"} en la hoja</span>
           <span className={styles.acabadoChip}>{acabado.nombre}</span>
         </p>
+
+        {/* Ayudas de vista, separadas a propósito de las herramientas de
+            cada diseño: estas no salen impresas. */}
+        <div className={styles.vistas} role="group" aria-label="Ayudas de vista">
+          <button
+            type="button"
+            className={`${styles.vista} ${fondoCuadros ? styles.vistaActiva : ""}`}
+            aria-pressed={fondoCuadros}
+            onClick={() => setFondoCuadros((v) => !v)}
+          >
+            <IconoCuadros />
+            <span>Transparencia</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.vista} ${cotas ? styles.vistaActiva : ""}`}
+            aria-pressed={cotas}
+            onClick={() => setCotas((v) => !v)}
+          >
+            <IconoCotas />
+            <span>Medidas</span>
+          </button>
+          <span className={styles.vistaNota}>no se imprimen</span>
+        </div>
 
         {sinSitio && (
           <p className={styles.aviso}>

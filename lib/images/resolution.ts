@@ -1,50 +1,33 @@
-import { configCloudinary, urlEntrega } from "./cloudinary";
+import { configCloudinary } from "./cloudinary";
+import { urlPieza, PPP_PRODUCCION, pixelesParaMm } from "./urls";
 
-// FR-001a: el cliente no piensa en píxeles ni en DPI. Se pide a Cloudinary
-// exactamente la resolución que necesita el tamaño físico de la pieza, y se
-// deja que ajuste la calidad.
+// Envoltorio de servidor sobre lib/images/urls.ts: añade el nombre de la
+// nube desde la configuración. Los constructores de URL en sí son puros y
+// viven allí, para poder usarlos también en el navegador.
 
-/** Resolución de producción (FR-027). */
-export const PPP_PRODUCCION = 250;
+export { PPP_PRODUCCION, pixelesParaMm };
 
-const MM_POR_PULGADA = 25.4;
-
-export function pixelesParaMm(mm: number, ppp = PPP_PRODUCCION): number {
-  return Math.ceil((mm / MM_POR_PULGADA) * ppp);
+/** Pieza a tamaño de impresión (FR-001a, FR-027: 250 ppp). */
+export function urlParaPieza(
+  publicId: string,
+  opciones: { anchoMm: number; altoMm: number; sinFondo: boolean; bordeMm?: number },
+): string {
+  const { cloudName } = configCloudinary();
+  return urlPieza(cloudName, publicId, opciones);
 }
 
 /**
- * URL de una pieza al tamaño físico pedido. `c_limit` nunca amplía una
- * imagen por encima de su resolución original: si el cliente sube una foto
- * pequeña, se entrega tal cual en vez de inventar píxeles.
+ * Versión ligera para el editor. Se pide siempre al mismo tamaño y sin
+ * borde: el borde blanco de la vista previa se dibuja con CSS, para no
+ * generar una imagen nueva en Cloudinary cada vez que el cliente mueve un
+ * control (el recorte con IA cuesta 75 unidades de cuota por render).
  */
-export function urlParaPieza(
-  publicId: string,
-  opciones: { anchoMm: number; altoMm: number; sinFondo: boolean; ppp?: number },
-): string {
+export function urlVistaPrevia(publicId: string, sinFondo: boolean, ladoPx = 500): string {
   const { cloudName } = configCloudinary();
-  const ppp = opciones.ppp ?? PPP_PRODUCCION;
-
-  const transformaciones = [
-    opciones.sinFondo ? "e_background_removal:fineedges_y" : "",
-    `w_${pixelesParaMm(opciones.anchoMm, ppp)},h_${pixelesParaMm(opciones.altoMm, ppp)},c_limit`,
-    "q_auto",
-  ];
-
-  return urlEntrega(cloudName, transformaciones, publicId);
-}
-
-/** Versión ligera para la vista previa del editor, no para imprimir. */
-export function urlVistaPrevia(publicId: string, sinFondo: boolean, ladoPx = 400): string {
-  const { cloudName } = configCloudinary();
-  return urlEntrega(
-    cloudName,
-    [
-      sinFondo ? "e_background_removal:fineedges_y" : "",
-      `w_${ladoPx},h_${ladoPx},c_limit`,
-      "q_auto",
-      "f_auto",
-    ],
-    publicId,
-  );
+  return urlPieza(cloudName, publicId, {
+    anchoMm: 100,
+    altoMm: 100,
+    sinFondo,
+    ladoPx,
+  });
 }

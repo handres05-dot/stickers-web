@@ -8,10 +8,11 @@
 .hoja {
   position: relative;
   width: 100%;
-  /* En móvil la hoja no puede comerse la pantalla: se limita por alto para
-     que quepan también los controles. */
-  max-width: min(60vw, 260px);
-  max-height: 42vh;
+  /* La hoja va fija arriba, así que su alto es espacio que le quitas a los
+     controles. Se limita por alto —no solo por ancho— para que siempre
+     quede sitio donde trabajar. */
+  max-width: min(48vw, 210px);
+  max-height: 30vh;
   background: var(--papel);
   border: var(--borde);
   border-radius: 8px;
@@ -19,9 +20,68 @@
   overflow: hidden;
 }
 
+/* FR-032: cuadriculado de transparencia. Es una ayuda de vista — nunca
+   sale en el archivo que se imprime. */
+.cuadros {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
+    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+}
+
 .pieza {
   position: absolute;
   object-fit: contain;
+}
+
+/* FR-033: cota bajo la primera copia de cada diseño. */
+.cota {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  pointer-events: none;
+  transform: translateY(1px);
+}
+
+.cotaLinea {
+  width: 100%;
+  height: 0;
+  border-top: 1.5px solid var(--azul);
+  position: relative;
+}
+
+/* Las marcas de los extremos, como en un plano. */
+.cotaLinea::before,
+.cotaLinea::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 1.5px;
+  height: 7px;
+  background: var(--azul);
+}
+
+.cotaLinea::before {
+  left: 0;
+}
+
+.cotaLinea::after {
+  right: 0;
+}
+
+.cotaTexto {
+  background: var(--azul);
+  color: #fff;
+  font-size: 0.5rem;
+  line-height: 1.5;
+  padding: 0 3px;
+  border-radius: 3px;
+  white-space: nowrap;
 }
 
 .vacio {
@@ -45,5 +105,9 @@
   .hoja {
     max-width: 330px;
     max-height: none;
+  }
+
+  .cotaTexto {
+    font-size: 0.56rem;
   }
 }

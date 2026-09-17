@@ -18,13 +18,18 @@
 
 .item {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  gap: 0.9rem;
-  padding: 0.8rem;
+  gap: 0.8rem;
+  padding: 0.85rem;
   background: var(--papel);
   border: var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra-chica);
+}
+
+.cabecera {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 0.9rem;
 }
 
 .miniatura {
@@ -34,7 +39,16 @@
   border: 2px solid var(--tinta);
   border-radius: 10px;
   overflow: hidden;
-  background: var(--papel);
+  /* Cuadro de transparencia en la miniatura: aquí sí conviene siempre,
+     porque es donde el cliente juzga si el recorte quedó bien. */
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
+    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
   display: grid;
   place-items: center;
 }
@@ -50,20 +64,21 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   font-size: 0.68rem;
   color: var(--gris);
   font-weight: 500;
   text-align: center;
 }
 
-.controles {
+.medidas {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.55rem;
   align-content: start;
 }
 
-.campo {
+.campo,
+.campoBorde {
   display: grid;
   gap: 0.3rem;
   font-size: 0.8rem;
@@ -71,13 +86,13 @@
   color: var(--gris);
 }
 
-.filaTamano {
+.filaTamano,
+.filaBorde {
   display: flex;
   align-items: center;
   gap: 0.7rem;
 }
 
-/* El pulgar necesita un carril grueso, no una línea de 4px. */
 .rango {
   flex: 1;
   height: 28px;
@@ -103,34 +118,68 @@
   font-size: 0.95rem;
 }
 
-.acciones {
+/* --- Barra de herramientas --- */
+
+.herramientas {
   display: flex;
-  gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--linea);
 }
 
-.accion {
-  min-height: 44px;
+/* Botón alto y ancho: 44px de zona táctil, icono arriba y palabra debajo.
+   El icono solo no basta — obliga a adivinar qué hace. */
+.herramienta {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 64px;
+  min-height: 56px;
+  padding: 0.4rem 0.5rem;
   border: 2px solid var(--tinta);
+  border-radius: 12px;
   background: var(--papel);
   color: var(--tinta);
-  border-radius: 999px;
-  padding: 0.4rem 0.9rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   font-weight: 500;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.accion:hover:not(:disabled) {
+.herramienta:hover:not(:disabled) {
+  background: var(--hueso);
+}
+
+/* Herramienta puesta: se rellena, para que se vea de un vistazo qué está
+   aplicado sin tener que mirar la imagen. */
+.activa {
   background: var(--tinta);
   color: #fff;
 }
 
-.accion:disabled {
+.activa:hover:not(:disabled) {
+  background: var(--tinta);
+}
+
+.herramienta:disabled {
   border-color: var(--linea);
   color: var(--gris-claro);
   cursor: not-allowed;
+}
+
+/* Quitar el diseño es destructivo: se separa del resto y avisa con color. */
+.destructiva {
+  margin-left: auto;
+  border-color: var(--linea);
+  color: var(--gris);
+}
+
+.destructiva:hover:not(:disabled) {
+  border-color: var(--rosa);
+  background: var(--papel);
+  color: var(--rosa);
 }
 
 .aviso {
