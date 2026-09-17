@@ -2,17 +2,17 @@
   display: grid;
   gap: 0.5rem;
   justify-items: center;
-  width: 100%;
+  /* Nunca se encoge dentro de la fila de hojas: encogerla deformaría la
+     proporción, y esta hoja representa un pliego que se va a imprimir. */
+  flex: 0 0 auto;
 }
 
+/* La proporción la manda el alto: es el espacio que la hoja le quita a los
+   controles, y así el ancho sale solo, exacto. */
 .hoja {
   position: relative;
-  width: 100%;
-  /* La hoja va fija arriba, así que su alto es espacio que le quitas a los
-     controles. Se limita por alto —no solo por ancho— para que siempre
-     quede sitio donde trabajar. */
-  max-width: min(48vw, 210px);
-  max-height: 30vh;
+  height: min(30vh, 240px);
+  width: auto;
   background: var(--papel);
   border: var(--borde);
   border-radius: 8px;
@@ -36,6 +36,15 @@
 .pieza {
   position: absolute;
   object-fit: contain;
+  z-index: 1;
+}
+
+/* Contorno del área vendible: lo de fuera se reserva para las marcas de
+   registro del plóter. */
+.areaUtil {
+  position: absolute;
+  border: 1px dashed var(--linea);
+  pointer-events: none;
 }
 
 /* FR-033: cota bajo la primera copia de cada diseño. */
@@ -103,8 +112,7 @@
 
 @media (min-width: 900px) {
   .hoja {
-    max-width: 330px;
-    max-height: none;
+    height: 420px;
   }
 
   .cotaTexto {

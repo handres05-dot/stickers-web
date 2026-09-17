@@ -7,7 +7,28 @@
 // lista de rectángulos libres máximos y, para cada pieza, elige el hueco
 // donde deja menos sobrante en su lado corto.
 
-export const HOJA_A3 = { anchoMm: 297, altoMm: 420 } as const;
+/** Hoja física que sale de la impresora. */
+export const HOJA_SRA3 = { anchoMm: 320, altoMm: 450 } as const;
+
+/**
+ * Franja que se reserva en cada borde para las marcas de registro del
+ * plóter y para los rodillos de arrastre (ADR-009, Graphtec CE8000).
+ *
+ * Las marcas miden de 5 a 20 mm, van apartadas del borde del material y
+ * los rodillos tienen que quedar por fuera de ellas. Con 15 mm caben la
+ * marca y su holgura sin comerse área vendible de más.
+ *
+ * [PENDIENTE: confirmar con una hoja real — depende de dónde agarren los
+ * rodillos en esta máquina.]
+ */
+export const MARGEN_REGISTRO_MM = 15;
+
+/** Lo que de verdad queda para stickers dentro de la hoja. */
+export const AREA_UTIL = {
+  anchoMm: HOJA_SRA3.anchoMm - MARGEN_REGISTRO_MM * 2,
+  altoMm: HOJA_SRA3.altoMm - MARGEN_REGISTRO_MM * 2,
+} as const;
+
 export const SEPARACION_MM = 3;
 
 export type Pieza = {

@@ -6,7 +6,7 @@ import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
 import type { DisenoEditor } from "./diseno";
-import { empaquetarEnHojas, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
+import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
 import { generarVista, subirDiseno } from "@/app/editor/actions";
@@ -49,8 +49,8 @@ export function Editor({ acabado }: Props) {
           copias: d.copias,
         })),
         {
-          anchoHojaMm: HOJA_A3.anchoMm,
-          altoHojaMm: HOJA_A3.altoMm,
+          anchoHojaMm: AREA_UTIL.anchoMm,
+          altoHojaMm: AREA_UTIL.altoMm,
           separacionMm: SEPARACION_MM,
         },
       ),

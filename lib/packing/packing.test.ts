@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { empaquetar, empaquetarEnHojas, HOJA_A3, SEPARACION_MM, type Pieza } from "./index";
+import {
+  empaquetar,
+  empaquetarEnHojas,
+  AREA_UTIL,
+  SEPARACION_MM,
+  type Pieza,
+} from "./index";
 
 const opciones = {
-  anchoHojaMm: HOJA_A3.anchoMm,
-  altoHojaMm: HOJA_A3.altoMm,
+  anchoHojaMm: AREA_UTIL.anchoMm,
+  altoHojaMm: AREA_UTIL.altoMm,
   separacionMm: SEPARACION_MM,
 };
 
@@ -106,17 +112,17 @@ describe("empaquetar", () => {
     );
   });
 
-  it("aprovecha la hoja: una pieza de 60 mm entra muchas veces en un A3", () => {
+  it("aprovecha la hoja: una pieza de 60 mm entra muchas veces en el area util", () => {
     const { colocadas } = empaquetar(
       [{ id: "a", anchoMm: 60, altoMm: 60, copias: 100 }],
       opciones,
     );
-    // (297+3)/(60+3) = 4 columnas · (420+3)/(60+3) = 6 filas
+    // Area util 290x420: (290+3)/(60+3) = 4 columnas · (420+3)/63 = 6 filas
     expect(colocadas.length).toBe(24);
   });
 
   it("reparte en varias hojas lo que no cabe en una (FR-038)", () => {
-    // 180 piezas de 40x11 llenan justo un A3; 200 necesitan una segunda.
+    // 180 piezas de 40x11 llenan justo el area util; 200 necesitan otra hoja.
     const { hojas, sinColocar } = empaquetarEnHojas(
       [{ id: "a", anchoMm: 40, altoMm: 11, copias: 200 }],
       opciones,

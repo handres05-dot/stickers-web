@@ -2,7 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./SheetPreview.module.css";
-import { HOJA_A3, type Colocacion } from "@/lib/packing";
+import {
+  AREA_UTIL,
+  HOJA_SRA3,
+  MARGEN_REGISTRO_MM,
+  type Colocacion,
+} from "@/lib/packing";
 import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
 
 type Props = {
@@ -35,7 +40,16 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
   }, []);
 
   const porId = new Map(disenos.map((d) => [d.id, d]));
-  const pxPorMm = anchoHojaPx / HOJA_A3.anchoMm;
+  const pxPorMm = anchoHojaPx / HOJA_SRA3.anchoMm;
+
+  // Las piezas se colocan dentro del área útil, que empieza después de la
+  // franja reservada para las marcas de registro (ADR-009).
+  const enHoja = (mm: number, eje: "x" | "y") =>
+    ((mm + MARGEN_REGISTRO_MM) /
+      (eje === "x" ? HOJA_SRA3.anchoMm : HOJA_SRA3.altoMm)) *
+    100;
+  const deHoja = (mm: number, eje: "x" | "y") =>
+    (mm / (eje === "x" ? HOJA_SRA3.anchoMm : HOJA_SRA3.altoMm)) * 100;
 
   // Las cotas se dibujan solo sobre la primera copia de cada diseño: en
   // todas sería ilegible y no aportaría nada nuevo.
@@ -49,7 +63,7 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
       <div
         ref={hojaRef}
         className={`${styles.hoja} ${fondoCuadros ? styles.cuadros : ""}`}
-        style={{ aspectRatio: `${HOJA_A3.anchoMm} / ${HOJA_A3.altoMm}` }}
+        style={{ aspectRatio: `${HOJA_SRA3.anchoMm} / ${HOJA_SRA3.altoMm}` }}
       >
         {colocadas.map((pieza) => {
           const diseno = porId.get(pieza.id);
@@ -65,10 +79,10 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
               alt=""
               className={styles.pieza}
               style={{
-                left: `${(pieza.x / HOJA_A3.anchoMm) * 100}%`,
-                top: `${(pieza.y / HOJA_A3.altoMm) * 100}%`,
-                width: `${(pieza.anchoMm / HOJA_A3.anchoMm) * 100}%`,
-                height: `${(pieza.altoMm / HOJA_A3.altoMm) * 100}%`,
+                left: `${enHoja(pieza.x, "x")}%`,
+                top: `${enHoja(pieza.y, "y")}%`,
+                width: `${deHoja(pieza.anchoMm, "x")}%`,
+                height: `${deHoja(pieza.altoMm, "y")}%`,
                 ...estiloDiseno(diseno, pieza.anchoMm * pxPorMm),
               }}
             />
@@ -81,9 +95,9 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
               key={`cota-${pieza.id}`}
               className={styles.cota}
               style={{
-                left: `${(pieza.x / HOJA_A3.anchoMm) * 100}%`,
-                top: `${((pieza.y + pieza.altoMm) / HOJA_A3.altoMm) * 100}%`,
-                width: `${(pieza.anchoMm / HOJA_A3.anchoMm) * 100}%`,
+                left: `${enHoja(pieza.x, "x")}%`,
+                top: `${enHoja(pieza.y + pieza.altoMm, "y")}%`,
+                width: `${deHoja(pieza.anchoMm, "x")}%`,
               }}
             >
               <span className={styles.cotaLinea} aria-hidden="true" />
@@ -91,12 +105,28 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
             </span>
           ))}
 
+        {/* La franja que se reserva para las marcas de registro del plóter
+            (ADR-009): ahí no van stickers. Se marca para que se vea qué
+            parte de la hoja es vendible. */}
+        <span
+          className={styles.areaUtil}
+          aria-hidden="true"
+          style={{
+            left: `${deHoja(MARGEN_REGISTRO_MM, "x")}%`,
+            top: `${deHoja(MARGEN_REGISTRO_MM, "y")}%`,
+            width: `${deHoja(AREA_UTIL.anchoMm, "x")}%`,
+            height: `${deHoja(AREA_UTIL.altoMm, "y")}%`,
+          }}
+        />
+
         {colocadas.length === 0 && (
-          <p className={styles.vacio}>Tu pliego A3 aparecerá aquí</p>
+          <p className={styles.vacio}>Tu pliego aparecerá aquí</p>
         )}
       </div>
 
-      <p className={`dato ${styles.pie}`}>{etiqueta ?? "A3 · 297 × 420 mm"}</p>
+      <p className={`dato ${styles.pie}`}>
+        {etiqueta ?? `SRA3 · ${HOJA_SRA3.anchoMm} × ${HOJA_SRA3.altoMm} mm`}
+      </p>
     </div>
   );
 }

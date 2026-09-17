@@ -171,7 +171,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Pliego y armado automático**
 - **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.
-- **FR-006** El sistema acomoda automáticamente, dentro de un mismo pliego, todas las piezas que el cliente definió (una o varias imágenes distintas, cada una con su cantidad de copias), maximizando cuántas caben en total: sin margen respecto al borde de la hoja (las piezas pueden llegar hasta el borde, a sangre) y con una separación de 3 mm entre piezas.
+- **FR-006** El sistema acomoda automáticamente, dentro de un mismo pliego, todas las piezas que el cliente definió (una o varias imágenes distintas, cada una con su cantidad de copias), maximizando cuántas caben en el área útil de la hoja SRA3 (ver S-01), con una separación de 3 mm entre piezas. Las piezas llegan hasta el borde de esa área útil; la franja reservada para las marcas de registro queda siempre libre.
 - **FR-006a** El cliente puede añadir varios diseños distintos a un mismo pliego, indicando cuántas copias quiere de cada uno, y puede quitar o modificar un diseño sin afectar a los demás del mismo pliego.
 - **FR-007** Cada pieza conserva la proporción de su dibujo: no se fuerza a cuadrada. El cliente ajusta el ancho o el alto y el otro lado le sigue solo. El lado más largo va de 20 a 60 mm; el corto puede quedar por debajo de 20 mm si el dibujo es muy alargado. El sistema reajusta la resolución de la imagen automáticamente al cambiar el tamaño (ver FR-001a).
 - **FR-008** Un pliego contiene un solo acabado (aunque varios diseños distintos); un pedido puede contener varios pliegos de acabados distintos.
@@ -231,7 +231,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 ## 7. Supuestos
 
-- **S-01** El pliego tiene tamaño fijo A3 (área de diseño), no a medida libre elegida por el cliente. La impresión física se produce sobre papel SRA3 (formato mayor que A3) para poder imprimir a sangre hasta el borde del A3 sin margen de seguridad; el recorte a A3 ocurre después de imprimir.
+- **S-01** El pliego es una hoja SRA3 (320 × 450 mm), que es el formato que sale de la impresora. De ella se reservan 15 mm en cada borde para las marcas de registro del plóter y los rodillos de arrastre, así que el área donde se colocan los stickers es de 290 × 420 mm. El tamaño de hoja no lo elige el cliente.
 - **S-02** El cliente es responsable de los derechos de la imagen que sube; se incluye un aviso legal, no una verificación automática de copyright.
 - **S-03** La tienda opera desde España, en euros (EUR), con envíos nacionales en esta versión.
 - **S-04** Los acabados de lanzamiento son: Brillante, Mate y Holograma, los tres con un precio inicial de 5,00 € por copia. Ese precio es solo un valor de partida: se configura por acabado desde el panel de administración (FR-025), no es un valor fijo en el código ni en esta spec.
@@ -252,17 +252,15 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 ## 9. Preguntas abiertas
 
-- **[NECESITA ACLARACIÓN]** ¿Dónde van las marcas de registro del plóter?
-  El corte con el Graphtec CE8000 necesita marcas de 5 a 20 mm, apartadas
-  del borde del material y con los rodillos de arrastre por fuera de ellas
-  (ver `research.md`, ADR-009). Eso choca con FR-006, que hoy da por
-  imprimible todo el A3 hasta el borde. Hay dos salidas:
-  **(a)** ponerlas en el sobrante del SRA3, fuera del A3 — no se pierde
-  ni un milímetro de área vendible, que es la opción recomendada; o
-  **(b)** ponerlas dentro del A3, lo que reduce el área útil y, por tanto,
-  cuántos stickers caben y cuánto factura cada hoja.
-  Depende de cómo se cargue la hoja en el plóter, así que lo resuelve una
-  prueba real, no el catálogo.
+Resuelto el reparto de la hoja: el pliego es SRA3 y se reservan 15 mm por
+borde para las marcas de registro (S-01, FR-006).
+
+- **[NECESITA ACLARACIÓN]** Confirmar esos 15 mm con una hoja real. El
+  valor sale de que las marcas del CE8000 miden de 5 a 20 mm y de que los
+  rodillos de arrastre deben quedar por fuera de ellas (`research.md`,
+  ADR-009), pero dónde agarran los rodillos en esta máquina concreta solo
+  se sabe cargando una hoja. Si hace falta menos, se gana área vendible;
+  si hace falta más, entran menos stickers por hoja.
 
 ## 10. Trazabilidad
 
