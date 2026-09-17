@@ -170,10 +170,13 @@ Una decisión que se ve bien en pantalla y sale mal del plóter está mal.
 - **La medida que se muestra es la del dibujo**, no la del lienzo que lo
   contiene. Un margen vacío alrededor hace que el sticker salga más
   pequeño de lo que dice su cota, y eso es una reclamación.
-- **Zona de seguridad frente al corte.** El corte tiene tolerancia real: lo
-  que esté demasiado cerca del filo puede quedar cercenado. Ningún detalle
-  que importe se coloca en esa franja.
-  **[PENDIENTE: medir la tolerancia real del plóter con una hoja de prueba.]**
+- **Zona de seguridad frente al corte.** El plóter de este taller es un
+  **Graphtec CE8000**: corta con una desviación de hasta **0,3 mm** frente
+  a lo impreso, leyendo marcas de registro. Ningún detalle que importe se
+  coloca a menos de **0,5 mm** del filo de corte — si no, puede salir
+  cercenado justo por el borde del dibujo. Las marcas de registro que hacen
+  posible ese corte miden de 5 a 20 mm y necesitan su propio sitio en el
+  material: el área imprimible es lo que queda después de reservarlas.
 - **El color de pantalla no es el color impreso.** La pantalla emite luz y
   la tinta la refleja: los tonos muy saturados se apagan al imprimir. No se
   le promete al cliente un color que el material no puede dar.
@@ -187,7 +190,7 @@ Una decisión que se ve bien en pantalla y sale mal del plóter está mal.
 - **El archivo de producción se entrega como lo espera la imprenta**, con
   el trazado de corte identificado como tal y no simplemente dibujado.
 
-**Verificable:** antes de dar por buena cualquier regla de medida, margen o corte, se valida imprimiendo y cortando una hoja de prueba. Lo que no se ha impreso, no está comprobado.
+**Verificable:** antes de dar por buena cualquier regla de medida, margen o corte, se valida imprimiendo y cortando una hoja de prueba. Los números de catálogo del equipo se miden en condiciones ideales; el material, la temperatura y la carga de la hoja los empeoran. Lo que no se ha impreso, no está comprobado.
 
 ---
 

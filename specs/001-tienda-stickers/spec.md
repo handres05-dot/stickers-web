@@ -248,11 +248,21 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 | Checkout largo genera abandono | Medio | Checkout como invitado si FR-014 lo permite, pasos mínimos, progreso visible |
 | Acomodar varios diseños distintos en una misma hoja (FR-006) deja más espacio desperdiciado que repetir un solo diseño | Medio | Usar un algoritmo de empaquetado que soporte piezas de tamaños distintos (no solo repetición uniforme) desde el diseño inicial del módulo |
 | Faltan los datos legales reales de la empresa (S-06) al momento de lanzar de verdad | Alto — no se puede operar legalmente en España sin ellos | Placeholder claramente marcado como pendiente; bloquea el lanzamiento a producción, no el desarrollo |
+| Las marcas de registro del plóter obligan a reservar área y el pliego deja de aprovechar todo el A3 | Medio-alto — cambia cuántos stickers caben y cuánto factura cada hoja | Colocarlas en el sobrante del SRA3, fuera del área vendible; confirmarlo con una hoja real antes de producir (§9) |
 
 ## 9. Preguntas abiertas
 
-Ninguna pendiente. Todas resueltas entre 2026-09-16 y esta revisión (ver
-historial de commits de este archivo).
+- **[NECESITA ACLARACIÓN]** ¿Dónde van las marcas de registro del plóter?
+  El corte con el Graphtec CE8000 necesita marcas de 5 a 20 mm, apartadas
+  del borde del material y con los rodillos de arrastre por fuera de ellas
+  (ver `research.md`, ADR-009). Eso choca con FR-006, que hoy da por
+  imprimible todo el A3 hasta el borde. Hay dos salidas:
+  **(a)** ponerlas en el sobrante del SRA3, fuera del A3 — no se pierde
+  ni un milímetro de área vendible, que es la opción recomendada; o
+  **(b)** ponerlas dentro del A3, lo que reduce el área útil y, por tanto,
+  cuántos stickers caben y cuánto factura cada hoja.
+  Depende de cómo se cargue la hoja en el plóter, así que lo resuelve una
+  prueba real, no el catálogo.
 
 ## 10. Trazabilidad
 
@@ -267,4 +277,4 @@ Cada FR se listará en `tasks.md` cuando se escriba, agrupado por la fase de
 - [x] Todos los criterios de aceptación son verificables por un humano
 - [x] Requisitos numerados y sin duplicados
 - [x] Alcance delimitado: hay una sección de "fuera de alcance" con contenido real
-- [x] Cero **[NECESITA ACLARACIÓN]** pendientes — todas resueltas. Lista para pasar a `plan.md`.
+- [ ] Cero **[NECESITA ACLARACIÓN]** pendientes — queda una, la de las marcas de registro (§9). No bloquea el desarrollo del editor, pero sí la primera producción real.

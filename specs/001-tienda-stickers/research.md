@@ -184,6 +184,45 @@ adecuado para lanzar antes de tener tráfico real.
 
 ---
 
+## ADR-009 · El equipo de corte: Graphtec CE8000
+
+**Contexto.** El corte de los stickers se hace en un plóter **Graphtec
+CE8000**. Sus límites físicos mandan sobre cualquier decisión de medidas,
+márgenes o separaciones del pliego (constitución, principio XIV).
+
+**Datos del fabricante** (ver fuentes al final):
+
+| Dato | Valor | Qué implica aquí |
+|---|---|---|
+| Precisión de corte con marcas de registro | **máx. 0,3 mm** | Es la desviación a prever entre lo impreso y el corte |
+| Repetibilidad | **0,1 mm** (trazados de hasta 2 m) | El error no se acumula pieza a pieza |
+| Sistema de registro | **ARMS** (sensor óptico, detección automática, alineación en 4 ejes) | Permite imprimir primero y cortar el contorno después |
+| Tamaño de marca de registro | **5 a 20 mm** | Las marcas ocupan sitio real en la hoja |
+| Grosor de línea de la marca | **0,3 a 1,0 mm** | |
+| Colocación de las marcas | Apartadas del borde del material, y **los rodillos de arrastre por fuera de ellas** | Condiciona dónde puede empezar el área imprimible |
+
+**Consecuencias para el pliego**
+
+1. **Zona de seguridad de 0,5 mm.** Con 0,3 mm de desviación posible, ningún
+   detalle que importe debe quedar a menos de ~0,5 mm del filo de corte. No
+   es que el sticker salga mal: es que puede salir cercenado justo por el
+   borde del dibujo.
+2. **La separación de 3 mm entre piezas va sobrada**, y está bien que así
+   sea: es diez veces la tolerancia del equipo.
+3. **Las marcas de registro necesitan sitio.** Esto choca con FR-006, que
+   hoy permite llegar a sangre hasta el borde del A3 — ver la pregunta
+   abierta de `spec.md` §9.
+
+**Lo que no está comprobado.** Estos números son de catálogo, medidos en
+condiciones ideales. El material, la temperatura y cómo se cargue la hoja
+empeoran el resultado real. Sigue en pie la regla del principio XIV:
+ninguna medida está validada hasta imprimir y cortar una hoja de prueba.
+
+**Fuentes:** especificaciones de la serie CE8000 de Graphtec y su manual de
+usuario (capítulo 5, ARMS).
+
+---
+
 ## Resumen de dependencias externas
 
 | Servicio | Rol | Plan de inicio |
