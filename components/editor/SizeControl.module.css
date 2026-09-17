@@ -1,0 +1,40 @@
+.control {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gris);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* La medida, grande y en el centro: es el dato que decide cuántos stickers
+   caben y cómo de grande llega el sticker de verdad. */
+.valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  min-width: 5rem;
+  text-align: center;
+  color: var(--tinta);
+}
+
+.valor small {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--gris);
+}
+
+.limites {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--gris-claro);
+}

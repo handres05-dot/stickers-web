@@ -5,8 +5,6 @@ import { SizeControl } from "./SizeControl";
 import { estiloDiseno, BORDE_MAX_MM, type DisenoEditor } from "./diseno";
 import {
   IconoBorde,
-  IconoGirarDerecha,
-  IconoGirarIzquierda,
   IconoPapelera,
   IconoQuitarFondo,
   IconoRecortar,
@@ -24,7 +22,6 @@ type Props = {
   /** true si aún no está en el pliego: cambia el botón y permite cancelar. */
   esNuevo: boolean;
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
-  onGirar: (sentido: -90 | 90) => void;
   onQuitarFondo: () => void;
   onEliminar: () => void;
   onListo: () => void;
@@ -34,7 +31,6 @@ export function Workbench({
   diseno,
   esNuevo,
   onCambiar,
-  onGirar,
   onQuitarFondo,
   onEliminar,
   onListo,
@@ -86,30 +82,6 @@ export function Workbench({
         >
           <IconoBorde />
           <span>Borde</span>
-        </button>
-
-        {/* FR-035: girar en pasos de 90°. No se marcan como "puestas":
-            son acciones que se acumulan, no interruptores. */}
-        <button
-          type="button"
-          className="herramienta"
-          disabled={ocupado}
-          aria-label="Girar a la izquierda"
-          onClick={() => onGirar(-90)}
-        >
-          <IconoGirarIzquierda />
-          <span>Izquierda</span>
-        </button>
-
-        <button
-          type="button"
-          className="herramienta"
-          disabled={ocupado}
-          aria-label="Girar a la derecha"
-          onClick={() => onGirar(90)}
-        >
-          <IconoGirarDerecha />
-          <span>Derecha</span>
         </button>
 
         <button type="button" className="herramienta" disabled title="Próximamente">

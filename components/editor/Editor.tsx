@@ -5,7 +5,7 @@ import styles from "./Editor.module.css";
 import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
-import { girar, type DisenoEditor } from "./diseno";
+import type { DisenoEditor } from "./diseno";
 import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
@@ -90,7 +90,6 @@ export function Editor({ acabado }: Props) {
         urlSinFondo: null,
         sinFondo: false,
         bordeMm: 0,
-        giro: 0,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
         copias: 6,
@@ -154,15 +153,6 @@ export function Editor({ acabado }: Props) {
     setDisenos((previos) => previos.map((d) => (d.id === id ? { ...d, ...cambios } : d)));
   }
 
-  // El giro se acumula, así que parte del valor más reciente y no del que
-  // hubiera al dibujar el botón: si no, dos toques seguidos girarían una
-  // sola vez.
-  function girarDiseno(id: string, sentido: -90 | 90) {
-    setDisenos((previos) =>
-      previos.map((d) => (d.id === id ? { ...d, giro: girar(d.giro, sentido) } : d)),
-    );
-  }
-
   function eliminar(id: string) {
     setDisenos((previos) => previos.filter((d) => d.id !== id));
     setEditandoId(null);
@@ -180,7 +170,6 @@ export function Editor({ acabado }: Props) {
           diseno={editando}
           esNuevo={!editando.enPliego}
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
-          onGirar={(sentido) => girarDiseno(editando.id, sentido)}
           onQuitarFondo={() => alQuitarFondo(editando.id)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {

@@ -8,8 +8,6 @@ export type DisenoEditor = {
   sinFondo: boolean;
   /** Grosor del borde blanco en mm (FR-029). 0 = sin borde. */
   bordeMm: number;
-  /** Giro en grados (FR-035): 0, 90, 180 o 270. */
-  giro: number;
   anchoMm: number;
   altoMm: number;
   copias: number;
@@ -46,21 +44,11 @@ export function bordeComoFiltro(
   return { filter: sombras };
 }
 
-/** Siguiente giro al pulsar una de las flechas (FR-035). */
-export function girar(actual: number, sentido: -90 | 90): number {
-  return (actual + sentido + 360) % 360;
-}
-
-/**
- * Estilo de la pieza: giro y borde juntos. El giro va en `rotate` y no en
- * `transform` para no pisar otras transformaciones del contenedor.
- */
+/** Estilo visual de la pieza. Hoy solo el borde; queda como punto único
+ *  por donde pasarán las demás herramientas. */
 export function estiloDiseno(
-  diseno: Pick<DisenoEditor, "giro" | "bordeMm" | "anchoMm">,
+  diseno: Pick<DisenoEditor, "bordeMm" | "anchoMm">,
   ladoRenderPx: number,
 ): CSSProperties {
-  return {
-    ...bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, ladoRenderPx),
-    rotate: diseno.giro ? `${diseno.giro}deg` : undefined,
-  };
+  return bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, ladoRenderPx);
 }
