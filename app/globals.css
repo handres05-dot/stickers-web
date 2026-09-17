@@ -161,3 +161,57 @@ a {
   border-radius: var(--radio);
   box-shadow: var(--sombra);
 }
+
+/* Botón de herramienta: uno solo para toda la tienda, con el mismo aspecto
+   en todos los casos. Icono arriba y palabra debajo — un icono sin
+   etiqueta obliga a adivinar. 56px de alto, por encima del mínimo táctil.
+   Lo que distingue a unas herramientas de otras es dónde están agrupadas,
+   no cómo se ven. */
+.herramienta {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-width: 66px;
+  min-height: 56px;
+  padding: 0.4rem 0.5rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.herramienta:hover:not(:disabled) {
+  background: var(--hueso);
+}
+
+/* Puesta: se rellena, para ver de un vistazo qué está aplicado sin tener
+   que mirar la imagen. */
+.herramienta--activa {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.herramienta--activa:hover:not(:disabled) {
+  background: var(--tinta);
+}
+
+.herramienta:disabled {
+  border-color: var(--linea);
+  color: var(--gris-claro);
+  cursor: not-allowed;
+}
+
+/* Quitar es irreversible: idéntico en reposo, solo avisa al acercarse. */
+.herramienta--destructiva:hover:not(:disabled) {
+  background: var(--papel);
+  border-color: var(--rosa);
+  color: var(--rosa);
+}

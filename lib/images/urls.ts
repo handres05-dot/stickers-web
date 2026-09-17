@@ -18,6 +18,8 @@ export type OpcionesPieza = {
   sinFondo: boolean;
   /** Grosor del borde blanco en milímetros (FR-029). 0 = sin borde. */
   bordeMm?: number;
+  /** Giro en grados (FR-035): 0, 90, 180 o 270. */
+  giro?: number;
   /** Lado en píxeles del render. Si se omite, se calcula a 250 ppp. */
   ladoPx?: number;
 };
@@ -50,6 +52,9 @@ export function urlPieza(
     // El recorte va primero: el borde se dibuja sobre la silueta ya
     // recortada, no sobre la foto entera.
     opciones.sinFondo ? "e_background_removal:fineedges_y" : "",
+    // El giro, antes de medir: así el tamaño pedido se aplica a la pieza
+    // ya orientada como la dejó el cliente.
+    opciones.giro ? `a_${opciones.giro}` : "",
     `w_${anchoInterior},h_${altoInterior},c_limit`,
     bordePx > 0 ? `e_outline:outer:${bordePx}:0,co_white` : "",
     "q_auto",

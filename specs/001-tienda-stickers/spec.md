@@ -164,6 +164,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-032** El cliente puede activar una vista con fondo a cuadros que distingue las zonas transparentes de las blancas. Es una ayuda visual: no altera el archivo que se imprime.
 - **FR-033** El sistema muestra sobre la vista previa la medida física de la pieza (cotas en milímetros), para que el cliente sepa de qué tamaño real es su sticker. También es ayuda visual y no se imprime.
 - **FR-034** Al subir una imagen, el cliente la ve ampliada en una zona de trabajo donde puede apreciar el detalle y aplicarle las herramientas. Solo cuando está conforme la añade al pliego. Puede volver a abrir en esa misma zona cualquier diseño ya añadido, para seguir ajustándolo.
+- **FR-035** El cliente puede girar su diseño en pasos de 90°, a izquierda o a derecha.
 
 **Pliego y armado automático**
 - **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.

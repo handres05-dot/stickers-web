@@ -77,6 +77,26 @@ export function IconoCotas(props: Props) {
   );
 }
 
+/** Girar a la izquierda: flecha curva antihoraria. */
+export function IconoGirarIzquierda(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 5v5h5" />
+      <path d="M3.5 10a8.5 8.5 0 1 1 1.6 6.5" />
+    </svg>
+  );
+}
+
+/** Girar a la derecha: flecha curva horaria. */
+export function IconoGirarDerecha(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M21 5v5h-5" />
+      <path d="M20.5 10a8.5 8.5 0 1 0-1.6 6.5" />
+    </svg>
+  );
+}
+
 /** Quitar el diseño. */
 export function IconoPapelera(props: Props) {
   return (

@@ -5,7 +5,7 @@ import styles from "./Editor.module.css";
 import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
-import type { DisenoEditor } from "./diseno";
+import { girar, type DisenoEditor } from "./diseno";
 import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
@@ -90,6 +90,7 @@ export function Editor({ acabado }: Props) {
         urlSinFondo: null,
         sinFondo: false,
         bordeMm: 0,
+        giro: 0,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
         copias: 6,
@@ -153,6 +154,15 @@ export function Editor({ acabado }: Props) {
     setDisenos((previos) => previos.map((d) => (d.id === id ? { ...d, ...cambios } : d)));
   }
 
+  // El giro se acumula, así que parte del valor más reciente y no del que
+  // hubiera al dibujar el botón: si no, dos toques seguidos girarían una
+  // sola vez.
+  function girarDiseno(id: string, sentido: -90 | 90) {
+    setDisenos((previos) =>
+      previos.map((d) => (d.id === id ? { ...d, giro: girar(d.giro, sentido) } : d)),
+    );
+  }
+
   function eliminar(id: string) {
     setDisenos((previos) => previos.filter((d) => d.id !== id));
     setEditandoId(null);
@@ -170,6 +180,7 @@ export function Editor({ acabado }: Props) {
           diseno={editando}
           esNuevo={!editando.enPliego}
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
+          onGirar={(sentido) => girarDiseno(editando.id, sentido)}
           onQuitarFondo={() => alQuitarFondo(editando.id)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {
@@ -195,28 +206,30 @@ export function Editor({ acabado }: Props) {
               <span className={styles.acabadoChip}>{acabado.nombre}</span>
             </p>
 
-            {/* Ayudas de vista, separadas a propósito de las herramientas
-                del diseño: estas no salen impresas. */}
-            <div className={styles.vistas} role="group" aria-label="Ayudas de vista">
-              <button
-                type="button"
-                className={`${styles.vista} ${fondoCuadros ? styles.vistaActiva : ""}`}
-                aria-pressed={fondoCuadros}
-                onClick={() => setFondoCuadros((v) => !v)}
-              >
-                <IconoCuadros />
-                <span>Transparencia</span>
-              </button>
-              <button
-                type="button"
-                className={`${styles.vista} ${cotas ? styles.vistaActiva : ""}`}
-                aria-pressed={cotas}
-                onClick={() => setCotas((v) => !v)}
-              >
-                <IconoCotas />
-                <span>Medidas</span>
-              </button>
-              <span className={styles.vistaNota}>no se imprimen</span>
+            {/* Mismo botón que las herramientas del diseño; lo que las
+                distingue es estar agrupadas aparte y bajo su rótulo. */}
+            <div className={styles.vistas} role="group" aria-label="Solo para ver">
+              <p className={styles.vistasTitulo}>Solo para ver · no se imprime</p>
+              <div className={styles.vistasBotones}>
+                <button
+                  type="button"
+                  className={`herramienta ${fondoCuadros ? "herramienta--activa" : ""}`}
+                  aria-pressed={fondoCuadros}
+                  onClick={() => setFondoCuadros((v) => !v)}
+                >
+                  <IconoCuadros />
+                  <span>Transparencia</span>
+                </button>
+                <button
+                  type="button"
+                  className={`herramienta ${cotas ? "herramienta--activa" : ""}`}
+                  aria-pressed={cotas}
+                  onClick={() => setCotas((v) => !v)}
+                >
+                  <IconoCotas />
+                  <span>Medidas</span>
+                </button>
+              </div>
             </div>
           </section>
 

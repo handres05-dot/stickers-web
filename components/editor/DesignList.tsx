@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./DesignList.module.css";
-import { bordeComoFiltro, type DisenoEditor } from "./diseno";
+import { estiloDiseno, type DisenoEditor } from "./diseno";
 
 // Lista de los diseños que ya están en el pliego. Aquí no se edita nada:
 // solo se ve qué hay y se vuelve a abrir en la mesa de trabajo (FR-034).
@@ -29,7 +29,7 @@ export function DesignList({ disenos, onEditar }: Props) {
                   src={url}
                   alt=""
                   className={styles.imagen}
-                  style={bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, 56)}
+                  style={estiloDiseno(diseno, 56)}
                 />
               </span>
 

@@ -56,47 +56,29 @@
   color: var(--tinta);
 }
 
-/* Ayudas de vista: mismo idioma que las herramientas pero en tono menor —
-   sin relleno negro y con la nota "no se imprimen" al lado, para que nadie
-   piense que el cuadriculado sale en su sticker. */
+/* Ayudas de vista: el botón es el mismo de siempre (.herramienta). Lo que
+   avisa de que esto no se imprime es el rótulo del grupo, no un aspecto
+   distinto. */
 .vistas {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+}
+
+.vistasTitulo {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--gris-claro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vistasBotones {
   display: flex;
-  align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.vista {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 40px;
-  padding: 0.35rem 0.75rem;
-  border: 2px solid var(--linea);
-  border-radius: 999px;
-  background: var(--papel);
-  color: var(--gris);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.vista:hover {
-  border-color: var(--gris);
-  color: var(--tinta);
-}
-
-.vistaActiva {
-  border-color: var(--azul);
-  color: var(--azul);
-}
-
-.vistaNota {
-  font-size: 0.7rem;
-  color: var(--gris-claro);
 }
 
 .panelDisenos {

@@ -62,55 +62,18 @@
   border-radius: 999px;
 }
 
+/* El botón en sí se define una sola vez en globals.css (.herramienta).
+   Aquí solo se coloca. */
 .herramientas {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.herramienta {
-  display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-  min-width: 64px;
-  min-height: 56px;
-  padding: 0.4rem 0.5rem;
-  border: 2px solid var(--tinta);
-  border-radius: 12px;
-  background: var(--papel);
-  color: var(--tinta);
-  font: inherit;
-  font-size: 0.72rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.herramienta:hover:not(:disabled) {
-  background: var(--hueso);
-}
-
-.activa {
-  background: var(--tinta);
-  color: #fff;
-}
-
-.herramienta:disabled {
-  border-color: var(--linea);
-  color: var(--gris-claro);
-  cursor: not-allowed;
-}
-
-.destructiva {
+/* Quitar se separa del grupo: mismo botón, pero lejos del resto para no
+   pulsarlo por error. */
+.aparte {
   margin-left: auto;
-  border-color: var(--linea);
-  color: var(--gris);
-}
-
-.destructiva:hover:not(:disabled) {
-  border-color: var(--rosa);
-  background: var(--papel);
-  color: var(--rosa);
 }
 
 .ajustes {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./SheetPreview.module.css";
 import { HOJA_A3, type Colocacion } from "@/lib/packing";
-import { bordeComoFiltro, type DisenoEditor } from "./diseno";
+import { estiloDiseno, type DisenoEditor } from "./diseno";
 
 type Props = {
   disenos: DisenoEditor[];
@@ -68,7 +68,7 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas }: Props)
                 top: `${(pieza.y / HOJA_A3.altoMm) * 100}%`,
                 width: `${(pieza.anchoMm / HOJA_A3.anchoMm) * 100}%`,
                 height: `${(pieza.altoMm / HOJA_A3.altoMm) * 100}%`,
-                ...bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, pieza.anchoMm * pxPorMm),
+                ...estiloDiseno(diseno, pieza.anchoMm * pxPorMm),
               }}
             />
           );
