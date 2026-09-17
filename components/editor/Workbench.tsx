@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
 import {
@@ -51,6 +51,31 @@ export function Workbench({
   // Empieza encendido: nada más recortar, es cuando hace falta ver qué
   // quedó transparente.
   const [cuadros, setCuadros] = useState(true);
+  const lienzoRef = useRef<HTMLDivElement>(null);
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const [caja, setCaja] = useState<{ w: number; h: number } | null>(null);
+
+  // Hay que medir el hueco de verdad: el marco se dibuja encima de la
+  // imagen tal como se ve, no de una caja teórica.
+  useEffect(() => {
+    const lienzo = lienzoRef.current;
+    if (!lienzo) return;
+    const observador = new ResizeObserver(([entrada]) =>
+      setCaja({ w: entrada.contentRect.width, h: entrada.contentRect.height }),
+    );
+    observador.observe(lienzo);
+    return () => observador.disconnect();
+  }, []);
+
+  // La imagen se dibuja con `contain`: se escala hasta tocar el lado que
+  // antes se quede corto, y queda centrada.
+  const recuadro = (() => {
+    if (!natural || !caja || natural.w === 0 || natural.h === 0) return null;
+    const escala = Math.min(caja.w / natural.w, caja.h / natural.h);
+    const w = natural.w * escala;
+    const h = natural.h * escala;
+    return { left: (caja.w - w) / 2, top: (caja.h - h) / 2, width: w, height: h };
+  })();
   const url = urlVisible(diseno);
   const ocupado = diseno.estado !== "listo";
   const rangoAncho = rangoLado(diseno.proporcion, "ancho");
@@ -59,33 +84,38 @@ export function Workbench({
   return (
     <section className={styles.mesa} aria-label="Zona de trabajo">
       <div className={`${styles.lienzo} ${cuadros ? styles.conCuadros : ""}`}>
-        {/* El marco es la huella real del sticker; las cotas se dibujan
-            sobre él para que se vea hasta dónde llega la pieza (FR-036).
-            Toma la proporción de la pieza, no un cuadrado. */}
-        <div
-          className={styles.marco}
-          style={{ aspectRatio: `${diseno.anchoMm} / ${diseno.altoMm}` }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={url}
-            alt="Tu diseño"
-            className={styles.imagen}
-            style={estiloDiseno(diseno, LADO_RENDER_PX)}
-            // La proporción se mide de la imagen que se está viendo: quitar
-            // el fondo o los márgenes cambia la silueta y con ella la forma
-            // de la pieza (FR-007).
-            onLoad={(e) =>
-              onProporcion(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)
-            }
-          />
+        {/* Imagen y marco comparten este contenedor, así que comparten
+            origen de coordenadas y no se descuadran. */}
+        <div ref={lienzoRef} className={styles.area}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt="Tu diseño"
+          className={styles.imagen}
+          style={estiloDiseno(diseno, LADO_RENDER_PX)}
+          // La proporción se mide de la imagen que se está viendo: quitar
+          // el fondo o los márgenes cambia la silueta y con ella la forma
+          // de la pieza (FR-007).
+          onLoad={(e) => {
+            const { naturalWidth, naturalHeight } = e.currentTarget;
+            setNatural({ w: naturalWidth, h: naturalHeight });
+            onProporcion(naturalWidth / naturalHeight);
+          }}
+        />
 
-          <span className={styles.cotaAncho} aria-hidden="true">
-            <span className={`dato ${styles.cotaTexto}`}>{diseno.anchoMm} mm</span>
-          </span>
-          <span className={styles.cotaAlto} aria-hidden="true">
-            <span className={`dato ${styles.cotaTexto}`}>{diseno.altoMm} mm</span>
-          </span>
+        {/* El marco se coloca justo encima de la imagen tal como se está
+            viendo, calculado de su tamaño real. Así las cotas marcan
+            siempre hasta donde llega el dibujo (FR-036). */}
+        {recuadro && (
+          <div className={styles.marco} style={recuadro} aria-hidden="true">
+            <span className={styles.cotaAncho}>
+              <span className={`dato ${styles.cotaTexto}`}>{diseno.anchoMm} mm</span>
+            </span>
+            <span className={styles.cotaAlto}>
+              <span className={`dato ${styles.cotaTexto}`}>{diseno.altoMm} mm</span>
+            </span>
+          </div>
+        )}
         </div>
 
         {ocupado && (
