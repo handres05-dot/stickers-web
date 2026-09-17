@@ -57,6 +57,16 @@ export function Editor({ acabado }: Props) {
     [enPliego],
   );
 
+  // Cuántas copias entraron de cada diseño: es lo que se cobra, y puede
+  // ser menos de lo pedido si no cabe (FR-015).
+  const colocadasPorDiseno = useMemo(() => {
+    const cuenta = new Map<string, number>();
+    for (const pieza of acomodo.colocadas) {
+      cuenta.set(pieza.id, (cuenta.get(pieza.id) ?? 0) + 1);
+    }
+    return cuenta;
+  }, [acomodo]);
+
   // Precio orientativo con las mismas funciones puras que usa el servidor.
   // El importe que se cobra lo recalcula siempre el servidor (principio IV).
   const precioCents = precioPliegoCents({
@@ -298,7 +308,13 @@ export function Editor({ acabado }: Props) {
 
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            <DesignList disenos={enPliego} onEditar={setEditandoId} />
+            <DesignList
+              disenos={enPliego}
+              colocadasPorDiseno={colocadasPorDiseno}
+              precioPorCopiaCents={acabado.precioPorCopiaCents}
+              acabado={acabado.nombre}
+              onEditar={setEditandoId}
+            />
 
             {sinSitio && (
               <p className={styles.aviso}>
