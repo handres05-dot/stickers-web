@@ -88,20 +88,20 @@ export function IconoSinMargenes(props: Props) {
   );
 }
 
-/** Más pequeño: flecha hacia abajo. */
-export function IconoMasPequeno(props: Props) {
+/** Restar, en un control de pasos. */
+export function IconoMenos(props: Props) {
   return (
-    <svg {...base} {...props}>
-      <path d="M12 5v14M6 13l6 6 6-6" />
+    <svg {...base} {...props} strokeWidth={2.5}>
+      <path d="M5 12h14" />
     </svg>
   );
 }
 
-/** Más grande: flecha hacia arriba. */
-export function IconoMasGrande(props: Props) {
+/** Sumar, en un control de pasos. */
+export function IconoMas(props: Props) {
   return (
-    <svg {...base} {...props}>
-      <path d="M12 19V5M6 11l6-6 6 6" />
+    <svg {...base} {...props} strokeWidth={2.5}>
+      <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }

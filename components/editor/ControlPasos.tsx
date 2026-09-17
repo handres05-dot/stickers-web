@@ -1,13 +1,12 @@
 "use client";
 
 import styles from "./ControlPasos.module.css";
-import { IconoMasGrande, IconoMasPequeno } from "./iconos";
+import { IconoMas, IconoMenos } from "./iconos";
 
-// Un solo control para todos los ajustes numéricos del editor: tamaño,
-// cantidad y grosor del borde. Mismas flechas, misma forma, mismo sitio —
-// aprendes a usarlo una vez y te sirve para los tres.
+// Un solo control para todos los ajustes numéricos del editor: ancho, alto
+// y cantidad. Se lee de un vistazo —menos, valor, más— y ocupa una línea.
 //
-// El número central también se puede escribir: con las flechas solas,
+// El número central también se puede escribir: con los botones solos,
 // llegar a 40 copias serían cuarenta toques.
 
 type Props = {
@@ -21,7 +20,6 @@ type Props = {
   decimales?: number;
   etiquetaMenos: string;
   etiquetaMas: string;
-  pista?: string;
   deshabilitado?: boolean;
   onCambiar: (valor: number) => void;
 };
@@ -36,7 +34,6 @@ export function ControlPasos({
   decimales = 0,
   etiquetaMenos,
   etiquetaMas,
-  pista,
   deshabilitado = false,
   onCambiar,
 }: Props) {
@@ -44,19 +41,20 @@ export function ControlPasos({
     Number(Math.max(min, Math.min(max, n)).toFixed(decimales));
 
   return (
-    <div className={styles.control} role="group" aria-label={titulo}>
-      <p className={styles.titulo}>{titulo}</p>
+    <div className={styles.control}>
+      <p className={styles.titulo} id={`titulo-${titulo}`}>
+        {titulo}
+      </p>
 
-      <div className={styles.fila}>
+      <div className={styles.fila} role="group" aria-labelledby={`titulo-${titulo}`}>
         <button
           type="button"
-          className="herramienta"
+          className={styles.paso}
           disabled={deshabilitado || valor <= min}
           aria-label={etiquetaMenos}
           onClick={() => onCambiar(acotar(valor - paso))}
         >
-          <IconoMasPequeno />
-          <span>{etiquetaMenos}</span>
+          <IconoMenos />
         </button>
 
         <span className={styles.medida}>
@@ -80,17 +78,14 @@ export function ControlPasos({
 
         <button
           type="button"
-          className="herramienta"
+          className={styles.paso}
           disabled={deshabilitado || valor >= max}
           aria-label={etiquetaMas}
           onClick={() => onCambiar(acotar(valor + paso))}
         >
-          <IconoMasGrande />
-          <span>{etiquetaMas}</span>
+          <IconoMas />
         </button>
       </div>
-
-      {pista && <p className={styles.pista}>{pista}</p>}
     </div>
   );
 }

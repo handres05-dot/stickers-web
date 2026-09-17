@@ -159,10 +159,12 @@
   gap: 0.4rem;
 }
 
-/* Los ajustes, uno por fila y todos alineados igual. */
+/* Los tres contadores caben en una fila: cada uno ocupa una línea, no un
+   bloque. En móvil se reparten en dos columnas. */
 .ajustes {
   display: grid;
-  gap: 0.9rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
   padding-top: 0.9rem;
   border-top: 2px solid var(--linea);
 }
@@ -185,8 +187,8 @@
 
 @media (min-width: 620px) {
   .ajustes {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    column-gap: 1rem;
   }
 }
 

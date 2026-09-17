@@ -205,8 +205,8 @@ export function Workbench({
           min={rangoAncho.min}
           max={rangoAncho.max}
           paso={1}
-          etiquetaMenos="Más estrecho"
-          etiquetaMas="Más ancho"
+          etiquetaMenos="Reducir el ancho"
+          etiquetaMas="Aumentar el ancho"
           onCambiar={(mm) => onCambiar(ladosDesde(mm, "ancho", diseno.proporcion))}
         />
 
@@ -217,20 +217,19 @@ export function Workbench({
           min={rangoAlto.min}
           max={rangoAlto.max}
           paso={1}
-          etiquetaMenos="Más bajo"
-          etiquetaMas="Más alto"
+          etiquetaMenos="Reducir el alto"
+          etiquetaMas="Aumentar el alto"
           onCambiar={(mm) => onCambiar(ladosDesde(mm, "alto", diseno.proporcion))}
         />
 
         <ControlPasos
-          titulo="Cuántos quieres"
+          titulo="Copias"
           valor={diseno.copias}
           min={1}
           max={200}
           paso={1}
-          etiquetaMenos="Uno menos"
-          etiquetaMas="Uno más"
-          pista="copias de este diseño en la hoja"
+          etiquetaMenos="Una copia menos"
+          etiquetaMas="Una copia más"
           onCambiar={(copias) => onCambiar({ copias })}
         />
 
@@ -245,8 +244,8 @@ export function Workbench({
             max={BORDE_MAX_MM}
             paso={0.5}
             decimales={1}
-            etiquetaMenos="Más fino"
-            etiquetaMas="Más grueso"
+            etiquetaMenos="Borde más fino"
+            etiquetaMas="Borde más grueso"
             onCambiar={(bordeMm) => onCambiar({ bordeMm })}
           />
         )}

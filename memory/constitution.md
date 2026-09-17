@@ -5,7 +5,7 @@
 > documenta como excepción explícita en `plan.md` (sección "Desviaciones de la
 > constitución") con su justificación; nunca se ignora en silencio.
 
-**Versión:** 1.1.0 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-17 (principio XII)
+**Versión:** 1.1.1 · **Ratificada:** 2026-09-16 · **Última enmienda:** 2026-09-17 (aclaración al principio XII)
 
 ---
 
@@ -123,7 +123,9 @@ resto.
   largos. Un deslizador no se acierta con el pulgar, y aquí cada
   milímetro cambia el resultado impreso.
 - **Un icono nunca va solo.** Siempre acompañado de su palabra: un icono
-  sin etiqueta obliga al cliente a adivinar.
+  sin etiqueta obliga al cliente a adivinar. Única excepción: los signos
+  **−** y **+** de un control de pasos, que no son pictogramas que haya
+  que interpretar — aun así llevan su etiqueta accesible.
 - **Ningún control por debajo de 44 px** de zona táctil, con 8 px de
   separación entre ellos.
 - **Nada de emojis como iconos:** se ven distintos en cada teléfono y no se
