@@ -2,8 +2,10 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import styles from "./Editor.module.css";
-import { DesignList, type DisenoEditor } from "./DesignList";
+import { DesignList } from "./DesignList";
+import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
+import type { DisenoEditor } from "./diseno";
 import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
@@ -19,6 +21,8 @@ type Props = {
 
 export function Editor({ acabado }: Props) {
   const [disenos, setDisenos] = useState<DisenoEditor[]>([]);
+  // FR-034: qué diseño está abierto en la mesa de trabajo.
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   const [copiasCompletas, setCopiasCompletas] = useState(1);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   // Ayudas de vista (FR-032, FR-033): cambian lo que se ve, no lo que se
@@ -28,13 +32,16 @@ export function Editor({ acabado }: Props) {
   const [subiendo, iniciarSubida] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
 
+  const editando = disenos.find((d) => d.id === editandoId) ?? null;
+  const enPliego = useMemo(() => disenos.filter((d) => d.enPliego), [disenos]);
+
   // FR-009: el acomodo se recalcula en cuanto cambia cualquier diseño.
   // `empaquetar` es una función pura, así que corre aquí mismo sin ir al
   // servidor — el recálculo es instantáneo mientras se arrastra un control.
   const acomodo = useMemo(
     () =>
       empaquetar(
-        disenos.map((d) => ({
+        enPliego.map((d) => ({
           id: d.id,
           anchoMm: d.anchoMm,
           altoMm: d.altoMm,
@@ -46,7 +53,7 @@ export function Editor({ acabado }: Props) {
           separacionMm: SEPARACION_MM,
         },
       ),
-    [disenos],
+    [enPliego],
   );
 
   // Precio orientativo con las mismas funciones puras que usa el servidor.
@@ -61,58 +68,64 @@ export function Editor({ acabado }: Props) {
     if (!archivos?.length) return;
     setErrorGeneral(null);
 
-    for (const archivo of Array.from(archivos)) {
-      if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
-        setErrorGeneral("Solo admitimos imágenes JPG, PNG o WEBP.");
-        continue;
-      }
-      if (archivo.size > TAMANO_MAXIMO_BYTES) {
-        setErrorGeneral(`"${archivo.name}" supera los 20 MB.`);
-        continue;
-      }
+    // Se sube de una en una: la mesa de trabajo enseña un diseño cada vez.
+    const archivo = archivos[0];
 
-      const idLocal = crypto.randomUUID();
-      setDisenos((previos) => [
-        ...previos,
-        {
-          id: idLocal,
-          publicId: "",
-          urlOriginal: URL.createObjectURL(archivo),
-          urlSinFondo: null,
-          sinFondo: false,
-          bordeMm: 0,
-          anchoMm: TAMANO_INICIAL_MM,
-          altoMm: TAMANO_INICIAL_MM,
-          copias: 6,
-          estado: "subiendo",
-          aviso: null,
-        },
-      ]);
-
-      const formulario = new FormData();
-      formulario.append("archivo", archivo);
-
-      iniciarSubida(async () => {
-        const respuesta = await subirDiseno(formulario);
-        setDisenos((previos) =>
-          previos.flatMap((d) => {
-            if (d.id !== idLocal) return [d];
-            if (!respuesta.ok) {
-              setErrorGeneral(respuesta.error);
-              return [];
-            }
-            return [
-              {
-                ...d,
-                publicId: respuesta.publicId,
-                urlOriginal: respuesta.urlOriginal,
-                estado: "listo" as const,
-              },
-            ];
-          }),
-        );
-      });
+    if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
+      setErrorGeneral("Solo admitimos imágenes JPG, PNG o WEBP.");
+      return;
     }
+    if (archivo.size > TAMANO_MAXIMO_BYTES) {
+      setErrorGeneral(`"${archivo.name}" supera los 20 MB.`);
+      return;
+    }
+
+    const idLocal = crypto.randomUUID();
+    setDisenos((previos) => [
+      ...previos,
+      {
+        id: idLocal,
+        publicId: "",
+        urlOriginal: URL.createObjectURL(archivo),
+        urlSinFondo: null,
+        sinFondo: false,
+        bordeMm: 0,
+        anchoMm: TAMANO_INICIAL_MM,
+        altoMm: TAMANO_INICIAL_MM,
+        copias: 6,
+        enPliego: false,
+        estado: "subiendo",
+        aviso: null,
+      },
+    ]);
+    // Se abre en grande desde el primer momento (FR-034), sin esperar a
+    // que termine de subir: el cliente ya ve su imagen.
+    setEditandoId(idLocal);
+
+    const formulario = new FormData();
+    formulario.append("archivo", archivo);
+
+    iniciarSubida(async () => {
+      const respuesta = await subirDiseno(formulario);
+      setDisenos((previos) =>
+        previos.flatMap((d) => {
+          if (d.id !== idLocal) return [d];
+          if (!respuesta.ok) {
+            setErrorGeneral(respuesta.error);
+            setEditandoId(null);
+            return [];
+          }
+          return [
+            {
+              ...d,
+              publicId: respuesta.publicId,
+              urlOriginal: respuesta.urlOriginal,
+              estado: "listo" as const,
+            },
+          ];
+        }),
+      );
+    });
 
     if (inputArchivo.current) inputArchivo.current.value = "";
   }
@@ -142,117 +155,133 @@ export function Editor({ acabado }: Props) {
 
   function eliminar(id: string) {
     setDisenos((previos) => previos.filter((d) => d.id !== id));
+    setEditandoId(null);
   }
 
   const sinSitio = acomodo.sinColocar.length > 0;
-  const vacio = disenos.length === 0;
+  const hayPliego = enPliego.length > 0;
 
   return (
-    <div className={styles.editor}>
-      {/* En móvil el pliego va arriba y se queda fijo: así el cliente ve
-          cómo cambia mientras toca los controles de abajo. */}
-      <section className={styles.panelPliego} aria-label="Vista previa del pliego">
-        <SheetPreview
-          disenos={disenos}
-          colocadas={acomodo.colocadas}
-          fondoCuadros={fondoCuadros}
-          cotas={cotas}
+    <div className={`${styles.editor} ${editando ? styles.editando : ""}`}>
+      {/* Mesa de trabajo: cuando hay un diseño abierto, manda sobre todo lo
+          demás. En móvil ocupa la pantalla entera. */}
+      {editando && (
+        <Workbench
+          diseno={editando}
+          esNuevo={!editando.enPliego}
+          onCambiar={(cambios) => actualizar(editando.id, cambios)}
+          onQuitarFondo={() => alQuitarFondo(editando.id)}
+          onEliminar={() => eliminar(editando.id)}
+          onListo={() => {
+            actualizar(editando.id, { enPliego: true });
+            setEditandoId(null);
+          }}
         />
+      )}
 
-        <p className={styles.contador}>
-          <span className={`dato ${styles.contadorNumero}`}>{acomodo.colocadas.length}</span>
-          <span>{acomodo.colocadas.length === 1 ? "sticker" : "stickers"} en la hoja</span>
-          <span className={styles.acabadoChip}>{acabado.nombre}</span>
-        </p>
-
-        {/* Ayudas de vista, separadas a propósito de las herramientas de
-            cada diseño: estas no salen impresas. */}
-        <div className={styles.vistas} role="group" aria-label="Ayudas de vista">
-          <button
-            type="button"
-            className={`${styles.vista} ${fondoCuadros ? styles.vistaActiva : ""}`}
-            aria-pressed={fondoCuadros}
-            onClick={() => setFondoCuadros((v) => !v)}
-          >
-            <IconoCuadros />
-            <span>Transparencia</span>
-          </button>
-          <button
-            type="button"
-            className={`${styles.vista} ${cotas ? styles.vistaActiva : ""}`}
-            aria-pressed={cotas}
-            onClick={() => setCotas((v) => !v)}
-          >
-            <IconoCotas />
-            <span>Medidas</span>
-          </button>
-          <span className={styles.vistaNota}>no se imprimen</span>
-        </div>
-
-        {sinSitio && (
-          <p className={styles.aviso}>
-            No cabe todo: se han colocado{" "}
-            <span className="dato">{acomodo.colocadas.length}</span>. Haz los
-            stickers más pequeños, pide menos copias, o añade otro pliego.
-          </p>
-        )}
-      </section>
-
-      <section className={styles.panelDisenos} aria-label="Tus diseños">
-        <input
-          ref={inputArchivo}
-          type="file"
-          accept={FORMATOS_ACEPTADOS.join(",")}
-          multiple
-          className={styles.inputOculto}
-          id="subir-diseno"
-          onChange={(e) => alElegirArchivos(e.target.files)}
-        />
-        <label htmlFor="subir-diseno" className={`boton ${vacio ? "" : "boton--secundario"} ${styles.subir}`}>
-          {vacio ? "Subir mis imágenes" : "Añadir otra imagen"}
-        </label>
-
-        {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
-
-        <DesignList
-          disenos={disenos}
-          onCambiar={actualizar}
-          onQuitarFondo={alQuitarFondo}
-          onEliminar={eliminar}
-        />
-
-        {!vacio && (
-          <label className={styles.copiasHoja}>
-            Copias de esta hoja completa
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={99}
-              value={copiasCompletas}
-              onChange={(e) =>
-                setCopiasCompletas(Math.max(1, Math.min(99, Number(e.target.value) || 1)))
-              }
-              className={`dato ${styles.inputNumero}`}
+      {!editando && (
+        <>
+          <section className={styles.panelPliego} aria-label="Vista previa del pliego">
+            <SheetPreview
+              disenos={enPliego}
+              colocadas={acomodo.colocadas}
+              fondoCuadros={fondoCuadros}
+              cotas={cotas}
             />
-          </label>
-        )}
-      </section>
 
-      {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
-      <div className={styles.barraCompra}>
-        <p className={styles.total}>
-          <span className={styles.totalEtiqueta}>Total</span>
-          <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
-        </p>
-        <button
-          type="button"
-          className={`boton ${styles.botonCompra}`}
-          disabled={acomodo.colocadas.length === 0 || subiendo}
-        >
-          Añadir al pedido
-        </button>
-      </div>
+            <p className={styles.contador}>
+              <span className={`dato ${styles.contadorNumero}`}>{acomodo.colocadas.length}</span>
+              <span>{acomodo.colocadas.length === 1 ? "sticker" : "stickers"} en la hoja</span>
+              <span className={styles.acabadoChip}>{acabado.nombre}</span>
+            </p>
+
+            {/* Ayudas de vista, separadas a propósito de las herramientas
+                del diseño: estas no salen impresas. */}
+            <div className={styles.vistas} role="group" aria-label="Ayudas de vista">
+              <button
+                type="button"
+                className={`${styles.vista} ${fondoCuadros ? styles.vistaActiva : ""}`}
+                aria-pressed={fondoCuadros}
+                onClick={() => setFondoCuadros((v) => !v)}
+              >
+                <IconoCuadros />
+                <span>Transparencia</span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.vista} ${cotas ? styles.vistaActiva : ""}`}
+                aria-pressed={cotas}
+                onClick={() => setCotas((v) => !v)}
+              >
+                <IconoCotas />
+                <span>Medidas</span>
+              </button>
+              <span className={styles.vistaNota}>no se imprimen</span>
+            </div>
+          </section>
+
+          <section className={styles.panelDisenos} aria-label="Tus diseños">
+            <input
+              ref={inputArchivo}
+              type="file"
+              accept={FORMATOS_ACEPTADOS.join(",")}
+              className={styles.inputOculto}
+              id="subir-diseno"
+              onChange={(e) => alElegirArchivos(e.target.files)}
+            />
+            <label
+              htmlFor="subir-diseno"
+              className={`boton ${hayPliego ? "boton--secundario" : ""} ${styles.subir}`}
+            >
+              {hayPliego ? "Añadir otra imagen" : "Subir mi imagen"}
+            </label>
+
+            {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
+
+            <DesignList disenos={enPliego} onEditar={setEditandoId} />
+
+            {sinSitio && (
+              <p className={styles.aviso}>
+                No cabe todo: se han colocado{" "}
+                <span className="dato">{acomodo.colocadas.length}</span>. Haz los
+                stickers más pequeños, pide menos copias, o añade otro pliego.
+              </p>
+            )}
+
+            {hayPliego && (
+              <label className={styles.copiasHoja}>
+                Copias de esta hoja completa
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={99}
+                  value={copiasCompletas}
+                  onChange={(e) =>
+                    setCopiasCompletas(Math.max(1, Math.min(99, Number(e.target.value) || 1)))
+                  }
+                  className={`dato ${styles.inputNumero}`}
+                />
+              </label>
+            )}
+          </section>
+
+          {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
+          <div className={styles.barraCompra}>
+            <p className={styles.total}>
+              <span className={styles.totalEtiqueta}>Total</span>
+              <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+            </p>
+            <button
+              type="button"
+              className={`boton ${styles.botonCompra}`}
+              disabled={acomodo.colocadas.length === 0 || subiendo}
+            >
+              Añadir al pedido
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

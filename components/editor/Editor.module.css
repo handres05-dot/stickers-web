@@ -8,6 +8,12 @@
   padding-bottom: 5.5rem;
 }
 
+/* Con la mesa de trabajo abierta no hay barra de compra fija: el único
+   camino hacia adelante es "Añadir al pliego", y no hay que dejarle hueco. */
+.editando {
+  padding-bottom: 1.5rem;
+}
+
 .panelPliego {
   position: sticky;
   top: var(--cabecera-h);
@@ -198,6 +204,13 @@
     align-items: start;
     gap: 2rem;
     padding-bottom: 0;
+  }
+
+  /* Con la mesa abierta, la imagen se lleva todo el ancho disponible. */
+  .editando {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+    margin: 0 auto;
   }
 
   /* En escritorio: los diseños a la izquierda, el pliego a la derecha. */

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./SheetPreview.module.css";
 import { HOJA_A3, type Colocacion } from "@/lib/packing";
-import { bordeComoFiltro, type DisenoEditor } from "./DesignList";
+import { bordeComoFiltro, type DisenoEditor } from "./diseno";
 
 type Props = {
   disenos: DisenoEditor[];
