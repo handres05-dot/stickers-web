@@ -5,6 +5,8 @@ import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
 import {
   estiloDiseno,
+  ladosDesde,
+  rangoLado,
   urlVisible,
   BORDE_MAX_MM,
   BORDE_MIN_MM,
@@ -25,14 +27,13 @@ import {
 // imposible; aquí la imagen manda y las herramientas la rodean.
 
 const LADO_RENDER_PX = 420;
-export const TAMANO_MIN_MM = 20;
-export const TAMANO_MAX_MM = 60;
 
 type Props = {
   diseno: DisenoEditor;
   /** true si aún no está en el pliego: cambia el texto del botón final. */
   esNuevo: boolean;
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
+  onProporcion: (proporcion: number) => void;
   onHerramienta: (cambio: { sinFondo?: boolean; sinMargenes?: boolean }) => void;
   onEliminar: () => void;
   onListo: () => void;
@@ -42,6 +43,7 @@ export function Workbench({
   diseno,
   esNuevo,
   onCambiar,
+  onProporcion,
   onHerramienta,
   onEliminar,
   onListo,
@@ -51,19 +53,31 @@ export function Workbench({
   const [cuadros, setCuadros] = useState(true);
   const url = urlVisible(diseno);
   const ocupado = diseno.estado !== "listo";
+  const rangoAncho = rangoLado(diseno.proporcion, "ancho");
+  const rangoAlto = rangoLado(diseno.proporcion, "alto");
 
   return (
     <section className={styles.mesa} aria-label="Zona de trabajo">
       <div className={`${styles.lienzo} ${cuadros ? styles.conCuadros : ""}`}>
         {/* El marco es la huella real del sticker; las cotas se dibujan
-            sobre él para que se vea hasta dónde llega la pieza (FR-036). */}
-        <div className={styles.marco}>
+            sobre él para que se vea hasta dónde llega la pieza (FR-036).
+            Toma la proporción de la pieza, no un cuadrado. */}
+        <div
+          className={styles.marco}
+          style={{ aspectRatio: `${diseno.anchoMm} / ${diseno.altoMm}` }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={url}
             alt="Tu diseño"
             className={styles.imagen}
             style={estiloDiseno(diseno, LADO_RENDER_PX)}
+            // La proporción se mide de la imagen que se está viendo: quitar
+            // el fondo o los márgenes cambia la silueta y con ella la forma
+            // de la pieza (FR-007).
+            onLoad={(e) =>
+              onProporcion(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)
+            }
           />
 
           <span className={styles.cotaAncho} aria-hidden="true">
@@ -152,17 +166,30 @@ export function Workbench({
 
       {/* Los tres ajustes comparten control: flechas y número. */}
       <div className={styles.ajustes}>
+        {/* FR-007: los dos lados van enlazados por la proporción del
+            dibujo. Se toca uno y el otro sigue solo. */}
         <ControlPasos
-          titulo="Tamaño"
+          titulo="Ancho"
           valor={diseno.anchoMm}
           unidad="mm"
-          min={TAMANO_MIN_MM}
-          max={TAMANO_MAX_MM}
+          min={rangoAncho.min}
+          max={rangoAncho.max}
           paso={1}
-          etiquetaMenos="Más pequeño"
-          etiquetaMas="Más grande"
-          pista={`${TAMANO_MIN_MM}–${TAMANO_MAX_MM} mm de lado`}
-          onCambiar={(mm) => onCambiar({ anchoMm: mm, altoMm: mm })}
+          etiquetaMenos="Más estrecho"
+          etiquetaMas="Más ancho"
+          onCambiar={(mm) => onCambiar(ladosDesde(mm, "ancho", diseno.proporcion))}
+        />
+
+        <ControlPasos
+          titulo="Alto"
+          valor={diseno.altoMm}
+          unidad="mm"
+          min={rangoAlto.min}
+          max={rangoAlto.max}
+          paso={1}
+          etiquetaMenos="Más bajo"
+          etiquetaMas="Más alto"
+          onCambiar={(mm) => onCambiar(ladosDesde(mm, "alto", diseno.proporcion))}
         />
 
         <ControlPasos

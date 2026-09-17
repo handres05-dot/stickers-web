@@ -52,7 +52,7 @@
   height: 100%;
   max-height: 100%;
   max-width: 100%;
-  aspect-ratio: 1;
+  /* La proporción la pone el componente, según la forma de la pieza. */
   outline: 1.5px dashed var(--azul);
   outline-offset: 0;
 }

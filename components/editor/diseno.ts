@@ -17,6 +17,12 @@ export type DisenoEditor = {
   sinMargenes: boolean;
   /** Grosor del borde blanco en mm (FR-029). 0 = sin borde. */
   bordeMm: number;
+  /**
+   * Proporción ancho/alto del dibujo, medida de la imagen que se está
+   * mostrando (FR-007). Cambia al quitar el fondo o los márgenes, porque
+   * esas herramientas cambian la silueta.
+   */
+  proporcion: number;
   anchoMm: number;
   altoMm: number;
   copias: number;
@@ -28,6 +34,40 @@ export type DisenoEditor = {
 
 export const BORDE_MIN_MM = 0.5;
 export const BORDE_MAX_MM = 3;
+
+/** FR-007: el lado más largo de la pieza va de 20 a 60 mm. */
+export const LADO_MIN_MM = 20;
+export const LADO_MAX_MM = 60;
+
+/**
+ * Hasta dónde puede llegar un lado conservando la proporción (FR-007).
+ *
+ * Quien manda es el lado más largo: es el que debe quedar entre 20 y 60 mm.
+ * El corto sale de la proporción y puede bajar de 20 mm — en un dibujo muy
+ * alargado, exigirle 20 mm al lado corto obligaría al largo a pasarse de
+ * 60 y no habría ningún tamaño posible.
+ */
+export function rangoLado(
+  proporcion: number,
+  eje: "ancho" | "alto",
+): { min: number; max: number } {
+  const factor = eje === "ancho" ? Math.min(1, proporcion) : Math.min(1, 1 / proporcion);
+  return {
+    min: Math.max(1, Math.round(LADO_MIN_MM * factor)),
+    max: Math.round(LADO_MAX_MM * factor),
+  };
+}
+
+/** Los dos lados a partir de uno, conservando la proporción. */
+export function ladosDesde(
+  valor: number,
+  eje: "ancho" | "alto",
+  proporcion: number,
+): { anchoMm: number; altoMm: number } {
+  return eje === "ancho"
+    ? { anchoMm: valor, altoMm: Math.max(1, Math.round(valor / proporcion)) }
+    : { anchoMm: Math.max(1, Math.round(valor * proporcion)), altoMm: valor };
+}
 
 export function claveVariante(sinFondo: boolean, sinMargenes: boolean): string {
   return `${sinFondo ? "sinFondo" : "conFondo"}-${sinMargenes ? "sinMargenes" : "conMargenes"}`;

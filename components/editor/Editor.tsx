@@ -10,7 +10,7 @@ import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
 import { generarVista, subirDiseno } from "@/app/editor/actions";
-import { claveVariante } from "./diseno";
+import { claveVariante, ladosDesde } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 
@@ -92,6 +92,7 @@ export function Editor({ acabado }: Props) {
         sinFondo: false,
         sinMargenes: false,
         bordeMm: 0,
+        proporcion: 1,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
         copias: 6,
@@ -185,6 +186,30 @@ export function Editor({ acabado }: Props) {
     setDisenos((previos) => previos.map((d) => (d.id === id ? { ...d, ...cambios } : d)));
   }
 
+  /**
+   * La pieza toma la forma del dibujo (FR-007). Se conserva el lado más
+   * largo que el cliente ya había elegido y el otro se recalcula, así que
+   * quitar el fondo o los márgenes reajusta la silueta sin cambiarle el
+   * tamaño que había pedido.
+   */
+  function ajustarProporcion(id: string, proporcion: number) {
+    if (!Number.isFinite(proporcion) || proporcion <= 0) return;
+
+    setDisenos((previos) =>
+      previos.map((d) => {
+        if (d.id !== id || Math.abs(d.proporcion - proporcion) < 0.001) return d;
+
+        const ladoLargo = Math.max(d.anchoMm, d.altoMm);
+        const lados =
+          proporcion >= 1
+            ? ladosDesde(ladoLargo, "ancho", proporcion)
+            : ladosDesde(ladoLargo, "alto", proporcion);
+
+        return { ...d, proporcion, ...lados };
+      }),
+    );
+  }
+
   function eliminar(id: string) {
     setDisenos((previos) => previos.filter((d) => d.id !== id));
     setEditandoId(null);
@@ -202,6 +227,7 @@ export function Editor({ acabado }: Props) {
           diseno={editando}
           esNuevo={!editando.enPliego}
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
+          onProporcion={(p) => ajustarProporcion(editando.id, p)}
           onHerramienta={(cambio) => cambiarHerramienta(editando.id, cambio)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {
