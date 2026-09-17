@@ -153,6 +153,17 @@ producirlos.
 - **FR-003** Si el quitado de fondo falla, el sistema degrada a la imagen original sin bloquear el flujo y lo indica al cliente.
 - **FR-004** El sistema muestra una vista previa de cada imagen antes y después de quitar el fondo.
 
+**Herramientas de edición de la imagen**
+
+*Distinción que ordena este grupo: FR-029 a FR-031 cambian lo que se
+imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
+
+- **FR-029** El cliente puede añadir un borde blanco alrededor de la pieza recortada, con grosor ajustable, para darle el acabado de pegatina troquelada.
+- **FR-030** El cliente puede recortar o encuadrar su imagen, quedándose solo con la parte que quiere imprimir.
+- **FR-031** El cliente puede retocar el recorte a mano: borrar lo que el recorte automático dejó de más, o recuperar lo que eliminó de menos.
+- **FR-032** El cliente puede activar una vista con fondo a cuadros que distingue las zonas transparentes de las blancas. Es una ayuda visual: no altera el archivo que se imprime.
+- **FR-033** El sistema muestra sobre la vista previa la medida física de la pieza (cotas en milímetros), para que el cliente sepa de qué tamaño real es su sticker. También es ayuda visual y no se imprime.
+
 **Pliego y armado automático**
 - **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.
 - **FR-006** El sistema acomoda automáticamente, dentro de un mismo pliego, todas las piezas que el cliente definió (una o varias imágenes distintas, cada una con su cantidad de copias), maximizando cuántas caben en total: sin margen respecto al borde de la hoja (las piezas pueden llegar hasta el borde, a sangre) y con una separación de 3 mm entre piezas.
