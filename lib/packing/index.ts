@@ -108,6 +108,52 @@ export function empaquetar(
   };
 }
 
+export type Hoja = { colocadas: Colocacion[] };
+
+export type ResultadoEnHojas = {
+  hojas: Hoja[];
+  /** Solo se llena si una pieza no cabe ni en una hoja vacía. */
+  sinColocar: SinColocar[];
+};
+
+/**
+ * Reparte las piezas en tantas hojas como hagan falta (FR-038).
+ *
+ * Se llena una hoja, lo que no entra pasa a la siguiente, y así hasta
+ * colocarlo todo. Al cliente no se le dice "no cabe": se le dice cuántas
+ * hojas lleva su pedido.
+ */
+export function empaquetarEnHojas(
+  piezas: Pieza[],
+  opciones: OpcionesEmpaquetado,
+  maxHojas = 100,
+): ResultadoEnHojas {
+  const hojas: Hoja[] = [];
+  let pendientes = piezas.filter((pieza) => pieza.copias > 0);
+
+  while (pendientes.length > 0 && hojas.length < maxHojas) {
+    const { colocadas, sinColocar } = empaquetar(pendientes, opciones);
+
+    // Si en una hoja vacía no entra nada, ninguna hoja más lo arreglará:
+    // la pieza es más grande que el pliego. Se para en vez de dar vueltas.
+    if (colocadas.length === 0) {
+      return { hojas, sinColocar };
+    }
+
+    hojas.push({ colocadas });
+
+    const faltan = new Map(sinColocar.map((s) => [s.id, s.copias]));
+    pendientes = pendientes
+      .filter((pieza) => faltan.has(pieza.id))
+      .map((pieza) => ({ ...pieza, copias: faltan.get(pieza.id)! }));
+  }
+
+  return {
+    hojas,
+    sinColocar: pendientes.map((pieza) => ({ id: pieza.id, copias: pieza.copias })),
+  };
+}
+
 /** Hueco donde la pieza deja menos sobrante en su lado corto. */
 function mejorHueco(libres: Rect[], w: number, h: number): Rect | null {
   let mejor: Rect | null = null;

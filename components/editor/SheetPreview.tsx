@@ -12,11 +12,13 @@ type Props = {
   fondoCuadros: boolean;
   /** FR-033: ayuda visual, no se imprime. */
   cotas: boolean;
+  /** "Hoja 2 de 3", solo cuando hay más de una (FR-038). */
+  etiqueta?: string;
 };
 
 // FR-006: la hoja se dibuja a escala real. Cada pieza está donde el
 // algoritmo de empaquetado dijo que va — no es una aproximación visual.
-export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas }: Props) {
+export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta }: Props) {
   const hojaRef = useRef<HTMLDivElement>(null);
   const [anchoHojaPx, setAnchoHojaPx] = useState(320);
 
@@ -94,7 +96,7 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas }: Props)
         )}
       </div>
 
-      <p className={`dato ${styles.pie}`}>A3 · 297 × 420 mm</p>
+      <p className={`dato ${styles.pie}`}>{etiqueta ?? "A3 · 297 × 420 mm"}</p>
     </div>
   );
 }

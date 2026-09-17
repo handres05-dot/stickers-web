@@ -167,6 +167,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-035** El cliente ajusta el tamaño de su pieza milímetro a milímetro, con un control de más y menos — no con un deslizador, que en un móvil es difícil de acertar con el pulgar.
 - **FR-036** Mientras trabaja una imagen, el cliente ve dibujadas sus cotas al lado, marcando hasta dónde llega la pieza. Esa zona muestra siempre el fondo a cuadros, que es donde se juzga si el recorte quedó bien.
 - **FR-037** El cliente puede eliminar el margen transparente o vacío que rodea a su dibujo, de modo que el dibujo ocupe de verdad el tamaño indicado. Sin esto, una imagen con mucho margen se imprime más pequeña de lo que dicen sus medidas.
+- **FR-038** Cuando lo que el cliente pide no cabe en una hoja, el sistema añade automáticamente las hojas que hagan falta, todas del mismo acabado, y se lo comunica. El cliente nunca ve un "no cabe": ve cuántas hojas lleva su pedido.
 
 **Pliego y armado automático**
 - **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.

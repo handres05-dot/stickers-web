@@ -6,7 +6,7 @@ import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
 import type { DisenoEditor } from "./diseno";
-import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
+import { empaquetarEnHojas, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
 import { generarVista, subirDiseno } from "@/app/editor/actions";
@@ -41,7 +41,7 @@ export function Editor({ acabado }: Props) {
   // servidor — el recálculo es instantáneo mientras se arrastra un control.
   const acomodo = useMemo(
     () =>
-      empaquetar(
+      empaquetarEnHojas(
         enPliego.map((d) => ({
           id: d.id,
           anchoMm: d.anchoMm,
@@ -57,21 +57,26 @@ export function Editor({ acabado }: Props) {
     [enPliego],
   );
 
+  const todasLasPiezas = useMemo(
+    () => acomodo.hojas.flatMap((hoja) => hoja.colocadas),
+    [acomodo],
+  );
+
   // Cuántas copias entraron de cada diseño: es lo que se cobra, y puede
   // ser menos de lo pedido si no cabe (FR-015).
   const colocadasPorDiseno = useMemo(() => {
     const cuenta = new Map<string, number>();
-    for (const pieza of acomodo.colocadas) {
+    for (const pieza of todasLasPiezas) {
       cuenta.set(pieza.id, (cuenta.get(pieza.id) ?? 0) + 1);
     }
     return cuenta;
-  }, [acomodo]);
+  }, [todasLasPiezas]);
 
   // Precio orientativo con las mismas funciones puras que usa el servidor.
   // El importe que se cobra lo recalcula siempre el servidor (principio IV).
   const precioCents = precioPliegoCents({
     precioPorCopiaCents: acabado.precioPorCopiaCents,
-    copiasColocadas: acomodo.colocadas.length,
+    copiasColocadas: todasLasPiezas.length,
     copiasCompletas,
   });
 
@@ -225,7 +230,6 @@ export function Editor({ acabado }: Props) {
     setEditandoId(null);
   }
 
-  const sinSitio = acomodo.sinColocar.length > 0;
   const hayPliego = enPliego.length > 0;
 
   return (
@@ -250,18 +254,50 @@ export function Editor({ acabado }: Props) {
       {!editando && (
         <>
           <section className={styles.panelPliego} aria-label="Vista previa del pliego">
-            <SheetPreview
-              disenos={enPliego}
-              colocadas={acomodo.colocadas}
-              fondoCuadros={fondoCuadros}
-              cotas={cotas}
-            />
+            <div className={styles.hojas}>
+              {acomodo.hojas.map((hoja, i) => (
+                <SheetPreview
+                  key={i}
+                  disenos={enPliego}
+                  colocadas={hoja.colocadas}
+                  fondoCuadros={fondoCuadros}
+                  cotas={cotas}
+                  etiqueta={
+                    acomodo.hojas.length > 1
+                      ? `Hoja ${i + 1} de ${acomodo.hojas.length}`
+                      : undefined
+                  }
+                />
+              ))}
+              {acomodo.hojas.length === 0 && (
+                <SheetPreview
+                  disenos={enPliego}
+                  colocadas={[]}
+                  fondoCuadros={fondoCuadros}
+                  cotas={cotas}
+                />
+              )}
+            </div>
 
             <p className={styles.contador}>
-              <span className={`dato ${styles.contadorNumero}`}>{acomodo.colocadas.length}</span>
-              <span>{acomodo.colocadas.length === 1 ? "sticker" : "stickers"} en la hoja</span>
+              <span className={`dato ${styles.contadorNumero}`}>{todasLasPiezas.length}</span>
+              <span>
+                {todasLasPiezas.length === 1 ? "sticker" : "stickers"}
+                {acomodo.hojas.length > 1 ? ` en ${acomodo.hojas.length} hojas` : " en la hoja"}
+              </span>
               <span className={styles.acabadoChip}>{acabado.nombre}</span>
             </p>
+
+            {/* FR-038: en vez de decirle que no cabe, se le dice qué se ha
+                hecho — y que sigue siendo el mismo material. */}
+            {acomodo.hojas.length > 1 && (
+              <p className={styles.avisoHojas} role="status">
+                No cabía todo en una hoja, así que hemos añadido{" "}
+                <span className="dato">{acomodo.hojas.length - 1}</span>{" "}
+                {acomodo.hojas.length === 2 ? "hoja más" : "hojas más"} en{" "}
+                <strong>{acabado.nombre}</strong>, el mismo acabado.
+              </p>
+            )}
 
             {/* Mismo botón que las herramientas del diseño; lo que las
                 distingue es estar agrupadas aparte y bajo su rótulo. */}
@@ -316,17 +352,9 @@ export function Editor({ acabado }: Props) {
               onEditar={setEditandoId}
             />
 
-            {sinSitio && (
-              <p className={styles.aviso}>
-                No cabe todo: se han colocado{" "}
-                <span className="dato">{acomodo.colocadas.length}</span>. Haz los
-                stickers más pequeños, pide menos copias, o añade otro pliego.
-              </p>
-            )}
-
             {hayPliego && (
               <label className={styles.copiasHoja}>
-                Copias de esta hoja completa
+                Copias de todo el pliego
                 <input
                   type="number"
                   inputMode="numeric"
@@ -351,7 +379,7 @@ export function Editor({ acabado }: Props) {
             <button
               type="button"
               className={`boton ${styles.botonCompra}`}
-              disabled={acomodo.colocadas.length === 0 || subiendo}
+              disabled={todasLasPiezas.length === 0 || subiendo}
             >
               Añadir al pedido
             </button>

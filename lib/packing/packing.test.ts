@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { empaquetar, HOJA_A3, SEPARACION_MM, type Pieza } from "./index";
+import { empaquetar, empaquetarEnHojas, HOJA_A3, SEPARACION_MM, type Pieza } from "./index";
 
 const opciones = {
   anchoHojaMm: HOJA_A3.anchoMm,
@@ -113,6 +113,63 @@ describe("empaquetar", () => {
     );
     // (297+3)/(60+3) = 4 columnas · (420+3)/(60+3) = 6 filas
     expect(colocadas.length).toBe(24);
+  });
+
+  it("reparte en varias hojas lo que no cabe en una (FR-038)", () => {
+    // 180 piezas de 40x11 llenan justo un A3; 200 necesitan una segunda.
+    const { hojas, sinColocar } = empaquetarEnHojas(
+      [{ id: "a", anchoMm: 40, altoMm: 11, copias: 200 }],
+      opciones,
+    );
+    expect(sinColocar).toEqual([]);
+    expect(hojas.length).toBe(2);
+    expect(hojas.flatMap((h) => h.colocadas).length).toBe(200);
+  });
+
+  it("coloca en hojas todas las copias pedidas, sin perder ninguna", () => {
+    fc.assert(
+      fc.property(piezasArb, (piezas) => {
+        const { hojas, sinColocar } = empaquetarEnHojas(piezas, opciones);
+        expect(sinColocar).toEqual([]);
+        for (const pieza of piezas) {
+          const puestas = hojas
+            .flatMap((h) => h.colocadas)
+            .filter((c) => c.id === pieza.id).length;
+          expect(puestas).toBe(pieza.copias);
+        }
+      }),
+    );
+  });
+
+  it("cada hoja por separado sigue siendo válida", () => {
+    fc.assert(
+      fc.property(piezasArb, (piezas) => {
+        const { hojas } = empaquetarEnHojas(piezas, opciones);
+        for (const hoja of hojas) {
+          for (let i = 0; i < hoja.colocadas.length; i++) {
+            const pieza = hoja.colocadas[i];
+            expect(pieza.x).toBeGreaterThanOrEqual(0);
+            expect(pieza.y).toBeGreaterThanOrEqual(0);
+            expect(pieza.x + pieza.anchoMm).toBeLessThanOrEqual(opciones.anchoHojaMm);
+            expect(pieza.y + pieza.altoMm).toBeLessThanOrEqual(opciones.altoHojaMm);
+            for (let j = i + 1; j < hoja.colocadas.length; j++) {
+              expect(separacionEntre(pieza, hoja.colocadas[j])).toBeGreaterThanOrEqual(
+                SEPARACION_MM,
+              );
+            }
+          }
+        }
+      }),
+    );
+  });
+
+  it("no se queda en bucle si una pieza no cabe ni en una hoja vacía", () => {
+    const { hojas, sinColocar } = empaquetarEnHojas(
+      [{ id: "gigante", anchoMm: 400, altoMm: 500, copias: 3 }],
+      opciones,
+    );
+    expect(hojas).toEqual([]);
+    expect(sinColocar).toEqual([{ id: "gigante", copias: 3 }]);
   });
 
   it("mezcla diseños distintos en la misma hoja (FR-006a)", () => {
