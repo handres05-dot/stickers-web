@@ -7,7 +7,7 @@ import { Workbench } from "./Workbench";
 import { SheetPreview } from "./SheetPreview";
 import type { DisenoEditor } from "./diseno";
 import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
-import { precioPliegoCents } from "@/lib/pricing";
+import { precioPliegoCents, precioPorCopiaSegunTramos, type Tramo } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
 import { generarVista, subirDiseno } from "@/app/editor/actions";
 import { claveVariante, ladosDesde } from "./diseno";
@@ -17,7 +17,7 @@ import { IconoCotas, IconoCuadros } from "./iconos";
 const TAMANO_INICIAL_MM = 40;
 
 type Props = {
-  acabado: { id: string; nombre: string; precioPorCopiaCents: number };
+  acabado: { id: string; nombre: string; tramos: Tramo[] };
 };
 
 export function Editor({ acabado }: Props) {
@@ -74,8 +74,19 @@ export function Editor({ acabado }: Props) {
 
   // Precio orientativo con las mismas funciones puras que usa el servidor.
   // El importe que se cobra lo recalcula siempre el servidor (principio IV).
+  // FR-015: el precio por copia depende de cuántos stickers lleve la hoja.
+  // Se mira el tramo de la hoja más llena, que es la que marca el escalón.
+  const stickersEnLaHojaMasLlena = Math.max(
+    0,
+    ...acomodo.hojas.map((hoja) => hoja.colocadas.length),
+  );
+  const precioPorCopiaCents = precioPorCopiaSegunTramos(
+    acabado.tramos,
+    stickersEnLaHojaMasLlena,
+  );
+
   const precioCents = precioPliegoCents({
-    precioPorCopiaCents: acabado.precioPorCopiaCents,
+    precioPorCopiaCents,
     copiasColocadas: todasLasPiezas.length,
     copiasCompletas,
   });
@@ -347,7 +358,7 @@ export function Editor({ acabado }: Props) {
             <DesignList
               disenos={enPliego}
               colocadasPorDiseno={colocadasPorDiseno}
-              precioPorCopiaCents={acabado.precioPorCopiaCents}
+              precioPorCopiaCents={precioPorCopiaCents}
               acabado={acabado.nombre}
               onEditar={setEditandoId}
             />

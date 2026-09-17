@@ -24,7 +24,10 @@ export default async function EditorPage({
           acabado={{
             id: acabado.id,
             nombre: acabado.nombre,
-            precioPorCopiaCents: acabado.precioPorCopiaCents,
+            tramos: acabado.tramos.map((t) => ({
+              desdeStickers: t.desdeStickers,
+              precioPorCopiaCents: t.precioPorCopiaCents,
+            })),
           }}
         />
       </div>

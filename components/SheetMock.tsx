@@ -1,7 +1,7 @@
 import styles from "./SheetMock.module.css";
 
-// Ilustración de un pliego A3 con piezas de tamaños distintos acomodadas,
-// que es exactamente lo que hace el editor. Proporción 297:420 (A3).
+// Ilustración de un pliego con piezas de tamaños distintos acomodadas,
+// que es exactamente lo que hace el editor.
 const PIEZAS = [
   { x: 6, y: 6, w: 78, h: 78, r: 14, tono: "a" },
   { x: 90, y: 6, w: 52, h: 52, r: 10, tono: "b" },
@@ -31,7 +31,7 @@ export function SheetMock() {
           />
         ))}
       </svg>
-      <p className={`dato ${styles.pie}`}>A3 · separación 3 mm · a sangre</p>
+      <p className={`dato ${styles.pie}`}>Hoja grande · separación 3 mm</p>
     </div>
   );
 }

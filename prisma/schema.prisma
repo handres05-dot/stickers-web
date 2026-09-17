@@ -14,15 +14,46 @@ datasource db {
 }
 
 model Acabado {
-  id                  String   @id @default(cuid())
-  nombre              String   @unique
-  precioPorCopiaCents Int
-  activo              Boolean  @default(true)
-  orden               Int      @default(0)
-  creadoEn            DateTime @default(now())
-  actualizadoEn       DateTime @updatedAt
+  id     String  @id @default(cuid())
+  nombre String  @unique
+  activo Boolean @default(true)
+  orden  Int     @default(0)
 
+  // Lo que le cuesta al taller producir una hoja de este material (FR-040).
+  costeHojaCents      Int @default(0)
+  costeImpresionCents Int @default(0)
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  tramos  TramoPrecio[]
   pliegos Pliego[]
+}
+
+// FR-015: el precio por copia depende de cuántos stickers lleve la hoja.
+model TramoPrecio {
+  id                  String @id @default(cuid())
+  acabadoId           String
+  desdeStickers       Int
+  precioPorCopiaCents Int
+
+  acabado Acabado @relation(fields: [acabadoId], references: [id], onDelete: Cascade)
+
+  @@unique([acabadoId, desdeStickers])
+  @@index([acabadoId])
+}
+
+// Configuración general del taller. Una sola fila, siempre con id = 1.
+model Ajustes {
+  id                             Int @id @default(1)
+  costeManipulacionStickerCents  Int @default(0)
+  costeFijoPedidoCents           Int @default(0)
+  // Franja reservada por borde para las marcas del plóter (ADR-009).
+  margenRegistroMm               Int @default(15)
+  diasProduccionMin              Int @default(1)
+  diasProduccionMax              Int @default(2)
+
+  actualizadoEn DateTime @updatedAt @default(now())
 }
 
 model Usuario {
@@ -53,6 +84,9 @@ model Pliego {
   pedidoId        String
   acabadoId       String
   copiasCompletas Int      @default(1)
+  // Se fija al pagar y ya no cambia, aunque luego se editen los tramos
+  // de precio (FR-015a). Null mientras el pedido es borrador.
+  precioPorCopiaCents Int?
   creadoEn        DateTime @default(now())
   actualizadoEn   DateTime @updatedAt
 
@@ -64,18 +98,28 @@ model Pliego {
 }
 
 model DisenoEnPliego {
-  id                 String   @id @default(cuid())
-  pliegoId           String
-  imagenOriginalUrl  String
-  imagenProcesadaUrl String?
-  anchoMm            Int
-  altoMm             Int
-  copias             Int
-  posX               Int?
-  posY               Int?
-  orden              Int
-  creadoEn           DateTime @default(now())
-  actualizadoEn      DateTime @updatedAt
+  id       String @id @default(cuid())
+  pliegoId String
+
+  // De este identificador salen todas las versiones de la imagen; las
+  // herramientas aplicadas se guardan como estado, no como URLs sueltas.
+  publicId     String
+  sinFondo     Boolean @default(false)
+  sinMargenes  Boolean @default(false)
+  bordeMm      Float   @default(0)
+
+  // Píxeles de la imagen en uso: sirven para avisar si no da la
+  // resolución al tamaño físico pedido (FR-039).
+  anchoPx Int
+  altoPx  Int
+
+  anchoMm Int
+  altoMm  Int
+  copias  Int
+  orden   Int
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
 
   pliego Pliego @relation(fields: [pliegoId], references: [id], onDelete: Cascade)
 

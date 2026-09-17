@@ -7,9 +7,22 @@ export function acabadosActivos() {
   return db.acabado.findMany({
     where: { activo: true },
     orderBy: [{ orden: "asc" }, { nombre: "asc" }],
+    include: { tramos: { orderBy: { desdeStickers: "asc" } } },
   });
 }
 
 export function acabadoPorId(id: string) {
-  return db.acabado.findFirst({ where: { id, activo: true } });
+  return db.acabado.findFirst({
+    where: { id, activo: true },
+    include: { tramos: { orderBy: { desdeStickers: "asc" } } },
+  });
+}
+
+/** El precio más bajo del catálogo, para el "desde X €" de la home. */
+export async function precioDesdeCents(): Promise<number | null> {
+  const barato = await db.tramoPrecio.findFirst({
+    where: { acabado: { activo: true } },
+    orderBy: { precioPorCopiaCents: "asc" },
+  });
+  return barato?.precioPorCopiaCents ?? null;
 }

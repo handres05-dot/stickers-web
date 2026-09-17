@@ -18,9 +18,40 @@ Holograma). Gestionado por el administrador (FR-025).
 |---|---|---|
 | `id` | string (cuid) | |
 | `nombre` | string | único, ej. "Brillante" |
-| `precioPorCopiaCents` | int | precio por copia en céntimos de EUR — entero para evitar errores de coma flotante en dinero. Valor inicial (seed) de los tres acabados: `500` = 5,00 €, editable desde el panel de administración (FR-025) |
 | `activo` | boolean | un acabado desactivado no aparece para clientes nuevos, pero no rompe pedidos ya creados con él |
+| `costeHojaCents` | int | lo que le cuesta al taller una hoja SRA3 de este material (FR-040) |
+| `costeImpresionCents` | int | tóner o tinta por hoja impresa (FR-040) |
 | `creadoEn`, `actualizadoEn` | datetime | |
+
+El precio ya no vive aquí: depende de cuántos stickers lleve la hoja, y por
+eso está en `TramoPrecio`.
+
+### TramoPrecio
+Escalón de precio por cantidad, dentro de un acabado (FR-015). Permite que
+una hoja con muchos stickers pequeños no salga desproporcionadamente cara.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | string (cuid) | |
+| `acabadoId` | string | |
+| `desdeStickers` | int | a partir de cuántos stickers en la hoja aplica este precio. Siempre existe un tramo con `1` |
+| `precioPorCopiaCents` | int | precio por copia en céntimos de EUR — entero, para no arrastrar errores de coma flotante en dinero |
+
+**Invariante:** cada acabado tiene al menos un tramo, y uno de ellos empieza
+en 1. Para una hoja con N stickers se aplica el tramo de mayor
+`desdeStickers` que no supere N.
+
+### Ajustes
+Valores de configuración general que el administrador cambia sin tocar
+código. Una sola fila.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | int | siempre 1 |
+| `costeManipulacionStickerCents` | int | pelado y manipulación por sticker (FR-040) |
+| `costeFijoPedidoCents` | int | embalaje y etiqueta, por pedido (FR-040) |
+| `margenRegistroMm` | int | franja reservada en cada borde de la hoja para las marcas del plóter (ADR-009); pendiente de medir con una hoja real |
+| `diasProduccionMin`, `diasProduccionMax` | int | plazo mostrado antes de pagar (FR-019) |
 
 ### Usuario (cuenta opcional)
 Solo existe si el cliente decide crear cuenta (FR-014). Las tablas propias
@@ -62,6 +93,7 @@ puede contener varios diseños distintos (FR-006a).
 | `pedidoId` | string | |
 | `acabadoId` | string | |
 | `copiasCompletas` | int | veces que se repite la hoja entera tal cual quedó armada (FR-011). Por defecto 1 |
+| `precioPorCopiaCents` | int? | precio del tramo aplicado. Null mientras el pedido es borrador (se recalcula siempre); se fija al pagar y ya no cambia, aunque después se editen los tramos (FR-015a) |
 | `creadoEn`, `actualizadoEn` | datetime | |
 
 ### DiseñoEnPliego
@@ -72,12 +104,19 @@ de ella se piden en esa hoja (FR-006a).
 |---|---|---|
 | `id` | string (cuid) | |
 | `pliegoId` | string | |
-| `imagenOriginalUrl` | string | URL de Cloudinary de la imagen tal cual se subió |
-| `imagenProcesadaUrl` | string? | URL de Cloudinary tras quitar el fondo; null si no se pidió o falló (FR-003) |
+| `publicId` | string | identificador de la imagen en Cloudinary; de él salen todas sus versiones |
+| `sinFondo` | boolean | si se le quitó el fondo (FR-002) |
+| `sinMargenes` | boolean | si se le recortó el margen vacío (FR-037) |
+| `bordeMm` | decimal | grosor del borde blanco; 0 si no lleva (FR-029) |
+| `anchoPx`, `altoPx` | int | píxeles de la imagen que se está usando. Sirven para avisar si no da la resolución al tamaño pedido (FR-039) |
 | `anchoMm` | int | 20-60 (FR-007) |
 | `altoMm` | int | 20-60 (FR-007) — cuadrado en v1, pero se guardan los dos ejes por si deja de serlo |
 | `copias` | int | cuántas copias de este diseño concreto van en la hoja |
-| `posX`, `posY` | int? | posición en mm dentro de la hoja, resultado de `lib/packing`; se recalcula pero se guarda la última posición válida para que el resumen (HU-5) no "salte" entre pantallas |
+*No se guarda la posición de cada pieza en la hoja:* el empaquetado es una
+función determinista —hay un test que lo comprueba— así que a partir de los
+mismos diseños devuelve siempre exactamente el mismo acomodo. Guardarlo
+obligaría a mantenerlo sincronizado a cada cambio, con el riesgo de que
+quedara desfasado.
 | `orden` | int | orden de inserción, para reproducibilidad del empaquetado |
 | `creadoEn`, `actualizadoEn` | datetime | |
 

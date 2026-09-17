@@ -2,6 +2,7 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
+import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
 
 // FR-005: el cliente elige acabado antes de empezar a armar el pliego.
@@ -35,7 +36,7 @@ export default async function Acabados() {
                   {DESCRIPCIONES[acabado.nombre] ?? ""}
                 </span>
                 <span className={`dato ${styles.precio}`}>
-                  {formatearEuros(acabado.precioPorCopiaCents)}
+                  {formatearEuros(precioPorCopiaSegunTramos(acabado.tramos, 1))}
                   <small> / copia</small>
                 </span>
               </Link>

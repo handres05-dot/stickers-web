@@ -1,20 +1,21 @@
 import Link from "next/link";
 import styles from "./page.module.css";
-import { acabadosActivos } from "@/lib/catalog";
+import { acabadosActivos, precioDesdeCents } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
+import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { SheetMock } from "@/components/SheetMock";
 
 // Compra por impulso desde el móvil: la llamada a la acción aparece antes
 // de hacer scroll y se repite al final. Nada de página larga de marketing.
 export default async function Home() {
   const acabados = await acabadosActivos();
-  const desde = acabados[0]?.precioPorCopiaCents;
+  const desde = await precioDesdeCents();
 
   return (
     <>
       <section className={`contenedor ${styles.hero}`}>
         <div className={styles.heroTexto}>
-          <p className={styles.etiqueta}>Pliego A3 · impreso en España</p>
+          <p className={styles.etiqueta}>Pliego grande · impreso en España</p>
           <h1>
             Tus dibujos,
             <br />
@@ -29,7 +30,7 @@ export default async function Home() {
             <Link href="/acabados" className="boton">
               Crear mis stickers
             </Link>
-            {desde !== undefined && (
+            {desde !== null && (
               <span className={`dato ${styles.desde}`}>
                 desde {formatearEuros(desde)} por sticker
               </span>
@@ -68,7 +69,7 @@ export default async function Home() {
             <li key={acabado.id} className={`tarjeta ${styles.acabado}`}>
               <span className={styles.acabadoNombre}>{acabado.nombre}</span>
               <span className={`dato ${styles.acabadoPrecio}`}>
-                {formatearEuros(acabado.precioPorCopiaCents)}
+                {formatearEuros(precioPorCopiaSegunTramos(acabado.tramos, 1))}
                 <small> / copia</small>
               </span>
             </li>

@@ -185,7 +185,8 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-014** El cliente puede comprar como invitado, sin necesidad de crear una cuenta. El pedido en construcción persiste en la sesión del navegador mientras no lo confirme. Si el cliente crea una cuenta (opcional), puede además consultar el historial de sus pedidos anteriores.
 
 **Precio**
-- **FR-015** El precio de un pliego se calcula como: (precio por copia del acabado elegido) × (suma de las copias de todos los diseños que caben en la hoja) × (copias completas del pliego solicitadas, FR-011). El precio mostrado al cliente siempre se recalcula en el servidor a partir del catálogo de acabados vigente al momento del pago (nunca se confía en un precio enviado por el cliente).
+- **FR-015** El precio por copia depende del acabado elegido y de cuántos stickers lleva la hoja: el administrador define tramos por cantidad (por ejemplo, de 1 a 20 un precio, de 21 a 50 otro más bajo). El precio de un pliego es (precio por copia del tramo que le corresponde) × (stickers colocados en la hoja) × (copias completas del pliego, FR-011). El precio mostrado al cliente siempre se recalcula en el servidor a partir del catálogo vigente (nunca se confía en un precio enviado por el cliente).
+- **FR-015a** Al pagar, el precio por copia aplicado queda guardado con el pliego. Cambiar después los tramos en el panel de administración no altera lo que ya se cobró.
 - **FR-016** No hay descuentos por volumen ni cupones en esta versión; queda fuera de alcance (ver §6).
 
 **Envío**
@@ -211,6 +212,11 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Contacto**
 - **FR-028** El sitio muestra enlaces de contacto y redes sociales (visibles en cabecera o pie de página) para que el cliente pueda escribir fuera del flujo de compra.
+
+**Calidad de impresión y control del negocio**
+- **FR-039** Si una imagen no alcanza la resolución necesaria para el tamaño físico al que se va a imprimir, el sistema avisa al cliente antes de que pague, indicando a qué medida se le quedaría corta. No lo impide: lo advierte, porque después de pagar ya es una reclamación.
+- **FR-040** El administrador configura, por acabado, lo que le cuesta una hoja de ese material y su impresión; y, de forma general, el coste de manipulación por sticker y el coste fijo por pedido. El sistema le muestra el coste y el margen de cada pedido, para que pueda fijar los tramos de precio con datos y no a ojo.
+- **FR-041** El administrador ve los clientes agrupados por su correo, con su historial de pedidos y su gasto total, aunque hayan comprado como invitados.
 
 ## 5. Requisitos no funcionales
 

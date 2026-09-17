@@ -2,28 +2,46 @@ import { PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
 
-// S-04: los tres acabados de lanzamiento, todos a 5,00 € por copia como
-// valor de partida. El precio real se ajusta desde el panel de
-// administración (FR-025), no aquí.
+// S-04: los tres acabados de lanzamiento. El precio arranca en un tramo
+// único de 5,00 € por copia para cualquier cantidad; los escalones por
+// cantidad y los costes se ajustan desde el panel (FR-015, FR-040), no aquí.
 const ACABADOS = [
-  { nombre: "Brillante", precioPorCopiaCents: 500, orden: 1 },
-  { nombre: "Mate", precioPorCopiaCents: 500, orden: 2 },
-  { nombre: "Holograma", precioPorCopiaCents: 500, orden: 3 },
+  { nombre: "Brillante", orden: 1 },
+  { nombre: "Mate", orden: 2 },
+  { nombre: "Holograma", orden: 3 },
 ];
+
+const PRECIO_INICIAL_CENTS = 500;
 
 async function main() {
   for (const acabado of ACABADOS) {
-    await db.acabado.upsert({
+    const guardado = await db.acabado.upsert({
       where: { nombre: acabado.nombre },
-      // No se pisa el precio de un acabado que ya existe: si el
-      // administrador lo cambió, volver a sembrar no debe revertirlo.
+      // No se pisa lo que el administrador haya cambiado: volver a sembrar
+      // no debe revertir precios ni costes.
       update: { orden: acabado.orden },
       create: acabado,
     });
+
+    await db.tramoPrecio.upsert({
+      where: {
+        acabadoId_desdeStickers: { acabadoId: guardado.id, desdeStickers: 1 },
+      },
+      update: {},
+      create: {
+        acabadoId: guardado.id,
+        desdeStickers: 1,
+        precioPorCopiaCents: PRECIO_INICIAL_CENTS,
+      },
+    });
   }
 
-  const total = await db.acabado.count();
-  console.log(`Acabados en catálogo: ${total}`);
+  // Una sola fila de ajustes generales del taller.
+  await db.ajustes.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+
+  const acabados = await db.acabado.count();
+  const tramos = await db.tramoPrecio.count();
+  console.log(`Acabados: ${acabados} · tramos de precio: ${tramos}`);
 }
 
 main()
