@@ -3,9 +3,18 @@ import type { CSSProperties } from "react";
 export type DisenoEditor = {
   id: string;
   publicId: string;
-  urlOriginal: string;
-  urlSinFondo: string | null;
+  /** Vista previa local, válida solo hasta que termina la subida. */
+  urlLocal: string;
+  /**
+   * URLs ya generadas, por combinación de herramientas. Se guardan para no
+   * volver a pedirle a Cloudinary algo que ya hizo: cada generación con
+   * recorte de fondo cuesta cuota.
+   */
+  variantes: Record<string, string>;
+  /** Fondo quitado (FR-002). */
   sinFondo: boolean;
+  /** Margen vacío alrededor del dibujo recortado (FR-037). */
+  sinMargenes: boolean;
   /** Grosor del borde blanco en mm (FR-029). 0 = sin borde. */
   bordeMm: number;
   anchoMm: number;
@@ -13,19 +22,31 @@ export type DisenoEditor = {
   copias: number;
   /** false mientras está en la mesa de trabajo sin añadirse aún (FR-034). */
   enPliego: boolean;
-  estado: "listo" | "subiendo" | "recortando";
+  estado: "listo" | "subiendo" | "procesando";
   aviso: string | null;
 };
 
 export const BORDE_MIN_MM = 0.5;
 export const BORDE_MAX_MM = 3;
 
+export function claveVariante(sinFondo: boolean, sinMargenes: boolean): string {
+  return `${sinFondo ? "sinFondo" : "conFondo"}-${sinMargenes ? "sinMargenes" : "conMargenes"}`;
+}
+
+/** La imagen que toca mostrar según las herramientas puestas. */
+export function urlVisible(diseno: DisenoEditor): string {
+  return (
+    diseno.variantes[claveVariante(diseno.sinFondo, diseno.sinMargenes)] ??
+    diseno.variantes[claveVariante(false, false)] ??
+    diseno.urlLocal
+  );
+}
+
 /**
  * Borde blanco de la vista previa, dibujado con sombras apiladas en las
  * cuatro direcciones. Es una aproximación: el borde exacto lo genera
  * Cloudinary en el archivo de impresión (FR-029). Se hace así para no
- * pedir una imagen nueva cada vez que se mueve el control — cada render
- * con recorte cuesta 75 unidades de cuota.
+ * pedir una imagen nueva cada vez que se mueve el control.
  */
 export function bordeComoFiltro(
   bordeMm: number,
@@ -45,8 +66,8 @@ export function bordeComoFiltro(
   return { filter: sombras };
 }
 
-/** Estilo visual de la pieza. Hoy solo el borde; queda como punto único
- *  por donde pasarán las demás herramientas. */
+/** Estilo visual de la pieza. Punto único por donde pasan las herramientas
+ *  que se dibujan en pantalla. */
 export function estiloDiseno(
   diseno: Pick<DisenoEditor, "bordeMm" | "anchoMm">,
   ladoRenderPx: number,

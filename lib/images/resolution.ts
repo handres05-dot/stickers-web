@@ -22,12 +22,17 @@ export function urlParaPieza(
  * generar una imagen nueva en Cloudinary cada vez que el cliente mueve un
  * control (el recorte con IA cuesta 75 unidades de cuota por render).
  */
-export function urlVistaPrevia(publicId: string, sinFondo: boolean, ladoPx = 500): string {
+export function urlVistaPrevia(
+  publicId: string,
+  opciones: { sinFondo: boolean; sinMargenes: boolean },
+  ladoPx = 500,
+): string {
   const { cloudName } = configCloudinary();
   return urlPieza(cloudName, publicId, {
     anchoMm: 100,
     altoMm: 100,
-    sinFondo,
+    sinFondo: opciones.sinFondo,
+    sinMargenes: opciones.sinMargenes,
     ladoPx,
   });
 }

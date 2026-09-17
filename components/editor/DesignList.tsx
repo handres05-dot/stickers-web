@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./DesignList.module.css";
-import { estiloDiseno, type DisenoEditor } from "./diseno";
+import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
 
 // Lista de los diseños que ya están en el pliego. Aquí no se edita nada:
 // solo se ve qué hay y se vuelve a abrir en la mesa de trabajo (FR-034).
@@ -17,8 +17,7 @@ export function DesignList({ disenos, onEditar }: Props) {
   return (
     <ul className={styles.lista} aria-label="Diseños en el pliego">
       {disenos.map((diseno) => {
-        const url =
-          diseno.sinFondo && diseno.urlSinFondo ? diseno.urlSinFondo : diseno.urlOriginal;
+        const url = urlVisible(diseno);
 
         return (
           <li key={diseno.id}>
@@ -39,6 +38,7 @@ export function DesignList({ disenos, onEditar }: Props) {
                 </span>
                 <span className={styles.etiquetas}>
                   {diseno.sinFondo && <span className={styles.etiqueta}>sin fondo</span>}
+                  {diseno.sinMargenes && <span className={styles.etiqueta}>sin márgenes</span>}
                   {diseno.bordeMm > 0 && (
                     <span className={styles.etiqueta}>borde {diseno.bordeMm} mm</span>
                   )}

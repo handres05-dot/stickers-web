@@ -3,7 +3,13 @@
 import { useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
-import { estiloDiseno, BORDE_MAX_MM, BORDE_MIN_MM, type DisenoEditor } from "./diseno";
+import {
+  estiloDiseno,
+  urlVisible,
+  BORDE_MAX_MM,
+  BORDE_MIN_MM,
+  type DisenoEditor,
+} from "./diseno";
 import {
   IconoBorde,
   IconoCuadros,
@@ -11,6 +17,7 @@ import {
   IconoQuitarFondo,
   IconoRecortar,
   IconoRetocar,
+  IconoSinMargenes,
 } from "./iconos";
 
 // FR-034: la zona donde el cliente ve su imagen en grande y la trabaja
@@ -26,7 +33,7 @@ type Props = {
   /** true si aún no está en el pliego: cambia el texto del botón final. */
   esNuevo: boolean;
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
-  onQuitarFondo: () => void;
+  onHerramienta: (cambio: { sinFondo?: boolean; sinMargenes?: boolean }) => void;
   onEliminar: () => void;
   onListo: () => void;
 };
@@ -35,16 +42,15 @@ export function Workbench({
   diseno,
   esNuevo,
   onCambiar,
-  onQuitarFondo,
+  onHerramienta,
   onEliminar,
   onListo,
 }: Props) {
   // Empieza encendido: nada más recortar, es cuando hace falta ver qué
   // quedó transparente.
   const [cuadros, setCuadros] = useState(true);
-  const url = diseno.sinFondo && diseno.urlSinFondo ? diseno.urlSinFondo : diseno.urlOriginal;
+  const url = urlVisible(diseno);
   const ocupado = diseno.estado !== "listo";
-  const recortado = diseno.sinFondo && Boolean(diseno.urlSinFondo);
 
   return (
     <section className={styles.mesa} aria-label="Zona de trabajo">
@@ -70,7 +76,7 @@ export function Workbench({
 
         {ocupado && (
           <p className={styles.estado}>
-            {diseno.estado === "subiendo" ? "Subiendo tu imagen…" : "Quitando el fondo…"}
+            {diseno.estado === "subiendo" ? "Subiendo tu imagen…" : "Aplicando el cambio…"}
           </p>
         )}
       </div>
@@ -79,15 +85,26 @@ export function Workbench({
       <div className={styles.herramientas} role="group" aria-label="Herramientas del diseño">
         <button
           type="button"
-          className={`herramienta ${recortado ? "herramienta--activa" : ""}`}
+          className={`herramienta ${diseno.sinFondo ? "herramienta--activa" : ""}`}
           disabled={ocupado || !diseno.publicId}
-          aria-pressed={recortado}
-          onClick={() =>
-            diseno.urlSinFondo ? onCambiar({ sinFondo: !diseno.sinFondo }) : onQuitarFondo()
-          }
+          aria-pressed={diseno.sinFondo}
+          onClick={() => onHerramienta({ sinFondo: !diseno.sinFondo })}
         >
           <IconoQuitarFondo />
           <span>Sin fondo</span>
+        </button>
+
+        {/* FR-037: quita el margen vacío para que el dibujo ocupe de
+            verdad los milímetros que marcan las cotas. */}
+        <button
+          type="button"
+          className={`herramienta ${diseno.sinMargenes ? "herramienta--activa" : ""}`}
+          disabled={ocupado || !diseno.publicId}
+          aria-pressed={diseno.sinMargenes}
+          onClick={() => onHerramienta({ sinMargenes: !diseno.sinMargenes })}
+        >
+          <IconoSinMargenes />
+          <span>Sin márgenes</span>
         </button>
 
         <button

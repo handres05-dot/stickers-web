@@ -18,6 +18,8 @@ export type OpcionesPieza = {
   sinFondo: boolean;
   /** Grosor del borde blanco en milímetros (FR-029). 0 = sin borde. */
   bordeMm?: number;
+  /** Recorta el margen vacío alrededor del dibujo (FR-037). */
+  sinMargenes?: boolean;
   /** Lado en píxeles del render. Si se omite, se calcula a 250 ppp. */
   ladoPx?: number;
 };
@@ -50,6 +52,10 @@ export function urlPieza(
     // El recorte va primero: el borde se dibuja sobre la silueta ya
     // recortada, no sobre la foto entera.
     opciones.sinFondo ? "e_background_removal:fineedges_y" : "",
+    // El recorte del margen va después de quitar el fondo (ya hay
+    // transparencia que recortar) y antes de medir, que es lo que hace que
+    // el dibujo ocupe de verdad los milímetros indicados.
+    opciones.sinMargenes ? "e_trim" : "",
     `w_${anchoInterior},h_${altoInterior},c_limit`,
     bordePx > 0 ? `e_outline:outer:${bordePx}:0,co_white` : "",
     "q_auto",

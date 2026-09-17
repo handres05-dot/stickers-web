@@ -77,6 +77,17 @@ export function IconoCotas(props: Props) {
   );
 }
 
+/** Quitar el margen vacío: flechas apuntando hacia dentro del dibujo. */
+export function IconoSinMargenes(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="8.5" y="8.5" width="7" height="7" rx="1.5" />
+      <path d="M3 3l3.5 3.5M21 3l-3.5 3.5M3 21l3.5-3.5M21 21l-3.5-3.5" />
+      <path d="M3 6.2V3h3.2M20.8 3H18v3.2M3 17.8V21h3.2M18 21h2.8v-3.2" />
+    </svg>
+  );
+}
+
 /** Más pequeño: flecha hacia abajo. */
 export function IconoMasPequeno(props: Props) {
   return (

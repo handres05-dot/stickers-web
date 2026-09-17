@@ -9,7 +9,8 @@ import type { DisenoEditor } from "./diseno";
 import { empaquetar, HOJA_A3, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
-import { recortarDiseno, subirDiseno } from "@/app/editor/actions";
+import { generarVista, subirDiseno } from "@/app/editor/actions";
+import { claveVariante } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 
@@ -86,9 +87,10 @@ export function Editor({ acabado }: Props) {
       {
         id: idLocal,
         publicId: "",
-        urlOriginal: URL.createObjectURL(archivo),
-        urlSinFondo: null,
+        urlLocal: URL.createObjectURL(archivo),
+        variantes: {},
         sinFondo: false,
+        sinMargenes: false,
         bordeMm: 0,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
@@ -119,7 +121,7 @@ export function Editor({ acabado }: Props) {
             {
               ...d,
               publicId: respuesta.publicId,
-              urlOriginal: respuesta.urlOriginal,
+              variantes: { [claveVariante(false, false)]: respuesta.url },
               estado: "listo" as const,
             },
           ];
@@ -130,21 +132,51 @@ export function Editor({ acabado }: Props) {
     if (inputArchivo.current) inputArchivo.current.value = "";
   }
 
-  // FR-002: nunca automático — esto solo corre si el cliente pulsa el botón.
-  function alQuitarFondo(id: string) {
+  /**
+   * Aplica o quita una herramienta que cambia la imagen (FR-002, FR-037).
+   * Si esa combinación ya se generó antes, se usa la guardada y no se
+   * vuelve a pedir: generar cuesta cuota de Cloudinary.
+   */
+  function cambiarHerramienta(
+    id: string,
+    cambio: { sinFondo?: boolean; sinMargenes?: boolean },
+  ) {
     const diseno = disenos.find((d) => d.id === id);
     if (!diseno?.publicId) return;
 
-    actualizar(id, { estado: "recortando", aviso: null });
+    const sinFondo = cambio.sinFondo ?? diseno.sinFondo;
+    const sinMargenes = cambio.sinMargenes ?? diseno.sinMargenes;
+    const clave = claveVariante(sinFondo, sinMargenes);
+
+    if (diseno.variantes[clave]) {
+      actualizar(id, { sinFondo, sinMargenes, aviso: null });
+      return;
+    }
+
+    actualizar(id, { estado: "procesando", aviso: null });
 
     iniciarSubida(async () => {
-      const respuesta = await recortarDiseno(diseno.publicId);
-      // FR-003: si falla, se sigue con la imagen original y se avisa.
-      actualizar(
-        id,
-        respuesta.ok
-          ? { urlSinFondo: respuesta.urlSinFondo, sinFondo: true, estado: "listo", aviso: null }
-          : { estado: "listo", aviso: respuesta.error },
+      const respuesta = await generarVista(diseno.publicId, { sinFondo, sinMargenes });
+
+      // FR-003: si falla, se sigue con lo que ya había y se avisa.
+      if (!respuesta.ok) {
+        actualizar(id, { estado: "listo", aviso: respuesta.error });
+        return;
+      }
+
+      setDisenos((previos) =>
+        previos.map((d) =>
+          d.id === id
+            ? {
+                ...d,
+                sinFondo,
+                sinMargenes,
+                estado: "listo" as const,
+                aviso: null,
+                variantes: { ...d.variantes, [clave]: respuesta.url },
+              }
+            : d,
+        ),
       );
     });
   }
@@ -170,7 +202,7 @@ export function Editor({ acabado }: Props) {
           diseno={editando}
           esNuevo={!editando.enPliego}
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
-          onQuitarFondo={() => alQuitarFondo(editando.id)}
+          onHerramienta={(cambio) => cambiarHerramienta(editando.id, cambio)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {
             actualizar(editando.id, { enPliego: true });

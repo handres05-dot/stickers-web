@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./SheetPreview.module.css";
 import { HOJA_A3, type Colocacion } from "@/lib/packing";
-import { estiloDiseno, type DisenoEditor } from "./diseno";
+import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
 
 type Props = {
   disenos: DisenoEditor[];
@@ -53,8 +53,7 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas }: Props)
           const diseno = porId.get(pieza.id);
           if (!diseno) return null;
 
-          const url =
-            diseno.sinFondo && diseno.urlSinFondo ? diseno.urlSinFondo : diseno.urlOriginal;
+          const url = urlVisible(diseno);
 
           return (
             // eslint-disable-next-line @next/next/no-img-element

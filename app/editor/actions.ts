@@ -1,7 +1,6 @@
 "use server";
 
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
-import { quitarFondo } from "@/lib/images/cutout";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { mensajeParaCliente } from "@/lib/errores";
 
@@ -9,7 +8,7 @@ import { mensajeParaCliente } from "@/lib/errores";
 // pasa por aquí: el navegador nunca habla con Cloudinary directamente.
 
 export type RespuestaSubida =
-  | { ok: true; publicId: string; urlOriginal: string }
+  | { ok: true; publicId: string; url: string }
   | { ok: false; error: string };
 
 export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida> {
@@ -28,7 +27,7 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
     return {
       ok: true,
       publicId: subida.publicId,
-      urlOriginal: urlVistaPrevia(subida.publicId, false),
+      url: urlVistaPrevia(subida.publicId, { sinFondo: false, sinMargenes: false }),
     };
   } catch (error) {
     // El detalle técnico se queda en el servidor (principio XI); al cliente
@@ -44,22 +43,42 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
   }
 }
 
-export type RespuestaRecorte =
-  | { ok: true; urlSinFondo: string }
-  | { ok: false; error: string };
+export type OpcionesVista = { sinFondo: boolean; sinMargenes: boolean };
 
-// FR-002: solo se ejecuta cuando el cliente pulsa el botón.
-// FR-003: si falla, quien llama se queda con la imagen original.
-export async function recortarDiseno(publicId: string): Promise<RespuestaRecorte> {
-  const resultado = await quitarFondo(publicId);
+export type RespuestaVista = { ok: true; url: string } | { ok: false; error: string };
 
-  if (!resultado.ok) {
-    console.error(`[recorte] publicId=${publicId} motivo=${resultado.motivo}`);
+/**
+ * Genera una versión de la imagen con las herramientas aplicadas y espera a
+ * que Cloudinary la tenga lista. Cada combinación se pide una sola vez: el
+ * navegador guarda la URL y no vuelve a pedirla, porque quitar el fondo
+ * cuesta cuota cada vez que se genera algo nuevo.
+ *
+ * FR-002: solo corre cuando el cliente pulsa una herramienta.
+ * FR-003: si falla, quien llama se queda con lo que ya tenía.
+ */
+export async function generarVista(
+  publicId: string,
+  opciones: OpcionesVista,
+): Promise<RespuestaVista> {
+  const url = urlVistaPrevia(publicId, opciones);
+
+  try {
+    const respuesta = await fetch(url, {
+      method: "GET",
+      // NFR-01: el 95 % debe responder en menos de 8 s; se corta a los 20.
+      signal: AbortSignal.timeout(20_000),
+    });
+
+    if (!respuesta.ok) {
+      throw new Error(`Cloudinary respondió ${respuesta.status}`);
+    }
+
+    return { ok: true, url };
+  } catch (error) {
+    console.error(`[vista] publicId=${publicId}`, opciones, error);
     return {
       ok: false,
-      error: "No pudimos quitar el fondo de esta imagen. Puedes seguir con la original.",
+      error: "No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está.",
     };
   }
-
-  return { ok: true, urlSinFondo: urlVistaPrevia(publicId, true) };
 }
