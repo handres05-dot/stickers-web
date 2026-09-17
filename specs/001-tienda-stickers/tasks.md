@@ -53,7 +53,7 @@
 **Editor**
 
 - [x] **T020** Editor de dos paneles: subir una o varias imágenes distintas, con vista previa de cada una antes y después del recorte — FR: FR-004, FR-006a · Archivo: `app/editor/page.tsx`
-- [x] **T021** Control de tamaño por diseño (20-60 mm) con validación y mensaje de rango — FR: FR-007 · Archivo: `components/editor/SizeControl.tsx`
+- [x] **T021** Control de tamaño por diseño (20-60 mm) con validación y mensaje de rango — FR: FR-007, FR-035 · Archivo: `components/editor/ControlPasos.tsx`
 - [x] **T022** Control de copias por diseño, y recálculo en vivo del acomodo y del precio al cambiar tamaño/copias/añadir/quitar diseños — FR: FR-009 · Archivo: `components/editor/DesignList.tsx`
 - [x] **T023** Vista previa del pliego A3 con las piezas acomodadas en su posición real — FR: FR-006 · Archivo: `components/editor/SheetPreview.tsx`
 

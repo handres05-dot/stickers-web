@@ -17,6 +17,7 @@ export type DisenoEditor = {
   aviso: string | null;
 };
 
+export const BORDE_MIN_MM = 0.5;
 export const BORDE_MAX_MM = 3;
 
 /**

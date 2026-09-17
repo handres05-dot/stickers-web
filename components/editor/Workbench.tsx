@@ -1,8 +1,8 @@
 "use client";
 
 import styles from "./Workbench.module.css";
-import { SizeControl } from "./SizeControl";
-import { estiloDiseno, BORDE_MAX_MM, type DisenoEditor } from "./diseno";
+import { ControlPasos } from "./ControlPasos";
+import { estiloDiseno, BORDE_MAX_MM, BORDE_MIN_MM, type DisenoEditor } from "./diseno";
 import {
   IconoBorde,
   IconoPapelera,
@@ -16,10 +16,12 @@ import {
 // imposible; aquí la imagen manda y las herramientas la rodean.
 
 const LADO_RENDER_PX = 420;
+export const TAMANO_MIN_MM = 20;
+export const TAMANO_MAX_MM = 60;
 
 type Props = {
   diseno: DisenoEditor;
-  /** true si aún no está en el pliego: cambia el botón y permite cancelar. */
+  /** true si aún no está en el pliego: cambia el texto del botón final. */
   esNuevo: boolean;
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
   onQuitarFondo: () => void;
@@ -59,6 +61,7 @@ export function Workbench({
         </span>
       </div>
 
+      {/* Todas del mismo ancho y repartidas por igual: sin huecos sueltos. */}
       <div className={styles.herramientas} role="group" aria-label="Herramientas del diseño">
         <button
           type="button"
@@ -96,7 +99,7 @@ export function Workbench({
 
         <button
           type="button"
-          className={`herramienta herramienta--destructiva ${styles.aparte}`}
+          className="herramienta herramienta--destructiva"
           onClick={onEliminar}
         >
           <IconoPapelera />
@@ -104,47 +107,49 @@ export function Workbench({
         </button>
       </div>
 
+      {/* Los tres ajustes comparten control: flechas y número. */}
       <div className={styles.ajustes}>
-        {/* El grosor solo aparece con el borde puesto: un control que no
-            hace nada solo estorba. */}
-        {diseno.bordeMm > 0 && (
-          <label className={styles.campo}>
-            Grosor del borde
-            <span className={styles.fila}>
-              <input
-                type="range"
-                min={0.5}
-                max={BORDE_MAX_MM}
-                step={0.5}
-                value={diseno.bordeMm}
-                onChange={(e) => onCambiar({ bordeMm: Number(e.target.value) })}
-                className={styles.rango}
-                aria-label="Grosor del borde blanco en milímetros"
-              />
-              <span className={`dato ${styles.valor}`}>{diseno.bordeMm} mm</span>
-            </span>
-          </label>
-        )}
-
-        <SizeControl
-          anchoMm={diseno.anchoMm}
+        <ControlPasos
+          titulo="Tamaño"
+          valor={diseno.anchoMm}
+          unidad="mm"
+          min={TAMANO_MIN_MM}
+          max={TAMANO_MAX_MM}
+          paso={5}
+          etiquetaMenos="Más pequeño"
+          etiquetaMas="Más grande"
+          pista={`${TAMANO_MIN_MM}–${TAMANO_MAX_MM} mm de lado`}
           onCambiar={(mm) => onCambiar({ anchoMm: mm, altoMm: mm })}
         />
 
-        <label className={styles.campo}>
-          Cuántos quieres
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={200}
-            value={diseno.copias}
-            onChange={(e) =>
-              onCambiar({ copias: Math.max(1, Math.min(200, Number(e.target.value) || 1)) })
-            }
-            className={`dato ${styles.inputNumero}`}
+        <ControlPasos
+          titulo="Cuántos quieres"
+          valor={diseno.copias}
+          min={1}
+          max={200}
+          paso={1}
+          etiquetaMenos="Uno menos"
+          etiquetaMas="Uno más"
+          pista="copias de este diseño en la hoja"
+          onCambiar={(copias) => onCambiar({ copias })}
+        />
+
+        {/* Solo cuando el borde está puesto: un control que no hace nada
+            únicamente estorba. */}
+        {diseno.bordeMm > 0 && (
+          <ControlPasos
+            titulo="Grosor del borde"
+            valor={diseno.bordeMm}
+            unidad="mm"
+            min={BORDE_MIN_MM}
+            max={BORDE_MAX_MM}
+            paso={0.5}
+            decimales={1}
+            etiquetaMenos="Más fino"
+            etiquetaMas="Más grueso"
+            onCambiar={(bordeMm) => onCambiar({ bordeMm })}
           />
-        </label>
+        )}
       </div>
 
       {/* FR-003: el fallo se cuenta, no bloquea. */}
