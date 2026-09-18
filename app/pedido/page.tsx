@@ -107,7 +107,7 @@ export default async function PedidoPage() {
               Continuar al envío
             </Link>
             <p className={styles.enObras}>
-              El pago todavía se está montando. Tu pliego queda guardado.
+              Después eliges cómo te lo mandamos, y el envío se suma al total.
             </p>
           </aside>
         </div>

@@ -29,10 +29,18 @@ export class PasarelaSimulada implements PasarelaDePago {
 
     // No hay página de proveedor a la que ir: se vuelve directamente a la
     // pantalla de espera, que es la que dispara el aviso simulado.
-    const url = new URL(peticion.urlVuelta);
+    //
+    // La dirección puede venir relativa (cuando la usa el atajo de
+    // pruebas), así que se le pone una base cualquiera para poder
+    // manipularla y se devuelve como vino.
+    const relativa = !/^https?:\/\//i.test(peticion.urlVuelta);
+    const url = new URL(peticion.urlVuelta, "http://localhost");
     url.searchParams.set("simulado", referencia);
 
-    return { referencia, url: url.toString() };
+    return {
+      referencia,
+      url: relativa ? `${url.pathname}${url.search}` : url.toString(),
+    };
   }
 
   async verificarAviso(cuerpo: string, firma: string | null): Promise<PagoConfirmado | null> {

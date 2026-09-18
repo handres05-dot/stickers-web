@@ -1,7 +1,12 @@
 import { db } from "@/lib/db";
 import { ErrorDeCliente } from "@/lib/errores";
 import { formatearEuros } from "@/lib/money";
-import { pasarela as pasarelaPorDefecto, type PagoConfirmado, type PasarelaDePago } from "@/lib/payments";
+import {
+  modoDePruebas,
+  pasarela as pasarelaPorDefecto,
+  type PagoConfirmado,
+  type PasarelaDePago,
+} from "@/lib/payments";
 import { borradorDeSesion, congelarPrecios, resumenDePedidoId } from "./index";
 
 /**
@@ -184,4 +189,39 @@ export async function estadoDelPago(codigo: string): Promise<{
   if (!pedido) return null;
 
   return { pagado: pedido.pagadoEn !== null, cobradoCents: pedido.cobradoCents };
+}
+
+/**
+ * Completa un pedido en un clic, sin pasar por la pasarela.
+ *
+ * Existe para poder probar el circuito entero —pedido, panel, archivos de
+ * producción— sin tener cuenta de pago. **No es un atajo:** por dentro hace
+ * exactamente lo mismo que el pago de verdad (congela precios, abre la
+ * sesión, confirma con un aviso firmado), para que lo que se prueba sea el
+ * camino que va a correr en producción y no otro parecido.
+ *
+ * Se niega a funcionar si la tienda está publicada o si ya hay pasarela
+ * configurada. Ese candado se comprueba aquí, no solo al pintar el botón:
+ * una Server Action es una dirección pública.
+ */
+export async function completarSinPagar(sessionToken: string): Promise<PagoPreparado> {
+  if (!modoDePruebas()) {
+    throw new Error(
+      "Completar sin pagar solo existe en modo de pruebas, sin pasarela configurada",
+    );
+  }
+
+  const preparado = await prepararPago(
+    sessionToken,
+    { condiciones: true, sinDesistimiento: true },
+    { urlVuelta: "/pago/vuelta?pedido={codigo}", urlCancelacion: "/envio" },
+  );
+
+  await confirmarPago({
+    referencia: preparado.referencia,
+    codigo: preparado.codigo,
+    importeCents: preparado.importeCents,
+  });
+
+  return preparado;
 }

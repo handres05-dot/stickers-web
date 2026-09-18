@@ -1,7 +1,10 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { guardarEnvio } from "@/lib/orders";
+import { completarSinPagar } from "@/lib/orders/pago";
+import { modoDePruebas } from "@/lib/payments";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
 import { municipiosDeCodigoPostal, type Municipio } from "@/lib/shipping";
@@ -66,4 +69,42 @@ function texto(formulario: FormData, campo: string): string {
 export async function buscarMunicipios(codigoPostal: string): Promise<Municipio[]> {
   if (typeof codigoPostal !== "string") return [];
   return municipiosDeCodigoPostal(codigoPostal);
+}
+
+export type RespuestaAtajo = { ok: false; error: string };
+
+/**
+ * Completa el pedido sin pasar por el pago (solo en pruebas).
+ *
+ * El candado se comprueba **aquí también**, no solo al pintar el botón: una
+ * Server Action es una dirección pública y se puede llamar sin haber visto
+ * la pantalla. `completarSinPagar` lo vuelve a comprobar por su cuenta.
+ */
+export async function completarParaPruebas(): Promise<RespuestaAtajo> {
+  if (!modoDePruebas()) {
+    return { ok: false, error: "Esto solo funciona mientras no haya cobro configurado." };
+  }
+
+  const sesion = await leerTokenDeSesion();
+  if (!sesion) {
+    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+  }
+
+  let codigo: string;
+  try {
+    const pedido = await completarSinPagar(sesion);
+    codigo = pedido.codigo;
+  } catch (error) {
+    console.error("[pruebas] no se pudo completar el pedido:", error);
+    return {
+      ok: false,
+      error: mensajeParaCliente(
+        error,
+        "No se ha podido completar. Comprueba que la dirección está guardada.",
+      ),
+    };
+  }
+
+  revalidatePath("/pedido");
+  redirect(`/pago/vuelta?pedido=${codigo}`);
 }

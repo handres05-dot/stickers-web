@@ -7,6 +7,8 @@ import { formatearEuros } from "@/lib/money";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido } from "@/lib/orders";
 import { opcionesDeEnvio } from "@/lib/shipping";
+import { modoDePruebas } from "@/lib/payments";
+import { AtajoDePruebas } from "@/components/envio/AtajoDePruebas";
 
 export const metadata = { title: "Envío — PliegoStickers" };
 
@@ -95,6 +97,9 @@ export default async function EnvioPage() {
                 </p>
               </>
             )}
+
+            {/* Solo mientras no haya cobro configurado. */}
+            {modoDePruebas() && pedido.envio && <AtajoDePruebas />}
 
             <Link href="/pedido" className={styles.volver}>
               ← Volver a revisar el pedido

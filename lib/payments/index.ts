@@ -31,3 +31,15 @@ export function pasarela(): PasarelaDePago {
 export function cobroConfigurado(): boolean {
   return configStripe() !== null;
 }
+
+/**
+ * Si la tienda está en modo de pruebas.
+ *
+ * Es el candado de todo lo que completa pedidos sin cobrarlos. Exige las
+ * dos cosas a la vez —no estar en producción **y** no tener pasarela
+ * configurada—, porque cualquiera de las dos por separado se puede dar en
+ * una tienda de verdad.
+ */
+export function modoDePruebas(): boolean {
+  return process.env.NODE_ENV !== "production" && !cobroConfigurado();
+}

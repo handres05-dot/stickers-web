@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { guardarEnvio, guardarPliego, resumenDePedido } from "./index";
-import { confirmarPago, prepararPago } from "./pago";
+import { completarSinPagar, confirmarPago, prepararPago } from "./pago";
 import { PasarelaSimulada } from "@/lib/payments/simulacion";
 
 const SESION = "sesion-de-pago";
@@ -201,5 +201,43 @@ describe("confirmar el pago (FR-020)", () => {
     const resumen = await resumenDePedido(SESION);
     expect(resumen).not.toBeNull();
     expect(resumen!.pliegos).toHaveLength(1);
+  });
+});
+
+describe("completar sin pagar, solo en pruebas", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("deja el pedido pagado, pasando por el mismo camino que el cobro real", async () => {
+    await pedidoListoParaPagar();
+    const { codigo } = await completarSinPagar(SESION);
+
+    const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo } });
+    expect(pedido.estado).toBe("pagado");
+    expect(pedido.pagadoEn).toBeInstanceOf(Date);
+    // El precio se congeló igual que en el pago de verdad.
+    expect(pedido.cobradoCents).toBe(3000 + 495);
+    expect(pedido.referenciaPago).not.toBeNull();
+  });
+
+  /**
+   * El candado importa más que la función. Una Server Action es una
+   * dirección pública: si esto solo se comprobara al pintar el botón,
+   * cualquiera podría completar pedidos sin pagar en la tienda publicada.
+   */
+  it("se niega en cuanto hay pasarela de pago configurada", async () => {
+    vi.stubEnv("STRIPE_CLAVE_SECRETA", "sk_de_mentira");
+    vi.stubEnv("STRIPE_SECRETO_WEBHOOK", "whsec_de_mentira");
+
+    await pedidoListoParaPagar();
+    await expect(completarSinPagar(SESION)).rejects.toThrow();
+  });
+
+  it("se niega si la tienda está en producción", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    await pedidoListoParaPagar();
+    await expect(completarSinPagar(SESION)).rejects.toThrow();
   });
 });
