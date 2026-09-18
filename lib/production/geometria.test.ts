@@ -4,6 +4,7 @@ import {
   PUNTOS_POR_MM,
   lineaDeIdentificacion,
   lineaDeProduccion,
+  soloImprimible,
   mmAPuntos,
   posicionEnPagina,
 } from "./geometria";
@@ -147,5 +148,44 @@ describe("datos impresos en cada hoja (FR-042)", () => {
 
   it("no menciona hojas cuando el pliego cabe en una", () => {
     expect(lineaDeProduccion({ ...datos, hoja: 1, deHojas: 1 })).not.toContain("Hoja");
+  });
+});
+
+describe("texto que la tipografía del PDF sabe dibujar", () => {
+  // Un nombre con un emoji hacía reventar la generación entera del
+  // archivo. Vale más un nombre recortado que un pedido que no se imprime.
+  it("quita lo que no se puede dibujar y deja el resto", () => {
+    expect(soloImprimible("Marta 🎉 Ruiz")).toBe("Marta Ruiz");
+    expect(soloImprimible("Ана Петрова")).toBe("");
+  });
+
+  it("respeta tildes, eñes y el punto separador", () => {
+    expect(soloImprimible("Iñaki Muñoz Pérez")).toBe("Iñaki Muñoz Pérez");
+    expect(soloImprimible("a · b")).toBe("a · b");
+  });
+
+  it("quita saltos de línea y espacios de sobra", () => {
+    const conSaltos = "  hola" + String.fromCharCode(10, 10) + "que tal  ";
+    expect(soloImprimible(conSaltos)).toBe("hola que tal");
+  });
+
+  it("marca la hoja cuando el pliego lleva nota (FR-044)", () => {
+    const base = {
+      codigo: "EV8F-DKX9",
+      nombre: null,
+      email: null,
+      fechaPedido: new Date("2026-09-13T10:00:00"),
+      hoja: 1,
+      deHojas: 1,
+      copia: 1,
+      deCopias: 1,
+      acabado: "Mate",
+      stickers: 5,
+    };
+
+    expect(lineaDeProduccion({ ...base, tieneNota: true })).toContain(
+      "LLEVA NOTA DEL CLIENTE",
+    );
+    expect(lineaDeProduccion(base)).not.toContain("NOTA");
   });
 });

@@ -55,6 +55,8 @@ export type DatosDeHoja = {
   deCopias: number;
   acabado: string;
   stickers: number;
+  /** El cliente escribió una aclaración para este pliego (FR-044). */
+  tieneNota?: boolean;
 };
 
 /**
@@ -65,10 +67,15 @@ export type DatosDeHoja = {
  * la de abajo es la que se lee al ponerla en la máquina.
  */
 export function lineaDeIdentificacion(datos: DatosDeHoja): string {
-  const partes: string[] = [datos.codigo];
+  const partes: string[] = [soloImprimible(datos.codigo)];
 
-  if (datos.nombre) partes.push(datos.nombre);
-  if (datos.email) partes.push(datos.email);
+  // El nombre y el correo los escribe una persona: se limpian antes de
+  // dibujarlos, campo a campo, para no tocar los separadores de la línea.
+  const nombre = datos.nombre ? soloImprimible(datos.nombre) : "";
+  const email = datos.email ? soloImprimible(datos.email) : "";
+
+  if (nombre) partes.push(nombre);
+  if (email) partes.push(email);
   partes.push(`Pedido del ${fechaDeTaller(datos.fechaPedido)}`);
 
   return partes.join(SEPARADOR);
@@ -83,16 +90,44 @@ export function lineaDeIdentificacion(datos: DatosDeHoja): string {
 export function lineaDeProduccion(datos: DatosDeHoja): string {
   const partes: string[] = [];
 
+  // Primero, porque es lo único de esta línea que puede cambiar lo que hay
+  // que hacer con la hoja. La nota entera está en el panel: aquí no cabe y
+  // en letra de 2 mm no se leería.
+  if (datos.tieneNota) partes.push("LLEVA NOTA DEL CLIENTE");
+
   if (datos.deHojas > 1) partes.push(`Hoja ${datos.hoja}/${datos.deHojas}`);
   if (datos.deCopias > 1) partes.push(`Copia ${datos.copia}/${datos.deCopias}`);
 
-  partes.push(datos.acabado);
+  partes.push(soloImprimible(datos.acabado));
   partes.push(`${datos.stickers} ${datos.stickers === 1 ? "sticker" : "stickers"}`);
 
   return partes.join(SEPARADOR);
 }
 
 const SEPARADOR = "  ·  ";
+
+/**
+ * Deja solo los caracteres que la tipografía del PDF sabe dibujar.
+ *
+ * Los nombres los escribe el cliente, y un emoji o un alfabeto que la
+ * tipografía estándar no tiene hace que la generación del archivo reviente
+ * entera. Vale más una hoja con el nombre algo recortado que un pedido que
+ * no se puede imprimir.
+ */
+export function soloImprimible(texto: string): string {
+  let limpio = "";
+
+  for (const caracter of texto) {
+    const codigo = caracter.codePointAt(0) ?? 0;
+    const imprimible =
+      (codigo >= 0x20 && codigo <= 0x7e) || (codigo >= 0xa0 && codigo <= 0xff);
+    // Lo que no se puede dibujar deja un espacio en su sitio: quitarlo del
+    // todo pegaría dos palabras que estaban separadas por un salto de línea.
+    limpio += imprimible ? caracter : " ";
+  }
+
+  return limpio.replace(/\s{2,}/g, " ").trim();
+}
 
 function fechaDeTaller(fecha: Date): string {
   const dia = String(fecha.getDate()).padStart(2, "0");

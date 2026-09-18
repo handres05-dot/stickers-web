@@ -161,6 +161,9 @@ export async function pdfDeMaterial(
           deCopias: pliego.copiasCompletas,
           acabado: pliego.acabado.nombre,
           stickers: hoja.colocadas.length,
+          // FR-044: la hoja avisa de que hay una aclaración que leer. La
+          // nota entera vive en el panel: en letra de 2 mm no se leería.
+          tieneNota: Boolean(pliego.nota),
         });
       }
     }

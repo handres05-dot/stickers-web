@@ -106,6 +106,21 @@ export function FichaPedido({ detalle }: { detalle: DetallePedido }) {
             </p>
           )}
 
+          {/* FR-044: la nota del cliente es una instruccion, no un adorno.
+              Va antes que las medidas y con marco propio, para que no se
+              lea por encima. */}
+          {resumen.pliegos
+            .filter((pliego) => pliego.nota)
+            .map((pliego) => (
+              <p key={pliego.id} className={styles.nota}>
+                <span className={styles.notaTitulo}>
+                  Nota del cliente
+                  {resumen.pliegos.length > 1 && ` · ${pliego.acabado.nombre}`}
+                </span>
+                {pliego.nota}
+              </p>
+            ))}
+
           <ul className={styles.medidas}>
             {resumen.pliegos.flatMap((pliego) =>
               pliego.disenos.map((diseno) => (

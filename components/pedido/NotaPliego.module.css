@@ -1,0 +1,114 @@
+/* Cerrado: un enlace discreto. La mayoría de los pedidos no necesitan
+   decir nada, así que no debe parecer un campo por rellenar. */
+.anadir {
+  justify-self: start;
+  padding: 0.4rem 0.7rem;
+  border: 2px dashed var(--linea);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.anadir:hover {
+  border-color: var(--tinta);
+  border-style: solid;
+  color: var(--tinta);
+}
+
+.editor {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--hueso);
+}
+
+.campo {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.titulo {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.ayuda {
+  font-size: 0.82rem;
+  color: var(--gris);
+  line-height: 1.4;
+}
+
+.area {
+  margin-top: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.contador {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--gris-claro);
+  text-align: right;
+}
+
+.botones {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.guardar {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+
+.enlace {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  color: var(--tinta);
+}
+
+/* Guardada: se lee como lo que es, una nota pegada al pliego. */
+.guardada {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid var(--tinta);
+  border-radius: 0 10px 10px 0;
+  background: var(--hueso);
+}
+
+.texto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--rosa);
+}

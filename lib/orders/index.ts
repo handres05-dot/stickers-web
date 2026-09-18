@@ -11,6 +11,7 @@ import {
 import {
   BORDE_MAX_MM,
   LADO_MAX_MM,
+  LARGO_MAXIMO_NOTA,
   MAX_COPIAS_COMPLETAS,
   MAX_COPIAS_DISENO,
   MAX_DISENOS_PLIEGO,
@@ -29,6 +30,10 @@ import {
  */
 
 const ESTADO_BORRADOR = "borrador";
+
+// El límite vive en lib/piezas/limites porque el navegador también lo
+// necesita, y ese módulo no arrastra la base de datos.
+export { LARGO_MAXIMO_NOTA };
 
 const disenoSchema = z.object({
   publicId: z.string().min(1).max(300),
@@ -138,6 +143,38 @@ export async function guardarPliego(
   return { pedidoId: pedido.id, pliegoId };
 }
 
+/**
+ * Guarda la aclaración que el cliente escribe en el paso 2 (FR-044).
+ *
+ * Va aparte de `guardarPliego` a propósito: el editor no sabe nada de
+ * notas, y así editar un pliego no se lleva por delante lo que el cliente
+ * escribió después.
+ */
+export async function guardarNota(
+  sessionToken: string,
+  pliegoId: string,
+  nota: string,
+): Promise<void> {
+  const limpia = nota.trim();
+  if (limpia.length > LARGO_MAXIMO_NOTA) {
+    throw new ErrorDeCliente(
+      `La nota es demasiado larga: caben ${LARGO_MAXIMO_NOTA} caracteres.`,
+    );
+  }
+
+  const pliego = await db.pliego.findFirst({
+    where: { id: pliegoId, pedido: { sessionToken, estado: ESTADO_BORRADOR } },
+  });
+  if (!pliego) throw new ErrorDeCliente("Ese pliego ya no está en tu pedido.");
+
+  // Una nota en blanco es no tener nota: así el panel no enseña un aviso
+  // vacío y el archivo de producción no marca nada.
+  await db.pliego.update({
+    where: { id: pliego.id },
+    data: { nota: limpia.length > 0 ? limpia : null },
+  });
+}
+
 /** Quita un pliego del borrador (FR-013). Sus diseños se van con él. */
 export async function eliminarPliego(sessionToken: string, pliegoId: string): Promise<void> {
   const pliego = await db.pliego.findFirst({
@@ -169,6 +206,8 @@ export type PliegoResumen = {
   id: string;
   acabado: { id: string; nombre: string };
   copiasCompletas: number;
+  /** Aclaración escrita por el cliente (FR-044). */
+  nota: string | null;
   /** El precio ya está congelado y no seguirá al catálogo (FR-015a). */
   precioCongelado: boolean;
   disenos: DisenoResumen[];
@@ -229,6 +268,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       id: pliego.id,
       acabado: { id: pliego.acabado.id, nombre: pliego.acabado.nombre },
       copiasCompletas: pliego.copiasCompletas,
+      nota: pliego.nota,
       precioCongelado: pliego.precioPorCopiaCents !== null,
       calculo,
       disenos: pliego.disenos.map((d) => ({

@@ -116,6 +116,15 @@ export default async function PedidoDetalle({
               </span>
             </p>
 
+            {/* FR-044: antes de la hoja, porque puede cambiar lo que hay
+                que hacer con ella. */}
+            {pliego.nota && (
+              <p className={styles.nota}>
+                <span className={styles.notaTitulo}>Nota del cliente</span>
+                {pliego.nota}
+              </p>
+            )}
+
             {/* La hoja, a escala real y con las piezas donde van de verdad:
                 es la comprobación que evita imprimir algo mal. */}
             <div className={styles.hojas}>

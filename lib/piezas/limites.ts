@@ -19,3 +19,10 @@ export const BORDE_MAX_MM = 3;
 export const MAX_COPIAS_DISENO = 500;
 export const MAX_DISENOS_PLIEGO = 30;
 export const MAX_COPIAS_COMPLETAS = 99;
+
+/**
+ * Lo que cabe en una aclaración (FR-044). Es una nota, no una carta: da de
+ * sobra para decir lo que haga falta de un pliego, y evita que alguien
+ * pegue un libro entero en el campo.
+ */
+export const LARGO_MAXIMO_NOTA = 500;

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eliminarPliego } from "@/lib/orders";
+import { eliminarPliego, guardarNota, LARGO_MAXIMO_NOTA } from "@/lib/orders";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
 
@@ -21,6 +21,36 @@ export async function quitarPliego(pliegoId: string): Promise<RespuestaQuitar> {
     return {
       ok: false,
       error: mensajeParaCliente(error, "No hemos podido quitar ese pliego. Prueba otra vez."),
+    };
+  }
+
+  revalidatePath("/pedido");
+  return { ok: true };
+}
+
+export type RespuestaNota = { ok: true } | { ok: false; error: string };
+
+/** FR-044: la aclaración que el cliente escribe para un pliego. */
+export async function guardarNotaDelPliego(
+  pliegoId: string,
+  nota: string,
+): Promise<RespuestaNota> {
+  const sesion = await leerTokenDeSesion();
+  if (!sesion) {
+    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+  }
+
+  if (typeof nota !== "string" || nota.length > LARGO_MAXIMO_NOTA * 2) {
+    return { ok: false, error: "Esa nota es demasiado larga." };
+  }
+
+  try {
+    await guardarNota(sesion, pliegoId, nota);
+  } catch (error) {
+    console.error("[pedido] no se pudo guardar la nota:", error);
+    return {
+      ok: false,
+      error: mensajeParaCliente(error, "No hemos podido guardar tu nota. Prueba otra vez."),
     };
   }
 

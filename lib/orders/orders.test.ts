@@ -4,9 +4,11 @@ import {
   borradorDeSesion,
   congelarPrecios,
   eliminarPliego,
+  guardarNota,
   guardarPliego,
   pedidoBorrador,
   resumenDePedido,
+  LARGO_MAXIMO_NOTA,
   type EntradaPliego,
 } from "./index";
 
@@ -248,5 +250,50 @@ describe("importes del pedido (principio IV)", () => {
 
     expect(aviso).not.toBeNull();
     expect(aviso!.ladoMaximoMm).toBe(30);
+  });
+});
+
+describe("nota del cliente en un pliego (FR-044)", () => {
+  it("se guarda y se ve en el resumen", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await guardarNota(SESION, pliegoId, "El gato va para una botella, que aguante agua");
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.pliegos[0].nota).toBe(
+      "El gato va para una botella, que aguante agua",
+    );
+  });
+
+  it("se puede borrar dejándola vacía", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await guardarNota(SESION, pliegoId, "algo");
+    await guardarNota(SESION, pliegoId, "   ");
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.pliegos[0].nota).toBeNull();
+  });
+
+  // Editar el pliego en el editor no debe llevarse por delante lo que el
+  // cliente escribió en el paso 2.
+  it("sobrevive a que se edite el pliego", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await guardarNota(SESION, pliegoId, "importante");
+    await guardarPliego(SESION, entrada({ pliegoId, copiasCompletas: 4 }));
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.pliegos[0].nota).toBe("importante");
+    expect(resumen!.pliegos[0].copiasCompletas).toBe(4);
+  });
+
+  it("no acepta una nota interminable", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await expect(
+      guardarNota(SESION, pliegoId, "x".repeat(LARGO_MAXIMO_NOTA + 1)),
+    ).rejects.toThrow();
+  });
+
+  it("nadie puede escribir en el pliego de otra sesión", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await expect(guardarNota(OTRA_SESION, pliegoId, "hola")).rejects.toThrow();
   });
 });

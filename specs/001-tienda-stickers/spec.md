@@ -182,6 +182,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-011** Además de la cantidad de copias por diseño dentro de una hoja (FR-006a), el cliente puede indicar cuántas copias completas e idénticas de esa misma hoja ya compuesta quiere imprimir (repetir el pliego entero tal cual quedó armado).
 - **FR-012** El sistema muestra un resumen del pedido con, por cada pliego: acabado, los diseños que contiene con sus copias por hoja, copias completas del pliego solicitadas, precio de la hoja y total del pedido.
 - **FR-013** El cliente puede editar o eliminar un pliego del pedido antes de pagar.
+- **FR-044** En el resumen del pedido, el cliente puede escribir una nota o aclaración para cada pliego (por ejemplo, algo que quiera advertir sobre un diseño). La nota se guarda con el pliego, se enseña destacada en el panel de administración —es una instrucción para el taller, no un adorno— y el archivo de producción avisa de que ese pliego lleva nota.
 - **FR-014** El cliente puede comprar como invitado, sin necesidad de crear una cuenta. El pedido en construcción persiste en la sesión del navegador mientras no lo confirme. Si el cliente crea una cuenta (opcional), puede además consultar el historial de sus pedidos anteriores.
 
 **Precio**
@@ -214,6 +215,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Contacto**
 - **FR-028** El sitio muestra enlaces de contacto y redes sociales (visibles en cabecera o pie de página) para que el cliente pueda escribir fuera del flujo de compra.
+- **FR-045** *(Más adelante.)* Desde el panel, el administrador puede abrir una conversación de WhatsApp con el cliente de un pedido en un toque, para preguntarle algo sin buscar su número a mano. **Bloqueado**: hace falta el teléfono del cliente, que se recogerá en el paso de envío (HU-6). Cuando exista ese paso, es un enlace `https://wa.me/<telefono>` en la ficha del pedido, con el código del pedido ya escrito en el mensaje.
 
 **Calidad de impresión y control del negocio**
 - **FR-039** Si una imagen no alcanza la resolución necesaria para el tamaño físico al que se va a imprimir, el sistema avisa al cliente antes de que pague, indicando a qué medida se le quedaría corta. No lo impide: lo advierte, porque después de pagar ya es una reclamación.

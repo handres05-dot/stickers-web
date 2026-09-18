@@ -3,6 +3,7 @@ import styles from "./page.module.css";
 import { StepBar } from "@/components/StepBar";
 import { SheetPreview } from "@/components/editor/SheetPreview";
 import { BotonQuitar } from "@/components/pedido/BotonQuitar";
+import { NotaPliego } from "@/components/pedido/NotaPliego";
 import { disenoEditorDesde } from "@/components/editor/desdeResumen";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { formatearEuros } from "@/lib/money";
@@ -206,6 +207,10 @@ function FichaPliego({ pliego, numero }: { pliego: PliegoResumen; numero: number
           </li>
         ))}
       </ul>
+
+      {/* FR-044: la aclaración va pegada al pliego del que habla, no al
+          final del pedido: así no hay que explicar a cuál se refiere. */}
+      <NotaPliego pliegoId={pliego.id} nota={pliego.nota} etiqueta={etiqueta} />
 
       <footer className={styles.acciones}>
         <Link

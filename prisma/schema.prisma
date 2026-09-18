@@ -90,6 +90,10 @@ model Pliego {
   pedidoId        String
   acabadoId       String
   copiasCompletas Int      @default(1)
+  // Aclaracion que escribe el cliente en el paso 2 (FR-044). Es una
+  // instruccion para el taller, no un dato decorativo: se enseña en el
+  // panel y se marca en el archivo de produccion.
+  nota            String?
   // Se fija al pagar y ya no cambia, aunque luego se editen los tramos
   // de precio (FR-015a). Null mientras el pedido es borrador.
   precioPorCopiaCents Int?
