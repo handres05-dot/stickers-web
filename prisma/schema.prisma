@@ -141,6 +141,10 @@ model Pedido {
   // Cuando entro el dinero. Es la fecha que marca el reloj del plazo de
   // produccion (FR-019): desde aqui cuentan los dias habiles prometidos.
   pagadoEn      DateTime?
+  // Papelera (FR-046): un pedido con fecha aqui desaparece de todas las
+  // pantallas de trabajo, pero sigue existiendo y se puede recuperar.
+  // Borrar de verdad es otra cosa, y solo vale para lo que nunca se pago.
+  borradoEn     DateTime?
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 

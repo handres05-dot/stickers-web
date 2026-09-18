@@ -1,0 +1,85 @@
+.titulo {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+}
+
+.entradilla {
+  margin: 0 0 1.2rem;
+  max-width: 44rem;
+  font-size: 0.92rem;
+  color: var(--gris);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.fila {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  box-shadow: var(--sombra-chica);
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+
+.codigo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border-bottom: 2px solid var(--linea);
+}
+
+.codigo:hover {
+  border-color: var(--rosa);
+}
+
+.estado {
+  padding: 0.1rem 0.55rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  color: var(--gris-claro);
+}
+
+.meta {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gris);
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+/* Cuando no se puede borrar, se explica por qué en vez de enseñar un
+   botón apagado que nadie sabe interpretar. */
+.protegido {
+  margin: 0;
+  max-width: 28rem;
+  font-size: 0.82rem;
+  color: var(--gris-claro);
+  line-height: 1.4;
+}
+
+.vacio {
+  margin: 0;
+  padding: 1.2rem;
+  color: var(--gris);
+  font-size: 0.95rem;
+}

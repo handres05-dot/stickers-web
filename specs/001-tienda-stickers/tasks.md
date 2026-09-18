@@ -113,6 +113,8 @@
 - [x] **T051** `lib/shipping` con la interfaz `Transportista`, lista para que cada API sea otra implementación; las tarifas de hoy salen de la tabla que configura el dueño — FR: FR-018 · Archivos: `lib/shipping/`
 - [x] **T052** Paso 3: quién recibe, dónde y cómo, con la provincia deducida del código postal, aviso fuera de península y el total sumando el envío a la vista — FR: FR-016, FR-016a, FR-016b, FR-018 · Archivos: `app/envio/`, `components/envio/`
 - [x] **T053** Dirección y enlace de WhatsApp en la ficha del pedido del panel — FR: FR-026, FR-045 · Archivos: `lib/whatsapp.ts`, `app/admin/(panel)/pedidos/[codigo]/`
+- [x] **T055** `[test]` Papelera: el pedido desaparece del trabajo pero vuelve entero, el cliente deja de ver su borrador, y un pedido cobrado no se puede destruir — FR: FR-046 · Archivo: `lib/admin/papelera.test.ts`
+- [x] **T056** Papelera en el panel: mover, recuperar y borrar del todo, con la protección de los registros contables — FR: FR-046 · Archivos: `app/admin/(panel)/papelera/`, `components/admin/AccionPapelera.tsx`, `lib/admin/pedidos.ts`
 - [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
 
 ---

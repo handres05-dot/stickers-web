@@ -33,6 +33,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/admin/clientes" className={styles.enlace}>
             Clientes
           </Link>
+          <Link href="/admin/papelera" className={styles.enlace}>
+            Papelera
+          </Link>
         </nav>
 
         {/* El buscador va en todas las pantallas: la interrupción más

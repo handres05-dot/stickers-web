@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entrarComoAdmin, haySesionAdmin, salirDelPanel } from "@/lib/admin/acceso";
-import { cambiarEstado, esEstado } from "@/lib/admin/pedidos";
+import {
+  borrarDefinitivamente,
+  cambiarEstado,
+  esEstado,
+  moverAPapelera,
+  restaurarDePapelera,
+} from "@/lib/admin/pedidos";
 
 export type EstadoEntrada = { error: string } | null;
 
@@ -42,5 +48,61 @@ export async function marcarEstado(codigo: string, estado: string): Promise<void
 
   revalidatePath("/admin");
   revalidatePath("/admin/pedidos");
+  revalidatePath(`/admin/pedidos/${codigo}`);
+}
+
+export type RespuestaPapelera = { ok: true } | { ok: false; error: string };
+
+/**
+ * Las tres operaciones de la papelera (FR-046).
+ *
+ * Cada una comprueba la sesión por su cuenta: son direcciones públicas a
+ * las que se puede llamar sin pasar por la pantalla del panel.
+ */
+export async function mandarAPapelera(codigo: string): Promise<RespuestaPapelera> {
+  return conSesion(async () => {
+    await moverAPapelera(codigo);
+    refrescarPanel(codigo);
+  });
+}
+
+export async function sacarDePapelera(codigo: string): Promise<RespuestaPapelera> {
+  return conSesion(async () => {
+    await restaurarDePapelera(codigo);
+    refrescarPanel(codigo);
+  });
+}
+
+export async function destruirPedido(codigo: string): Promise<RespuestaPapelera> {
+  return conSesion(async () => {
+    await borrarDefinitivamente(codigo);
+    refrescarPanel(codigo);
+  });
+}
+
+async function conSesion(operacion: () => Promise<void>): Promise<RespuestaPapelera> {
+  if (!(await haySesionAdmin())) {
+    return { ok: false, error: "Se ha cerrado tu sesión. Vuelve a entrar." };
+  }
+
+  try {
+    await operacion();
+    return { ok: true };
+  } catch (error) {
+    console.error("[papelera]", error);
+    return {
+      ok: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "No se ha podido completar. Vuelve a probar.",
+    };
+  }
+}
+
+function refrescarPanel(codigo: string): void {
+  revalidatePath("/admin");
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin/papelera");
   revalidatePath(`/admin/pedidos/${codigo}`);
 }

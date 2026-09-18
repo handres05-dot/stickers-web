@@ -4,6 +4,7 @@ import { detalleDePedido, NOMBRE_ESTADO, SIGUIENTE_PASO } from "@/lib/admin/pedi
 import { SheetPreview } from "@/components/editor/SheetPreview";
 import { disenoEditorDesde } from "@/components/editor/desdeResumen";
 import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
+import { AccionPapelera } from "@/components/admin/AccionPapelera";
 import { CambiarEstado } from "./CambiarEstado";
 import { formatearEuros } from "@/lib/money";
 import { fechaLarga, haceCuanto } from "@/lib/fechas";
@@ -285,6 +286,13 @@ export default async function PedidoDetalle({
           se marcó sin querer.
         </p>
         <CambiarEstado codigo={resumen.codigo} estadoActual={detalle.estado} />
+
+        <div className={styles.papelera}>
+          <p className={styles.avanzadoNota}>
+            Quitarlo de en medio sin perderlo. Se queda en la papelera y vuelve cuando quieras.
+          </p>
+          <AccionPapelera codigo={resumen.codigo} accion="mandar" />
+        </div>
       </details>
     </>
   );

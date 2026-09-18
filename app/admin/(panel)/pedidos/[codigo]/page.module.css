@@ -301,6 +301,12 @@
   font-size: 0.85rem;
 }
 
+.papelera {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--linea);
+}
+
 .estados {
   display: flex;
   flex-wrap: wrap;

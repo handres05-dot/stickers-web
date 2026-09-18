@@ -41,8 +41,15 @@ export function estadoDe(valor: string): Estado {
   return esEstado(valor) ? valor : "borrador";
 }
 
+/** Lo que está en la papelera no cuenta para nada del trabajo diario. */
+const FUERA_DE_LA_PAPELERA = { borradoEn: null };
+
 export async function conteoPorEstado(): Promise<Record<Estado, number>> {
-  const filas = await db.pedido.groupBy({ by: ["estado"], _count: { _all: true } });
+  const filas = await db.pedido.groupBy({
+    by: ["estado"],
+    where: FUERA_DE_LA_PAPELERA,
+    _count: { _all: true },
+  });
 
   const conteo = Object.fromEntries(ESTADOS.map((estado) => [estado, 0])) as Record<
     Estado,
@@ -83,6 +90,7 @@ export async function listaDePedidos(opciones: {
 
   const pedidos = await db.pedido.findMany({
     where: {
+      ...FUERA_DE_LA_PAPELERA,
       ...(opciones.estado && esEstado(opciones.estado) ? { estado: opciones.estado } : {}),
       ...(busqueda
         ? {
@@ -248,7 +256,7 @@ export type FilaCliente = {
  */
 export async function listaDeClientes(): Promise<FilaCliente[]> {
   const pedidos = await db.pedido.findMany({
-    where: { estado: { not: "borrador" }, usuario: { isNot: null } },
+    where: { ...FUERA_DE_LA_PAPELERA, estado: { not: "borrador" }, usuario: { isNot: null } },
     include: { usuario: true },
     orderBy: { creadoEn: "desc" },
   });
@@ -300,4 +308,94 @@ export async function cambiarEstado(codigo: string, estado: Estado): Promise<voi
       ...(estado === "pagado" && pedido.pagadoEn === null ? { pagadoEn: new Date() } : {}),
     },
   });
+}
+
+export type FilaPapelera = {
+  codigo: string;
+  estado: Estado;
+  email: string | null;
+  pliegos: number;
+  creadoEn: Date;
+  borradoEn: Date;
+  /** Se pagó alguna vez, así que ya no se puede destruir (FR-046). */
+  esRegistroContable: boolean;
+};
+
+/**
+ * La papelera (FR-046).
+ *
+ * Mandar un pedido aquí no lo destruye: lo quita de en medio. Sigue
+ * entero —pliegos, diseños, dirección— y vuelve como estaba.
+ */
+export async function moverAPapelera(codigo: string): Promise<void> {
+  const pedido = await buscarPorCodigo(codigo);
+  if (pedido.borradoEn) return;
+
+  await db.pedido.update({
+    where: { id: pedido.id },
+    data: { borradoEn: new Date() },
+  });
+}
+
+export async function restaurarDePapelera(codigo: string): Promise<void> {
+  const pedido = await buscarPorCodigo(codigo);
+
+  await db.pedido.update({ where: { id: pedido.id }, data: { borradoEn: null } });
+}
+
+export async function pedidosEnPapelera(): Promise<FilaPapelera[]> {
+  const pedidos = await db.pedido.findMany({
+    where: { borradoEn: { not: null } },
+    orderBy: { borradoEn: "desc" },
+    include: { usuario: true, _count: { select: { pliegos: true } } },
+  });
+
+  return pedidos.map((pedido) => ({
+    codigo: pedido.codigo,
+    estado: estadoDe(pedido.estado),
+    email: pedido.usuario?.email ?? null,
+    pliegos: pedido._count.pliegos,
+    creadoEn: pedido.creadoEn,
+    borradoEn: pedido.borradoEn!,
+    esRegistroContable: esRegistroContable(pedido.estado, pedido.pagadoEn),
+  }));
+}
+
+/**
+ * Destruir un pedido de verdad, sin vuelta atrás.
+ *
+ * Solo para lo que nunca llegó a pagarse: un carrito abandonado no le
+ * importa a nadie. Un pedido cobrado es un registro contable —en España
+ * las facturas se conservan años— y el panel no puede ofrecer un botón
+ * que lo haga desaparecer.
+ */
+export async function borrarDefinitivamente(codigo: string): Promise<void> {
+  const pedido = await buscarPorCodigo(codigo);
+
+  if (!pedido.borradoEn) {
+    throw new Error("Antes de borrarlo del todo tiene que estar en la papelera");
+  }
+  if (esRegistroContable(pedido.estado, pedido.pagadoEn)) {
+    throw new Error(
+      "Este pedido llegó a pagarse: es un registro contable y no se puede destruir",
+    );
+  }
+
+  // Los pliegos, sus diseños y el envío se van con él: el esquema los
+  // tiene en cascada.
+  await db.pedido.delete({ where: { id: pedido.id } });
+}
+
+function esRegistroContable(estado: string, pagadoEn: Date | null): boolean {
+  return pagadoEn !== null || estado !== "borrador";
+}
+
+async function buscarPorCodigo(codigo: string) {
+  const normalizado = normalizarCodigo(codigo);
+  if (!normalizado) throw new Error("Código de pedido no válido");
+
+  const pedido = await db.pedido.findUnique({ where: { codigo: normalizado } });
+  if (!pedido) throw new Error(`No existe el pedido ${normalizado}`);
+
+  return pedido;
 }

@@ -92,7 +92,9 @@ export type EntradaEnvio = z.infer<typeof envioSchema>;
 /** El borrador de esta sesión, si lo hay. Un pedido ya pagado no cuenta. */
 export function borradorDeSesion(sessionToken: string) {
   return db.pedido.findFirst({
-    where: { sessionToken, estado: ESTADO_BORRADOR },
+    // Si el taller lo mandó a la papelera, el cliente no debe seguir
+    // viéndolo: empieza uno nuevo (FR-046).
+    where: { sessionToken, estado: ESTADO_BORRADOR, borradoEn: null },
     orderBy: { creadoEn: "desc" },
   });
 }

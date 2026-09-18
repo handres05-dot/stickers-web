@@ -1,0 +1,69 @@
+.boton {
+  min-height: 42px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.boton:hover:not(:disabled) {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Lo que no tiene vuelta atrás solo se pone rojo al acercarse: en reposo
+   no debe gritar, pero al pulsarlo tiene que quedar claro qué es. */
+.destruir:hover:not(:disabled) {
+  border-color: var(--rosa);
+  background: var(--rosa);
+  color: #fff;
+}
+
+.recuperar {
+  border-color: var(--tinta);
+  color: var(--tinta);
+  font-weight: 500;
+}
+
+.recuperar:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.confirmacion {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--hueso);
+}
+
+.pregunta {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.4;
+}
+
+.opciones {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.error {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--rosa);
+  max-width: 34rem;
+}
