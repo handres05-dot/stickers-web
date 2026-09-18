@@ -147,7 +147,7 @@ producirlos.
 ## 4. Requisitos funcionales
 
 **Carga y edición de imagen**
-- **FR-001** El sistema permite subir una o varias imágenes distintas (formato JPG, PNG o WEBP, hasta 20 MB cada una) a un mismo pliego.
+- **FR-001** El sistema permite subir una o varias imágenes distintas (formato JPG, PNG o WEBP, hasta 10 MB cada una) a un mismo pliego. *(Enmienda 2026-09-18: eran 20 MB. El proveedor de imágenes rechaza en el plan actual todo lo que pase de 10 MB —comprobado: «File size too large. Got 16652630. Maximum is 10485760»—, así que prometer 20 MB era prometer algo que iba a fallar. El límite se comprueba antes de subir, para avisar en vez de hacer esperar.)*
 - **FR-001a** El sistema ajusta automáticamente la resolución de cada imagen a la calidad justa para el tamaño físico de su pieza (sin que el cliente tenga que pensar en píxeles ni DPI), equilibrando calidad de impresión y tamaño de archivo.
 - **FR-002** El sistema quita el fondo de una imagen solo cuando el cliente lo pide explícitamente para esa imagen, nunca automáticamente al subir.
 - **FR-003** Si el quitado de fondo falla, el sistema degrada a la imagen original sin bloquear el flujo y lo indica al cliente.

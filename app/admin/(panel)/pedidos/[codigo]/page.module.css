@@ -1,0 +1,198 @@
+.volver {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+}
+
+.volver a {
+  color: var(--gris);
+  text-decoration: none;
+}
+
+.volver a:hover {
+  color: var(--tinta);
+}
+
+.cabecera {
+  margin-bottom: 1rem;
+}
+
+.codigo {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  letter-spacing: 0.02em;
+}
+
+.meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.estadoBoton {
+  min-height: 42px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.estadoBoton:hover:not(:disabled) {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.estadoBoton:disabled {
+  cursor: not-allowed;
+}
+
+.estadoActual {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.bloque {
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.bloqueTitulo {
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+}
+
+.pliegos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.pliego {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--linea);
+}
+
+.pliego:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pliegoCabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.35rem;
+}
+
+.acabado {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.pliegoDatos {
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.disenos {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.avisoResolucion {
+  color: var(--rosa);
+  font-weight: 500;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.45rem 0.3rem;
+  text-align: right;
+  border-bottom: 1px solid var(--linea);
+}
+
+.tabla thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gris);
+}
+
+.tabla th[scope="row"],
+.tabla thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.filaFija th[scope="row"],
+.filaFija td {
+  color: var(--gris);
+  font-size: 0.85rem;
+}
+
+.tabla tfoot th,
+.tabla tfoot td {
+  padding-top: 0.6rem;
+  border-bottom: 0;
+  border-top: 2px solid var(--tinta);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.gana {
+  color: var(--tinta);
+}
+
+.perdida {
+  color: var(--rosa);
+}
+
+.avisoPerdida {
+  margin: 0.8rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  background: #fff5f7;
+  font-size: 0.88rem;
+}
+
+.notaCostes {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  color: var(--gris-claro);
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--rosa);
+}

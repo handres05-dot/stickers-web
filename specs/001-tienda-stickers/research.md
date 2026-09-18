@@ -114,6 +114,31 @@ no un formulario de registro aparte.
 **Consecuencias.** El login depende de que el correo transaccional (ADR-006)
 funcione.
 
+### Enmienda 2026-09-18 — El administrador entra con contrasena
+
+El acceso del administrador se separa del de los clientes: entra con una
+contrasena propia, no con enlace por correo.
+
+**Por que.** El enlace magico ata el acceso al panel a tener cuenta en
+Resend y a que el correo llegue. El administrador es una sola persona -el
+dueno-, y bloquear su propio taller porque un correo se retrasa o cae en
+spam es un riesgo peor que el que evitabamos. Los clientes siguen con
+enlace magico cuando se implemente ADR-006: ahi si compensa, porque son
+muchos y no queremos custodiar sus contrasenas.
+
+**Como, para que siga sin haber nada que robar.** La contrasena **no se
+guarda en ninguna parte**: en la configuracion del servidor va solo su
+huella (scrypt con sal aleatoria, de la biblioteca estandar de Node, sin
+dependencias nuevas). De la huella no se puede volver a la contrasena. La
+sesion es una ficha firmada con HMAC y con caducidad, en una cookie
+`httpOnly`, asi que tampoco hay sesiones que guardar ni que se puedan
+inventar. Los intentos fallidos se frenan, para que nadie pueda ir
+probando contrasenas a ciegas.
+
+**Consecuencia.** La contrasena la elige el dueno y la pega el mismo en
+`.env`; no pasa por el chat ni queda escrita en ningun archivo del
+proyecto.
+
 ---
 
 ## ADR-005 · Procesamiento de pagos

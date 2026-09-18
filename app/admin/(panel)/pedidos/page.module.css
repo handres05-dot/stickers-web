@@ -1,0 +1,115 @@
+.titulo {
+  margin: 0 0 1rem;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+}
+
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.buscador {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: var(--borde);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.buscarBoton {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: var(--borde);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.buscarBoton:hover {
+  background: var(--hueso);
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.pastilla {
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--gris);
+}
+
+.pastilla:hover {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.pastillaActiva {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  padding: 0.7rem 0.9rem;
+  box-shadow: var(--sombra-chica);
+}
+
+.codigo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid var(--rosa);
+}
+
+.estado {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.dato {
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.fecha {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--gris-claro);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.92rem;
+}

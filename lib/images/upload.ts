@@ -1,12 +1,17 @@
 import { configCloudinary, firmar } from "./cloudinary";
 import { ErrorDeCliente } from "@/lib/errores";
 
-// FR-001: una o varias imágenes, JPG/PNG/WEBP, hasta 20 MB cada una.
+// FR-001: una o varias imágenes, JPG/PNG/WEBP, hasta 10 MB cada una.
+//
+// El tope no lo ponemos nosotros: Cloudinary rechaza con "File size too
+// large. Got X. Maximum is 10485760" cualquier imagen de más de 10 MB en el
+// plan actual. Se comprueba aquí para decírselo al cliente antes de que
+// espere una subida que iba a fallar igual.
 // Constitución, principio IX: el límite se comprueba en el navegador por
 // cortesía, y se vuelve a comprobar aquí porque es donde de verdad cuenta.
 
 export const FORMATOS_ACEPTADOS = ["image/jpeg", "image/png", "image/webp"] as const;
-export const TAMANO_MAXIMO_BYTES = 20 * 1024 * 1024;
+export const TAMANO_MAXIMO_BYTES = 10 * 1024 * 1024;
 
 export type ImagenSubida = {
   publicId: string;
@@ -20,7 +25,7 @@ export function validarArchivo(archivo: { type: string; size: number }): void {
     throw new ErrorDeCliente("Ese formato no vale. Sube una imagen JPG, PNG o WEBP.");
   }
   if (archivo.size > TAMANO_MAXIMO_BYTES) {
-    throw new ErrorDeCliente("La imagen pesa más de 20 MB. Prueba con una más ligera.");
+    throw new ErrorDeCliente("La imagen pesa más de 10 MB. Prueba con una más ligera.");
   }
   if (archivo.size === 0) {
     throw new ErrorDeCliente("El archivo está vacío.");
@@ -48,7 +53,12 @@ export async function subirImagen(archivo: File): Promise<ImagenSubida> {
   );
 
   if (!respuesta.ok) {
-    throw new Error(`Cloudinary rechazó la subida (${respuesta.status})`);
+    // El motivo de Cloudinary se queda en el registro del servidor: sin él,
+    // "falló la subida" no se puede diagnosticar. Al cliente le llega el
+    // mensaje genérico de siempre (principio XI).
+    throw new Error(
+      `Cloudinary rechazó la subida (${respuesta.status}): ${await motivoDelError(respuesta)}`,
+    );
   }
 
   const datos = (await respuesta.json()) as {
@@ -64,4 +74,13 @@ export async function subirImagen(archivo: File): Promise<ImagenSubida> {
     anchoPx: datos.width,
     altoPx: datos.height,
   };
+}
+
+async function motivoDelError(respuesta: Response): Promise<string> {
+  try {
+    const cuerpo = (await respuesta.json()) as { error?: { message?: string } };
+    return cuerpo.error?.message ?? "sin detalle";
+  } catch {
+    return "respuesta ilegible";
+  }
 }

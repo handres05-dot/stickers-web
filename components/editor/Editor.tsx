@@ -106,7 +106,7 @@ export function Editor({ acabado, pliego }: Props) {
       return;
     }
     if (archivo.size > TAMANO_MAXIMO_BYTES) {
-      setErrorGeneral(`"${archivo.name}" supera los 20 MB.`);
+      setErrorGeneral(`"${archivo.name}" supera los 10 MB.`);
       return;
     }
 

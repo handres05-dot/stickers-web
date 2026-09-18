@@ -1,0 +1,72 @@
+.pagina {
+  display: grid;
+  place-items: center;
+  padding-block: 3rem 4rem;
+}
+
+.caja {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.5rem;
+}
+
+.titulo {
+  margin: 0 0 1rem;
+  font-size: 1.8rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.entrada {
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: var(--borde);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.error {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  background: #fff5f7;
+  font-size: 0.87rem;
+}
+
+.sinConfigurar {
+  font-size: 0.92rem;
+  color: var(--gris);
+}
+
+.sinConfigurar p {
+  margin: 0 0 0.6rem;
+}
+
+.pasos {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pasos code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  background: var(--hueso);
+  border: 1px solid var(--linea);
+  font-size: 0.85em;
+}

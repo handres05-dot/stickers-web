@@ -6,6 +6,16 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  experimental: {
+    serverActions: {
+      // FR-001 admite imágenes de hasta 20 MB, y la imagen viaja al
+      // servidor dentro de una Server Action. Next corta el cuerpo de esas
+      // peticiones en 1 MB si no se dice otra cosa, así que cualquier foto
+      // de móvil fallaba con un error que el cliente no podía entender.
+      // El margen de más es para lo que acompaña al archivo.
+      bodySizeLimit: "24mb",
+    },
+  },
 };
 
 export default nextConfig;

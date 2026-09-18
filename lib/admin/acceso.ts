@@ -1,0 +1,99 @@
+import { cookies } from "next/headers";
+import { verificarClave } from "./clave";
+import { crearFicha, verificarFicha } from "./sesion";
+
+/**
+ * Puerta del panel de administración (FR-025, FR-026).
+ *
+ * Solo corre en el servidor. Junta las tres piezas: la contraseña
+ * (`clave.ts`), la ficha de sesión (`sesion.ts`) y la cookie que la lleva
+ * de una página a otra.
+ */
+
+const NOMBRE_COOKIE = "admin_sesion";
+const DURACION_SEGUNDOS = 8 * 60 * 60;
+const LARGO_MINIMO_SECRETO = 32;
+
+/** Freno a la fuerza bruta: probar contraseñas a ciegas no debe salir gratis. */
+const MAX_INTENTOS = 5;
+const ESPERA_BASE_MS = 60_000;
+const ESPERA_MAXIMA_MS = 15 * 60_000;
+
+// Vive en memoria, así que se reinicia con el servidor. Para un panel de
+// una sola persona es suficiente; si algún día hay varios servidores,
+// tendrá que pasar a la base de datos.
+let fallosSeguidos = 0;
+let bloqueadoHasta = 0;
+
+export type ConfigAdmin = { huella: string; secreto: string };
+
+/** null cuando el panel todavía no se ha configurado (falta el `.env`). */
+export function configuracionAdmin(): ConfigAdmin | null {
+  const huella = process.env.ADMIN_CLAVE_HUELLA?.trim();
+  const secreto = process.env.ADMIN_SESION_SECRETO?.trim();
+
+  if (!huella || !secreto) return null;
+  if (secreto.length < LARGO_MINIMO_SECRETO) return null;
+
+  return { huella, secreto };
+}
+
+export async function haySesionAdmin(): Promise<boolean> {
+  const config = configuracionAdmin();
+  if (!config) return false;
+
+  const ficha = (await cookies()).get(NOMBRE_COOKIE)?.value;
+  return ficha ? verificarFicha(ficha, config.secreto) : false;
+}
+
+export type ResultadoEntrada = { ok: true } | { ok: false; error: string };
+
+export async function entrarComoAdmin(clave: string): Promise<ResultadoEntrada> {
+  const config = configuracionAdmin();
+  if (!config) {
+    return {
+      ok: false,
+      error:
+        "El panel todavía no tiene contraseña. Ejecuta «npm run admin:clave» y pega las dos líneas en el archivo .env.",
+    };
+  }
+
+  const espera = bloqueadoHasta - Date.now();
+  if (espera > 0) {
+    return {
+      ok: false,
+      error: `Demasiados intentos fallidos. Vuelve a probar en ${Math.ceil(espera / 1000)} segundos.`,
+    };
+  }
+
+  if (!(await verificarClave(clave, config.huella))) {
+    fallosSeguidos++;
+    if (fallosSeguidos >= MAX_INTENTOS) {
+      // Cada tanda de fallos dobla la espera: el primer despiste cuesta un
+      // minuto, insistir cuesta cada vez más.
+      const tandas = fallosSeguidos - MAX_INTENTOS;
+      bloqueadoHasta =
+        Date.now() + Math.min(ESPERA_BASE_MS * 2 ** tandas, ESPERA_MAXIMA_MS);
+    }
+    // No se dice si falló la contraseña o cualquier otra cosa: cuanto menos
+    // sepa quien está probando, mejor.
+    return { ok: false, error: "Contraseña incorrecta." };
+  }
+
+  fallosSeguidos = 0;
+  bloqueadoHasta = 0;
+
+  (await cookies()).set(NOMBRE_COOKIE, crearFicha(config.secreto, DURACION_SEGUNDOS), {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: DURACION_SEGUNDOS,
+  });
+
+  return { ok: true };
+}
+
+export async function salirDelPanel(): Promise<void> {
+  (await cookies()).delete(NOMBRE_COOKIE);
+}

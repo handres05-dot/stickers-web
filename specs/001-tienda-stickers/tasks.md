@@ -83,6 +83,17 @@
 
 ---
 
+## Fase 7 (adelantada) — Panel de administración
+
+- [x] **T033** `[test]` Contraseña del administrador: reconoce la buena, rechaza cualquier otra, nunca repite huella y no revienta con una huella rota — FR: FR-025, FR-026 · Archivo: `lib/admin/clave.test.ts`
+- [x] **T034** `[test]` Sesión del panel: no se puede estirar la caducidad, caduca, y una ficha de otro secreto no abre nada — FR: FR-025, FR-026 · Archivo: `lib/admin/sesion.test.ts`
+- [x] **T035** `[test]` Coste y margen de un pedido, comprobables con una calculadora, y margen negativo que se enseña tal cual — FR: FR-040 · Archivo: `lib/orders/costes.test.ts`
+- [x] **T036** Puerta del panel: contraseña con huella scrypt en `.env`, ficha de sesión firmada en cookie `httpOnly`, freno a los intentos repetidos y orden `npm run admin:clave` — FR: FR-025, FR-026 · Archivos: `lib/admin/`, `scripts/clave-admin.ts`
+- [x] **T037** Pantalla "Hoy", lista de pedidos con filtro y búsqueda, y detalle con cobro, coste y margen — FR: FR-026, FR-040 · Archivos: `app/admin/`
+- [x] **T038** Arreglo: las imágenes de más de 1 MB no llegaban al servidor, y el tope real del proveedor son 10 MB, no 20 — FR: FR-001 · Archivos: `next.config.mjs`, `lib/images/upload.ts`
+
+---
+
 ## Al cerrar cada tarea
 
 1. ¿Qué FR cubre este código?
