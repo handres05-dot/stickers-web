@@ -2,13 +2,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pd
 import { HOJA_SRA3, MARGEN_REGISTRO_MM } from "@/lib/packing";
 import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
-import {
-  lineaDeIdentificacion,
-  lineaDeProduccion,
-  mmAPuntos,
-  posicionEnPagina,
-  type DatosDeHoja,
-} from "./geometria";
+import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./geometria";
 import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
 
 /**
@@ -26,14 +20,34 @@ import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
  * físico de la pieza (FR-001a).
  */
 
+/**
+ * Marcas de registro del plóter (FR-043).
+ *
+ * **Apagadas.** Son los cuadrados que el Graphtec busca para saber dónde
+ * está la hoja y cortar por donde toca, pero su tamaño y su posición nunca
+ * se han comprobado con una impresión real: tal y como estaban, eran cuatro
+ * cuadrados negros que a lo mejor el sensor ni encuentra.
+ *
+ * Cuando se haga la primera prueba con el plóter, se pone esto en `true`,
+ * se ajustan las dos medidas de abajo con lo que pida la máquina, y vuelven
+ * — pero medidas, no adivinadas.
+ */
+const MARCAS_DE_REGISTRO = false;
 /** Lado de cada marca de registro del plóter. */
 const MARCA_MM = 5;
 /** Separación de la marca respecto al borde del papel. */
 const MARCA_DESDE_BORDE_MM = 5;
 
-const TEXTO_MM = 2.6;
-const TEXTO_MINIMO_MM = 1.8;
-/** Hasta dónde puede llegar una línea sin acercarse a las marcas. */
+/**
+ * Tamaño del texto del margen.
+ *
+ * 2 mm es el suelo razonable para tóner sobre vinilo: por debajo, las
+ * letras se empastan y deja de leerse. Se encoge hasta 1,6 mm solo si un
+ * correo muy largo no cabe de otra forma.
+ */
+const TEXTO_MM = 2;
+const TEXTO_MINIMO_MM = 1.6;
+/** Hasta dónde puede llegar la línea sin acercarse a las esquinas. */
 const ANCHO_SEGURO_MM = HOJA_SRA3.anchoMm - (MARCA_DESDE_BORDE_MM + MARCA_MM + 5) * 2;
 
 export type DatosDelPedido = {
@@ -151,7 +165,7 @@ export async function pdfDeMaterial(
           });
         }
 
-        dibujarMarcasDeRegistro(pagina);
+        if (MARCAS_DE_REGISTRO) dibujarMarcasDeRegistro(pagina);
 
         escribirDatosDeLaHoja(pagina, tipografia, {
           ...datos,
@@ -210,11 +224,10 @@ function dibujarMarcasDeRegistro(pagina: Pagina): void {
 /**
  * Los datos del pedido impresos en la hoja (FR-042).
  *
- * Dos líneas, en la franja del margen y nunca sobre el área de stickers.
- * Arriba, de quién es: con el montón apilado en la mesa es la que se lee.
- * Abajo, qué hacer con ella: es la que se lee al ponerla en la máquina.
- * Van centradas porque las esquinas son de las marcas de registro y tienen
- * que quedarse limpias.
+ * Una sola línea, en el margen de abajo y centrada, lo más pequeña que se
+ * puede leer. El margen es sitio reservado para el plóter, no sitio libre:
+ * cuanto menos se ocupe, mejor. Y en un solo borde, para no obligar a girar
+ * la hoja para leerla entera.
  */
 function escribirDatosDeLaHoja(
   pagina: Pagina,
@@ -222,28 +235,15 @@ function escribirDatosDeLaHoja(
   datos: DatosDeHoja,
 ): void {
   const ancho = mmAPuntos(HOJA_SRA3.anchoMm);
-  const alto = mmAPuntos(HOJA_SRA3.altoMm);
-  const gris = rgb(0.35, 0.35, 0.35);
+  const linea = lineaDeHoja(datos);
+  const tamano = tamanoQueCabe(linea, tipografia);
 
-  const arriba = lineaDeIdentificacion(datos);
-  const abajo = lineaDeProduccion(datos);
-
-  const tamanoArriba = tamanoQueCabe(arriba, tipografia);
-  pagina.drawText(arriba, {
-    x: (ancho - tipografia.widthOfTextAtSize(arriba, tamanoArriba)) / 2,
-    y: alto - mmAPuntos(MARGEN_REGISTRO_MM / 2 + TEXTO_MM / 2),
-    size: tamanoArriba,
-    font: tipografia,
-    color: gris,
-  });
-
-  const tamanoAbajo = tamanoQueCabe(abajo, tipografia);
-  pagina.drawText(abajo, {
-    x: (ancho - tipografia.widthOfTextAtSize(abajo, tamanoAbajo)) / 2,
+  pagina.drawText(linea, {
+    x: (ancho - tipografia.widthOfTextAtSize(linea, tamano)) / 2,
     y: mmAPuntos(MARGEN_REGISTRO_MM / 2 - TEXTO_MM / 2),
-    size: tamanoAbajo,
+    size: tamano,
     font: tipografia,
-    color: gris,
+    color: rgb(0.35, 0.35, 0.35),
   });
 }
 

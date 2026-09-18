@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
   PUNTOS_POR_MM,
-  lineaDeIdentificacion,
-  lineaDeProduccion,
+  lineaDeHoja,
   soloImprimible,
   mmAPuntos,
   posicionEnPagina,
@@ -93,7 +92,7 @@ describe("posición de una pieza en la página", () => {
   });
 });
 
-describe("datos impresos en cada hoja (FR-042)", () => {
+describe("la línea impresa en cada hoja (FR-042)", () => {
   const datos = {
     codigo: "EV8F-DKX9",
     nombre: "Marta Ruiz",
@@ -107,47 +106,45 @@ describe("datos impresos en cada hoja (FR-042)", () => {
     stickers: 20,
   };
 
-  it("arriba va de quien es la hoja", () => {
-    const linea = lineaDeIdentificacion(datos);
+  it("lleva todo lo que hace falta, en un solo renglón", () => {
+    const linea = lineaDeHoja(datos);
 
     expect(linea).toContain("EV8F-DKX9");
-    expect(linea).toContain("Marta Ruiz");
-    expect(linea).toContain("marta.ruiz@ejemplo.es");
-    expect(linea).toContain("Pedido del 13/09/2026");
-  });
-
-  it("abajo va lo que hay que hacer con ella", () => {
-    const linea = lineaDeProduccion(datos);
-
     expect(linea).toContain("Hoja 1/2");
     expect(linea).toContain("Copia 2/3");
     expect(linea).toContain("Brillante");
     expect(linea).toContain("20 stickers");
-  });
-
-  it("aguanta que todavia no haya nombre del cliente", () => {
-    const linea = lineaDeIdentificacion({ ...datos, nombre: null });
-
-    expect(linea).toContain("EV8F-DKX9");
+    expect(linea).toContain("Marta Ruiz");
     expect(linea).toContain("marta.ruiz@ejemplo.es");
-    expect(linea).not.toContain("null");
+    expect(linea).toContain("13/09/2026");
+    expect(linea).not.toContain(String.fromCharCode(10));
   });
 
-  it("aguanta que no haya ni nombre ni correo", () => {
-    const linea = lineaDeIdentificacion({ ...datos, nombre: null, email: null });
+  // El margen es sitio reservado para el plóter. Cuanto menos texto, mejor:
+  // lo que no aporta, fuera.
+  it("se calla lo que no aporta", () => {
+    const sencilla = lineaDeHoja({ ...datos, hoja: 1, deHojas: 1, copia: 1, deCopias: 1 });
+
+    expect(sencilla).not.toContain("Hoja");
+    expect(sencilla).not.toContain("Copia");
+    expect(sencilla).toContain("EV8F-DKX9");
+  });
+
+  it("avisa de la nota del cliente, y pronto en la línea (FR-044)", () => {
+    const conNota = lineaDeHoja({ ...datos, tieneNota: true });
+
+    expect(conNota).toContain("LLEVA NOTA");
+    expect(conNota.indexOf("LLEVA NOTA")).toBeLessThan(conNota.indexOf("Brillante"));
+    expect(lineaDeHoja(datos)).not.toContain("NOTA");
+  });
+
+  it("aguanta que no haya nombre ni correo todavía", () => {
+    const linea = lineaDeHoja({ ...datos, nombre: null, email: null });
 
     expect(linea).toContain("EV8F-DKX9");
-    expect(linea).toContain("Pedido del 13/09/2026");
+    expect(linea).toContain("13/09/2026");
     expect(linea).not.toContain("null");
     expect(linea).not.toContain("undefined");
-  });
-
-  it("no menciona copias cuando solo hay una", () => {
-    expect(lineaDeProduccion({ ...datos, copia: 1, deCopias: 1 })).not.toContain("Copia");
-  });
-
-  it("no menciona hojas cuando el pliego cabe en una", () => {
-    expect(lineaDeProduccion({ ...datos, hoja: 1, deHojas: 1 })).not.toContain("Hoja");
   });
 });
 
@@ -169,23 +166,4 @@ describe("texto que la tipografía del PDF sabe dibujar", () => {
     expect(soloImprimible(conSaltos)).toBe("hola que tal");
   });
 
-  it("marca la hoja cuando el pliego lleva nota (FR-044)", () => {
-    const base = {
-      codigo: "EV8F-DKX9",
-      nombre: null,
-      email: null,
-      fechaPedido: new Date("2026-09-13T10:00:00"),
-      hoja: 1,
-      deHojas: 1,
-      copia: 1,
-      deCopias: 1,
-      acabado: "Mate",
-      stickers: 5,
-    };
-
-    expect(lineaDeProduccion({ ...base, tieneNota: true })).toContain(
-      "LLEVA NOTA DEL CLIENTE",
-    );
-    expect(lineaDeProduccion(base)).not.toContain("NOTA");
-  });
 });

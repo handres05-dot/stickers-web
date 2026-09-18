@@ -60,51 +60,42 @@ export type DatosDeHoja = {
 };
 
 /**
- * La línea de arriba: de quién es esta hoja (FR-042).
+ * La única línea que va impresa en la hoja (FR-042).
  *
- * Va separada de la de abajo a propósito. Con las hojas apiladas en la
- * mesa, esta es la que se lee para saber a qué pedido pertenece el montón;
- * la de abajo es la que se lee al ponerla en la máquina.
+ * Todo en un renglón y en un solo borde: el margen es sitio reservado, no
+ * sitio libre, y dos líneas en dos bordes distintos obligan a girar la hoja
+ * para leerla entera.
+ *
+ * El orden es el de las preguntas que uno se hace con la hoja en la mano:
+ * de qué pedido es, si lleva algo que leer, qué hoja es, de qué material, y
+ * por último de quién y de cuándo.
+ *
+ * Lo que no aporta se calla: decir "Hoja 1/1" en un pliego de una sola hoja
+ * es ruido, y el ruido se deja de leer.
  */
-export function lineaDeIdentificacion(datos: DatosDeHoja): string {
+export function lineaDeHoja(datos: DatosDeHoja): string {
   const partes: string[] = [soloImprimible(datos.codigo)];
 
-  // El nombre y el correo los escribe una persona: se limpian antes de
-  // dibujarlos, campo a campo, para no tocar los separadores de la línea.
-  const nombre = datos.nombre ? soloImprimible(datos.nombre) : "";
-  const email = datos.email ? soloImprimible(datos.email) : "";
-
-  if (nombre) partes.push(nombre);
-  if (email) partes.push(email);
-  partes.push(`Pedido del ${fechaDeTaller(datos.fechaPedido)}`);
-
-  return partes.join(SEPARADOR);
-}
-
-/**
- * La línea de abajo: qué hay que hacer con esta hoja (FR-042).
- *
- * Lo que no aporta se calla — decir "Hoja 1/1" en un pliego de una sola
- * hoja es ruido, y el ruido se deja de leer.
- */
-export function lineaDeProduccion(datos: DatosDeHoja): string {
-  const partes: string[] = [];
-
-  // Primero, porque es lo único de esta línea que puede cambiar lo que hay
-  // que hacer con la hoja. La nota entera está en el panel: aquí no cabe y
-  // en letra de 2 mm no se leería.
-  if (datos.tieneNota) partes.push("LLEVA NOTA DEL CLIENTE");
-
+  if (datos.tieneNota) partes.push("LLEVA NOTA");
   if (datos.deHojas > 1) partes.push(`Hoja ${datos.hoja}/${datos.deHojas}`);
   if (datos.deCopias > 1) partes.push(`Copia ${datos.copia}/${datos.deCopias}`);
 
   partes.push(soloImprimible(datos.acabado));
   partes.push(`${datos.stickers} ${datos.stickers === 1 ? "sticker" : "stickers"}`);
 
+  // El nombre y el correo los escribe una persona: se limpian antes de
+  // dibujarlos, campo a campo, para no tocar los separadores de la línea.
+  const nombre = datos.nombre ? soloImprimible(datos.nombre) : "";
+  const email = datos.email ? soloImprimible(datos.email) : "";
+  if (nombre) partes.push(nombre);
+  if (email) partes.push(email);
+
+  partes.push(fechaDeTaller(datos.fechaPedido));
+
   return partes.join(SEPARADOR);
 }
 
-const SEPARADOR = "  ·  ";
+const SEPARADOR = " · ";
 
 /**
  * Deja solo los caracteres que la tipografía del PDF sabe dibujar.
