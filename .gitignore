@@ -1,6 +1,8 @@
 node_modules/
 .next/
 .env
+.env.*
+!.env.example
 *.log
 # Base de datos local de desarrollo (SQLite): cada máquina tiene la suya.
 *.db

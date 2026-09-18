@@ -13,7 +13,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "admin:clave": "tsx scripts/clave-admin.ts",
-    "db:codigos-postales": "tsx prisma/importar-codigos-postales.ts"
+    "db:codigos-postales": "tsx prisma/importar-codigos-postales.ts",
+    "pagos:escuchar": "stripe listen --events checkout.session.completed --forward-to localhost:3000/api/pagos/aviso"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
