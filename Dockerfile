@@ -29,6 +29,11 @@ RUN apt-get update \
 COPY --from=dependencias /app/node_modules ./node_modules
 COPY . .
 
+# El proyecto no tiene carpeta `public` (las imágenes viven en Cloudinary),
+# y sin esto el COPY del último paso fallaría. Creándola vacía, el día que
+# se añada un archivo estático la cosa sigue funcionando sin tocar nada.
+RUN mkdir -p public
+
 # Prisma no deja elegir el motor con una variable de entorno, así que la
 # línea del esquema se cambia aquí, al construir.
 #
