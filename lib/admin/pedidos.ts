@@ -127,6 +127,8 @@ export type DesglosePliego = {
 export type DetallePedido = {
   resumen: ResumenPedido;
   estado: Estado;
+  /** Nombre del cliente; vacío hasta que el paso de envío lo recoja. */
+  nombre: string | null;
   email: string | null;
   creadoEn: Date;
   pagadoEn: Date | null;
@@ -192,6 +194,7 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
   return {
     resumen,
     estado,
+    nombre: pedido.usuario?.nombre ?? null,
     email: pedido.usuario?.email ?? null,
     creadoEn: pedido.creadoEn,
     pagadoEn: pedido.pagadoEn,

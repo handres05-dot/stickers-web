@@ -7,6 +7,7 @@ import { formatearEuros } from "@/lib/money";
 import { haceCuanto } from "@/lib/fechas";
 import { NOMBRE_ESTADO, SIGUIENTE_PASO, type DetallePedido } from "@/lib/admin/pedidos";
 import type { PliegoResumen } from "@/lib/orders";
+import { materialesDePedido } from "@/lib/production/pdf";
 
 /**
  * Un pedido, tal y como se ve en la lista de trabajo.
@@ -75,7 +76,7 @@ export function FichaPedido({ detalle }: { detalle: DetallePedido }) {
           </div>
 
           <p className={styles.cliente}>
-            {detalle.email ?? "Sin correo (invitado)"}
+            {detalle.nombre ?? detalle.email ?? "Sin nombre ni correo (invitado)"}
             <span className={styles.cuando}>
               {detalle.pagadoEn
                 ? ` · pagó ${haceCuanto(detalle.pagadoEn)}`
@@ -141,12 +142,15 @@ export function FichaPedido({ detalle }: { detalle: DetallePedido }) {
                 accion={siguiente.accion}
               />
             )}
-            <a
-              href={`/admin/pedidos/${resumen.codigo}/pdf`}
-              className={`boton boton--secundario ${styles.pdf}`}
-            >
-              Ver el PDF
-            </a>
+            {materialesDePedido(resumen.pliegos).map((material) => (
+              <a
+                key={material.acabadoId}
+                href={`/admin/pedidos/${resumen.codigo}/pdf?acabado=${material.acabadoId}`}
+                className={`boton boton--secundario ${styles.pdf}`}
+              >
+                PDF · {material.nombre}
+              </a>
+            ))}
             <Link href={`/admin/pedidos/${resumen.codigo}`} className={styles.verMas}>
               Ver el pedido entero
             </Link>

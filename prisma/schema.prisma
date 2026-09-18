@@ -57,8 +57,11 @@ model Ajustes {
 }
 
 model Usuario {
-  id       String   @id @default(cuid())
-  email    String   @unique
+  id    String @id @default(cuid())
+  email String @unique
+  // Se recoge en el paso de envio, cuando exista. Hasta entonces esta
+  // vacio y en el archivo de produccion se usa el correo (FR-042).
+  nombre   String?
   creadoEn DateTime @default(now())
 
   pedidos Pedido[]

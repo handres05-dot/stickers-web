@@ -7,7 +7,7 @@ import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
 import { CambiarEstado } from "./CambiarEstado";
 import { formatearEuros } from "@/lib/money";
 import { fechaLarga, haceCuanto } from "@/lib/fechas";
-import { paginasDePedido } from "@/lib/production/pdf";
+import { materialesDePedido } from "@/lib/production/pdf";
 import styles from "./page.module.css";
 
 /**
@@ -27,7 +27,7 @@ export default async function PedidoDetalle({
 
   const { resumen, desglose } = detalle;
   const siguiente = SIGUIENTE_PASO[detalle.estado];
-  const paginas = paginasDePedido(resumen.pliegos);
+  const materiales = materialesDePedido(resumen.pliegos);
 
   return (
     <>
@@ -41,7 +41,9 @@ export default async function PedidoDetalle({
       </header>
 
       <p className={styles.meta}>
-        {detalle.email ?? "Compró como invitado, sin correo"}
+        {detalle.nombre && <strong className={styles.nombre}>{detalle.nombre}</strong>}
+        {detalle.nombre && detalle.email && " · "}
+        {detalle.email ?? (detalle.nombre ? null : "Compró como invitado, sin correo")}
         <br />
         {detalle.pagadoEn ? (
           <>
@@ -69,18 +71,29 @@ export default async function PedidoDetalle({
           />
         )}
 
-        {/* FR-027: el archivo que va a la impresora. Se genera en el
-            momento, así que siempre lleva lo último que haya en el pedido. */}
-        <a
-          href={`/admin/pedidos/${resumen.codigo}/pdf`}
-          className={`boton boton--secundario ${styles.descargar}`}
-        >
-          Ver el PDF para imprimir
-          <span className={styles.paginas}>
-            {paginas} {paginas === 1 ? "página" : "páginas"}
-          </span>
-        </a>
+        {/* FR-027: un archivo por material. Con dos acabados salen dos
+            PDF, para llevarlos a imprimir por separado. */}
+        {materiales.map((material) => (
+          <a
+            key={material.acabadoId}
+            href={`/admin/pedidos/${resumen.codigo}/pdf?acabado=${material.acabadoId}`}
+            className={`boton boton--secundario ${styles.descargar}`}
+          >
+            PDF · {material.nombre}
+            <span className={styles.paginas}>
+              {material.paginas} {material.paginas === 1 ? "página" : "páginas"}
+            </span>
+          </a>
+        ))}
       </div>
+
+      {materiales.length > 1 && (
+        <p className={styles.notaMateriales}>
+          Este pedido lleva <span className="dato">{materiales.length}</span> materiales, así
+          que hay un archivo para cada uno: se imprimen por separado y no hay que ir separando
+          hojas de un montón mezclado.
+        </p>
+      )}
 
       <section className={`tarjeta ${styles.bloque}`}>
         <h2 className={styles.bloqueTitulo}>Qué hay que imprimir</h2>

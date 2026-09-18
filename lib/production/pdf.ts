@@ -1,20 +1,29 @@
-import { PDFDocument, StandardFonts, rgb, type PDFImage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pdf-lib";
 import { HOJA_SRA3, MARGEN_REGISTRO_MM } from "@/lib/packing";
 import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
-import { lineaDeInformacion, mmAPuntos, posicionEnPagina } from "./geometria";
+import {
+  lineaDeIdentificacion,
+  lineaDeProduccion,
+  mmAPuntos,
+  posicionEnPagina,
+  type DatosDeHoja,
+} from "./geometria";
 import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
 
 /**
  * El archivo que va a la impresora (FR-027, FR-042, FR-043).
  *
- * Un PDF por pedido, con **una página por hoja que hay que imprimir**: si
- * un pliego se pide tres veces, salen sus tres hojas numeradas. La página
- * mide lo que mide la hoja de verdad (SRA3) y cada pieza va exactamente
- * donde el empaquetado dijo, en milímetros: lo que se imprime es lo que el
- * cliente vio y lo que se le cobró.
+ * **Un PDF por material.** Un pedido con dos acabados da dos archivos, cada
+ * uno solo con sus hojas: así se llevan a imprimir por separado y no hay
+ * que ir separando hojas de un montón mezclado.
  *
- * Las imágenes se piden a 250 ppp al tamaño físico de la pieza (FR-001a).
+ * Dentro de cada archivo, una página por hoja que hay que imprimir: si un
+ * pliego se pide tres veces, salen sus tres hojas numeradas. La página mide
+ * lo que mide la hoja de verdad (SRA3) y cada pieza va exactamente donde el
+ * empaquetado dijo, en milímetros: lo que se imprime es lo que el cliente
+ * vio y lo que se le cobró. Las imágenes se piden a 250 ppp al tamaño
+ * físico de la pieza (FR-001a).
  */
 
 /** Lado de cada marca de registro del plóter. */
@@ -23,22 +32,84 @@ const MARCA_MM = 5;
 const MARCA_DESDE_BORDE_MM = 5;
 
 const TEXTO_MM = 2.6;
+const TEXTO_MINIMO_MM = 1.8;
+/** Hasta dónde puede llegar una línea sin acercarse a las marcas. */
+const ANCHO_SEGURO_MM = HOJA_SRA3.anchoMm - (MARCA_DESDE_BORDE_MM + MARCA_MM + 5) * 2;
 
-export async function pdfDePedido(resumen: ResumenPedido): Promise<Uint8Array> {
+export type DatosDelPedido = {
+  codigo: string;
+  nombre: string | null;
+  email: string | null;
+  fechaPedido: Date;
+};
+
+export type MaterialDePedido = {
+  acabadoId: string;
+  nombre: string;
+  paginas: number;
+  hojasDistintas: number;
+  stickers: number;
+};
+
+/**
+ * Los materiales del pedido, cada uno con el trabajo que lleva. De aquí
+ * salen los archivos: uno por cada elemento de esta lista.
+ */
+export function materialesDePedido(pliegos: PliegoResumen[]): MaterialDePedido[] {
+  const porAcabado = new Map<string, MaterialDePedido>();
+
+  for (const pliego of pliegos) {
+    const paginas = pliego.calculo.hojas.length * pliego.copiasCompletas;
+    const material = porAcabado.get(pliego.acabado.id);
+
+    if (material) {
+      material.paginas += paginas;
+      material.hojasDistintas += pliego.calculo.hojas.length;
+      material.stickers += pliego.calculo.stickersTotales;
+    } else {
+      porAcabado.set(pliego.acabado.id, {
+        acabadoId: pliego.acabado.id,
+        nombre: pliego.acabado.nombre,
+        paginas,
+        hojasDistintas: pliego.calculo.hojas.length,
+        stickers: pliego.calculo.stickersTotales,
+      });
+    }
+  }
+
+  return [...porAcabado.values()];
+}
+
+/**
+ * El archivo de un material. Sin `acabadoId` entran todos los pliegos, que
+ * es lo que pasa cuando el pedido lleva un solo material.
+ */
+export async function pdfDeMaterial(
+  resumen: ResumenPedido,
+  datos: DatosDelPedido,
+  acabadoId?: string,
+): Promise<Uint8Array> {
+  const pliegos = acabadoId
+    ? resumen.pliegos.filter((pliego) => pliego.acabado.id === acabadoId)
+    : resumen.pliegos;
+
+  if (pliegos.length === 0) {
+    throw new Error(`El pedido ${resumen.codigo} no tiene pliegos de ese material`);
+  }
+
   const { cloudName } = configCloudinary();
   const documento = await PDFDocument.create();
   const tipografia = await documento.embedFont(StandardFonts.Helvetica);
 
-  documento.setTitle(`Produccion ${resumen.codigo}`);
+  documento.setTitle(`Produccion ${resumen.codigo} ${pliegos[0].acabado.nombre}`);
   documento.setCreator("PliegoStickers");
 
   // Cada diseño se descarga una sola vez y se dibuja tantas veces como
   // haga falta: una hoja con veinte stickers iguales son veinte dibujos,
   // pero una sola descarga.
   const imagenes = new Map<string, PDFImage>();
-  const ahora = new Date();
 
-  for (const pliego of resumen.pliegos) {
+  for (const pliego of pliegos) {
     const porId = new Map(pliego.disenos.map((d) => [d.id, d]));
 
     for (let copia = 1; copia <= pliego.copiasCompletas; copia++) {
@@ -83,28 +154,19 @@ export async function pdfDePedido(resumen: ResumenPedido): Promise<Uint8Array> {
         dibujarMarcasDeRegistro(pagina);
 
         escribirDatosDeLaHoja(pagina, tipografia, {
-          codigo: resumen.codigo,
+          ...datos,
           hoja: indice + 1,
           deHojas: pliego.calculo.hojas.length,
           copia,
           deCopias: pliego.copiasCompletas,
           acabado: pliego.acabado.nombre,
           stickers: hoja.colocadas.length,
-          fecha: ahora,
         });
       }
     }
   }
 
   return documento.save();
-}
-
-/** Cuántas páginas tendrá el archivo, sin llegar a generarlo. */
-export function paginasDePedido(pliegos: PliegoResumen[]): number {
-  return pliegos.reduce(
-    (total, pliego) => total + pliego.calculo.hojas.length * pliego.copiasCompletas,
-    0,
-  );
 }
 
 type Pagina = ReturnType<PDFDocument["addPage"]>;
@@ -145,40 +207,60 @@ function dibujarMarcasDeRegistro(pagina: Pagina): void {
 /**
  * Los datos del pedido impresos en la hoja (FR-042).
  *
- * Van en la franja del margen, nunca sobre el área de stickers, y
- * centrados: las esquinas son de las marcas de registro y tienen que
- * quedarse limpias. Abajo la línea completa; arriba solo el código, para
- * reconocer la hoja con el montón apilado.
+ * Dos líneas, en la franja del margen y nunca sobre el área de stickers.
+ * Arriba, de quién es: con el montón apilado en la mesa es la que se lee.
+ * Abajo, qué hacer con ella: es la que se lee al ponerla en la máquina.
+ * Van centradas porque las esquinas son de las marcas de registro y tienen
+ * que quedarse limpias.
  */
 function escribirDatosDeLaHoja(
   pagina: Pagina,
-  tipografia: Awaited<ReturnType<PDFDocument["embedFont"]>>,
-  datos: Parameters<typeof lineaDeInformacion>[0],
+  tipografia: PDFFont,
+  datos: DatosDeHoja,
 ): void {
-  const tamano = mmAPuntos(TEXTO_MM);
   const ancho = mmAPuntos(HOJA_SRA3.anchoMm);
   const alto = mmAPuntos(HOJA_SRA3.altoMm);
   const gris = rgb(0.35, 0.35, 0.35);
 
-  const linea = lineaDeInformacion(datos);
-  const anchoLinea = tipografia.widthOfTextAtSize(linea, tamano);
+  const arriba = lineaDeIdentificacion(datos);
+  const abajo = lineaDeProduccion(datos);
 
-  pagina.drawText(linea, {
-    x: (ancho - anchoLinea) / 2,
-    y: mmAPuntos(MARGEN_REGISTRO_MM / 2 - TEXTO_MM / 2),
-    size: tamano,
-    font: tipografia,
-    color: gris,
-  });
-
-  const anchoCodigo = tipografia.widthOfTextAtSize(datos.codigo, tamano);
-  pagina.drawText(datos.codigo, {
-    x: (ancho - anchoCodigo) / 2,
+  const tamanoArriba = tamanoQueCabe(arriba, tipografia);
+  pagina.drawText(arriba, {
+    x: (ancho - tipografia.widthOfTextAtSize(arriba, tamanoArriba)) / 2,
     y: alto - mmAPuntos(MARGEN_REGISTRO_MM / 2 + TEXTO_MM / 2),
-    size: tamano,
+    size: tamanoArriba,
     font: tipografia,
     color: gris,
   });
+
+  const tamanoAbajo = tamanoQueCabe(abajo, tipografia);
+  pagina.drawText(abajo, {
+    x: (ancho - tipografia.widthOfTextAtSize(abajo, tamanoAbajo)) / 2,
+    y: mmAPuntos(MARGEN_REGISTRO_MM / 2 - TEXTO_MM / 2),
+    size: tamanoAbajo,
+    font: tipografia,
+    color: gris,
+  });
+}
+
+/**
+ * Encoge la letra si la línea no cabe entre las marcas de registro. Un
+ * correo largo no debe empujar el texto hasta debajo de una marca: ahí el
+ * plóter deja de encontrarla y el corte no arranca.
+ */
+function tamanoQueCabe(texto: string, tipografia: PDFFont): number {
+  const maximo = mmAPuntos(ANCHO_SEGURO_MM);
+  let tamano = mmAPuntos(TEXTO_MM);
+
+  while (
+    tipografia.widthOfTextAtSize(texto, tamano) > maximo &&
+    tamano > mmAPuntos(TEXTO_MINIMO_MM)
+  ) {
+    tamano -= 0.25;
+  }
+
+  return tamano;
 }
 
 async function descargar(url: string): Promise<ArrayBuffer> {

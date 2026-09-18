@@ -99,7 +99,8 @@
 ### Archivo de producción
 
 - [x] **T043** `[test]` Las cuentas del PDF: milímetros a puntos, la vuelta al eje vertical (el empaquetado cuenta desde arriba y el PDF desde abajo), y la línea de datos de cada hoja sin datos personales — FR: FR-027, FR-042 · Archivo: `lib/production/geometria.test.ts`
-- [x] **T044** PDF de producción por pedido: una página por hoja a tamaño SRA3 real, piezas a 250 ppp en su posición exacta, datos del pedido en el margen y marcas de registro — FR: FR-027, FR-042, FR-043 · Archivos: `lib/production/pdf.ts`, `app/admin/(panel)/pedidos/[codigo]/pdf/route.ts`
+- [x] **T044** PDF de producción: una página por hoja a tamaño SRA3 real, piezas a 250 ppp en su posición exacta, datos del pedido en el margen y marcas de registro — FR: FR-027, FR-042, FR-043 · Archivos: `lib/production/pdf.ts`, `app/admin/(panel)/pedidos/[codigo]/pdf/route.ts`
+- [x] **T045** Un archivo por material, y en cada hoja el nombre y el correo del cliente con la fecha del pedido — FR: FR-027, FR-042 · Archivos: `lib/production/`, `prisma/schema.prisma` (`Usuario.nombre`), `app/admin/(panel)/pedidos/[codigo]/`
 
 ---
 

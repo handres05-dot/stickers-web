@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
   PUNTOS_POR_MM,
-  lineaDeInformacion,
+  lineaDeIdentificacion,
+  lineaDeProduccion,
   mmAPuntos,
   posicionEnPagina,
 } from "./geometria";
@@ -91,41 +92,60 @@ describe("posición de una pieza en la página", () => {
   });
 });
 
-describe("línea de información de la hoja (FR-042)", () => {
+describe("datos impresos en cada hoja (FR-042)", () => {
   const datos = {
     codigo: "EV8F-DKX9",
+    nombre: "Marta Ruiz",
+    email: "marta.ruiz@ejemplo.es",
+    fechaPedido: new Date("2026-09-13T10:00:00"),
     hoja: 1,
     deHojas: 2,
     copia: 2,
     deCopias: 3,
     acabado: "Brillante",
     stickers: 20,
-    fecha: new Date("2026-09-18T10:00:00"),
   };
 
-  it("lleva todo lo que hace falta para reconocer la hoja", () => {
-    const linea = lineaDeInformacion(datos);
+  it("arriba va de quien es la hoja", () => {
+    const linea = lineaDeIdentificacion(datos);
 
     expect(linea).toContain("EV8F-DKX9");
+    expect(linea).toContain("Marta Ruiz");
+    expect(linea).toContain("marta.ruiz@ejemplo.es");
+    expect(linea).toContain("Pedido del 13/09/2026");
+  });
+
+  it("abajo va lo que hay que hacer con ella", () => {
+    const linea = lineaDeProduccion(datos);
+
     expect(linea).toContain("Hoja 1/2");
     expect(linea).toContain("Copia 2/3");
     expect(linea).toContain("Brillante");
     expect(linea).toContain("20 stickers");
-    expect(linea).toContain("18/09/2026");
+  });
+
+  it("aguanta que todavia no haya nombre del cliente", () => {
+    const linea = lineaDeIdentificacion({ ...datos, nombre: null });
+
+    expect(linea).toContain("EV8F-DKX9");
+    expect(linea).toContain("marta.ruiz@ejemplo.es");
+    expect(linea).not.toContain("null");
+  });
+
+  it("aguanta que no haya ni nombre ni correo", () => {
+    const linea = lineaDeIdentificacion({ ...datos, nombre: null, email: null });
+
+    expect(linea).toContain("EV8F-DKX9");
+    expect(linea).toContain("Pedido del 13/09/2026");
+    expect(linea).not.toContain("null");
+    expect(linea).not.toContain("undefined");
   });
 
   it("no menciona copias cuando solo hay una", () => {
-    expect(lineaDeInformacion({ ...datos, copia: 1, deCopias: 1 })).not.toContain("Copia");
+    expect(lineaDeProduccion({ ...datos, copia: 1, deCopias: 1 })).not.toContain("Copia");
   });
 
   it("no menciona hojas cuando el pliego cabe en una", () => {
-    expect(lineaDeInformacion({ ...datos, hoja: 1, deHojas: 1 })).not.toContain("Hoja");
-  });
-
-  // FR-042: estas hojas acaban en la basura del taller. El código ya
-  // identifica el pedido; el correo del cliente no pinta nada ahí.
-  it("nunca lleva datos personales del cliente", () => {
-    const linea = lineaDeInformacion({ ...datos, codigo: "EV8F-DKX9" });
-    expect(linea).not.toContain("@");
+    expect(lineaDeProduccion({ ...datos, hoja: 1, deHojas: 1 })).not.toContain("Hoja");
   });
 });
