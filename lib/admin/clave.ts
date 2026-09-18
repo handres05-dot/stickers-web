@@ -35,6 +35,18 @@ const LARGO_HUELLA = 32;
 const LARGO_SAL = 16;
 const MEMORIA_MAX = 64 * 1024 * 1024;
 
+/**
+ * Separador entre las partes de la huella.
+ *
+ * Es un punto y no el `$` de costumbre a propósito: la huella se guarda en
+ * `.env`, y el cargador de variables de Next trata cada `$` como el
+ * principio de otra variable y se come lo que va detrás. Con `$`, una
+ * huella de 83 caracteres llegaba al programa convertida en 28, y la
+ * contraseña correcta se rechazaba sin que nada dijera por qué. El punto no
+ * aparece en base64url, así que no hay forma de confundirlo con los datos.
+ */
+const SEPARADOR = ".";
+
 export async function crearHuella(clave: string): Promise<string> {
   const sal = randomBytes(LARGO_SAL);
   const huella = await scryptAsync(normalizar(clave), sal, LARGO_HUELLA, {
@@ -53,23 +65,25 @@ export async function crearHuella(clave: string): Promise<string> {
     PARALELO,
     sal.toString("base64url"),
     huella.toString("base64url"),
-  ].join("$");
+  ].join(SEPARADOR);
 }
 
 export async function verificarClave(clave: string, huella: string): Promise<boolean> {
   try {
-    const partes = huella.split("$");
-    if (partes.length !== 6 || partes[0] !== "scrypt") return false;
+    const partes = huella.split(SEPARADOR);
+    if (partes.length !== 6 || partes[0] !== "scrypt") {
+      return malFormada(huella);
+    }
 
     const [, coste, bloque, paralelo, salTexto, esperadoTexto] = partes;
     const N = entero(coste, 2, 1 << 20);
     const r = entero(bloque, 1, 64);
     const p = entero(paralelo, 1, 16);
-    if (N === null || r === null || p === null) return false;
+    if (N === null || r === null || p === null) return malFormada(huella);
 
     const sal = Buffer.from(salTexto, "base64url");
     const esperado = Buffer.from(esperadoTexto, "base64url");
-    if (sal.length < 8 || esperado.length < 16) return false;
+    if (sal.length < 8 || esperado.length < 16) return malFormada(huella);
 
     const calculada = await scryptAsync(normalizar(clave), sal, esperado.length, {
       N,
@@ -97,6 +111,20 @@ export async function verificarClave(clave: string, huella: string): Promise<boo
  */
 function normalizar(clave: string): string {
   return clave.normalize("NFKC");
+}
+
+/**
+ * Una huella con mala forma no es una contraseña equivocada: es la
+ * configuración rota. Se deja dicho en el registro del servidor, porque si
+ * no, el síntoma es "la contraseña correcta no funciona" y no hay por dónde
+ * empezar a mirar. No se escribe la huella entera, solo su medida.
+ */
+function malFormada(huella: string): false {
+  console.error(
+    `[admin] ADMIN_CLAVE_HUELLA no tiene la forma esperada (${huella.length} caracteres). ` +
+      "Vuelve a generarla con «npm run admin:clave» y pégala entera en .env.",
+  );
+  return false;
 }
 
 function entero(texto: string, min: number, max: number): number | null {

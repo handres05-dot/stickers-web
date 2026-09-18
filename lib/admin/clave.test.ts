@@ -33,10 +33,20 @@ describe("huella de la contraseña del administrador", () => {
     expect(huella).not.toContain(CLAVE);
   });
 
+  /**
+   * La huella vive en `.env`, y el cargador de variables de Next trata cada
+   * `$` como el principio de otra variable: con `$` de separador, la huella
+   * llegaba mutilada al programa y la contraseña correcta se rechazaba.
+   * Esta prueba está para que no vuelva a colarse.
+   */
+  it("no lleva ningún $, que el archivo .env se lo comería", async () => {
+    expect(await crearHuella(CLAVE)).not.toContain("$");
+  });
+
   // Una huella rota es un error de configuración, no una razón para dejar
   // pasar a nadie: se contesta que no y se sigue.
   it("dice que no ante una huella con mala forma, en vez de reventar", async () => {
-    for (const rota of ["", "scrypt$1", "no-es-una-huella", "scrypt$x$y$z$a$b"]) {
+    for (const rota of ["", "scrypt.1", "no-es-una-huella", "scrypt.x.y.z.a.b"]) {
       expect(await verificarClave(CLAVE, rota)).toBe(false);
     }
   });
