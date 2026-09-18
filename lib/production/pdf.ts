@@ -1,8 +1,33 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pdf-lib";
+import {
+  LineJoinStyle,
+  PDFDocument,
+  StandardFonts,
+  closePath,
+  lineTo,
+  moveTo,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setLineJoin,
+  setLineWidth,
+  setStrokingColor,
+  stroke,
+  type PDFFont,
+  type PDFImage,
+} from "pdf-lib";
+import { PNG } from "pngjs";
 import { HOJA_SRA3, MARGEN_REGISTRO_MM } from "@/lib/packing";
 import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
 import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./geometria";
+import {
+  contornoExterior,
+  dilatar,
+  mascaraDeAlfa,
+  simplificar,
+  trozosSueltos,
+  type Punto,
+} from "./silueta";
 import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
 
 /**
@@ -45,6 +70,22 @@ const MARCA_DESDE_BORDE_MM = 5;
  * letras se empastan y deja de leerse. Se encoge hasta 1,6 mm solo si un
  * correo muy largo no cabe de otra forma.
  */
+/**
+ * Separación entre el dibujo y el corte (FR-048).
+ *
+ * La cuchilla tiene una tolerancia de unas décimas y el papel se mueve un
+ * poco al avanzar. Sin este margen, cualquier desvío se comería parte del
+ * dibujo. Va **por dentro** del tamaño pedido, como el borde blanco: un
+ * sticker de 40 mm mide 40 mm cortado, no 42.
+ */
+const SANGRE_DE_CORTE_MM = 1;
+
+/** Cuánto se puede desviar el trazado simplificado del contorno real. */
+const TOLERANCIA_CORTE_MM = 0.2;
+
+/** Grosor con el que se dibuja la línea de corte. No se imprime: se corta. */
+const TRAZO_CORTE_MM = 0.1;
+
 const TEXTO_MM = 2;
 const TEXTO_MINIMO_MM = 1.6;
 /** Hasta dónde puede llegar la línea sin acercarse a las esquinas. */
@@ -120,8 +161,8 @@ export async function pdfDeMaterial(
 
   // Cada diseño se descarga una sola vez y se dibuja tantas veces como
   // haga falta: una hoja con veinte stickers iguales son veinte dibujos,
-  // pero una sola descarga.
-  const imagenes = new Map<string, PDFImage>();
+  // pero una sola descarga. Y se traza una sola vez, que es lo caro.
+  const imagenes = new Map<string, PiezaPreparada>();
 
   for (const pliego of pliegos) {
     const porId = new Map(pliego.disenos.map((d) => [d.id, d]));
@@ -132,24 +173,38 @@ export async function pdfDeMaterial(
           mmAPuntos(HOJA_SRA3.anchoMm),
           mmAPuntos(HOJA_SRA3.altoMm),
         ]);
+        const cortes: LineaDeCorte[] = [];
 
         for (const pieza of hoja.colocadas) {
           const diseno = porId.get(pieza.id);
           if (!diseno) continue;
 
           const clave = `${diseno.id}@${pieza.anchoMm}x${pieza.altoMm}`;
-          let imagen = imagenes.get(clave);
+          let preparada = imagenes.get(clave);
 
-          if (!imagen) {
+          if (!preparada) {
+            // El dibujo se pide un milímetro más pequeño por cada lado: ese
+            // hueco es por donde pasará la cuchilla, y va dentro del tamaño
+            // que pidió el cliente.
+            const dibujoAnchoMm = Math.max(1, pieza.anchoMm - SANGRE_DE_CORTE_MM * 2);
+            const dibujoAltoMm = Math.max(1, pieza.altoMm - SANGRE_DE_CORTE_MM * 2);
+
             const url = urlPieza(cloudName, diseno.publicId, {
-              anchoMm: pieza.anchoMm,
-              altoMm: pieza.altoMm,
+              anchoMm: dibujoAnchoMm,
+              altoMm: dibujoAltoMm,
               sinFondo: diseno.sinFondo,
               sinMargenes: diseno.sinMargenes,
               bordeMm: diseno.bordeMm,
             });
-            imagen = await documento.embedPng(await descargar(url));
-            imagenes.set(clave, imagen);
+
+            const bytes = await descargar(url);
+            preparada = {
+              imagen: await documento.embedPng(bytes),
+              dibujoAnchoMm,
+              dibujoAltoMm,
+              corte: siluetaDeCorte(bytes, dibujoAnchoMm, dibujoAltoMm),
+            };
+            imagenes.set(clave, preparada);
           }
 
           const posicion = posicionEnPagina(pieza, {
@@ -157,13 +212,23 @@ export async function pdfDeMaterial(
             pagina: HOJA_SRA3,
           });
 
-          pagina.drawImage(imagen, {
-            x: mmAPuntos(posicion.xMm),
-            y: mmAPuntos(posicion.yMm),
-            width: mmAPuntos(pieza.anchoMm),
-            height: mmAPuntos(pieza.altoMm),
+          const dibujoX = posicion.xMm + (pieza.anchoMm - preparada.dibujoAnchoMm) / 2;
+          const dibujoY = posicion.yMm + (pieza.altoMm - preparada.dibujoAltoMm) / 2;
+
+          pagina.drawImage(preparada.imagen, {
+            x: mmAPuntos(dibujoX),
+            y: mmAPuntos(dibujoY),
+            width: mmAPuntos(preparada.dibujoAnchoMm),
+            height: mmAPuntos(preparada.dibujoAltoMm),
           });
+
+          cortes.push({ corte: preparada.corte, x: dibujoX, y: dibujoY, pieza, posicion });
         }
+
+        // El corte va encima de todo lo impreso, para que ninguna pieza lo
+        // tape en el archivo.
+        for (const linea of cortes) dibujarCorte(pagina, linea);
+        cortes.length = 0;
 
         if (MARCAS_DE_REGISTRO) dibujarMarcasDeRegistro(pagina);
 
@@ -264,6 +329,130 @@ function tamanoQueCabe(texto: string, tipografia: PDFFont): number {
   }
 
   return tamano;
+}
+
+type PiezaPreparada = {
+  imagen: PDFImage;
+  dibujoAnchoMm: number;
+  dibujoAltoMm: number;
+  corte: Corte;
+};
+
+/**
+ * Por dónde corta el plóter esta pieza.
+ *
+ * `silueta` son puntos en milímetros respecto a la esquina de abajo a la
+ * izquierda del dibujo. Si no se pudo trazar, se corta el rectángulo, que
+ * es la salida segura: vale más un sticker cuadrado que uno partido.
+ */
+type Corte =
+  | { tipo: "silueta"; puntos: Punto[] }
+  | { tipo: "rectangulo"; motivo: string };
+
+type LineaDeCorte = {
+  corte: Corte;
+  x: number;
+  y: number;
+  pieza: { anchoMm: number; altoMm: number };
+  posicion: { xMm: number; yMm: number };
+};
+
+/**
+ * Convierte la transparencia de la imagen en un camino de corte (FR-048).
+ *
+ * El dibujo se engorda un milímetro antes de trazarlo: por ahí pasa la
+ * cuchilla, separada del dibujo. Si al engordarlo siguen quedando trozos
+ * sueltos —un dibujo con partes separadas—, se renuncia a la silueta y se
+ * corta el rectángulo: rodear solo el trozo más grande dejaría el resto sin
+ * cortar, o peor, lo cortaría por la mitad.
+ */
+function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Corte {
+  try {
+    const png = PNG.sync.read(Buffer.from(bytes));
+    const pxPorMm = png.width / anchoMm;
+    const radio = Math.max(1, Math.round(SANGRE_DE_CORTE_MM * pxPorMm));
+
+    const engordada = dilatar(mascaraDeAlfa(png.data, png.width, png.height), radio);
+
+    const trozos = trozosSueltos(engordada, 3);
+    if (trozos === 0) return { tipo: "rectangulo", motivo: "la imagen no tiene dibujo" };
+    if (trozos > 1) {
+      return { tipo: "rectangulo", motivo: `el dibujo tiene ${trozos} trozos separados` };
+    }
+
+    const contorno = contornoExterior(engordada);
+    if (!contorno || contorno.length < 8) {
+      return { tipo: "rectangulo", motivo: "no se pudo rodear el dibujo" };
+    }
+
+    const simple = simplificar(contorno, TOLERANCIA_CORTE_MM * pxPorMm);
+
+    // De píxeles a milímetros. El eje vertical se da la vuelta: la imagen
+    // cuenta desde arriba y el PDF desde abajo.
+    const puntos = simple.map((punto) => ({
+      x: punto.x / pxPorMm,
+      y: altoMm - punto.y / pxPorMm,
+    }));
+
+    return { tipo: "silueta", puntos };
+  } catch (error) {
+    console.error("[corte] no se pudo trazar la silueta:", error);
+    return { tipo: "rectangulo", motivo: "la imagen no se pudo leer" };
+  }
+}
+
+/**
+ * Dibuja la línea de corte (FR-048).
+ *
+ * **Un solo camino cerrado por sticker**, no un montón de rayas sueltas.
+ * La diferencia no es de limpieza: el plóter trata cada trazo como un corte
+ * aparte, así que con rayas sueltas levantaría y bajaría la cuchilla
+ * cincuenta veces por sticker — lento, ruidoso y con una marca en cada
+ * pinchazo. Con un camino cerrado da una sola vuelta sin levantar.
+ *
+ * Va en magenta puro y con trazo finísimo: es una instrucción para la
+ * máquina, no tinta. En el programa del plóter se elige ese color como "lo
+ * que se corta" y el resto se imprime.
+ */
+function dibujarCorte(pagina: Pagina, linea: LineaDeCorte): void {
+  const puntos =
+    linea.corte.tipo === "silueta"
+      ? linea.corte.puntos.map((punto) => ({
+          x: linea.x + punto.x,
+          y: linea.y + punto.y,
+        }))
+      : rectanguloDeCorte(linea);
+
+  if (puntos.length < 3) return;
+
+  const operadores = [
+    pushGraphicsState(),
+    setStrokingColor(rgb(1, 0, 1)),
+    setLineWidth(mmAPuntos(TRAZO_CORTE_MM)),
+    // Esquinas redondeadas: una punta en pico hace que la cuchilla gire
+    // sobre sí misma y deje una marca en el vinilo.
+    setLineJoin(LineJoinStyle.Round),
+    moveTo(mmAPuntos(puntos[0].x), mmAPuntos(puntos[0].y)),
+    ...puntos.slice(1).map((punto) => lineTo(mmAPuntos(punto.x), mmAPuntos(punto.y))),
+    closePath(),
+    stroke(),
+    popGraphicsState(),
+  ];
+
+  pagina.pushOperators(...operadores);
+}
+
+/** La salida segura: el rectángulo de la pieza, cuando no hay silueta. */
+function rectanguloDeCorte(linea: LineaDeCorte): { x: number; y: number }[] {
+  const { xMm, yMm } = linea.posicion;
+  const { anchoMm, altoMm } = linea.pieza;
+
+  return [
+    { x: xMm, y: yMm },
+    { x: xMm + anchoMm, y: yMm },
+    { x: xMm + anchoMm, y: yMm + altoMm },
+    { x: xMm, y: yMm + altoMm },
+  ];
 }
 
 async function descargar(url: string): Promise<ArrayBuffer> {

@@ -132,6 +132,10 @@
 
 ---
 
+- [x] **T067** `[test]` De la transparencia al trazado: máscara, engordado por distancia, contorno exterior y simplificación — FR: FR-048 · Archivo: `lib/production/silueta.test.ts`
+- [x] **T068** Línea de corte en el PDF: un camino cerrado por sticker, siguiendo la silueta, con vuelta al rectángulo cuando no se puede — FR: FR-048 · Archivos: `lib/production/silueta.ts`, `lib/production/pdf.ts`
+- [ ] **T069** Si una imagen ya no está en Cloudinary, el PDF falla con un error técnico: el panel debería decir qué pedido y qué diseño, y que hay que pedírsela al cliente — FR: FR-026
+
 - [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
 
 ---
