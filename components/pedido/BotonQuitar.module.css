@@ -1,0 +1,29 @@
+.boton {
+  min-width: 78px;
+}
+
+.confirmacion {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+}
+
+.pregunta {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gris);
+  text-align: right;
+}
+
+.opciones {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.error {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--rosa);
+  text-align: right;
+}

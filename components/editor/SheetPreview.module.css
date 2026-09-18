@@ -20,6 +20,12 @@
   overflow: hidden;
 }
 
+/* Miniatura del resumen: la hoja entera, más pequeña. La proporción no se
+   toca — sigue siendo una SRA3 y tiene que verse como tal. */
+.compacta {
+  height: min(22vh, 168px);
+}
+
 /* FR-032: cuadriculado de transparencia. Es una ayuda de vista — nunca
    sale en el archivo que se imprime. */
 .cuadros {
@@ -113,6 +119,10 @@
 @media (min-width: 900px) {
   .hoja {
     height: 420px;
+  }
+
+  .compacta {
+    height: 230px;
   }
 
   .cotaTexto {

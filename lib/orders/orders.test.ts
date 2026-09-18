@@ -1,0 +1,252 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import {
+  borradorDeSesion,
+  congelarPrecios,
+  eliminarPliego,
+  guardarPliego,
+  pedidoBorrador,
+  resumenDePedido,
+  type EntradaPliego,
+} from "./index";
+
+const SESION = "sesion-de-prueba";
+const OTRA_SESION = "sesion-de-otro";
+
+let acabadoId = "";
+
+async function sembrarAcabado() {
+  const acabado = await db.acabado.create({
+    data: {
+      nombre: "Brillante",
+      costeHojaCents: 40,
+      costeImpresionCents: 25,
+      tramos: {
+        create: [
+          { desdeStickers: 1, precioPorCopiaCents: 500 },
+          { desdeStickers: 21, precioPorCopiaCents: 400 },
+        ],
+      },
+    },
+  });
+  return acabado.id;
+}
+
+function entrada(parcial: Partial<EntradaPliego> = {}): EntradaPliego {
+  return {
+    acabadoId,
+    copiasCompletas: 1,
+    disenos: [
+      {
+        publicId: "disenos/gato",
+        sinFondo: true,
+        sinMargenes: false,
+        bordeMm: 0,
+        anchoPx: 1200,
+        altoPx: 1200,
+        anchoMm: 40,
+        altoMm: 40,
+        copias: 6,
+      },
+    ],
+    ...parcial,
+  };
+}
+
+beforeEach(async () => {
+  // Cada prueba empieza con la base vacía: si una depende de lo que dejó
+  // otra, deja de probar lo que dice probar.
+  await db.disenoEnPliego.deleteMany();
+  await db.pliego.deleteMany();
+  await db.pedido.deleteMany();
+  await db.tramoPrecio.deleteMany();
+  await db.acabado.deleteMany();
+  acabadoId = await sembrarAcabado();
+});
+
+describe("pedido borrador (FR-014)", () => {
+  it("crea un pedido con código al guardar el primer pliego", async () => {
+    const pedido = await pedidoBorrador(SESION);
+
+    expect(pedido.codigo).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+    expect(pedido.estado).toBe("borrador");
+  });
+
+  it("la misma sesión vuelve al mismo pedido, no crea uno nuevo", async () => {
+    const primero = await pedidoBorrador(SESION);
+    const segundo = await pedidoBorrador(SESION);
+
+    expect(segundo.id).toBe(primero.id);
+    expect(await db.pedido.count()).toBe(1);
+  });
+
+  it("cada sesión tiene su propio pedido", async () => {
+    const mio = await pedidoBorrador(SESION);
+    const ajeno = await pedidoBorrador(OTRA_SESION);
+
+    expect(ajeno.id).not.toBe(mio.id);
+  });
+
+  it("un pedido ya pagado no se reutiliza como borrador", async () => {
+    const pedido = await pedidoBorrador(SESION);
+    await db.pedido.update({ where: { id: pedido.id }, data: { estado: "pagado" } });
+
+    expect(await borradorDeSesion(SESION)).toBeNull();
+
+    const nuevo = await pedidoBorrador(SESION);
+    expect(nuevo.id).not.toBe(pedido.id);
+  });
+});
+
+describe("pliegos del pedido (FR-013)", () => {
+  it("guarda el pliego con sus diseños y sus medidas", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+
+    const guardado = await db.pliego.findUniqueOrThrow({
+      where: { id: pliegoId },
+      include: { disenos: true },
+    });
+
+    expect(guardado.disenos).toHaveLength(1);
+    expect(guardado.disenos[0]).toMatchObject({
+      publicId: "disenos/gato",
+      sinFondo: true,
+      anchoMm: 40,
+      altoMm: 40,
+      copias: 6,
+      anchoPx: 1200,
+    });
+  });
+
+  it("editar un pliego sustituye sus diseños, no los suma", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await guardarPliego(
+      SESION,
+      entrada({
+        pliegoId,
+        disenos: [
+          {
+            publicId: "disenos/perro",
+            sinFondo: false,
+            sinMargenes: true,
+            bordeMm: 1,
+            anchoPx: 900,
+            altoPx: 600,
+            anchoMm: 60,
+            altoMm: 40,
+            copias: 3,
+          },
+        ],
+      }),
+    );
+
+    const disenos = await db.disenoEnPliego.findMany({ where: { pliegoId } });
+    expect(disenos).toHaveLength(1);
+    expect(disenos[0].publicId).toBe("disenos/perro");
+    expect(await db.pliego.count()).toBe(1);
+  });
+
+  it("quitar un pliego lo borra con todos sus diseños", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+    await eliminarPliego(SESION, pliegoId);
+
+    expect(await db.pliego.count()).toBe(0);
+    expect(await db.disenoEnPliego.count()).toBe(0);
+  });
+
+  it("nadie puede tocar el pliego de otra sesión", async () => {
+    const { pliegoId } = await guardarPliego(SESION, entrada());
+
+    await expect(eliminarPliego(OTRA_SESION, pliegoId)).rejects.toThrow();
+    expect(await db.pliego.count()).toBe(1);
+  });
+
+  it("no acepta un pliego vacío ni medidas imposibles", async () => {
+    await expect(guardarPliego(SESION, entrada({ disenos: [] }))).rejects.toThrow();
+    await expect(
+      guardarPliego(SESION, entrada({ copiasCompletas: 0 })),
+    ).rejects.toThrow();
+    await expect(
+      guardarPliego(
+        SESION,
+        entrada({ disenos: [{ ...entrada().disenos[0], anchoMm: 999 }] }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("no acepta un acabado que no existe o está desactivado", async () => {
+    await expect(
+      guardarPliego(SESION, entrada({ acabadoId: "no-existe" })),
+    ).rejects.toThrow();
+
+    await db.acabado.update({ where: { id: acabadoId }, data: { activo: false } });
+    await expect(guardarPliego(SESION, entrada())).rejects.toThrow();
+  });
+});
+
+describe("importes del pedido (principio IV)", () => {
+  it("el total del resumen es el que sale de recalcular en el servidor", async () => {
+    await guardarPliego(SESION, entrada());
+    const resumen = await resumenDePedido(SESION);
+
+    expect(resumen).not.toBeNull();
+    expect(resumen!.pliegos).toHaveLength(1);
+
+    const pliego = resumen!.pliegos[0];
+    // 6 stickers a 5,00 €: por debajo de 21, así que tramo de 500.
+    expect(pliego.calculo.stickersPorJuego).toBe(6);
+    expect(pliego.calculo.precioPorCopiaCents).toBe(500);
+    expect(pliego.calculo.precioCents).toBe(3000);
+    expect(resumen!.totalCents).toBe(3000);
+  });
+
+  it("suma varios pliegos", async () => {
+    await guardarPliego(SESION, entrada());
+    await guardarPliego(SESION, entrada({ copiasCompletas: 2 }));
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.pliegos).toHaveLength(2);
+    expect(resumen!.totalCents).toBe(3000 + 6000);
+  });
+
+  // FR-015a: lo que se cobró no puede moverse porque el taller cambie los
+  // precios al día siguiente.
+  it("una vez congelado, el precio ya no cambia aunque cambien los tramos", async () => {
+    const { pedidoId } = await guardarPliego(SESION, entrada());
+    await congelarPrecios(pedidoId);
+
+    await db.tramoPrecio.updateMany({
+      where: { acabadoId },
+      data: { precioPorCopiaCents: 100 },
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.totalCents).toBe(3000);
+  });
+
+  it("mientras es borrador, el precio sigue al catálogo", async () => {
+    await guardarPliego(SESION, entrada());
+    await db.tramoPrecio.updateMany({
+      where: { acabadoId },
+      data: { precioPorCopiaCents: 600 },
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.totalCents).toBe(3600);
+  });
+
+  it("avisa de la imagen que no da resolución (FR-039)", async () => {
+    await guardarPliego(
+      SESION,
+      entrada({
+        disenos: [{ ...entrada().disenos[0], anchoPx: 300, altoPx: 300 }],
+      }),
+    );
+
+    const resumen = await resumenDePedido(SESION);
+    const aviso = resumen!.pliegos[0].disenos[0].aviso;
+
+    expect(aviso).not.toBeNull();
+    expect(aviso!.ladoMaximoMm).toBe(30);
+  });
+});

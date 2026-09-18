@@ -1,14 +1,17 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { mensajeParaCliente } from "@/lib/errores";
+import { guardarPliego, type EntradaPliego } from "@/lib/orders";
+import { asegurarTokenDeSesion } from "@/lib/orders/sesion";
 
 // Server Actions del editor. Todo lo que toca credenciales o cuesta dinero
 // pasa por aquí: el navegador nunca habla con Cloudinary directamente.
 
 export type RespuestaSubida =
-  | { ok: true; publicId: string; url: string }
+  | { ok: true; publicId: string; url: string; anchoPx: number; altoPx: number }
   | { ok: false; error: string };
 
 export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida> {
@@ -28,6 +31,11 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
       ok: true,
       publicId: subida.publicId,
       url: urlVistaPrevia(subida.publicId, { sinFondo: false, sinMargenes: false }),
+      // Los píxeles del original viajan con la respuesta: son los que
+      // permiten avisar en el paso 2 si la imagen no da para el tamaño
+      // pedido (FR-039).
+      anchoPx: subida.anchoPx,
+      altoPx: subida.altoPx,
     };
   } catch (error) {
     // El detalle técnico se queda en el servidor (principio XI); al cliente
@@ -81,4 +89,46 @@ export async function generarVista(
       error: "No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está.",
     };
   }
+}
+
+export type RespuestaPedido = { ok: false; error: string };
+
+/**
+ * Guarda el pliego en el pedido y lleva al paso 2 (FR-012, FR-013).
+ *
+ * Del navegador llegan medidas y cantidades; el acomodo y el precio los
+ * rehace el servidor (constitución, principio IV). Si todo va bien esta
+ * función no devuelve nada: redirige. Solo contesta cuando hay un problema
+ * que el cliente pueda entender.
+ */
+export async function anadirAlPedido(entrada: EntradaPliego): Promise<RespuestaPedido> {
+  try {
+    const sesion = await asegurarTokenDeSesion();
+    await guardarPliego(sesion, entrada);
+  } catch (error) {
+    // `redirect` funciona lanzando: si se tragara aquí, el cliente se
+    // quedaría en el editor sin saber por qué.
+    if (esRedireccion(error)) throw error;
+
+    console.error("[pedido] no se pudo guardar el pliego:", error);
+    return {
+      ok: false,
+      error: mensajeParaCliente(
+        error,
+        "No hemos podido guardar tu pliego. Inténtalo otra vez en un momento.",
+      ),
+    };
+  }
+
+  redirect("/pedido");
+}
+
+function esRedireccion(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    typeof (error as { digest?: unknown }).digest === "string" &&
+    (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
 }

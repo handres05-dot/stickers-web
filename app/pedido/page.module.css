@@ -1,0 +1,303 @@
+.pagina {
+  padding-block: 1.5rem 3rem;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+}
+
+/* El código de pedido acompaña, no compite: es la referencia para
+   preguntar por él (FR-023a), no el protagonista de la pantalla. */
+.codigo {
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.columnas {
+  display: grid;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.pliegos {
+  display: grid;
+  gap: 1rem;
+}
+
+.ficha {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+
+.fichaCabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fichaTitulo {
+  margin: 0 0 0.15rem;
+  font-size: 1.25rem;
+}
+
+.fichaMeta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+/* El material va primero y marcado: es lo que el cliente no puede deducir
+   mirando la miniatura. */
+.acabado {
+  display: inline-block;
+  margin-right: 0.45rem;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  color: var(--tinta);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* El importe de cada pliego, grande: es la respuesta a "¿por qué cuesta
+   esto el total?". */
+.fichaImporte {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hojas {
+  display: flex;
+  gap: 0.8rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.avisoHojas {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid var(--azul);
+  background: var(--hueso);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.disenos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.diseno {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--linea);
+}
+
+.diseno:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.disenoMiniatura {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--tinta);
+  border-radius: 9px;
+  overflow: hidden;
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
+    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.disenoImagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.disenoDatos {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+/* La medida, lo más visible de la línea: es lo único que el cliente no
+   puede comprobar hasta que abre el sobre. */
+.disenoMedida {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.disenoCopias {
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.avisoResolucion {
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  background: #fff5f7;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--tinta);
+}
+
+.acciones {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--linea);
+}
+
+/* Es un enlace, pero se comporta como los botones de herramienta: mismo
+   tamaño táctil y el icono siempre con su palabra (constitución XII). */
+.editar {
+  min-width: 78px;
+  text-decoration: none;
+}
+
+.otroPliego {
+  justify-self: start;
+}
+
+.resumen {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+
+.resumenTitulo {
+  margin: 0;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cuentas {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+
+.linea dt {
+  color: var(--gris);
+}
+
+.linea dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.lineaEnvio dd {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--gris-claro);
+  text-align: right;
+}
+
+.importe {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0.3rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--tinta);
+}
+
+.importeEtiqueta {
+  font-size: 0.82rem;
+  color: var(--gris);
+}
+
+.importeNumero {
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.plazo {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.continuar {
+  width: 100%;
+}
+
+.enObras {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--gris-claro);
+  text-align: center;
+}
+
+.vacio {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: 34rem;
+  padding: 1.5rem;
+}
+
+.vacioTitulo {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.4rem);
+}
+
+@media (min-width: 900px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.5rem;
+  }
+
+  /* El total acompaña al scroll: en un pedido largo, el importe no debe
+     quedarse arriba del todo mientras se revisa lo de abajo. */
+  .resumen {
+    position: sticky;
+    top: calc(var(--cabecera-h) + 1rem);
+  }
+}

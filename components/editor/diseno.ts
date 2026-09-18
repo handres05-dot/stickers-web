@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { LADO_MIN_MM, LADO_MAX_MM } from "@/lib/piezas/limites";
 
 export type DisenoEditor = {
   id: string;
@@ -26,18 +27,26 @@ export type DisenoEditor = {
   anchoMm: number;
   altoMm: number;
   copias: number;
+  /**
+   * Píxeles de la imagen subida. Viajan con el pliego para poder avisar en
+   * el paso 2 si no dan para el tamaño pedido (FR-039).
+   */
+  anchoPx: number;
+  altoPx: number;
   /** false mientras está en la mesa de trabajo sin añadirse aún (FR-034). */
   enPliego: boolean;
   estado: "listo" | "subiendo" | "procesando";
   aviso: string | null;
 };
 
-export const BORDE_MIN_MM = 0.5;
-export const BORDE_MAX_MM = 3;
-
-/** FR-007: el lado más largo de la pieza va de 20 a 60 mm. */
-export const LADO_MIN_MM = 20;
-export const LADO_MAX_MM = 60;
+// Los límites viven en lib/piezas: el servidor los vuelve a comprobar y
+// tienen que ser exactamente los mismos números.
+export {
+  BORDE_MIN_MM,
+  BORDE_MAX_MM,
+  LADO_MIN_MM,
+  LADO_MAX_MM,
+} from "@/lib/piezas/limites";
 
 /**
  * Hasta dónde puede llegar un lado conservando la proporción (FR-007).

@@ -9,7 +9,7 @@ import type { DisenoEditor } from "./diseno";
 import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
 import { precioPliegoCents, precioPorCopiaSegunTramos, type Tramo } from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
-import { generarVista, subirDiseno } from "@/app/editor/actions";
+import { anadirAlPedido, generarVista, subirDiseno } from "@/app/editor/actions";
 import { claveVariante, ladosDesde } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
@@ -18,19 +18,22 @@ const TAMANO_INICIAL_MM = 40;
 
 type Props = {
   acabado: { id: string; nombre: string; tramos: Tramo[] };
+  /** Pliego que ya estaba en el pedido y se está editando (FR-013). */
+  pliego?: { id: string; copiasCompletas: number; disenos: DisenoEditor[] } | null;
 };
 
-export function Editor({ acabado }: Props) {
-  const [disenos, setDisenos] = useState<DisenoEditor[]>([]);
+export function Editor({ acabado, pliego }: Props) {
+  const [disenos, setDisenos] = useState<DisenoEditor[]>(pliego?.disenos ?? []);
   // FR-034: qué diseño está abierto en la mesa de trabajo.
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  const [copiasCompletas, setCopiasCompletas] = useState(1);
+  const [copiasCompletas, setCopiasCompletas] = useState(pliego?.copiasCompletas ?? 1);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   // Ayudas de vista (FR-032, FR-033): cambian lo que se ve, no lo que se
   // imprime. Por eso viven aquí y no en las herramientas de cada diseño.
   const [fondoCuadros, setFondoCuadros] = useState(false);
   const [cotas, setCotas] = useState(false);
   const [subiendo, iniciarSubida] = useTransition();
+  const [guardando, iniciarGuardado] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
 
   const editando = disenos.find((d) => d.id === editandoId) ?? null;
@@ -122,6 +125,8 @@ export function Editor({ acabado }: Props) {
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
         copias: 6,
+        anchoPx: 0,
+        altoPx: 0,
         enPliego: false,
         estado: "subiendo",
         aviso: null,
@@ -148,6 +153,8 @@ export function Editor({ acabado }: Props) {
             {
               ...d,
               publicId: respuesta.publicId,
+              anchoPx: respuesta.anchoPx,
+              altoPx: respuesta.altoPx,
               variantes: { [claveVariante(false, false)]: respuesta.url },
               estado: "listo" as const,
             },
@@ -242,6 +249,44 @@ export function Editor({ acabado }: Props) {
   }
 
   const hayPliego = enPliego.length > 0;
+  // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
+  // dejaría el pedido con una imagen que no existe.
+  const listoParaGuardar =
+    todasLasPiezas.length > 0 && enPliego.every((d) => d.publicId !== "");
+
+  /**
+   * Manda el pliego al pedido y pasa al paso 2. El servidor vuelve a hacer
+   * el acomodo y la cuenta: de aquí solo salen medidas y cantidades.
+   */
+  function anadir() {
+    if (!listoParaGuardar) {
+      setErrorGeneral("Espera un momento: todavía se está subiendo una imagen.");
+      return;
+    }
+    setErrorGeneral(null);
+
+    iniciarGuardado(async () => {
+      const respuesta = await anadirAlPedido({
+        pliegoId: pliego?.id,
+        acabadoId: acabado.id,
+        copiasCompletas,
+        disenos: enPliego.map((d) => ({
+          publicId: d.publicId,
+          sinFondo: d.sinFondo,
+          sinMargenes: d.sinMargenes,
+          bordeMm: d.bordeMm,
+          anchoPx: d.anchoPx,
+          altoPx: d.altoPx,
+          anchoMm: d.anchoMm,
+          altoMm: d.altoMm,
+          copias: d.copias,
+        })),
+      });
+
+      // Si todo fue bien, la acción redirige y esto no llega a ejecutarse.
+      if (respuesta && !respuesta.ok) setErrorGeneral(respuesta.error);
+    });
+  }
 
   return (
     <div className={`${styles.editor} ${editando ? styles.editando : ""}`}>
@@ -390,9 +435,10 @@ export function Editor({ acabado }: Props) {
             <button
               type="button"
               className={`boton ${styles.botonCompra}`}
-              disabled={todasLasPiezas.length === 0 || subiendo}
+              disabled={!listoParaGuardar || subiendo || guardando}
+              onClick={anadir}
             >
-              Añadir al pedido
+              {guardando ? "Guardando…" : pliego ? "Guardar cambios" : "Añadir al pedido"}
             </button>
           </div>
         </>

@@ -19,11 +19,20 @@ type Props = {
   cotas: boolean;
   /** "Hoja 2 de 3", solo cuando hay más de una (FR-038). */
   etiqueta?: string;
+  /** Miniatura: la misma hoja, más pequeña, para el resumen del pedido. */
+  compacta?: boolean;
 };
 
 // FR-006: la hoja se dibuja a escala real. Cada pieza está donde el
 // algoritmo de empaquetado dijo que va — no es una aproximación visual.
-export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta }: Props) {
+export function SheetPreview({
+  disenos,
+  colocadas,
+  fondoCuadros,
+  cotas,
+  etiqueta,
+  compacta = false,
+}: Props) {
   const hojaRef = useRef<HTMLDivElement>(null);
   const [anchoHojaPx, setAnchoHojaPx] = useState(320);
 
@@ -62,7 +71,9 @@ export function SheetPreview({ disenos, colocadas, fondoCuadros, cotas, etiqueta
     <div className={styles.envoltura}>
       <div
         ref={hojaRef}
-        className={`${styles.hoja} ${fondoCuadros ? styles.cuadros : ""}`}
+        className={`${styles.hoja} ${fondoCuadros ? styles.cuadros : ""} ${
+          compacta ? styles.compacta : ""
+        }`}
         style={{ aspectRatio: `${HOJA_SRA3.anchoMm} / ${HOJA_SRA3.altoMm}` }}
       >
         {colocadas.map((pieza) => {

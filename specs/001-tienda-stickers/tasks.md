@@ -2,10 +2,11 @@
 
 **Plan:** `plan.md` · **Estado:** En curso · **Fecha:** 2026-09-16
 
-> Alcance de este documento: **fases 0-2** de `plan.md` (fundamentos,
-> catálogo/home, y el núcleo de imagen + empaquetado). Envío, pago,
-> seguimiento y administración se planifican cuando les toque, según la
-> prioridad acordada: primero los pasos 1 y 2 del proceso de compra.
+> Alcance de este documento: **fases 0-3** de `plan.md` (fundamentos,
+> catálogo/home, el núcleo de imagen + empaquetado, y el pedido con su
+> resumen). Envío, pago, seguimiento y administración se planifican cuando
+> les toque, según la prioridad acordada: primero los pasos 1 y 2 del
+> proceso de compra.
 >
 > Convención: una tarea = un cambio revisable. `[test]` significa que debe
 > fallar por la razón correcta antes de escribir la implementación
@@ -56,6 +57,29 @@
 - [x] **T021** Control de tamaño por diseño (20-60 mm) con validación y mensaje de rango — FR: FR-007, FR-035 · Archivo: `components/editor/ControlPasos.tsx`
 - [x] **T022** Control de copias por diseño, y recálculo en vivo del acomodo y del precio al cambiar tamaño/copias/añadir/quitar diseños — FR: FR-009 · Archivo: `components/editor/DesignList.tsx`
 - [x] **T023** Vista previa del pliego A3 con las piezas acomodadas en su posición real — FR: FR-006 · Archivo: `components/editor/SheetPreview.tsx`
+
+
+---
+
+## Fase 3 — El pedido y su resumen (paso 2)
+
+### Precio por tramos
+
+- [x] **T024** `[test]` `precioPorCopiaSegunTramos`: se aplica el tramo mayor que no supera la cantidad, pedir más nunca encarece el precio unitario, y un catálogo sin tramo inicial falla en vez de inventarse un precio — FR: FR-015 · Archivo: `lib/pricing/pricing.test.ts`
+- [x] **T025** Tramos de precio por acabado y cantidad, con sus costes y los ajustes del taller — FR: FR-015, FR-015a, FR-040 · Archivos: `prisma/schema.prisma`, `lib/pricing/index.ts`, `prisma/seed.ts`
+
+### Guardar el pedido
+
+- [x] **T026** `[test]` Base de datos de pruebas aparte, que se crea vacía en cada ejecución — FR: — · Archivos: `vitest.config.mts`, `test/preparar-db.ts`
+- [x] **T027** `[test]` Código de pedido: forma fija, sin caracteres que se confundan al leerlos, y se acepta escrito de cualquier manera — FR: FR-023, FR-023a · Archivo: `lib/orders/codigo.test.ts`
+- [x] **T028** `[test]` Cálculo del pliego: el importe siempre es stickers × precio × copias, solo se cobra lo que cabe, y se avisa si una imagen no da resolución — FR: FR-012, FR-015, FR-038, FR-039 · Archivo: `lib/orders/calculo.test.ts`
+- [x] **T029** `[test]` Pedido borrador: una sesión = un pedido, añadir/editar/quitar pliegos, nadie toca el pliego de otra sesión, y el precio congelado no cambia aunque cambien los tramos — FR: FR-013, FR-014, FR-015a · Archivo: `lib/orders/orders.test.ts`
+- [x] **T030** Implementar `lib/orders` hasta que T027-T029 pasen: sesión de invitado en cookie `httpOnly`, límites revalidados en el servidor y precio recalculado siempre — FR: FR-013, FR-014, FR-015a, FR-023 · Archivos: `lib/orders/`, `lib/piezas/limites.ts`
+- [x] **T031** "Añadir al pedido" guarda el pliego de verdad y lleva al paso 2; el editor vuelve a abrir un pliego guardado — FR: FR-013, FR-014 · Archivos: `app/editor/actions.ts`, `app/editor/page.tsx`, `components/editor/Editor.tsx`
+
+### Paso 2 — Resumen del pedido
+
+- [x] **T032** Pantalla de resumen: pliegos con su hoja, medidas, copias colocadas e importe; total, plazo de producción y aviso de resolución — FR: FR-012, FR-019, FR-038, FR-039 · Archivos: `app/pedido/page.tsx`, `components/pedido/BotonQuitar.tsx`
 
 ---
 

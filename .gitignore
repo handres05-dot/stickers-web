@@ -11,3 +11,6 @@ build/
 
 # Cache de compilacion de TypeScript
 tsconfig.tsbuildinfo
+
+# Base de datos temporal de las pruebas
+test/.tmp/
