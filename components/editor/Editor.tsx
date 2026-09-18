@@ -249,6 +249,26 @@ export function Editor({ acabado, pliego }: Props) {
   }
 
   const hayPliego = enPliego.length > 0;
+
+  /**
+   * El botón de subir, que cambia de sitio según haya algo o no.
+   *
+   * Con el pliego vacío va arriba, pegado a la hoja: es lo único que se
+   * puede hacer, y estaba quedando por debajo de la hoja en blanco y de
+   * dos botones que no sirven de nada hasta que hay una imagen. En un
+   * móvil eso lo dejaba justo en el filo de la pantalla.
+   *
+   * El `input` vive siempre en el panel de abajo; `htmlFor` los une aunque
+   * estén en sitios distintos de la página.
+   */
+  const botonSubir = (
+    <label
+      htmlFor="subir-diseno"
+      className={`boton ${hayPliego ? "boton--secundario" : ""} ${styles.subir}`}
+    >
+      {hayPliego ? "Añadir otra imagen" : "Subir mi imagen"}
+    </label>
+  );
   // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
   // dejaría el pedido con una imagen que no existe.
   const listoParaGuardar =
@@ -355,8 +375,17 @@ export function Editor({ acabado, pliego }: Props) {
               </p>
             )}
 
+            {/* Con la hoja vacía, la subida va aquí arriba: este panel está
+                fijado en lo alto de la pantalla, así que el botón queda a la
+                vista sin tener que bajar. */}
+            {!hayPliego && botonSubir}
+
             {/* Mismo botón que las herramientas del diseño; lo que las
-                distingue es estar agrupadas aparte y bajo su rótulo. */}
+                distingue es estar agrupadas aparte y bajo su rótulo.
+                Con la hoja vacía no se enseñan: no hay nada cuya
+                transparencia o medidas mirar, y solo estorban delante de lo
+                único que hay que hacer. */}
+            {hayPliego && (
             <div className={styles.vistas} role="group" aria-label="Solo para ver">
               <p className={styles.vistasTitulo}>Solo para ver · no se imprime</p>
               <div className={styles.vistasBotones}>
@@ -380,6 +409,7 @@ export function Editor({ acabado, pliego }: Props) {
                 </button>
               </div>
             </div>
+            )}
           </section>
 
           <section className={styles.panelDisenos} aria-label="Tus diseños">
@@ -391,12 +421,9 @@ export function Editor({ acabado, pliego }: Props) {
               id="subir-diseno"
               onChange={(e) => alElegirArchivos(e.target.files)}
             />
-            <label
-              htmlFor="subir-diseno"
-              className={`boton ${hayPliego ? "boton--secundario" : ""} ${styles.subir}`}
-            >
-              {hayPliego ? "Añadir otra imagen" : "Subir mi imagen"}
-            </label>
+            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo: pasa a ser
+                "añadir otra", que es secundario frente a seguir al pedido. */}
+            {hayPliego && botonSubir}
 
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 

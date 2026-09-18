@@ -29,6 +29,18 @@ export async function proxy(peticion: NextRequest) {
     return respuesta;
   }
 
+  /**
+   * Por qué se ha rechazado, sin decir nunca qué se recibió.
+   *
+   * La diferencia importa al depurar: "sin cabecera" suele significar que
+   * algo por el camino la está quitando, y "clave distinta" que el que
+   * llama se equivoca. Sin esto, las dos averías se ven idénticas desde
+   * fuera: un 401 y a callar.
+   */
+  console.warn(
+    `[puerta] rechazada · ${recibida === null ? "no llego cabecera" : "clave distinta"} · ${peticion.nextUrl.pathname}`,
+  );
+
   return new NextResponse("Esta tienda todavía no está abierta.", {
     status: 401,
     headers: {
