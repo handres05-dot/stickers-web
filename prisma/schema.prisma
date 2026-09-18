@@ -166,6 +166,18 @@ model Pedido {
   // pantallas de trabajo, pero sigue existiendo y se puede recuperar.
   // Borrar de verdad es otra cosa, y solo vale para lo que nunca se pago.
   borradoEn     DateTime?
+
+  // --- Pago (HU-7, FR-020) ---
+  // Referencia de la sesion de pago del proveedor. Aqui NO hay nada de la
+  // tarjeta: eso vive solo en el proveedor (constitucion, principio V).
+  referenciaPago String? @unique
+  // Lo que se cobro de verdad, stickers mas envio, congelado al pagar.
+  cobradoCents   Int?
+
+  // Consentimientos, con la hora en que se dieron: en una reclamacion hay
+  // que poder enseñar que el cliente los acepto antes de pagar.
+  aceptoCondicionesEn    DateTime?
+  aceptoSinDesistimientoEn DateTime?
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 

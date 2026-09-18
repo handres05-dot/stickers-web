@@ -1,0 +1,5 @@
+.pagina {
+  display: grid;
+  justify-items: center;
+  padding-block: 2.5rem 4rem;
+}

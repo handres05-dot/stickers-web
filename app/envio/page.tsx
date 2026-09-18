@@ -81,12 +81,20 @@ export default async function EnvioPage() {
               de producción, y después el transporte.
             </p>
 
-            <button type="button" className={`boton ${styles.pagar}`} disabled>
-              Ir al pago
-            </button>
-            <p className={styles.enObras}>
-              El pago todavía se está montando. Tu dirección queda guardada.
-            </p>
+            {pedido.envio ? (
+              <Link href="/pago" className={`boton ${styles.pagar}`}>
+                Ir al pago
+              </Link>
+            ) : (
+              <>
+                <button type="button" className={`boton ${styles.pagar}`} disabled>
+                  Ir al pago
+                </button>
+                <p className={styles.enObras}>
+                  Guarda antes la dirección y la forma de envío.
+                </p>
+              </>
+            )}
 
             <Link href="/pedido" className={styles.volver}>
               ← Volver a revisar el pedido

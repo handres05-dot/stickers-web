@@ -1,0 +1,183 @@
+.pagina {
+  padding-block: 1.5rem 3rem;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+}
+
+.codigo {
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.columnas {
+  display: grid;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.repaso {
+  display: grid;
+  gap: 1rem;
+}
+
+.bloque {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.pliegos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.93rem;
+}
+
+.pliegos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.pliegos li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.acabado {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.importePliego {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.direccion {
+  margin: 0;
+  font-style: normal;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.metodo {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.editar {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.editar a {
+  color: var(--gris);
+}
+
+.editar a:hover {
+  color: var(--tinta);
+}
+
+.resumen {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+
+.resumenTitulo {
+  margin: 0;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cuentas {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+
+.linea dt {
+  color: var(--gris);
+}
+
+.linea dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.detalle {
+  font-size: 0.82rem;
+  color: var(--gris-claro);
+}
+
+.importe {
+  margin: 0.3rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--tinta);
+}
+
+.importeNumero {
+  font-size: clamp(2.2rem, 8vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.plazo {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+@media (min-width: 900px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.5rem;
+  }
+
+  .resumen {
+    position: sticky;
+    top: calc(var(--cabecera-h) + 1rem);
+  }
+}

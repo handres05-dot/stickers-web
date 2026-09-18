@@ -200,7 +200,8 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Pago**
 - **FR-020** El pago se procesa mediante un proveedor externo; el pedido se marca como pagado únicamente al recibir confirmación verificada de ese proveedor, nunca por el simple retorno del navegador.
-- **FR-021** El sistema comunica al cliente el resultado del pago (aprobado o rechazado).
+- **FR-021** El sistema comunica al cliente el resultado del pago (aprobado o rechazado). La pantalla de vuelta espera a la confirmación del proveedor en vez de darla por hecha, y si tarda demasiado dice qué hacer, empezando por no volver a pagar.
+- **FR-047** Antes de pagar, el cliente acepta expresamente dos cosas, y de cada una queda constancia con su hora: las condiciones de venta con la política de privacidad, y que **un pliego hecho a medida no tiene derecho de devolución**. El botón de pago dice el importe que se va a cobrar, no solo "continuar": en España un botón que compromete un pago tiene que decirlo sin ambigüedad.
 - **FR-022** Un pago rechazado no descarta el pedido armado; el cliente puede reintentarlo.
 
 **Confirmación y seguimiento**

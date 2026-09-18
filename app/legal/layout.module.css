@@ -1,0 +1,18 @@
+.pagina {
+  max-width: 44rem;
+  padding-block: 2rem 4rem;
+}
+
+.pagina h1 {
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+}
+
+.pagina h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.pagina p,
+.pagina li {
+  line-height: 1.6;
+}

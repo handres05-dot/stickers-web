@@ -117,6 +117,21 @@
 - [x] **T056** Papelera en el panel: mover, recuperar y borrar del todo, con la protección de los registros contables — FR: FR-046 · Archivos: `app/admin/(panel)/papelera/`, `components/admin/AccionPapelera.tsx`, `lib/admin/pedidos.ts`
 - [x] **T057** `[test]` Municipios por código postal y provincia de una dirección, con el caso del enclave de Treviño — FR: FR-016c · Archivos: `lib/shipping/municipios.test.ts`, `lib/shipping/espana.test.ts`
 - [x] **T058** Callejero del INE cargado en base de datos y ciudad propuesta al escribir el código postal, con elección cuando el código lo comparten varios pueblos — FR: FR-016c · Archivos: `prisma/datos/`, `prisma/importar-codigos-postales.ts`, `lib/shipping/municipios.ts`, `components/envio/FormularioEnvio.tsx`
+---
+
+## Fase 5 — El pago (paso 4)
+
+- [x] **T059** `[test]` Preparar y confirmar el cobro: precio congelado al pagar, consentimientos con su hora, nada se marca pagado sin confirmación, y el mismo aviso repetido no mueve nada — FR: FR-015a, FR-020, FR-022, FR-047 · Archivo: `lib/orders/pago.test.ts`
+- [x] **T060** `lib/payments` con la interfaz `PasarelaDePago`, la implementación de Stripe y una simulación que solo existe en desarrollo — FR: FR-020 · Archivos: `lib/payments/`
+- [x] **T061** Webhook firmado como único camino a "pagado" — FR: FR-020 · Archivo: `app/api/pagos/aviso/route.ts`
+- [x] **T062** Paso 4: repaso, consentimientos, botón con el importe y pantalla de vuelta que espera la confirmación — FR: FR-021, FR-047 · Archivos: `app/pago/`, `components/pago/`
+- [x] **T063** Páginas legales, marcadas como pendientes de los datos fiscales — FR: — · Archivos: `app/legal/`
+- [ ] **T064** Correo de confirmación con el código y el resumen — FR: FR-023 · **Bloqueado** hasta tener cuenta de Resend (ADR-006)
+- [ ] **T065** Portal de seguimiento del pedido por código — FR: FR-024, FR-024a
+- [ ] **T066** El margen del panel no cuenta el envío: falta configurar lo que cobra el transportista — FR: FR-040
+
+---
+
 - [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
 
 ---
