@@ -40,6 +40,33 @@ export function mascaraDeAlfa(
 }
 
 /**
+ * Deja un marco vacío alrededor de la silueta.
+ *
+ * Hace falta antes de engordar. Si el dibujo llega al filo de su imagen
+ * —una foto recortada por los hombros, por ejemplo—, el milímetro de
+ * separación no tiene hacia dónde crecer y la cuchilla acaba pasando
+ * pegada al dibujo justo por ese lado, mientras que por los demás sí hay
+ * margen. Con el marco, la silueta puede salirse de la imagen y el corte
+ * queda a la misma distancia por los cuatro lados.
+ */
+export function rellenar(mascara: Mascara, borde: number): Mascara {
+  if (borde <= 0) return mascara;
+
+  const ancho = mascara.ancho + borde * 2;
+  const alto = mascara.alto + borde * 2;
+  const datos = new Uint8Array(ancho * alto);
+
+  for (let y = 0; y < mascara.alto; y++) {
+    datos.set(
+      mascara.datos.subarray(y * mascara.ancho, (y + 1) * mascara.ancho),
+      (y + borde) * ancho + borde,
+    );
+  }
+
+  return { ancho, alto, datos };
+}
+
+/**
  * Engorda la silueta unos píxeles.
  *
  * Es lo que separa el corte del dibujo: sin esto la cuchilla pasaría justo

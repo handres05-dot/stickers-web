@@ -4,6 +4,7 @@ import {
   contornoExterior,
   dilatar,
   mascaraDeAlfa,
+  rellenar,
   simplificar,
   trozosSueltos,
   type Mascara,
@@ -199,5 +200,56 @@ describe("simplificar el contorno", () => {
         },
       ),
     );
+  });
+});
+
+describe("dejar sitio alrededor antes de engordar", () => {
+  /**
+   * El caso que lo motiva: un dibujo que llega al filo de su imagen —una
+   * foto recortada por los hombros—. Sin sitio alrededor, el milímetro de
+   * separación no tiene hacia dónde crecer y ahí la cuchilla pasa pegada al
+   * dibujo, mientras que por los otros lados sí hay margen. El corte sale
+   * descentrado.
+   */
+  it("crece por los cuatro lados y deja el dibujo en medio", () => {
+    const mascara = { ancho: 2, alto: 2, datos: new Uint8Array([1, 1, 1, 1]) };
+    const conSitio = rellenar(mascara, 3);
+
+    expect(conSitio.ancho).toBe(8);
+    expect(conSitio.alto).toBe(8);
+    expect(conSitio.datos.reduce((n, v) => n + v, 0)).toBe(4);
+
+    // Las cuatro esquinas del original, ahora a tres de distancia del borde.
+    expect(conSitio.datos[3 * 8 + 3]).toBe(1);
+    expect(conSitio.datos[4 * 8 + 4]).toBe(1);
+    // Y todo el marco, vacío.
+    expect(conSitio.datos[0]).toBe(0);
+    expect(conSitio.datos[conSitio.datos.length - 1]).toBe(0);
+  });
+
+  it("con borde cero devuelve lo mismo", () => {
+    const mascara = { ancho: 2, alto: 2, datos: new Uint8Array([1, 0, 0, 1]) };
+    expect(rellenar(mascara, 0)).toEqual(mascara);
+  });
+
+  // Lo que de verdad importa: con sitio alrededor, un dibujo que ocupa toda
+  // la imagen puede salirse de ella al engordar, que es justo el milímetro
+  // de separación que hay que dejarle.
+  it("deja que la silueta se salga de la imagen original", () => {
+    const lleno = { ancho: 10, alto: 10, datos: new Uint8Array(100).fill(1) };
+    const engordada = dilatar(rellenar(lleno, 4), 4);
+
+    const contorno = contornoExterior(engordada);
+    expect(contorno).not.toBeNull();
+
+    const xs = contorno!.map((p) => p.x);
+    const ys = contorno!.map((p) => p.y);
+
+    // En coordenadas del original (restando el relleno), el contorno se
+    // sale por los cuatro lados.
+    expect(Math.min(...xs) - 4).toBeLessThan(0);
+    expect(Math.min(...ys) - 4).toBeLessThan(0);
+    expect(Math.max(...xs) - 4).toBeGreaterThan(9);
+    expect(Math.max(...ys) - 4).toBeGreaterThan(9);
   });
 });

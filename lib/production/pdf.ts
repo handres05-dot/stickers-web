@@ -24,6 +24,7 @@ import {
   contornoExterior,
   dilatar,
   mascaraDeAlfa,
+  rellenar,
   simplificar,
   trozosSueltos,
   type Punto,
@@ -369,10 +370,24 @@ type LineaDeCorte = {
 function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Corte {
   try {
     const png = PNG.sync.read(Buffer.from(bytes));
-    const pxPorMm = png.width / anchoMm;
-    const radio = Math.max(1, Math.round(SANGRE_DE_CORTE_MM * pxPorMm));
 
-    const engordada = dilatar(mascaraDeAlfa(png.data, png.width, png.height), radio);
+    // Cada eje con su escala. `c_limit` devuelve la imagen con **su**
+    // proporción, que no tiene por qué ser exactamente la de la pieza
+    // redondeada a milímetros, y aplicar la escala horizontal al eje
+    // vertical descoloca el corte.
+    const pxPorMmX = png.width / anchoMm;
+    const pxPorMmY = png.height / altoMm;
+
+    // El radio se toma de la escala mayor para que la separación sea de al
+    // menos un milímetro también en el eje más apretado.
+    const radio = Math.max(1, Math.round(SANGRE_DE_CORTE_MM * Math.max(pxPorMmX, pxPorMmY)));
+
+    // El marco es lo que permite que la silueta se salga de la imagen. Sin
+    // él, un dibujo que llega al filo —una foto recortada por los hombros—
+    // se queda sin separación justo por ese lado y el corte sale
+    // descentrado.
+    const conSitio = rellenar(mascaraDeAlfa(png.data, png.width, png.height), radio);
+    const engordada = dilatar(conSitio, radio);
 
     const trozos = trozosSueltos(engordada, 3);
     if (trozos === 0) return { tipo: "rectangulo", motivo: "la imagen no tiene dibujo" };
@@ -385,13 +400,13 @@ function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Co
       return { tipo: "rectangulo", motivo: "no se pudo rodear el dibujo" };
     }
 
-    const simple = simplificar(contorno, TOLERANCIA_CORTE_MM * pxPorMm);
+    const simple = simplificar(contorno, TOLERANCIA_CORTE_MM * Math.max(pxPorMmX, pxPorMmY));
 
-    // De píxeles a milímetros. El eje vertical se da la vuelta: la imagen
-    // cuenta desde arriba y el PDF desde abajo.
+    // De píxeles a milímetros, descontando el marco. El eje vertical se da
+    // la vuelta: la imagen cuenta desde arriba y el PDF desde abajo.
     const puntos = simple.map((punto) => ({
-      x: punto.x / pxPorMm,
-      y: altoMm - punto.y / pxPorMm,
+      x: (punto.x - radio) / pxPorMmX,
+      y: altoMm - (punto.y - radio) / pxPorMmY,
     }));
 
     return { tipo: "silueta", puntos };
