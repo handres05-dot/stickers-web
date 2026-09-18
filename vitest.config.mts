@@ -11,7 +11,22 @@ export default defineConfig({
     include: ["lib/**/*.test.ts"],
     environment: "node",
     globalSetup: ["./test/preparar-db.ts"],
-    env: { DATABASE_URL: URL_DB_PRUEBAS },
+    /**
+     * Las pruebas parten siempre del mismo sitio, pase lo que pase en el
+     * `.env` de quien las lance.
+     *
+     * Las de Stripe van vacías a propósito: en cuanto alguien configuró el
+     * cobro de verdad en su máquina, la prueba del atajo de "completar sin
+     * pagar" empezó a fallar, porque ese atajo se apaga solo cuando hay
+     * pasarela. La prueba estaba bien; lo que estaba mal era que el
+     * resultado dependiera de la máquina. La que necesita una pasarela
+     * configurada se la pone ella misma con `vi.stubEnv`.
+     */
+    env: {
+      DATABASE_URL: URL_DB_PRUEBAS,
+      STRIPE_CLAVE_SECRETA: "",
+      STRIPE_SECRETO_WEBHOOK: "",
+    },
     // Las pruebas de propiedades lanzan cientos de casos: 5 s se quedan
     // cortos en un portátil cargado y fallarían sin que nada esté roto.
     testTimeout: 30_000,

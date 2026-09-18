@@ -1,0 +1,33 @@
+# Lo que no entra en la imagen.
+#
+# Lo primero de la lista es lo importante: el .env lleva las claves de
+# Stripe, de Cloudinary y del panel. En Cloud Run los secretos se
+# configuran aparte, no viajan dentro de la imagen — una imagen se copia,
+# se comparte y se queda en registros durante meses.
+.env
+.env.*
+!.env.example
+
+node_modules
+.next
+dist
+build
+
+# La base de datos de desarrollo, con pedidos de prueba dentro.
+*.db
+*.db-journal
+
+.git
+.gitignore
+.claude
+test
+**/*.test.ts
+**/*.test.tsx
+vitest.config.mts
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
+
+# Las especificaciones y los apuntes no los necesita el servidor.
+specs
+README.md

@@ -5,6 +5,16 @@ import { formatearEuros } from "@/lib/money";
 import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { SheetMock } from "@/components/SheetMock";
 
+/**
+ * Los precios salen del panel, así que esta página no se puede hornear.
+ *
+ * Sin esto, Next la genera una sola vez al construir y deja los importes
+ * pegados al HTML: cambiar un precio en el panel no cambiaría lo que ve el
+ * cliente hasta el siguiente despliegue. En desarrollo no se nota, porque
+ * ahí nada se hornea; solo aparece una vez publicada.
+ */
+export const dynamic = "force-dynamic";
+
 // Compra por impulso desde el móvil: la llamada a la acción aparece antes
 // de hacer scroll y se repite al final. Nada de página larga de marketing.
 export default async function Home() {

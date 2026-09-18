@@ -5,6 +5,9 @@ import { formatearEuros } from "@/lib/money";
 import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
 
+/** Mismo motivo que en la home: los precios vienen del panel (ver app/page.tsx). */
+export const dynamic = "force-dynamic";
+
 // FR-005: el cliente elige acabado antes de empezar a armar el pliego.
 const DESCRIPCIONES: Record<string, string> = {
   Brillante: "Color vivo y superficie satinada. El acabado de siempre.",
