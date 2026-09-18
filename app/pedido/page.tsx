@@ -103,11 +103,11 @@ export default async function PedidoPage() {
               desde que pagas. Después sale hacia tu dirección.
             </p>
 
-            <button type="button" className={`boton ${styles.continuar}`} disabled>
+            <Link href="/envio" className={`boton ${styles.continuar}`}>
               Continuar al envío
-            </button>
+            </Link>
             <p className={styles.enObras}>
-              El envío y el pago todavía se están montando. Tu pliego queda guardado.
+              El pago todavía se está montando. Tu pliego queda guardado.
             </p>
           </aside>
         </div>

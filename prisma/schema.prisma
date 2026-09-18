@@ -67,6 +67,71 @@ model Usuario {
   pedidos Pedido[]
 }
 
+/**
+ * Una forma de enviar, tal y como la ve el cliente (FR-018).
+ *
+ * El precio va en dos tramos: una tarifa plana hasta cierto numero de
+ * pliegos, y a partir de ahi un suplemento por pliego. El punto de corte y
+ * los importes se configuran desde el panel, no estan fijos en el codigo.
+ *
+ * `transportista` y `servicioCodigo` estan vacios de momento: son los que
+ * usara la integracion con la API de cada transportista cuando se escriba.
+ */
+model MetodoEnvio {
+  id          String  @id @default(cuid())
+  nombre      String
+  descripcion String
+  activo      Boolean @default(true)
+  orden       Int     @default(0)
+
+  precioBaseCents          Int
+  pliegosIncluidos         Int @default(10)
+  precioPorPliegoExtraCents Int @default(0)
+
+  diasMin Int @default(2)
+  diasMax Int @default(3)
+
+  // Para cuando se conecte la API del transportista.
+  transportista   String?
+  servicioCodigo  String?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  envios Envio[]
+}
+
+/** Adonde va el pedido y como (HU-6, FR-016, FR-018). */
+model Envio {
+  id       String @id @default(cuid())
+  pedidoId String @unique
+
+  // Contacto. El telefono lo piden los transportistas para avisar del
+  // reparto, y es lo que hara falta para el chat de WhatsApp (FR-045).
+  nombre   String
+  email    String
+  telefono String
+
+  calle        String
+  detalle      String?
+  codigoPostal String
+  ciudad       String
+  provincia    String
+  pais         String  @default("ES")
+
+  metodoId String?
+  // Copia del nombre y del precio al elegirlo: si manana cambia la tarifa,
+  // lo que se cobro no se mueve (mismo motivo que FR-015a).
+  metodoNombre String
+  precioCents  Int
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  pedido Pedido       @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  metodo MetodoEnvio? @relation(fields: [metodoId], references: [id])
+}
+
 model Pedido {
   id            String   @id @default(cuid())
   codigo        String   @unique
@@ -81,6 +146,7 @@ model Pedido {
 
   usuario Usuario? @relation(fields: [usuarioId], references: [id])
   pliegos Pliego[]
+  envio   Envio?
 
   @@index([sessionToken])
 }

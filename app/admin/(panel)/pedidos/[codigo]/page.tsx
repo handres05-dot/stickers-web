@@ -7,6 +7,7 @@ import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
 import { CambiarEstado } from "./CambiarEstado";
 import { formatearEuros } from "@/lib/money";
 import { fechaLarga, haceCuanto } from "@/lib/fechas";
+import { enlaceWhatsApp, mensajeParaPedido } from "@/lib/whatsapp";
 import { materialesDePedido } from "@/lib/production/pdf";
 import styles from "./page.module.css";
 
@@ -28,6 +29,12 @@ export default async function PedidoDetalle({
   const { resumen, desglose } = detalle;
   const siguiente = SIGUIENTE_PASO[detalle.estado];
   const materiales = materialesDePedido(resumen.pliegos);
+  const whatsapp = resumen.envio
+    ? enlaceWhatsApp(
+        resumen.envio.telefono,
+        mensajeParaPedido(resumen.codigo, resumen.envio.nombre),
+      )
+    : null;
 
   return (
     <>
@@ -86,6 +93,43 @@ export default async function PedidoDetalle({
           </a>
         ))}
       </div>
+
+      {/* A dónde va: es lo que hay que copiar en la etiqueta, así que va
+          entero y en una sola pieza, listo para seleccionar. */}
+      {resumen.envio && (
+        <section className={`tarjeta ${styles.bloque}`}>
+          <h2 className={styles.bloqueTitulo}>A dónde va</h2>
+
+          <address className={styles.direccion}>
+            <strong>{resumen.envio.nombre}</strong>
+            <br />
+            {resumen.envio.calle}
+            {resumen.envio.detalle && `, ${resumen.envio.detalle}`}
+            <br />
+            <span className="dato">{resumen.envio.codigoPostal}</span> {resumen.envio.ciudad} (
+            {resumen.envio.provincia})
+            <br />
+            <span className="dato">{resumen.envio.telefono}</span> · {resumen.envio.email}
+          </address>
+
+          <p className={styles.metodoEnvio}>
+            {resumen.envio.metodoNombre} ·{" "}
+            <span className="dato">{formatearEuros(resumen.envio.precioCents)}</span>
+          </p>
+
+          {/* FR-045: preguntarle algo al cliente sin buscar su número. */}
+          {whatsapp && (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={`boton boton--secundario ${styles.whatsapp}`}
+            >
+              Escribirle por WhatsApp
+            </a>
+          )}
+        </section>
+      )}
 
       {materiales.length > 1 && (
         <p className={styles.notaMateriales}>

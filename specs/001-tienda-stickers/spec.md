@@ -192,7 +192,9 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Envío**
 - **FR-017** El cliente ingresa una dirección de envío con validación de los campos obligatorios antes de continuar.
-- **FR-018** El sistema calcula el costo de envío en dos tramos según la cantidad total de pliegos del pedido: tarifa plana para pedidos de 1 a 10 pliegos (van en sobre/placa rígida para que las hojas no se doblen); a partir de 11 pliegos el costo se calcula por peso/volumen real del envío (van en caja). El importe de cada tramo y el punto de corte son configurables desde el panel de administración (no fijos en el código).
+- **FR-018** El sistema calcula el costo de envío en dos tramos según el número de **hojas físicas** del pedido (un pliego pedido tres veces son tres hojas, porque es lo que va dentro del paquete): tarifa plana mientras quepan en sobre rígido, y un suplemento por cada hoja de más a partir de ahí, que es cuando hay que pasar a caja. El importe base, el suplemento y el punto de corte son configurables desde el panel de administración (no fijos en el código).
+- **FR-016a** El cliente indica a dónde va el pedido: quién lo recibe, correo, teléfono y dirección postal en España. La provincia no se pregunta —se deduce del código postal—, y el sistema avisa cuando el destino está fuera de la península (Baleares, Canarias, Ceuta o Melilla), porque cambian el plazo y el papeleo.
+- **FR-016b** Las hojas se envían **planas, en sobre rígido**, nunca dobladas ni enrolladas: el vinilo enrollado conserva la curva y el laminado del holograma puede cuartearse al desenrollarlo. Se le dice al cliente en el paso de envío.
 - **FR-019** El sistema muestra el plazo estimado de producción y envío antes de que el cliente pague. La producción tarda 1-2 días hábiles desde el pago hasta la salida a envío; el valor es configurable desde el panel de administración.
 
 **Pago**
@@ -215,7 +217,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Contacto**
 - **FR-028** El sitio muestra enlaces de contacto y redes sociales (visibles en cabecera o pie de página) para que el cliente pueda escribir fuera del flujo de compra.
-- **FR-045** *(Más adelante.)* Desde el panel, el administrador puede abrir una conversación de WhatsApp con el cliente de un pedido en un toque, para preguntarle algo sin buscar su número a mano. **Bloqueado**: hace falta el teléfono del cliente, que se recogerá en el paso de envío (HU-6). Cuando exista ese paso, es un enlace `https://wa.me/<telefono>` en la ficha del pedido, con el código del pedido ya escrito en el mensaje.
+- **FR-045** Desde el panel, el administrador puede abrir una conversación de WhatsApp con el cliente de un pedido en un toque, con el saludo y el código del pedido ya escritos, para preguntarle algo sin buscar su número a mano. *(Se desbloqueó al construir el paso de envío, que es donde se recoge el teléfono.)*
 
 **Calidad de impresión y control del negocio**
 - **FR-039** Si una imagen no alcanza la resolución necesaria para el tamaño físico al que se va a imprimir, el sistema avisa al cliente antes de que pague, indicando a qué medida se le quedaría corta. No lo impide: lo advierte, porque después de pagar ya es una reclamación.

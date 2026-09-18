@@ -103,7 +103,19 @@
 - [x] **T045** Un archivo por material, y en cada hoja el nombre y el correo del cliente con la fecha del pedido — FR: FR-027, FR-042 · Archivos: `lib/production/`, `prisma/schema.prisma` (`Usuario.nombre`), `app/admin/(panel)/pedidos/[codigo]/`
 - [x] **T046** `[test]` Nota del cliente por pliego: se guarda, se borra dejándola vacía, sobrevive a editar el pliego y nadie puede escribir en el pliego de otra sesión — FR: FR-044 · Archivo: `lib/orders/orders.test.ts`
 - [x] **T047** Aclaración por pliego en el paso 2, destacada en el panel y marcada en el archivo de producción — FR: FR-044 · Archivos: `components/pedido/NotaPliego.tsx`, `app/pedido/`, `components/admin/`, `lib/production/`
-- [ ] **T048** Chat de WhatsApp con el cliente desde el panel — FR: FR-045 · **Bloqueado** hasta que el paso de envío recoja el teléfono
+---
+
+## Fase 4 — El envío (paso 3)
+
+- [x] **T048** `[test]` Tarifa de envío en dos tramos, sin bajar nunca al añadir hojas, y peso estimado del paquete — FR: FR-018 · Archivo: `lib/shipping/tarifas.test.ts`
+- [x] **T049** `[test]` Código postal español: provincia deducida y zona (península, Baleares, Canarias, Ceuta y Melilla) — FR: FR-016a · Archivo: `lib/shipping/espana.test.ts`
+- [x] **T050** `[test]` Dirección de envío: se guarda, se cambia sin duplicar, el precio lo calcula el servidor y el cliente queda registrado por su correo — FR: FR-016, FR-016a, FR-018, FR-041 · Archivo: `lib/orders/orders.test.ts`
+- [x] **T051** `lib/shipping` con la interfaz `Transportista`, lista para que cada API sea otra implementación; las tarifas de hoy salen de la tabla que configura el dueño — FR: FR-018 · Archivos: `lib/shipping/`
+- [x] **T052** Paso 3: quién recibe, dónde y cómo, con la provincia deducida del código postal, aviso fuera de península y el total sumando el envío a la vista — FR: FR-016, FR-016a, FR-016b, FR-018 · Archivos: `app/envio/`, `components/envio/`
+- [x] **T053** Dirección y enlace de WhatsApp en la ficha del pedido del panel — FR: FR-026, FR-045 · Archivos: `lib/whatsapp.ts`, `app/admin/(panel)/pedidos/[codigo]/`
+- [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
+
+---
 
 ---
 

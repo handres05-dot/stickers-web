@@ -8,6 +8,7 @@ import {
   type AvisoResolucion,
   type CalculoPliego,
 } from "./calculo";
+import { esCodigoPostalValido, provinciaDeCodigoPostal, precioEnvioCents } from "@/lib/shipping";
 import {
   BORDE_MAX_MM,
   LADO_MAX_MM,
@@ -55,6 +56,38 @@ const pliegoSchema = z.object({
 });
 
 export type EntradaPliego = z.infer<typeof pliegoSchema>;
+
+/**
+ * Los datos de envío que escribe el cliente en el paso 3 (HU-6, FR-016).
+ *
+ * Aquí **no entra ningún precio**: el importe del envío lo calcula el
+ * servidor a partir del método elegido y de las hojas que lleva el pedido
+ * (constitución, principio IV).
+ */
+const envioSchema = z.object({
+  nombre: z.string().trim().min(2).max(120),
+  email: z.string().trim().toLowerCase().email().max(200),
+  // Los transportistas piden un teléfono para avisar del reparto, y es el
+  // que hará falta para escribirle por WhatsApp (FR-045).
+  telefono: z
+    .string()
+    .trim()
+    .min(9)
+    .max(20)
+    .refine((valor) => /^\+?[\d\s.-]{9,20}$/.test(valor) && valor.replace(/\D/g, "").length >= 9, {
+      message: "Ese teléfono no parece completo",
+    }),
+  calle: z.string().trim().min(3).max(200),
+  detalle: z.string().trim().max(100).optional(),
+  codigoPostal: z
+    .string()
+    .trim()
+    .refine(esCodigoPostalValido, { message: "Ese código postal no existe en España" }),
+  ciudad: z.string().trim().min(2).max(120),
+  metodoId: z.string().min(1).max(64),
+});
+
+export type EntradaEnvio = z.infer<typeof envioSchema>;
 
 /** El borrador de esta sesión, si lo hay. Un pedido ya pagado no cuenta. */
 export function borradorDeSesion(sessionToken: string) {
@@ -185,6 +218,75 @@ export async function eliminarPliego(sessionToken: string, pliegoId: string): Pr
   await db.pliego.delete({ where: { id: pliego.id } });
 }
 
+/**
+ * Guarda a dónde va el pedido y cómo (HU-6, FR-016, FR-018).
+ *
+ * El importe del envío lo calcula el servidor con el método elegido y las
+ * hojas que lleva el pedido: del navegador solo entran datos de contacto y
+ * dirección. El nombre y el precio del método se copian al pedido, para
+ * que cambiar la tarifa mañana no mueva lo que se cobró hoy.
+ *
+ * De paso deja registrado al cliente por su correo (FR-041): es la
+ * identidad de quien compra como invitado, y es lo que hace que dos
+ * pedidos suyos se reconozcan como de la misma persona.
+ */
+export async function guardarEnvio(
+  sessionToken: string,
+  entrada: EntradaEnvio,
+): Promise<void> {
+  const datos = envioSchema.parse(entrada);
+
+  const pedido = await borradorDeSesion(sessionToken);
+  if (!pedido) throw new ErrorDeCliente("Tu pedido ya no está disponible en este navegador.");
+
+  const resumen = await resumenDePedidoId(pedido.id);
+  if (!resumen || resumen.pliegos.length === 0) {
+    throw new ErrorDeCliente("Tu pedido está vacío: añade un pliego antes de poner la dirección.");
+  }
+
+  const metodo = await db.metodoEnvio.findFirst({
+    where: { id: datos.metodoId, activo: true },
+  });
+  if (!metodo) {
+    throw new ErrorDeCliente("Esa forma de envío ya no está disponible. Elige otra.");
+  }
+
+  const precioCents = precioEnvioCents(metodo, Math.max(1, resumen.hojasTotales));
+  // El esquema ya ha comprobado que el código postal existe, así que aquí
+  // la provincia siempre sale.
+  const provincia = provinciaDeCodigoPostal(datos.codigoPostal) ?? "";
+
+  const usuario = await db.usuario.upsert({
+    where: { email: datos.email },
+    update: { nombre: datos.nombre },
+    create: { email: datos.email, nombre: datos.nombre },
+  });
+
+  const direccion = {
+    nombre: datos.nombre,
+    email: datos.email,
+    telefono: datos.telefono,
+    calle: datos.calle,
+    detalle: datos.detalle && datos.detalle.length > 0 ? datos.detalle : null,
+    codigoPostal: datos.codigoPostal.trim(),
+    ciudad: datos.ciudad,
+    provincia,
+    pais: "ES",
+    metodoId: metodo.id,
+    metodoNombre: metodo.nombre,
+    precioCents,
+  };
+
+  await db.$transaction([
+    db.pedido.update({ where: { id: pedido.id }, data: { usuarioId: usuario.id } }),
+    db.envio.upsert({
+      where: { pedidoId: pedido.id },
+      update: direccion,
+      create: { pedidoId: pedido.id, ...direccion },
+    }),
+  ]);
+}
+
 export type DisenoResumen = {
   id: string;
   publicId: string;
@@ -214,6 +316,20 @@ export type PliegoResumen = {
   calculo: CalculoPliego;
 };
 
+export type EnvioResumen = {
+  nombre: string;
+  email: string;
+  telefono: string;
+  calle: string;
+  detalle: string | null;
+  codigoPostal: string;
+  ciudad: string;
+  provincia: string;
+  pais: string;
+  metodoNombre: string;
+  precioCents: number;
+};
+
 export type ResumenPedido = {
   id: string;
   codigo: string;
@@ -221,7 +337,11 @@ export type ResumenPedido = {
   pliegos: PliegoResumen[];
   hojasTotales: number;
   stickersTotales: number;
+  /** Solo los stickers. */
   totalCents: number;
+  /** Stickers más envío. Igual al anterior mientras no haya dirección. */
+  totalConEnvioCents: number;
+  envio: EnvioResumen | null;
   produccion: { diasMin: number; diasMax: number };
 };
 
@@ -236,6 +356,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
   const pedido = await db.pedido.findUnique({
     where: { id: pedidoId },
     include: {
+      envio: true,
       pliegos: {
         orderBy: { creadoEn: "asc" },
         include: {
@@ -288,6 +409,8 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
     };
   });
 
+  const totalCents = pliegos.reduce((total, p) => total + p.calculo.precioCents, 0);
+
   return {
     id: pedido.id,
     codigo: pedido.codigo,
@@ -298,7 +421,23 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       0,
     ),
     stickersTotales: pliegos.reduce((total, p) => total + p.calculo.stickersTotales, 0),
-    totalCents: pliegos.reduce((total, p) => total + p.calculo.precioCents, 0),
+    totalCents,
+    totalConEnvioCents: totalCents + (pedido.envio?.precioCents ?? 0),
+    envio: pedido.envio
+      ? {
+          nombre: pedido.envio.nombre,
+          email: pedido.envio.email,
+          telefono: pedido.envio.telefono,
+          calle: pedido.envio.calle,
+          detalle: pedido.envio.detalle,
+          codigoPostal: pedido.envio.codigoPostal,
+          ciudad: pedido.envio.ciudad,
+          provincia: pedido.envio.provincia,
+          pais: pedido.envio.pais,
+          metodoNombre: pedido.envio.metodoNombre,
+          precioCents: pedido.envio.precioCents,
+        }
+      : null,
     produccion: {
       diasMin: ajustes?.diasProduccionMin ?? 1,
       diasMax: ajustes?.diasProduccionMax ?? 2,

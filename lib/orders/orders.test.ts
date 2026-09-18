@@ -4,6 +4,7 @@ import {
   borradorDeSesion,
   congelarPrecios,
   eliminarPliego,
+  guardarEnvio,
   guardarNota,
   guardarPliego,
   pedidoBorrador,
@@ -60,7 +61,10 @@ beforeEach(async () => {
   // otra, deja de probar lo que dice probar.
   await db.disenoEnPliego.deleteMany();
   await db.pliego.deleteMany();
+  await db.envio.deleteMany();
   await db.pedido.deleteMany();
+  await db.metodoEnvio.deleteMany();
+  await db.usuario.deleteMany();
   await db.tramoPrecio.deleteMany();
   await db.acabado.deleteMany();
   acabadoId = await sembrarAcabado();
@@ -295,5 +299,130 @@ describe("nota del cliente en un pliego (FR-044)", () => {
   it("nadie puede escribir en el pliego de otra sesión", async () => {
     const { pliegoId } = await guardarPliego(SESION, entrada());
     await expect(guardarNota(OTRA_SESION, pliegoId, "hola")).rejects.toThrow();
+  });
+});
+
+const DIRECCION = {
+  nombre: "Marta Ruiz",
+  email: "marta.ruiz@ejemplo.es",
+  telefono: "612 345 678",
+  calle: "Calle Mayor 14",
+  detalle: "3º B",
+  codigoPostal: "28013",
+  ciudad: "Madrid",
+};
+
+async function sembrarMetodo(parcial = {}) {
+  return db.metodoEnvio.create({
+    data: {
+      nombre: "Correos 48-72 h",
+      descripcion: "En sobre rígido, sin doblar",
+      precioBaseCents: 495,
+      pliegosIncluidos: 10,
+      precioPorPliegoExtraCents: 25,
+      diasMin: 2,
+      diasMax: 3,
+      ...parcial,
+    },
+  });
+}
+
+describe("datos de envío (HU-6, FR-016, FR-018)", () => {
+  it("guarda la dirección y calcula el precio en el servidor", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+
+    await guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio).not.toBeNull();
+    expect(resumen!.envio!.ciudad).toBe("Madrid");
+    // La provincia sale del código postal: el cliente no la escribe.
+    expect(resumen!.envio!.provincia).toBe("Madrid");
+    expect(resumen!.envio!.precioCents).toBe(495);
+    expect(resumen!.totalConEnvioCents).toBe(resumen!.totalCents + 495);
+  });
+
+  // Principio IV: del navegador solo entran datos, nunca importes.
+  it("ignora cualquier precio que venga del navegador", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+
+    await guardarEnvio(SESION, {
+      ...DIRECCION,
+      metodoId: metodo.id,
+      // @ts-expect-error justo lo que no se debe aceptar
+      precioCents: 1,
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.precioCents).toBe(495);
+  });
+
+  it("se puede cambiar de dirección sin duplicar el envío", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+
+    await guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id });
+    await guardarEnvio(SESION, {
+      ...DIRECCION,
+      metodoId: metodo.id,
+      ciudad: "Sevilla",
+      codigoPostal: "41001",
+    });
+
+    expect(await db.envio.count()).toBe(1);
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.ciudad).toBe("Sevilla");
+    expect(resumen!.envio!.provincia).toBe("Sevilla");
+  });
+
+  it("rechaza una dirección incompleta o imposible", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id, codigoPostal: "99999" }),
+    ).rejects.toThrow();
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id, email: "no-es-un-correo" }),
+    ).rejects.toThrow();
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id, nombre: "" }),
+    ).rejects.toThrow();
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id, telefono: "123" }),
+    ).rejects.toThrow();
+  });
+
+  it("no acepta un método de envío que no existe o está desactivado", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo({ activo: false });
+
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id }),
+    ).rejects.toThrow();
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: "no-existe" }),
+    ).rejects.toThrow();
+  });
+
+  it("no deja poner dirección a un pedido vacío", async () => {
+    const metodo = await sembrarMetodo();
+    await expect(
+      guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id }),
+    ).rejects.toThrow();
+  });
+
+  it("el cliente queda registrado por su correo, con su nombre (FR-041)", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+
+    await guardarEnvio(SESION, { ...DIRECCION, metodoId: metodo.id });
+
+    const usuario = await db.usuario.findUnique({
+      where: { email: "marta.ruiz@ejemplo.es" },
+    });
+    expect(usuario?.nombre).toBe("Marta Ruiz");
   });
 });

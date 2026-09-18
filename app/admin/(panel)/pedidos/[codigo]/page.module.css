@@ -83,6 +83,30 @@
   color: var(--gris);
 }
 
+.direccion {
+  margin: 0;
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.metodoEnvio {
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+.whatsapp {
+  justify-self: start;
+  margin-top: 0.8rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+
 .notaMateriales {
   margin: -0.6rem 0 1.2rem;
   font-size: 0.88rem;
