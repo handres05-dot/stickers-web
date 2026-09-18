@@ -141,6 +141,12 @@ export function FichaPedido({ detalle }: { detalle: DetallePedido }) {
                 accion={siguiente.accion}
               />
             )}
+            <a
+              href={`/admin/pedidos/${resumen.codigo}/pdf`}
+              className={`boton boton--secundario ${styles.pdf}`}
+            >
+              Ver el PDF
+            </a>
             <Link href={`/admin/pedidos/${resumen.codigo}`} className={styles.verMas}>
               Ver el pedido entero
             </Link>

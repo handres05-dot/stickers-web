@@ -96,6 +96,11 @@
 - [x] **T041** El panel se reordena alrededor del trabajo: cola de pedidos con su hoja a la vista, un solo botón con el paso siguiente, aviso cuando un pedido se pasa del plazo prometido, y el dinero en una frase — FR: FR-019, FR-026, FR-040 · Archivos: `app/admin/(panel)/`, `components/admin/`, `lib/fechas.ts`
 - [x] **T042** Clientes agrupados por correo, con su gasto y su historial — FR: FR-041 · Archivos: `app/admin/(panel)/clientes/`, `lib/admin/pedidos.ts`
 
+### Archivo de producción
+
+- [x] **T043** `[test]` Las cuentas del PDF: milímetros a puntos, la vuelta al eje vertical (el empaquetado cuenta desde arriba y el PDF desde abajo), y la línea de datos de cada hoja sin datos personales — FR: FR-027, FR-042 · Archivo: `lib/production/geometria.test.ts`
+- [x] **T044** PDF de producción por pedido: una página por hoja a tamaño SRA3 real, piezas a 250 ppp en su posición exacta, datos del pedido en el margen y marcas de registro — FR: FR-027, FR-042, FR-043 · Archivos: `lib/production/pdf.ts`, `app/admin/(panel)/pedidos/[codigo]/pdf/route.ts`
+
 ---
 
 ## Al cerrar cada tarea

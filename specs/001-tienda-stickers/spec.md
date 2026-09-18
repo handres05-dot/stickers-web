@@ -208,7 +208,9 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 **Administración**
 - **FR-025** Un administrador autenticado puede crear, editar y desactivar acabados, y configurar el precio por copia de cada uno (y cualquier otro costo del catálogo) sin tocar código.
 - **FR-026** Un administrador puede ver la lista de pedidos pagados, ordenados por fecha, buscar por código de pedido, y acceder al archivo de producción de cada pliego.
-- **FR-027** El sistema genera el archivo de cada pliego en PDF a 250 ppp, listo para producción.
+- **FR-027** El sistema genera el archivo de producción de cada pedido en PDF a 250 ppp, a tamaño real de la hoja física (SRA3), con las piezas en la posición exacta que calculó el empaquetado. Un PDF por pedido, con una página por hoja a imprimir: si un pliego se pide tres veces, salen sus tres hojas, numeradas.
+- **FR-042** Cada página del PDF de producción lleva impresos, en la franja reservada del margen y nunca sobre el área de stickers, los datos que permiten identificarla sin abrir el ordenador: el código del pedido, qué hoja es de cuántas, qué copia es de cuántas, el acabado, el número de stickers de esa hoja y la fecha. No se imprime el correo ni ningún otro dato personal del cliente: el código ya identifica el pedido, y esas hojas acaban en la basura del taller.
+- **FR-043** Cada página lleva las marcas de registro que el plóter necesita para cortar por donde toca, dentro de la franja reservada (ver ADR-009). **[PENDIENTE: la posición y el tamaño exactos hay que confirmarlos con una impresión real en el Graphtec CE8000 antes de producir de verdad.]**
 
 **Contacto**
 - **FR-028** El sitio muestra enlaces de contacto y redes sociales (visibles en cabecera o pie de página) para que el cliente pueda escribir fuera del flujo de compra.

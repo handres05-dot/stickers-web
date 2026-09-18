@@ -54,12 +54,29 @@
 /* Una sola acción, grande y a la vista: lo que toca hacer ahora con este
    pedido. Todo lo demás es consulta. */
 .accionPrincipal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   margin-bottom: 1.4rem;
 }
 
 .accionPrincipal :global(.boton) {
   min-height: 56px;
   font-size: 1.05rem;
+}
+
+/* La descarga acompaña a la acción, pero no compite con ella: el botón
+   principal es el que mueve el pedido. */
+.descargar {
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1.2;
+}
+
+.paginas {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--gris);
 }
 
 .bloque {

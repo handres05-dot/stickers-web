@@ -7,6 +7,7 @@ import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
 import { CambiarEstado } from "./CambiarEstado";
 import { formatearEuros } from "@/lib/money";
 import { fechaLarga, haceCuanto } from "@/lib/fechas";
+import { paginasDePedido } from "@/lib/production/pdf";
 import styles from "./page.module.css";
 
 /**
@@ -26,6 +27,7 @@ export default async function PedidoDetalle({
 
   const { resumen, desglose } = detalle;
   const siguiente = SIGUIENTE_PASO[detalle.estado];
+  const paginas = paginasDePedido(resumen.pliegos);
 
   return (
     <>
@@ -58,15 +60,27 @@ export default async function PedidoDetalle({
         </p>
       )}
 
-      {siguiente && (
-        <div className={styles.accionPrincipal}>
+      <div className={styles.accionPrincipal}>
+        {siguiente && (
           <BotonSiguiente
             codigo={resumen.codigo}
             estado={siguiente.estado}
             accion={siguiente.accion}
           />
-        </div>
-      )}
+        )}
+
+        {/* FR-027: el archivo que va a la impresora. Se genera en el
+            momento, así que siempre lleva lo último que haya en el pedido. */}
+        <a
+          href={`/admin/pedidos/${resumen.codigo}/pdf`}
+          className={`boton boton--secundario ${styles.descargar}`}
+        >
+          Ver el PDF para imprimir
+          <span className={styles.paginas}>
+            {paginas} {paginas === 1 ? "página" : "páginas"}
+          </span>
+        </a>
+      </div>
 
       <section className={`tarjeta ${styles.bloque}`}>
         <h2 className={styles.bloqueTitulo}>Qué hay que imprimir</h2>
