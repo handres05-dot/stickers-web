@@ -13,7 +13,11 @@
 }
 
 .cabecera {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.3rem;
 }
 
 .codigo {
@@ -22,44 +26,40 @@
   letter-spacing: 0.02em;
 }
 
+.estado {
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
 .meta {
-  margin: 0.2rem 0 0;
+  margin: 0 0 1rem;
   font-size: 0.9rem;
   color: var(--gris);
+  line-height: 1.5;
 }
 
-.estados {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.2rem;
+.tarde {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--rosa);
+  border-radius: var(--radio);
+  background: #fff5f7;
+  font-size: 0.92rem;
 }
 
-.estadoBoton {
-  min-height: 42px;
-  padding: 0.4rem 0.9rem;
-  border: 2px solid var(--linea);
-  border-radius: 999px;
-  background: var(--papel);
-  color: var(--gris);
-  font: inherit;
-  font-size: 0.88rem;
-  cursor: pointer;
+/* Una sola acción, grande y a la vista: lo que toca hacer ahora con este
+   pedido. Todo lo demás es consulta. */
+.accionPrincipal {
+  margin-bottom: 1.4rem;
 }
 
-.estadoBoton:hover:not(:disabled) {
-  border-color: var(--tinta);
-  color: var(--tinta);
-}
-
-.estadoBoton:disabled {
-  cursor: not-allowed;
-}
-
-.estadoActual {
-  border-color: var(--tinta);
-  background: var(--tinta);
-  color: var(--papel);
+.accionPrincipal :global(.boton) {
+  min-height: 56px;
+  font-size: 1.05rem;
 }
 
 .bloque {
@@ -68,25 +68,19 @@
 }
 
 .bloqueTitulo {
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.9rem;
   font-size: 1.1rem;
 }
 
-.pliegos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.8rem;
-}
-
 .pliego {
-  padding-top: 0.8rem;
+  padding-top: 1rem;
+  margin-top: 1rem;
   border-top: 1px solid var(--linea);
 }
 
-.pliego:first-child {
+.pliego:first-of-type {
   padding-top: 0;
+  margin-top: 0;
   border-top: 0;
 }
 
@@ -95,11 +89,11 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.4rem 0.6rem;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.7rem;
 }
 
 .acabado {
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem 0.55rem;
   border: 2px solid var(--tinta);
   border-radius: 999px;
   background: var(--hueso);
@@ -108,22 +102,55 @@
 }
 
 .pliegoDatos {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--gris);
 }
 
+.hojas {
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
 .disenos {
+  list-style: none;
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0;
   display: grid;
-  gap: 0.15rem;
-  font-size: 0.88rem;
+  gap: 0.45rem;
+}
+
+.disenos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+
+.medida {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.copias {
+  font-size: 0.95rem;
+}
+
+.herramientas {
+  font-size: 0.83rem;
   color: var(--gris);
 }
 
 .avisoResolucion {
+  flex-basis: 100%;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
   color: var(--rosa);
-  font-weight: 500;
 }
 
 .tabla {
@@ -167,10 +194,6 @@
   font-weight: 700;
 }
 
-.gana {
-  color: var(--tinta);
-}
-
 .perdida {
   color: var(--rosa);
 }
@@ -188,6 +211,56 @@
   margin: 0.8rem 0 0;
   font-size: 0.8rem;
   color: var(--gris-claro);
+}
+
+.avanzado {
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.avanzado summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+}
+
+.avanzadoNota {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.estadoBoton {
+  min-height: 42px;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--gris);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.estadoBoton:hover:not(:disabled) {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.estadoBoton:disabled {
+  cursor: not-allowed;
+}
+
+.estadoActual {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .error {

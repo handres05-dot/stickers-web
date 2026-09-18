@@ -2,25 +2,43 @@ import { db } from "@/lib/db";
 import { resumenDePedidoId, type ResumenPedido } from "@/lib/orders";
 import { costePedidoCents, costePliegoCents, margenCents } from "@/lib/orders/costes";
 import { normalizarCodigo } from "@/lib/orders/codigo";
+import { diasHabilesDesde } from "@/lib/fechas";
 
 /**
- * Lo que ve el administrador (FR-026, FR-040). Solo servidor: aquí salen
- * los costes del taller, que no deben llegar nunca al navegador de un
+ * Lo que ve el administrador (FR-026, FR-040, FR-041). Solo servidor: aquí
+ * salen los costes del taller, que no deben llegar nunca al navegador de un
  * cliente.
  */
 
 export const ESTADOS = ["borrador", "pagado", "en_produccion", "enviado"] as const;
 export type Estado = (typeof ESTADOS)[number];
 
+/**
+ * Nombres pensados desde el trabajo, no desde la base de datos. Quien abre
+ * el panel no quiere saber en qué estado está un registro: quiere saber si
+ * le toca hacer algo con él.
+ */
 export const NOMBRE_ESTADO: Record<Estado, string> = {
   borrador: "Sin terminar",
-  pagado: "Pagado",
-  en_produccion: "En producción",
+  pagado: "Por imprimir",
+  en_produccion: "Imprimiendo",
   enviado: "Enviado",
+};
+
+/** El paso siguiente de cada estado, y cómo se llama el botón que lo da. */
+export const SIGUIENTE_PASO: Record<Estado, { estado: Estado; accion: string } | null> = {
+  borrador: null,
+  pagado: { estado: "en_produccion", accion: "Empezar a imprimir" },
+  en_produccion: { estado: "enviado", accion: "Marcar como enviado" },
+  enviado: null,
 };
 
 export function esEstado(valor: string): valor is Estado {
   return (ESTADOS as readonly string[]).includes(valor);
+}
+
+export function estadoDe(valor: string): Estado {
+  return esEstado(valor) ? valor : "borrador";
 }
 
 export async function conteoPorEstado(): Promise<Record<Estado, number>> {
@@ -38,9 +56,10 @@ export async function conteoPorEstado(): Promise<Record<Estado, number>> {
 
 export type FilaPedido = {
   codigo: string;
-  estado: string;
+  estado: Estado;
   email: string | null;
   creadoEn: Date;
+  pagadoEn: Date | null;
   pliegos: number;
 };
 
@@ -52,6 +71,12 @@ export async function listaDePedidos(opciones: {
   estado?: string;
   busqueda?: string;
   limite?: number;
+  /**
+   * "recientes": lo último que ha entrado, que es lo que se busca al
+   * repasar. "cola": lo que lleva más tiempo pagado y sin salir, que es el
+   * orden en el que hay que trabajar.
+   */
+  orden?: "recientes" | "cola";
 }): Promise<FilaPedido[]> {
   const busqueda = opciones.busqueda?.trim() ?? "";
   const codigo = busqueda ? normalizarCodigo(busqueda) : null;
@@ -71,16 +96,20 @@ export async function listaDePedidos(opciones: {
           }
         : {}),
     },
-    orderBy: { creadoEn: "desc" },
+    orderBy:
+      opciones.orden === "cola"
+        ? [{ pagadoEn: "asc" }, { creadoEn: "asc" }]
+        : [{ creadoEn: "desc" }],
     take: opciones.limite ?? 100,
     include: { usuario: true, _count: { select: { pliegos: true } } },
   });
 
   return pedidos.map((pedido) => ({
     codigo: pedido.codigo,
-    estado: pedido.estado,
+    estado: estadoDe(pedido.estado),
     email: pedido.usuario?.email ?? null,
     creadoEn: pedido.creadoEn,
+    pagadoEn: pedido.pagadoEn,
     pliegos: pedido._count.pliegos,
   }));
 }
@@ -97,8 +126,14 @@ export type DesglosePliego = {
 
 export type DetallePedido = {
   resumen: ResumenPedido;
+  estado: Estado;
   email: string | null;
   creadoEn: Date;
+  pagadoEn: Date | null;
+  /** Días laborables que lleva esperando desde que se pagó (FR-019). */
+  diasEsperando: number;
+  /** Ha pasado del plazo prometido al cliente. */
+  conRetraso: boolean;
   desglose: DesglosePliego[];
   costeCents: number;
   margenCents: number;
@@ -112,10 +147,7 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
 
   const pedido = await db.pedido.findUnique({
     where: { codigo },
-    include: {
-      usuario: true,
-      pliegos: { include: { acabado: true } },
-    },
+    include: { usuario: true, pliegos: { include: { acabado: true } } },
   });
   if (!pedido) return null;
 
@@ -154,10 +186,22 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
     tarifas,
   );
 
+  const estado = estadoDe(pedido.estado);
+  const diasEsperando = pedido.pagadoEn ? diasHabilesDesde(pedido.pagadoEn) : 0;
+
   return {
     resumen,
+    estado,
     email: pedido.usuario?.email ?? null,
     creadoEn: pedido.creadoEn,
+    pagadoEn: pedido.pagadoEn,
+    diasEsperando,
+    // Solo tiene sentido hablar de retraso mientras el pedido sigue en el
+    // taller: una vez enviado, el plazo ya se cumplió o no, pero no hay
+    // nada que hacer con ese aviso.
+    conRetraso:
+      (estado === "pagado" || estado === "en_produccion") &&
+      diasEsperando > resumen.produccion.diasMax,
     desglose: entradas.map(({ pliego, costes }) => ({
       id: pliego.id,
       acabado: pliego.acabado.nombre,
@@ -173,10 +217,84 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
   };
 }
 
+/**
+ * Los pedidos de un estado, con todo lo que hace falta para pintarlos y
+ * para actuar sobre ellos. Es lo que alimenta la pantalla de trabajo.
+ */
+export async function colaDeTrabajo(estado: Estado, limite = 20): Promise<DetallePedido[]> {
+  const filas = await listaDePedidos({ estado, limite, orden: "cola" });
+  const detalles = await Promise.all(filas.map((fila) => detalleDePedido(fila.codigo)));
+  return detalles.filter((detalle): detalle is DetallePedido => detalle !== null);
+}
+
+export type FilaCliente = {
+  email: string;
+  pedidos: number;
+  gastadoCents: number;
+  ultimoEn: Date;
+};
+
+/**
+ * Clientes agrupados por correo (FR-041).
+ *
+ * La identidad es el correo, no una cuenta: se compra como invitado, así
+ * que dos pedidos del mismo correo son la misma persona aunque nunca se
+ * haya registrado. Si algún día crea cuenta, su historial ya está aquí.
+ *
+ * Solo cuenta lo que se ha pagado: un carrito abandonado no es un cliente.
+ */
+export async function listaDeClientes(): Promise<FilaCliente[]> {
+  const pedidos = await db.pedido.findMany({
+    where: { estado: { not: "borrador" }, usuario: { isNot: null } },
+    include: { usuario: true },
+    orderBy: { creadoEn: "desc" },
+  });
+
+  const porCorreo = new Map<string, { pedidos: string[]; ultimoEn: Date }>();
+  for (const pedido of pedidos) {
+    const email = pedido.usuario?.email;
+    if (!email) continue;
+
+    const ficha = porCorreo.get(email);
+    if (ficha) {
+      ficha.pedidos.push(pedido.id);
+      if (pedido.creadoEn > ficha.ultimoEn) ficha.ultimoEn = pedido.creadoEn;
+    } else {
+      porCorreo.set(email, { pedidos: [pedido.id], ultimoEn: pedido.creadoEn });
+    }
+  }
+
+  const clientes = await Promise.all(
+    [...porCorreo.entries()].map(async ([email, ficha]) => {
+      const resumenes = await Promise.all(ficha.pedidos.map(resumenDePedidoId));
+      return {
+        email,
+        pedidos: ficha.pedidos.length,
+        gastadoCents: resumenes.reduce((total, r) => total + (r?.totalCents ?? 0), 0),
+        ultimoEn: ficha.ultimoEn,
+      };
+    }),
+  );
+
+  // Primero quien más ha gastado: es a quien más cuida un taller pequeño.
+  return clientes.sort((a, b) => b.gastadoCents - a.gastadoCents);
+}
+
 /** Cambio de estado desde el panel (FR-026). */
 export async function cambiarEstado(codigo: string, estado: Estado): Promise<void> {
   const normalizado = normalizarCodigo(codigo);
   if (!normalizado) throw new Error("Código de pedido no válido");
 
-  await db.pedido.update({ where: { codigo: normalizado }, data: { estado } });
+  const pedido = await db.pedido.findUnique({ where: { codigo: normalizado } });
+  if (!pedido) throw new Error(`No existe el pedido ${normalizado}`);
+
+  await db.pedido.update({
+    where: { codigo: normalizado },
+    data: {
+      estado,
+      // El reloj del plazo arranca cuando entra el dinero, y solo la
+      // primera vez: volver a marcar "pagado" no le regala días al taller.
+      ...(estado === "pagado" && pedido.pagadoEn === null ? { pagadoEn: new Date() } : {}),
+    },
+  });
 }

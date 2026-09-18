@@ -1,0 +1,78 @@
+.titulo {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+}
+
+.entradilla {
+  margin: 0 0 1.2rem;
+  max-width: 44rem;
+  font-size: 0.92rem;
+  color: var(--gris);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  padding: 0.8rem 0.9rem;
+  box-shadow: var(--sombra-chica);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fila:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+.correo {
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Lo que ha gastado va grande y a la derecha: es el dato por el que está
+   ordenada la lista, así que tiene que poder leerse en columna. */
+.gastado {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pedidos,
+.ultimo {
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.repite {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+@media (min-width: 720px) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr) 11rem 8rem auto;
+  }
+
+  .gastado {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}

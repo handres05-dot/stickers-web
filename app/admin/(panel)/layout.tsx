@@ -30,7 +30,26 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <Link href="/admin/pedidos" className={styles.enlace}>
             Pedidos
           </Link>
+          <Link href="/admin/clientes" className={styles.enlace}>
+            Clientes
+          </Link>
         </nav>
+
+        {/* El buscador va en todas las pantallas: la interrupción más
+            frecuente del día es un cliente que llama con su código, y no
+            debería obligar a navegar a ningún sitio antes de buscarlo. */}
+        <form className={styles.buscador} action="/admin/pedidos">
+          <label htmlFor="buscar-pedido" className={styles.etiquetaOculta}>
+            Buscar un pedido por código o correo
+          </label>
+          <input
+            id="buscar-pedido"
+            type="search"
+            name="q"
+            placeholder="Buscar código o correo…"
+            className={styles.entrada}
+          />
+        </form>
 
         <form action={salir}>
           <button type="submit" className={styles.salir}>

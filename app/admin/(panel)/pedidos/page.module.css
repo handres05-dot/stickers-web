@@ -1,40 +1,20 @@
 .titulo {
-  margin: 0 0 1rem;
+  margin: 0 0 0.9rem;
   font-size: clamp(1.8rem, 6vw, 2.4rem);
 }
 
-.filtros {
+.busqueda {
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
 }
 
-.buscador {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0.5rem 0.8rem;
-  border: var(--borde);
-  border-radius: 10px;
-  background: var(--papel);
-  color: var(--tinta);
-  font: inherit;
-}
-
-.buscarBoton {
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: var(--borde);
-  border-radius: 10px;
-  background: var(--papel);
-  color: var(--tinta);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.buscarBoton:hover {
-  background: var(--hueso);
+.quitar {
+  font-size: 0.85rem;
+  color: var(--gris);
 }
 
 .estados {
@@ -45,12 +25,13 @@
 }
 
 .pastilla {
-  padding: 0.3rem 0.75rem;
+  padding: 0.35rem 0.8rem;
   border: 2px solid var(--linea);
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.87rem;
   text-decoration: none;
   color: var(--gris);
+  white-space: nowrap;
 }
 
 .pastilla:hover {
@@ -73,43 +54,82 @@
 }
 
 .fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 0.9rem;
-  padding: 0.7rem 0.9rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  padding: 0.75rem 0.9rem;
   box-shadow: var(--sombra-chica);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fila:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--tinta);
 }
 
 .codigo {
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  text-decoration: none;
-  border-bottom: 2px solid var(--rosa);
+  letter-spacing: 0.02em;
 }
 
 .estado {
-  padding: 0.1rem 0.5rem;
+  justify-self: start;
+  padding: 0.1rem 0.55rem;
   border: 2px solid var(--tinta);
   border-radius: 999px;
   background: var(--hueso);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.dato {
+/* Lo que espera trabajo se distingue de lo que ya está hecho sin tener que
+   leer la etiqueta. */
+.pagado {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.borrador {
+  border-color: var(--linea);
+  background: transparent;
+  color: var(--gris-claro);
+}
+
+.cliente,
+.pliegos,
+.fecha {
   font-size: 0.85rem;
   color: var(--gris);
 }
 
-.fecha {
-  margin-left: auto;
-  font-size: 0.8rem;
-  color: var(--gris-claro);
+.cliente {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
 }
 
 .vacio {
   margin: 0;
+  padding: 1.2rem;
   color: var(--gris);
-  font-size: 0.92rem;
+  font-size: 0.95rem;
+}
+
+@media (min-width: 720px) {
+  .fila {
+    grid-template-columns: 7.5rem 8.5rem minmax(0, 1fr) auto auto;
+    gap: 1rem;
+  }
+
+  .cliente {
+    grid-column: auto;
+  }
+
+  .fecha {
+    min-width: 7rem;
+    text-align: right;
+  }
 }

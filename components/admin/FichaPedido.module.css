@@ -1,0 +1,170 @@
+.ficha {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Un pedido que se pasa del plazo se marca en el borde entero, no con un
+   iconito: tiene que verse desde el otro lado de la mesa. */
+.tarde {
+  border-color: var(--rosa);
+}
+
+.avisoTarde {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  background: var(--rosa);
+  color: #fff;
+  font-size: 0.87rem;
+}
+
+/* La hoja siempre al lado de los datos, tambien en movil: puesta encima
+   dejaba media tarjeta en blanco, y es lo primero que hay que mirar. */
+.cuerpo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+
+.hojas {
+  display: flex;
+  gap: 0.7rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.datos {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+/* El código es lo que el cliente dice por teléfono: es el nombre del
+   pedido, así que se comporta como un título y lleva al detalle. */
+.codigo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border-bottom: 3px solid var(--rosa);
+}
+
+.estado {
+  padding: 0.15rem 0.6rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--hueso);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cliente {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.cuando {
+  color: var(--gris);
+}
+
+.trabajo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.92rem;
+}
+
+.totalTrabajo {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.medidas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.83rem;
+  color: var(--gris);
+}
+
+.medidas li {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+}
+
+.medidaAvisa {
+  border-color: var(--rosa);
+  color: var(--rosa);
+}
+
+.aviso {
+  font-weight: 500;
+}
+
+.dinero {
+  margin: 0.15rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.92rem;
+  color: var(--gris);
+}
+
+.dinero strong {
+  color: var(--tinta);
+  font-size: 1.05rem;
+}
+
+.perdida {
+  color: var(--rosa);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.3rem;
+}
+
+.siguiente {
+  min-height: 52px;
+  font-size: 1.02rem;
+}
+
+.verMas {
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--rosa);
+}
+
+@media (min-width: 720px) {
+  .cuerpo {
+    gap: 1.2rem;
+  }
+
+  .hojas {
+    max-width: 22rem;
+  }
+}

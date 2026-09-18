@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { detalleDePedido, esEstado, NOMBRE_ESTADO } from "@/lib/admin/pedidos";
-import { formatearEuros } from "@/lib/money";
+import { detalleDePedido, NOMBRE_ESTADO, SIGUIENTE_PASO } from "@/lib/admin/pedidos";
+import { SheetPreview } from "@/components/editor/SheetPreview";
+import { disenoEditorDesde } from "@/components/editor/desdeResumen";
+import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
 import { CambiarEstado } from "./CambiarEstado";
+import { formatearEuros } from "@/lib/money";
+import { fechaLarga, haceCuanto } from "@/lib/fechas";
 import styles from "./page.module.css";
 
 /**
- * Detalle de un pedido: qué hay que producir y cuánto deja (FR-026, FR-040).
+ * Un pedido entero (FR-026, FR-040).
  *
- * El cobro y el coste van uno al lado del otro a propósito. Ver solo lo
- * cobrado no dice si el negocio gana dinero; es la resta la que lo dice.
+ * Aquí se viene a dos cosas: comprobar qué hay que imprimir antes de
+ * mandarlo a la máquina, y ver si ese pedido deja dinero. En ese orden.
  */
 export default async function PedidoDetalle({
   params,
@@ -21,7 +25,7 @@ export default async function PedidoDetalle({
   if (!detalle) notFound();
 
   const { resumen, desglose } = detalle;
-  const estado = esEstado(resumen.estado) ? resumen.estado : "borrador";
+  const siguiente = SIGUIENTE_PASO[detalle.estado];
 
   return (
     <>
@@ -31,71 +35,122 @@ export default async function PedidoDetalle({
 
       <header className={styles.cabecera}>
         <h1 className={`dato ${styles.codigo}`}>{resumen.codigo}</h1>
-        <p className={styles.meta}>
-          {detalle.email ?? "Compra como invitado"} · {fechaLarga(detalle.creadoEn)}
-        </p>
+        <span className={styles.estado}>{NOMBRE_ESTADO[detalle.estado]}</span>
       </header>
 
-      <CambiarEstado codigo={resumen.codigo} estadoActual={estado} />
+      <p className={styles.meta}>
+        {detalle.email ?? "Compró como invitado, sin correo"}
+        <br />
+        {detalle.pagadoEn ? (
+          <>
+            Pagado {haceCuanto(detalle.pagadoEn)} · {fechaLarga(detalle.pagadoEn)}
+          </>
+        ) : (
+          <>Empezado {fechaLarga(detalle.creadoEn)}, todavía sin pagar</>
+        )}
+      </p>
+
+      {detalle.conRetraso && (
+        <p className={styles.tarde}>
+          Lleva <strong>{detalle.diasEsperando} días laborables</strong> esperando y al cliente
+          le prometimos {resumen.produccion.diasMax}. Si no va a salir hoy, merece un correo
+          avisando.
+        </p>
+      )}
+
+      {siguiente && (
+        <div className={styles.accionPrincipal}>
+          <BotonSiguiente
+            codigo={resumen.codigo}
+            estado={siguiente.estado}
+            accion={siguiente.accion}
+          />
+        </div>
+      )}
 
       <section className={`tarjeta ${styles.bloque}`}>
-        <h2 className={styles.bloqueTitulo}>Qué hay que producir</h2>
+        <h2 className={styles.bloqueTitulo}>Qué hay que imprimir</h2>
 
-        <ul className={styles.pliegos}>
-          {resumen.pliegos.map((pliego, indice) => (
-            <li key={pliego.id} className={styles.pliego}>
-              <p className={styles.pliegoCabecera}>
-                <strong>Pliego {indice + 1}</strong>
-                <span className={styles.acabado}>{pliego.acabado.nombre}</span>
-                <span className={styles.pliegoDatos}>
-                  <span className="dato">{pliego.calculo.hojas.length}</span>{" "}
-                  {pliego.calculo.hojas.length === 1 ? "hoja" : "hojas"} ·{" "}
-                  <span className="dato">{pliego.calculo.stickersPorJuego}</span> stickers
-                  {pliego.copiasCompletas > 1 && (
-                    <>
-                      {" "}
-                      · <span className="dato">×{pliego.copiasCompletas}</span>
-                    </>
+        {resumen.pliegos.map((pliego, indice) => (
+          <div key={pliego.id} className={styles.pliego}>
+            <p className={styles.pliegoCabecera}>
+              <strong>Pliego {indice + 1}</strong>
+              <span className={styles.acabado}>{pliego.acabado.nombre}</span>
+              <span className={styles.pliegoDatos}>
+                <span className="dato">{pliego.calculo.hojas.length}</span>{" "}
+                {pliego.calculo.hojas.length === 1 ? "hoja" : "hojas"} ·{" "}
+                <span className="dato">{pliego.calculo.stickersPorJuego}</span> stickers
+                {pliego.copiasCompletas > 1 && (
+                  <>
+                    {" · imprimir "}
+                    <span className="dato">{pliego.copiasCompletas}</span> veces
+                  </>
+                )}
+              </span>
+            </p>
+
+            {/* La hoja, a escala real y con las piezas donde van de verdad:
+                es la comprobación que evita imprimir algo mal. */}
+            <div className={styles.hojas}>
+              {pliego.calculo.hojas.map((hoja, i) => (
+                <SheetPreview
+                  key={i}
+                  disenos={pliego.disenos.map(disenoEditorDesde)}
+                  colocadas={hoja.colocadas}
+                  fondoCuadros={false}
+                  // Las cotas se apilan encima del dibujo cuando la hoja se
+                  // ve pequeña. Las medidas están aquí debajo, en grande y
+                  // sin taparse: la hoja sirve para comprobar el acomodo.
+                  cotas={false}
+                  etiqueta={
+                    pliego.calculo.hojas.length > 1
+                      ? `Hoja ${i + 1} de ${pliego.calculo.hojas.length}`
+                      : undefined
+                  }
+                />
+              ))}
+            </div>
+
+            <ul className={styles.disenos}>
+              {pliego.disenos.map((diseno) => (
+                <li key={diseno.id}>
+                  <span className={`dato ${styles.medida}`}>
+                    {diseno.anchoMm} × {diseno.altoMm} mm
+                  </span>
+                  <span className={styles.copias}>
+                    ×<span className="dato">{diseno.colocadas}</span>
+                  </span>
+                  <span className={styles.herramientas}>
+                    {diseno.sinFondo ? "fondo quitado" : "con su fondo"}
+                    {diseno.sinMargenes && " · recortado al dibujo"}
+                    {diseno.bordeMm > 0 && ` · borde blanco de ${diseno.bordeMm} mm`}
+                  </span>
+                  {diseno.aviso && (
+                    <span className={styles.avisoResolucion}>
+                      Poca resolución: a {diseno.aviso.ladoActualMm} mm saldrá algo pixelada
+                      (aguanta bien hasta {diseno.aviso.ladoMaximoMm} mm). El cliente ya lo vio
+                      antes de pagar.
+                    </span>
                   )}
-                </span>
-              </p>
-
-              <ul className={styles.disenos}>
-                {pliego.disenos.map((diseno) => (
-                  <li key={diseno.id}>
-                    <span className="dato">
-                      {diseno.anchoMm} × {diseno.altoMm} mm
-                    </span>{" "}
-                    · <span className="dato">{diseno.colocadas}</span> copias
-                    {diseno.sinFondo && " · sin fondo"}
-                    {diseno.sinMargenes && " · recortado"}
-                    {diseno.bordeMm > 0 && ` · borde ${diseno.bordeMm} mm`}
-                    {diseno.aviso && (
-                      <span className={styles.avisoResolucion}>
-                        {" "}
-                        · ojo: solo da para {diseno.aviso.ladoMaximoMm} mm
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
-      {/* FR-040: el desglose. Cada línea se puede comprobar con una
-          calculadora, que es lo que hace que el dueño se fíe del número. */}
+      {/* FR-040: cada línea se puede rehacer con una calculadora, que es lo
+          que hace que uno se fíe del número de abajo. */}
       <section className={`tarjeta ${styles.bloque}`}>
-        <h2 className={styles.bloqueTitulo}>Lo que se cobra y lo que cuesta</h2>
+        <h2 className={styles.bloqueTitulo}>Lo que deja este pedido</h2>
 
         <table className={styles.tabla}>
           <thead>
             <tr>
               <th scope="col">Pliego</th>
-              <th scope="col">Cobrado</th>
-              <th scope="col">Cuesta</th>
-              <th scope="col">Queda</th>
+              <th scope="col">Cobras</th>
+              <th scope="col">Te cuesta</th>
+              <th scope="col">Te queda</th>
             </tr>
           </thead>
           <tbody>
@@ -106,9 +161,7 @@ export default async function PedidoDetalle({
                 </th>
                 <td className="dato">{formatearEuros(linea.cobradoCents)}</td>
                 <td className="dato">{formatearEuros(linea.costeCents)}</td>
-                <td className="dato">
-                  {formatearEuros(linea.cobradoCents - linea.costeCents)}
-                </td>
+                <td className="dato">{formatearEuros(linea.cobradoCents - linea.costeCents)}</td>
               </tr>
             ))}
             <tr className={styles.filaFija}>
@@ -123,7 +176,7 @@ export default async function PedidoDetalle({
               <th scope="row">Total</th>
               <td className="dato">{formatearEuros(resumen.totalCents)}</td>
               <td className="dato">{formatearEuros(detalle.costeCents)}</td>
-              <td className={`dato ${detalle.margenCents < 0 ? styles.perdida : styles.gana}`}>
+              <td className={`dato ${detalle.margenCents < 0 ? styles.perdida : ""}`}>
                 {formatearEuros(detalle.margenCents)}
               </td>
             </tr>
@@ -132,26 +185,27 @@ export default async function PedidoDetalle({
 
         {detalle.margenCents < 0 && (
           <p className={styles.avisoPerdida}>
-            Este pedido cuesta más de lo que cobra. Revisa los tramos de precio del acabado o
-            los costes que tienes puestos.
+            Este pedido te cuesta más de lo que cobras. Revisa el precio del acabado o los
+            costes que tienes puestos para ese material.
           </p>
         )}
 
         <p className={styles.notaCostes}>
-          El coste sale de lo que hayas configurado por material (hoja e impresión), de la
+          El coste sale de lo que hayas puesto por material (hoja e impresión), de la
           manipulación por sticker y del fijo por pedido. Todavía no incluye el envío.
         </p>
       </section>
+
+      {/* Retroceder no es lo normal, así que no compite con el botón de
+          arriba: está, pero hay que abrirlo a propósito. */}
+      <details className={styles.avanzado}>
+        <summary>Cambiar el estado a mano</summary>
+        <p className={styles.avanzadoNota}>
+          Para cuando algo se sale de lo normal: un pedido que hay que volver atrás, o uno que
+          se marcó sin querer.
+        </p>
+        <CambiarEstado codigo={resumen.codigo} estadoActual={detalle.estado} />
+      </details>
     </>
   );
-}
-
-function fechaLarga(valor: Date): string {
-  return new Intl.DateTimeFormat("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(valor);
 }

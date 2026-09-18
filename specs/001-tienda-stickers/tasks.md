@@ -91,6 +91,10 @@
 - [x] **T036** Puerta del panel: contraseña con huella scrypt en `.env`, ficha de sesión firmada en cookie `httpOnly`, freno a los intentos repetidos y orden `npm run admin:clave` — FR: FR-025, FR-026 · Archivos: `lib/admin/`, `scripts/clave-admin.ts`
 - [x] **T037** Pantalla "Hoy", lista de pedidos con filtro y búsqueda, y detalle con cobro, coste y margen — FR: FR-026, FR-040 · Archivos: `app/admin/`
 - [x] **T038** Arreglo: las imágenes de más de 1 MB no llegaban al servidor, y el tope real del proveedor son 10 MB, no 20 — FR: FR-001 · Archivos: `next.config.mjs`, `lib/images/upload.ts`
+- [x] **T039** Arreglo: la orden que genera la clave del panel se colgaba en la segunda pregunta, y la huella con `$` la destrozaba el cargador de variables — FR: FR-025 · Archivos: `scripts/clave-admin.ts`, `lib/admin/clave.ts`
+- [x] **T040** `[test]` Tiempo contado como lo cuenta una persona, y días laborables sin contar el fin de semana — FR: FR-019 · Archivo: `lib/fechas.test.ts`
+- [x] **T041** El panel se reordena alrededor del trabajo: cola de pedidos con su hoja a la vista, un solo botón con el paso siguiente, aviso cuando un pedido se pasa del plazo prometido, y el dinero en una frase — FR: FR-019, FR-026, FR-040 · Archivos: `app/admin/(panel)/`, `components/admin/`, `lib/fechas.ts`
+- [x] **T042** Clientes agrupados por correo, con su gasto y su historial — FR: FR-041 · Archivos: `app/admin/(panel)/clientes/`, `lib/admin/pedidos.ts`
 
 ---
 

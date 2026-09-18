@@ -70,6 +70,9 @@ model Pedido {
   sessionToken  String
   usuarioId     String?
   estado        String   @default("borrador")
+  // Cuando entro el dinero. Es la fecha que marca el reloj del plazo de
+  // produccion (FR-019): desde aqui cuentan los dias habiles prometidos.
+  pagadoEn      DateTime?
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 
