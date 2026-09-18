@@ -8,7 +8,7 @@ import {
   type AvisoResolucion,
   type CalculoPliego,
 } from "./calculo";
-import { esCodigoPostalValido, provinciaDeCodigoPostal, precioEnvioCents } from "@/lib/shipping";
+import { esCodigoPostalValido, precioEnvioCents, provinciaDeDireccion } from "@/lib/shipping";
 import {
   BORDE_MAX_MM,
   LADO_MAX_MM,
@@ -254,9 +254,10 @@ export async function guardarEnvio(
   }
 
   const precioCents = precioEnvioCents(metodo, Math.max(1, resumen.hojasTotales));
-  // El esquema ya ha comprobado que el código postal existe, así que aquí
-  // la provincia siempre sale.
-  const provincia = provinciaDeCodigoPostal(datos.codigoPostal) ?? "";
+  // La provincia sale del municipio cuando lo reconocemos, y solo si no,
+  // de los dos primeros dígitos del código postal: hay códigos que cruzan
+  // la frontera provincial (FR-016c).
+  const provincia = await provinciaDeDireccion(datos.codigoPostal, datos.ciudad);
 
   const usuario = await db.usuario.upsert({
     where: { email: datos.email },

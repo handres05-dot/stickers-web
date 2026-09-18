@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { guardarEnvio } from "@/lib/orders";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
+import { municipiosDeCodigoPostal, type Municipio } from "@/lib/shipping";
 
 export type EstadoEnvio = { ok: true } | { ok: false; error: string } | null;
 
@@ -53,4 +54,16 @@ export async function guardarDireccion(
 function texto(formulario: FormData, campo: string): string {
   const valor = formulario.get(campo);
   return typeof valor === "string" ? valor : "";
+}
+
+/**
+ * Los municipios de un código postal (FR-016c).
+ *
+ * Se consulta desde el formulario en cuanto el cliente termina de escribir
+ * los cinco dígitos. La lista del INE son casi catorce mil filas y se queda
+ * en el servidor: al navegador solo bajan los dos o tres que le tocan.
+ */
+export async function buscarMunicipios(codigoPostal: string): Promise<Municipio[]> {
+  if (typeof codigoPostal !== "string") return [];
+  return municipiosDeCodigoPostal(codigoPostal);
 }

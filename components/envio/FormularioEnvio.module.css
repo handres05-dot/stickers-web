@@ -48,13 +48,24 @@
   font-size: 1rem;
 }
 
-.entrada:invalid:not(:placeholder-shown) {
+/* `:user-invalid` solo salta después de que el cliente haya tocado el
+   campo. Con `:invalid` a secas, el formulario se abría con todo en rojo
+   sin que nadie hubiera escrito nada: parece que ya has hecho algo mal
+   antes de empezar. */
+.entrada:user-invalid {
   border-color: var(--rosa);
 }
 
 .pareja {
   display: grid;
   gap: 0.9rem;
+}
+
+.ayudaMunicipios {
+  margin: -0.3rem 0 0;
+  font-size: 0.83rem;
+  color: var(--gris);
+  line-height: 1.4;
 }
 
 .provincia {

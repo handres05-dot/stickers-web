@@ -4,6 +4,7 @@ import { zonaDeCodigoPostal, type ZonaDeEnvio } from "./espana";
 import type { PeticionDeTarifa, TarifaOfrecida, Transportista } from "./transportista";
 
 export * from "./espana";
+export * from "./municipios";
 export * from "./tarifas";
 export * from "./transportista";
 

@@ -115,6 +115,8 @@
 - [x] **T053** Dirección y enlace de WhatsApp en la ficha del pedido del panel — FR: FR-026, FR-045 · Archivos: `lib/whatsapp.ts`, `app/admin/(panel)/pedidos/[codigo]/`
 - [x] **T055** `[test]` Papelera: el pedido desaparece del trabajo pero vuelve entero, el cliente deja de ver su borrador, y un pedido cobrado no se puede destruir — FR: FR-046 · Archivo: `lib/admin/papelera.test.ts`
 - [x] **T056** Papelera en el panel: mover, recuperar y borrar del todo, con la protección de los registros contables — FR: FR-046 · Archivos: `app/admin/(panel)/papelera/`, `components/admin/AccionPapelera.tsx`, `lib/admin/pedidos.ts`
+- [x] **T057** `[test]` Municipios por código postal y provincia de una dirección, con el caso del enclave de Treviño — FR: FR-016c · Archivos: `lib/shipping/municipios.test.ts`, `lib/shipping/espana.test.ts`
+- [x] **T058** Callejero del INE cargado en base de datos y ciudad propuesta al escribir el código postal, con elección cuando el código lo comparten varios pueblos — FR: FR-016c · Archivos: `prisma/datos/`, `prisma/importar-codigos-postales.ts`, `lib/shipping/municipios.ts`, `components/envio/FormularioEnvio.tsx`
 - [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
 
 ---

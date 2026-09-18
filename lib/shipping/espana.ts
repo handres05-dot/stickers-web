@@ -28,6 +28,41 @@ const PROVINCIAS: Record<string, string> = {
 
 export type ZonaDeEnvio = "peninsula" | "baleares" | "canarias" | "ceuta-melilla";
 
+/**
+ * Provincia por su número de dos dígitos.
+ *
+ * Sirve para el código postal y también para el código de municipio del
+ * INE, que empieza igual. Y esa distinción importa: hay códigos postales
+ * que cruzan la frontera provincial —el 01211 es de Álava pero cubre
+ * Condado de Treviño, que es de Burgos—, así que cuando se sabe el
+ * municipio, manda el municipio.
+ */
+export function provinciaDePrefijo(dosDigitos: string): string | null {
+  return PROVINCIAS[dosDigitos] ?? null;
+}
+
+export function provinciaDeMunicipioIne(municipioId: string): string | null {
+  const limpio = municipioId.trim();
+  if (!/^\d{5}$/.test(limpio)) return null;
+  return provinciaDePrefijo(limpio.slice(0, 2));
+}
+
+/**
+ * El INE escribe los artículos al final: "Gineta, La", "Bonillo, El".
+ * Es correcto para ordenar una lista alfabéticamente, pero nadie llama así
+ * a su pueblo. Aquí se le da la vuelta para enseñárselo al cliente.
+ */
+export function nombreLegible(nombre: string): string {
+  const partes = nombre.split(",");
+  if (partes.length !== 2) return nombre.trim();
+
+  const articulo = partes[1].trim();
+  const resto = partes[0].trim();
+  if (!articulo || !resto) return nombre.trim();
+
+  return `${articulo} ${resto}`;
+}
+
 export function esCodigoPostalValido(codigo: string): boolean {
   return prefijo(codigo) !== null;
 }
