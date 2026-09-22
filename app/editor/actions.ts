@@ -51,6 +51,48 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
   }
 }
 
+/**
+ * Guarda la imagen que el cliente ha retocado a mano (FR-031).
+ *
+ * Llega ya con lo borrado cocido en la transparencia, porque la goma
+ * trabaja sobre píxeles y no sobre una transformación de Cloudinary. Va a
+ * su propia carpeta para poder distinguir de un vistazo lo que subió el
+ * cliente de lo que salió de la goma; el original no se toca (constitución
+ * VII) y quien llama se queda con su identificador para poder volver.
+ */
+export async function subirRetoque(formulario: FormData): Promise<RespuestaSubida> {
+  const archivo = formulario.get("archivo");
+
+  if (!(archivo instanceof File)) {
+    return { ok: false, error: "No se recibió la imagen retocada." };
+  }
+
+  try {
+    validarArchivo(archivo);
+    const subida = await subirImagen(archivo, "retoques");
+
+    return {
+      ok: true,
+      publicId: subida.publicId,
+      // Se pide sin herramientas: el recorte y los márgenes ya están
+      // dentro del archivo. Volver a pasarle el quitafondos a un PNG que
+      // ya es transparente cuesta cuota y no arregla nada.
+      url: urlVistaPrevia(subida.publicId, { sinFondo: false, sinMargenes: false }),
+      anchoPx: subida.anchoPx,
+      altoPx: subida.altoPx,
+    };
+  } catch (error) {
+    console.error("[retoque] fallo al subir la imagen retocada:", error);
+    return {
+      ok: false,
+      error: mensajeParaCliente(
+        error,
+        "No hemos podido guardar tu retoque. Inténtalo otra vez en un momento.",
+      ),
+    };
+  }
+}
+
 export type OpcionesVista = { sinFondo: boolean; sinMargenes: boolean };
 
 export type RespuestaVista = { ok: true; url: string } | { ok: false; error: string };

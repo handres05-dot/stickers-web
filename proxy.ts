@@ -1,13 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { claveCorrecta, claveDeLaCabecera, claveDeVisita, necesitaPuerta } from "@/lib/puerta";
+import {
+  claveCorrecta,
+  claveDeLaCabecera,
+  claveDeVisita,
+  necesitaPuerta,
+  tiendaAbierta,
+} from "@/lib/puerta";
 
 /**
  * Lo primero que toca cualquier petición que llega a la tienda (el archivo
  * que Next 16 llama `proxy` y antes se llamaba `middleware`).
  *
- * Mientras exista `TIENDA_CLAVE_VISITA`, la tienda está cerrada y pide
- * contraseña. Sin esa variable —que es lo que pasa en un ordenador de
- * desarrollo— esto no hace nada y la tienda funciona como siempre.
+ * Hace dos cosas que conviene no confundir:
+ *
+ * 1. **La contraseña de visita.** Mientras exista `TIENDA_CLAVE_VISITA`,
+ *    la tienda pide contraseña. Sin esa variable —que es lo que pasa en un
+ *    ordenador de desarrollo— no pide nada.
+ * 2. **Mantenerla fuera de los buscadores** mientras no pueda vender, con
+ *    o sin contraseña. Son cosas distintas: quitar la contraseña para poder
+ *    enseñar la tienda no debería meterla en Google con el aviso legal a
+ *    medias y Stripe en pruebas.
  *
  * La lógica está en `lib/puerta.ts`, con sus pruebas. Aquí solo se conecta.
  *
@@ -15,18 +27,17 @@ import { claveCorrecta, claveDeLaCabecera, claveDeVisita, necesitaPuerta } from 
  * nombre viejo sigue funcionando, pero avisa de que está de retirada.
  */
 export async function proxy(peticion: NextRequest) {
-  const esperada = claveDeVisita();
-  if (!esperada) return NextResponse.next();
-
+  // Lo que no pasa por la puerta tampoco necesita nada de esto: son
+  // archivos que sirve Next, y el aviso de pago que llama Stripe.
   if (!necesitaPuerta(peticion.nextUrl.pathname)) return NextResponse.next();
+
+  const esperada = claveDeVisita();
+  if (!esperada) return sinBuscadores(NextResponse.next());
 
   const recibida = claveDeLaCabecera(peticion.headers.get("authorization"));
 
   if (await claveCorrecta(recibida, esperada)) {
-    const respuesta = NextResponse.next();
-    // Aunque se cuele el enlace, que no acabe en los buscadores.
-    respuesta.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return respuesta;
+    return sinBuscadores(NextResponse.next());
   }
 
   /**
@@ -41,15 +52,30 @@ export async function proxy(peticion: NextRequest) {
     `[puerta] rechazada · ${recibida === null ? "no llego cabecera" : "clave distinta"} · ${peticion.nextUrl.pathname}`,
   );
 
-  return new NextResponse("Esta tienda todavía no está abierta.", {
-    status: 401,
-    headers: {
-      // Esto es lo que hace que el navegador enseñe su ventanita pidiendo
-      // usuario y contraseña, sin tener que escribir ninguna pantalla.
-      "WWW-Authenticate": 'Basic realm="Tienda en pruebas", charset="UTF-8"',
-      "X-Robots-Tag": "noindex, nofollow",
-    },
-  });
+  return sinBuscadores(
+    new NextResponse("Esta tienda todavía no está abierta.", {
+      status: 401,
+      headers: {
+        // Esto es lo que hace que el navegador enseñe su ventanita pidiendo
+        // usuario y contraseña, sin tener que escribir ninguna pantalla.
+        "WWW-Authenticate": 'Basic realm="Tienda en pruebas", charset="UTF-8"',
+      },
+    }),
+  );
+}
+
+/**
+ * Pide a los buscadores que no la guarden mientras no pueda vender.
+ *
+ * Va en la cabecera y no solo en `robots.txt` porque son dos cosas
+ * distintas: el archivo pide que no la rastreen, y esta cabecera pide que
+ * no la guarden aunque lleguen por un enlace que alguien haya compartido.
+ */
+function sinBuscadores(respuesta: NextResponse): NextResponse {
+  if (!tiendaAbierta()) {
+    respuesta.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return respuesta;
 }
 
 export const config = {

@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { claveCorrecta, claveDeLaCabecera, necesitaPuerta } from "./puerta";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  claveCorrecta,
+  claveDeLaCabecera,
+  claveDeVisita,
+  necesitaPuerta,
+  tiendaAbierta,
+} from "./puerta";
 
 describe("qué tapa la puerta y qué no", () => {
   it("tapa la tienda entera", () => {
@@ -69,5 +75,49 @@ describe("comparar la clave", () => {
   it("no confunde una clave con la misma más cosas detrás", async () => {
     expect(await claveCorrecta("abretesesamo ", "abretesesamo")).toBe(false);
     expect(await claveCorrecta("abretesesamoX", "abretesesamo")).toBe(false);
+  });
+});
+
+describe("si la tienda está abierta al público", () => {
+  const original = process.env.TIENDA_ABIERTA;
+  afterEach(() => {
+    if (original === undefined) delete process.env.TIENDA_ABIERTA;
+    else process.env.TIENDA_ABIERTA = original;
+  });
+
+  // Cerrada mientras no se diga lo contrario: salir de un buscador cuesta
+  // semanas y entrar cuesta un día, así que el fallo barato es el de
+  // quedarse fuera de más.
+  it("cerrada si nadie ha dicho nada", () => {
+    delete process.env.TIENDA_ABIERTA;
+    expect(tiendaAbierta()).toBe(false);
+  });
+
+  it("abierta solo con un sí explícito", () => {
+    process.env.TIENDA_ABIERTA = "si";
+    expect(tiendaAbierta()).toBe(true);
+
+    process.env.TIENDA_ABIERTA = "sí";
+    expect(tiendaAbierta()).toBe(true);
+
+    process.env.TIENDA_ABIERTA = "SI";
+    expect(tiendaAbierta()).toBe(true);
+  });
+
+  it("cualquier otra cosa la deja cerrada", () => {
+    for (const valor of ["", " ", "no", "true", "1", "quizá", "abierta"]) {
+      process.env.TIENDA_ABIERTA = valor;
+      expect(tiendaAbierta()).toBe(false);
+    }
+  });
+
+  // Lo importante de todo esto: quitar la contraseña para poder enseñar la
+  // tienda no es lo mismo que abrirla, y una cosa no arrastra a la otra.
+  it("quitar la contraseña no la abre", () => {
+    delete process.env.TIENDA_CLAVE_VISITA;
+    delete process.env.TIENDA_ABIERTA;
+
+    expect(claveDeVisita()).toBeNull();
+    expect(tiendaAbierta()).toBe(false);
   });
 });

@@ -65,9 +65,18 @@ export default async function PagoPage() {
             </section>
 
             <section className={`tarjeta ${styles.bloque}`}>
-              <h2 className={styles.titulo}>A dónde va</h2>
+              <h2 className={styles.titulo}>
+                {pedido.envio.puntoNombre ? "Dónde lo recoges" : "A dónde va"}
+              </h2>
               <address className={styles.direccion}>
-                {pedido.envio.nombre}
+                {/* Cuando lo recoge él, la dirección de abajo es la del punto:
+                    el nombre del sitio va delante o no se entiende de quién
+                    es esa calle. */}
+                {pedido.envio.puntoNombre ? (
+                  <strong>{pedido.envio.puntoNombre}</strong>
+                ) : (
+                  pedido.envio.nombre
+                )}
                 <br />
                 {pedido.envio.calle}
                 {pedido.envio.detalle && `, ${pedido.envio.detalle}`}
@@ -80,7 +89,9 @@ export default async function PagoPage() {
                 <span className="dato">{formatearEuros(pedido.envio.precioCents)}</span>
               </p>
               <p className={styles.editar}>
-                <Link href="/envio">Cambiar la dirección</Link>
+                <Link href="/envio">
+                  {pedido.envio.puntoNombre ? "Cambiar la recogida" : "Cambiar la dirección"}
+                </Link>
               </p>
             </section>
 
@@ -101,7 +112,7 @@ export default async function PagoPage() {
                 <dd className="dato">{formatearEuros(pedido.totalCents)}</dd>
               </div>
               <div className={styles.linea}>
-                <dt>Envío</dt>
+                <dt>{pedido.envio.puntoNombre ? "Recogida" : "Envío"}</dt>
                 <dd className="dato">{formatearEuros(pedido.envio.precioCents)}</dd>
               </div>
             </dl>
@@ -117,7 +128,8 @@ export default async function PagoPage() {
               {pedido.produccion.diasMin === pedido.produccion.diasMax
                 ? `${pedido.produccion.diasMin} día laborable`
                 : `${pedido.produccion.diasMin}-${pedido.produccion.diasMax} días laborables`}{" "}
-              desde que pagas, y después sale hacia tu dirección.
+              desde que pagas, y después{" "}
+              {pedido.envio.puntoNombre ? "sale hacia el punto" : "sale hacia tu dirección"}.
             </p>
           </aside>
         </div>

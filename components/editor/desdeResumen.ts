@@ -22,6 +22,7 @@ export function disenoEditorDesde(diseno: DisenoResumen): DisenoEditor {
   return {
     id: diseno.id,
     publicId: diseno.publicId,
+    publicIdOriginal: diseno.publicIdOriginal,
     urlLocal: url,
     // Se guarda bajo su combinación de herramientas: si el cliente la
     // cambia y vuelve, esta no se vuelve a pedir a Cloudinary.

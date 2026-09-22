@@ -7,11 +7,20 @@
   flex: 0 0 auto;
 }
 
-/* La proporción la manda el alto: es el espacio que la hoja le quita a los
-   controles, y así el ancho sale solo, exacto. */
+/*
+ * Lo más grande que quepa en el hueco, mirando las dos medidas.
+ *
+ * Antes solo mandaba el alto, y el ancho salía de la proporción. En un
+ * hueco ancho y bajo eso dejaba media columna vacía: la hoja se quedaba
+ * en 116 px dentro de 276, y las piezas no se distinguían.
+ *
+ * Ahora manda la que primero se acabe. `cqw` es el ancho real del panel
+ * que la contiene, medido por el navegador, no un número escrito a mano
+ * que acierta en una pantalla y falla en la siguiente.
+ */
 .hoja {
   position: relative;
-  height: min(30vh, 240px);
+  height: min(66vh, 700px, calc(100cqw * 450 / 320));
   width: auto;
   background: var(--papel);
   border: var(--borde);
@@ -117,10 +126,6 @@
 }
 
 @media (min-width: 900px) {
-  .hoja {
-    height: 420px;
-  }
-
   .compacta {
     height: 230px;
   }

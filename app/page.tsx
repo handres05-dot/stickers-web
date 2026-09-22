@@ -2,7 +2,6 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import { acabadosActivos, precioDesdeCents } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
-import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { SheetMock } from "@/components/SheetMock";
 
 /**
@@ -42,7 +41,7 @@ export default async function Home() {
             </Link>
             {desde !== null && (
               <span className={`dato ${styles.desde}`}>
-                desde {formatearEuros(desde)} por sticker
+                desde {formatearEuros(desde)} la hoja
               </span>
             )}
           </div>
@@ -79,8 +78,8 @@ export default async function Home() {
             <li key={acabado.id} className={`tarjeta ${styles.acabado}`}>
               <span className={styles.acabadoNombre}>{acabado.nombre}</span>
               <span className={`dato ${styles.acabadoPrecio}`}>
-                {formatearEuros(precioPorCopiaSegunTramos(acabado.tramos, 1))}
-                <small> / copia</small>
+                {formatearEuros(acabado.precioMinimoHojaCents)}
+                <small> / hoja mínimo</small>
               </span>
             </li>
           ))}

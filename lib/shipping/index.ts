@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
 import { pesoDelEnvioGramos, precioEnvioCents } from "./tarifas";
 import { zonaDeCodigoPostal, type ZonaDeEnvio } from "./espana";
+import { formaDeEntrega, puntosDeRecogidaActivos, type PuntoDeRecogida } from "./recogida";
 import type { PeticionDeTarifa, TarifaOfrecida, Transportista } from "./transportista";
 
 export * from "./espana";
 export * from "./municipios";
+export * from "./recogida";
 export * from "./tarifas";
 export * from "./transportista";
 
@@ -30,6 +32,7 @@ export class TarifasConfiguradas implements Transportista {
       metodoId: metodo.id,
       nombre: metodo.nombre,
       descripcion: metodo.descripcion,
+      entrega: formaDeEntrega(metodo.entrega),
       precioCents: precioEnvioCents(metodo, peticion.hojas),
       diasMin: metodo.diasMin,
       diasMax: metodo.diasMax,
@@ -42,7 +45,22 @@ export type OpcionesDeEnvio = {
   zona: ZonaDeEnvio | null;
   pesoGramos: number;
   tarifas: TarifaOfrecida[];
+  /** Los sitios a los que ir a buscarlo, si hay alguno (FR-018a). */
+  puntos: PuntoDeRecogida[];
 };
+
+/**
+ * Una forma de recogida sin ningún punto al que ir no es una forma de
+ * envío: es una vía muerta. Se esconde en vez de enseñarla rota, y vuelve
+ * sola en cuanto el dueño añade el primer punto en el panel.
+ */
+export function tarifasOfrecibles(
+  tarifas: TarifaOfrecida[],
+  puntos: PuntoDeRecogida[],
+): TarifaOfrecida[] {
+  if (puntos.length > 0) return tarifas;
+  return tarifas.filter((tarifa) => tarifa.entrega !== "recogida");
+}
 
 /**
  * Qué formas de envío puede elegir el cliente para este pedido.
@@ -58,13 +76,16 @@ export async function opcionesDeEnvio(
   const zona = codigoPostal ? zonaDeCodigoPostal(codigoPostal) : null;
   const pesoGramos = pesoDelEnvioGramos(Math.max(1, hojas));
 
-  const tarifas = await new TarifasConfiguradas().cotizar({
-    hojas: Math.max(1, hojas),
-    pesoGramos,
-    codigoPostal: codigoPostal ?? "",
-    zona: zona ?? "peninsula",
-    pais: "ES",
-  });
+  const [tarifas, puntos] = await Promise.all([
+    new TarifasConfiguradas().cotizar({
+      hojas: Math.max(1, hojas),
+      pesoGramos,
+      codigoPostal: codigoPostal ?? "",
+      zona: zona ?? "peninsula",
+      pais: "ES",
+    }),
+    puntosDeRecogidaActivos(),
+  ]);
 
-  return { zona, pesoGramos, tarifas };
+  return { zona, pesoGramos, tarifas: tarifasOfrecibles(tarifas, puntos), puntos };
 }

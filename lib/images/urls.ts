@@ -3,12 +3,36 @@
 // imagen) y no leen variables de entorno, así que sirven igual en el
 // servidor y en el navegador.
 
+import { LADO_MAX_MM } from "@/lib/piezas/limites";
+
 export const PPP_PRODUCCION = 250;
 const MM_POR_PULGADA = 25.4;
 
 export function pixelesParaMm(mm: number, ppp = PPP_PRODUCCION): number {
   return Math.max(1, Math.ceil((mm / MM_POR_PULGADA) * ppp));
 }
+
+/** Holgura sobre lo que exige la imprenta, para no ir al límite justo. */
+const MARGEN_SOBRE_IMPRENTA = 1.5;
+
+/**
+ * El único tamaño al que se sirve una imagen para trabajarla en pantalla.
+ *
+ * Sale de lo que necesita la imprenta para el sticker más grande que se
+ * vende —60 mm a 250 ppp son 591 px— con la mitad otra vez de holgura.
+ *
+ * Que sea **uno solo** es lo importante: la vista previa del editor y la
+ * goma de borrar piden exactamente esta medida, así que Cloudinary genera
+ * una única versión y el recorte con IA se paga una vez. Con dos tamaños
+ * distintos se pagaba dos veces y la goma tardaba varios segundos en
+ * abrir, porque la máquina volvía a recortar lo que ya había recortado.
+ *
+ * Va calculado y no escrito a mano para que no se quede corto en silencio
+ * el día que suba el tamaño máximo de una pieza.
+ */
+export const LADO_TRABAJO_PX = Math.ceil(
+  pixelesParaMm(LADO_MAX_MM) * MARGEN_SOBRE_IMPRENTA,
+);
 
 export type OpcionesPieza = {
   /** Lado de la pieza en milímetros, borde incluido (FR-007). */

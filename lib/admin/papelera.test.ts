@@ -41,13 +41,14 @@ beforeEach(async () => {
   await db.pliego.deleteMany();
   await db.envio.deleteMany();
   await db.pedido.deleteMany();
-  await db.tramoPrecio.deleteMany();
   await db.acabado.deleteMany();
 
   const acabado = await db.acabado.create({
     data: {
       nombre: "Brillante",
-      tramos: { create: [{ desdeStickers: 1, precioPorCopiaCents: 500 }] },
+      materialCents: 1000,
+      multiplicadorPorMil: 3000,
+      precioMinimoHojaCents: 0,
     },
   });
   acabadoId = acabado.id;

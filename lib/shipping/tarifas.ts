@@ -13,6 +13,21 @@ import { HOJA_SRA3 } from "@/lib/packing";
  * paga el transportista.
  */
 
+/**
+ * Cómo llega el pedido a manos del cliente.
+ *
+ * `domicilio`: el transportista lo lleva a su dirección.
+ * `recogida`: lo deja en un locker o punto de la lista del taller y el
+ * cliente va a buscarlo. Cambia dos cosas, no solo el precio: la dirección
+ * que se guarda es la del punto, y al cliente no se le pide la suya.
+ */
+export type FormaDeEntrega = "domicilio" | "recogida";
+
+/**
+ * Lo que necesita `precioEnvioCents`, y nada más. La forma de entrega no
+ * entra: una recogida cuesta menos porque el dueño le pone otra tarifa,
+ * no porque el cálculo haga nada distinto.
+ */
 export type MetodoDeEnvio = {
   id: string;
   nombre: string;

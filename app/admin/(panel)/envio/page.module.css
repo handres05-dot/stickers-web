@@ -1,0 +1,129 @@
+.ventana {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.vacio {
+  color: var(--gris);
+}
+
+.bloque {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem 0.75rem;
+}
+
+.explica {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--gris);
+}
+
+.apagado {
+  margin-left: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.importes {
+  display: grid;
+  gap: 8px;
+}
+
+.metodos {
+  display: grid;
+  gap: 8px;
+}
+
+.envio {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+}
+
+.envioNombre {
+  margin: 0;
+  font-weight: 700;
+}
+
+.botonesEnvio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.secundario {
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.88rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.secundario:hover:not(:disabled) {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.mensaje {
+  position: sticky;
+  bottom: 0.6rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--tinta);
+  background: var(--papel);
+  font-size: 0.92rem;
+}
+
+.mensajeMal {
+  border-color: var(--rosa);
+  box-shadow: 4px 4px 0 var(--rosa);
+  color: var(--rosa);
+}
+
+@media (min-width: 520px) {
+  .importes {
+    /* 190 px es el suelo real de un control: 48 del boton de menos, 48 del
+       de mas y el hueco de la cifra con su unidad. Por debajo de eso el
+       boton de mas se sale de la caja y se corta. */
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+@media (min-width: 860px) {
+  .metodos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

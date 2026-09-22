@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { haySesionAdmin } from "@/lib/admin/acceso";
+import { haySesionAdmin, panelSinClave } from "@/lib/admin/acceso";
 import { salir } from "../acciones";
 import styles from "./layout.module.css";
 
@@ -21,7 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!(await haySesionAdmin())) redirect("/admin/entrar");
 
   return (
-    <div className={`contenedor ${styles.panel}`}>
+    <div className={`panel-liso contenedor ${styles.panel}`}>
       <div className={styles.barra}>
         <nav className={styles.nav} aria-label="Panel de administración">
           <Link href="/admin" className={styles.enlace}>
@@ -32,6 +32,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
           <Link href="/admin/clientes" className={styles.enlace}>
             Clientes
+          </Link>
+          <Link href="/admin/precios" className={styles.enlace}>
+            Costes
+          </Link>
+          <Link href="/admin/envio" className={styles.enlace}>
+            Envío
           </Link>
           <Link href="/admin/papelera" className={styles.enlace}>
             Papelera
@@ -54,11 +60,21 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           />
         </form>
 
-        <form action={salir}>
-          <button type="submit" className={styles.salir}>
-            Salir
-          </button>
-        </form>
+        {/* Sin contraseña no hay de dónde salir: el botón borraría la
+            sesión y volverías a entrar en el mismo clic. En su lugar, un
+            recordatorio de que esto está abierto, que es justo lo que
+            conviene no olvidar. */}
+        {panelSinClave() ? (
+          <p className={styles.abierto} title="Volverá a pedir contraseña al abrir la tienda">
+            Sin contraseña
+          </p>
+        ) : (
+          <form action={salir}>
+            <button type="submit" className={styles.salir}>
+              Salir
+            </button>
+          </form>
+        )}
       </div>
 
       {children}

@@ -4,6 +4,12 @@ import { LADO_MIN_MM, LADO_MAX_MM } from "@/lib/piezas/limites";
 export type DisenoEditor = {
   id: string;
   publicId: string;
+  /**
+   * La imagen de la que salió esta, si el cliente la retocó a mano
+   * (FR-031). Es lo que hace posible el botón de volver al original: la
+   * goma es destructiva y sube una imagen nueva.
+   */
+  publicIdOriginal: string | null;
   /** Vista previa local, válida solo hasta que termina la subida. */
   urlLocal: string;
   /**

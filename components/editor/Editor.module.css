@@ -1,5 +1,6 @@
-/* Móvil primero. El pliego se queda fijo arriba mientras se tocan los
-   controles; la barra de compra, fija abajo. */
+/* Móvil primero: la barra de compra va fija abajo, para que el total
+   siempre esté a la vista. El pliego no va fijo — ocupa lo que puede
+   para que se distingan las piezas, y eso no cabe clavado en pantalla. */
 
 .editor {
   display: grid;
@@ -15,9 +16,8 @@
 }
 
 .panelPliego {
-  position: sticky;
-  top: var(--cabecera-h);
-  z-index: 10;
+  /* De aquí saca la hoja su ancho disponible (`cqw` en SheetPreview). */
+  container-type: inline-size;
   display: grid;
   gap: 0.45rem;
   justify-items: center;
@@ -221,11 +221,25 @@
     margin: 0 auto;
   }
 
-  /* En escritorio: los diseños a la izquierda, el pliego a la derecha. */
+  /*
+   * En escritorio: los diseños a la izquierda, el pliego a la derecha.
+   *
+   * Y aquí **nada va clavado**. Estuvo clavado y daba un problema que no
+   * se arregla afinando medidas: el pliego quieto arriba y el total
+   * subiendo por debajo acaban cruzándose, y uno tapa al otro. Cuánto
+   * aguanta antes de cruzarse depende de lo alta que sea la ventana y de
+   * cuántas hojas y avisos haya — o sea, de algo que cambia. Cualquier
+   * número que se ponga aquí acierta hoy y falla mañana.
+   *
+   * Quietos los dos, no pueden cruzarse nunca. Se pierde que la hoja
+   * siga a la vista al bajar; se gana que no haya un botón escondido
+   * debajo de otro, que es peor.
+   *
+   * En móvil sí sigue clavado: allí es una sola columna, el pliego arriba
+   * y el total abajo, y hay hueco reservado para que no se pisen.
+   */
   .panelPliego {
     order: 2;
-    position: sticky;
-    top: calc(var(--cabecera-h) + 1.5rem);
     padding-block: 0;
     border-bottom: 0;
   }

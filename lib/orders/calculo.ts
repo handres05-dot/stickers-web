@@ -1,5 +1,11 @@
 import { AREA_UTIL, SEPARACION_MM, empaquetarEnHojas, type Hoja } from "@/lib/packing";
-import { precioPliegoCents, precioPorCopiaSegunTramos, type Tramo } from "@/lib/pricing";
+import {
+  precioDeHoja,
+  precioPliegoCents,
+  type Consumibles,
+  type Taller,
+  type Venta,
+} from "@/lib/pricing";
 import { PPP_PRODUCCION } from "@/lib/images/urls";
 
 /**
@@ -25,10 +31,15 @@ export type DisenoCalculable = {
 };
 
 export type OpcionesCalculo = {
-  tramos: Tramo[];
+  /** Lo que consume una hoja de este material. */
+  consumibles: Consumibles;
+  /** Lo que pone el taller, igual para todos los materiales. */
+  taller: Taller;
+  /** Cómo se pasa del coste al precio de este material. */
+  venta: Venta;
   copiasCompletas: number;
-  /** Precio ya congelado (FR-015a). Si viene, manda sobre los tramos. */
-  precioPorCopiaCents?: number | null;
+  /** Importe ya congelado del pliego entero (FR-015a). Si viene, manda. */
+  precioCongeladoCents?: number | null;
   maxHojas?: number;
 };
 
@@ -42,9 +53,12 @@ export type CalculoPliego = {
   stickersPorJuego: number;
   /** Stickers del pliego entero, con sus copias completas. */
   stickersTotales: number;
-  /** La hoja más llena marca el escalón de precio (FR-015). */
+  /** La hoja más llena del juego. Informativo. */
   stickersHojaMasLlena: number;
-  precioPorCopiaCents: number;
+  /** Lo que vale cada hoja del juego, cada una según lo que lleve (FR-015). */
+  preciosPorHojaCents: number[];
+  /** Lo que le cuesta al taller el pliego entero, copias incluidas (FR-040). */
+  costeCents: number;
   precioCents: number;
 };
 
@@ -95,13 +109,29 @@ export function calcularPliego(
     0,
   );
 
-  // Con el pliego vacío no hay nada que cobrar, y buscarle tramo a cero
-  // stickers solo serviría para reventar sin motivo.
-  const precioPorCopiaCents =
-    stickersPorJuego === 0
-      ? 0
-      : (opciones.precioPorCopiaCents ??
-        precioPorCopiaSegunTramos(opciones.tramos, stickersHojaMasLlena));
+  // Cada hoja se cobra por lo que de verdad lleva: dos hojas llenas y una a
+  // medias no son tres hojas llenas. Lo que las diferencia es el trabajo de
+  // retirar los sobrantes, que sube con cada pieza.
+  const porHoja = acomodo.hojas.map((hoja) =>
+    precioDeHoja(
+      hoja.colocadas.length,
+      opciones.consumibles,
+      opciones.taller,
+      opciones.venta,
+    ),
+  );
+
+  const preciosPorHojaCents = porHoja.map((hoja) => hoja.precioCents);
+  const costeJuegoMilesimas = porHoja.reduce(
+    (total, hoja) => total + hoja.coste.totalMilesimas,
+    0,
+  );
+
+  // El importe congelado al cobrar manda sobre la escala vigente (FR-015a):
+  // cambiar los precios en el panel no reescribe una factura ya emitida.
+  const precioCents =
+    opciones.precioCongeladoCents ??
+    precioPliegoCents({ preciosPorHojaCents, copiasCompletas });
 
   return {
     hojas: acomodo.hojas,
@@ -110,12 +140,9 @@ export function calcularPliego(
     stickersPorJuego,
     stickersTotales: stickersPorJuego * copiasCompletas,
     stickersHojaMasLlena,
-    precioPorCopiaCents,
-    precioCents: precioPliegoCents({
-      precioPorCopiaCents,
-      copiasColocadas: stickersPorJuego,
-      copiasCompletas,
-    }),
+    preciosPorHojaCents,
+    costeCents: Math.round((costeJuegoMilesimas * copiasCompletas) / 1000),
+    precioCents,
   };
 }
 

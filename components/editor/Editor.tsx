@@ -4,20 +4,30 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import styles from "./Editor.module.css";
 import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
+import { Retoque } from "./Retoque";
 import { SheetPreview } from "./SheetPreview";
 import type { DisenoEditor } from "./diseno";
 import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
-import { precioPliegoCents, precioPorCopiaSegunTramos, type Tramo } from "@/lib/pricing";
+import {
+  precioDeHoja,
+  precioPliegoCents,
+  type ConfiguracionDePrecio,
+} from "@/lib/pricing";
 import { formatearEuros } from "@/lib/money";
-import { anadirAlPedido, generarVista, subirDiseno } from "@/app/editor/actions";
-import { claveVariante, ladosDesde } from "./diseno";
+import {
+  anadirAlPedido,
+  generarVista,
+  subirDiseno,
+  subirRetoque,
+} from "@/app/editor/actions";
+import { claveVariante, ladosDesde, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 
 const TAMANO_INICIAL_MM = 40;
 
 type Props = {
-  acabado: { id: string; nombre: string; tramos: Tramo[] };
+  acabado: { id: string; nombre: string; precio: ConfiguracionDePrecio };
   /** Pliego que ya estaba en el pedido y se está editando (FR-013). */
   pliego?: { id: string; copiasCompletas: number; disenos: DisenoEditor[] } | null;
 };
@@ -26,6 +36,9 @@ export function Editor({ acabado, pliego }: Props) {
   const [disenos, setDisenos] = useState<DisenoEditor[]>(pliego?.disenos ?? []);
   // FR-034: qué diseño está abierto en la mesa de trabajo.
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  // FR-031: la goma ocupa la mesa entera mientras se usa. Borrar con
+  // precisión en un hueco pequeño no se puede.
+  const [retocando, setRetocando] = useState(false);
   const [copiasCompletas, setCopiasCompletas] = useState(pliego?.copiasCompletas ?? 1);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   // Ayudas de vista (FR-032, FR-033): cambian lo que se ve, no lo que se
@@ -77,22 +90,20 @@ export function Editor({ acabado, pliego }: Props) {
 
   // Precio orientativo con las mismas funciones puras que usa el servidor.
   // El importe que se cobra lo recalcula siempre el servidor (principio IV).
-  // FR-015: el precio por copia depende de cuántos stickers lleve la hoja.
-  // Se mira el tramo de la hoja más llena, que es la que marca el escalón.
-  const stickersEnLaHojaMasLlena = Math.max(
-    0,
-    ...acomodo.hojas.map((hoja) => hoja.colocadas.length),
-  );
-  const precioPorCopiaCents = precioPorCopiaSegunTramos(
-    acabado.tramos,
-    stickersEnLaHojaMasLlena,
+  // FR-015: cada hoja se cobra por lo que de verdad lleva. Lo que la encarece
+  // es el trabajo de retirar los sobrantes, que sube con cada pieza.
+  const preciosPorHojaCents = acomodo.hojas.map(
+    (hoja) =>
+      precioDeHoja(
+        hoja.colocadas.length,
+        acabado.precio.consumibles,
+        acabado.precio.taller,
+        acabado.precio.venta,
+      ).precioCents,
   );
 
-  const precioCents = precioPliegoCents({
-    precioPorCopiaCents,
-    copiasColocadas: todasLasPiezas.length,
-    copiasCompletas,
-  });
+  const precioJuegoCents = preciosPorHojaCents.reduce((total, p) => total + p, 0);
+  const precioCents = precioPliegoCents({ preciosPorHojaCents, copiasCompletas });
 
   function alElegirArchivos(archivos: FileList | null) {
     if (!archivos?.length) return;
@@ -116,6 +127,7 @@ export function Editor({ acabado, pliego }: Props) {
       {
         id: idLocal,
         publicId: "",
+        publicIdOriginal: null,
         urlLocal: URL.createObjectURL(archivo),
         variantes: {},
         sinFondo: false,
@@ -220,6 +232,85 @@ export function Editor({ acabado, pliego }: Props) {
   }
 
   /**
+   * Guarda lo que el cliente ha borrado a mano (FR-031).
+   *
+   * El retoque sube como una imagen nueva, porque la goma trabaja sobre
+   * píxeles y no sobre una transformación de Cloudinary. Lo borrado queda
+   * cocido dentro, así que las dos herramientas automáticas se apagan: el
+   * recorte y los márgenes ya están aplicados, y volver a pedírselos a
+   * Cloudinary costaría cuota para no cambiar nada.
+   *
+   * El identificador de la imagen de partida se conserva —el primero, no
+   * el del retoque anterior— para que "Original" lleve siempre a lo que
+   * subió el cliente y no a un paso intermedio.
+   */
+  function guardarRetoque(diseno: DisenoEditor, png: File) {
+    const original = diseno.publicIdOriginal ?? diseno.publicId;
+    setErrorGeneral(null);
+
+    const formulario = new FormData();
+    formulario.append("archivo", png);
+
+    iniciarSubida(async () => {
+      const respuesta = await subirRetoque(formulario);
+      if (!respuesta.ok) {
+        setErrorGeneral(respuesta.error);
+        return;
+      }
+
+      actualizar(diseno.id, {
+        publicId: respuesta.publicId,
+        publicIdOriginal: original,
+        sinFondo: false,
+        sinMargenes: false,
+        variantes: { [claveVariante(false, false)]: respuesta.url },
+        urlLocal: respuesta.url,
+        anchoPx: respuesta.anchoPx,
+        altoPx: respuesta.altoPx,
+        estado: "listo",
+        aviso: null,
+      });
+      setRetocando(false);
+    });
+  }
+
+  /**
+   * Devuelve el diseño a la imagen que subió el cliente (FR-031).
+   *
+   * Vuelve sin herramientas puestas: el recorte automático se puede
+   * volver a dar con un toque, y dejarlo puesto obligaría a adivinar si lo
+   * que se ve viene del original o del retoque que se acaba de tirar.
+   */
+  function volverAlOriginal(diseno: DisenoEditor) {
+    const original = diseno.publicIdOriginal;
+    if (!original) return;
+    setErrorGeneral(null);
+
+    iniciarSubida(async () => {
+      const respuesta = await generarVista(original, {
+        sinFondo: false,
+        sinMargenes: false,
+      });
+      if (!respuesta.ok) {
+        setErrorGeneral(respuesta.error);
+        return;
+      }
+
+      actualizar(diseno.id, {
+        publicId: original,
+        publicIdOriginal: null,
+        sinFondo: false,
+        sinMargenes: false,
+        variantes: { [claveVariante(false, false)]: respuesta.url },
+        urlLocal: respuesta.url,
+        estado: "listo",
+        aviso: null,
+      });
+      setRetocando(false);
+    });
+  }
+
+  /**
    * La pieza toma la forma del dibujo (FR-007). Se conserva el lado más
    * largo que el cliente ya había elegido y el otro se recalcula, así que
    * quitar el fondo o los márgenes reajusta la silueta sin cambiarle el
@@ -292,6 +383,7 @@ export function Editor({ acabado, pliego }: Props) {
         copiasCompletas,
         disenos: enPliego.map((d) => ({
           publicId: d.publicId,
+          publicIdOriginal: d.publicIdOriginal,
           sinFondo: d.sinFondo,
           sinMargenes: d.sinMargenes,
           bordeMm: d.bordeMm,
@@ -312,13 +404,25 @@ export function Editor({ acabado, pliego }: Props) {
     <div className={`${styles.editor} ${editando ? styles.editando : ""}`}>
       {/* Mesa de trabajo: cuando hay un diseño abierto, manda sobre todo lo
           demás. En móvil ocupa la pantalla entera. */}
-      {editando && (
+      {editando && retocando && (
+        <Retoque
+          diseno={editando}
+          url={urlVisible(editando)}
+          guardando={subiendo}
+          onGuardar={(png) => guardarRetoque(editando, png)}
+          onVolverAlOriginal={() => volverAlOriginal(editando)}
+          onCerrar={() => setRetocando(false)}
+        />
+      )}
+
+      {editando && !retocando && (
         <Workbench
           diseno={editando}
           esNuevo={!editando.enPliego}
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
           onProporcion={(p) => ajustarProporcion(editando.id, p)}
           onHerramienta={(cambio) => cambiarHerramienta(editando.id, cambio)}
+          onRetocar={() => setRetocando(true)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
@@ -330,6 +434,15 @@ export function Editor({ acabado, pliego }: Props) {
       {!editando && (
         <>
           <section className={styles.panelPliego} aria-label="Vista previa del pliego">
+            {/* Con la hoja vacía, subir va lo primero de todo.
+                Este panel se queda fijado en lo alto de la pantalla, así que
+                lo que caiga por debajo del borde no se alcanza ni bajando:
+                en una ventana no muy alta, el botón quedaba fuera y no había
+                forma de llegar a él. Arriba del todo siempre se ve, mida lo
+                que mida la pantalla. Y además es el orden lógico: la hoja
+                vacía solo enseña lo que vas a recibir; primero se sube. */}
+            {!hayPliego && botonSubir}
+
             <div className={styles.hojas}>
               {acomodo.hojas.map((hoja, i) => (
                 <SheetPreview
@@ -374,11 +487,6 @@ export function Editor({ acabado, pliego }: Props) {
                 <strong>{acabado.nombre}</strong>, el mismo acabado.
               </p>
             )}
-
-            {/* Con la hoja vacía, la subida va aquí arriba: este panel está
-                fijado en lo alto de la pantalla, así que el botón queda a la
-                vista sin tener que bajar. */}
-            {!hayPliego && botonSubir}
 
             {/* Mismo botón que las herramientas del diseño; lo que las
                 distingue es estar agrupadas aparte y bajo su rótulo.
@@ -430,7 +538,8 @@ export function Editor({ acabado, pliego }: Props) {
             <DesignList
               disenos={enPliego}
               colocadasPorDiseno={colocadasPorDiseno}
-              precioPorCopiaCents={precioPorCopiaCents}
+              precioJuegoCents={precioJuegoCents}
+              stickersEnElJuego={todasLasPiezas.length}
               acabado={acabado.nombre}
               onEditar={setEditandoId}
             />

@@ -54,13 +54,14 @@ beforeEach(async () => {
   await db.pedido.deleteMany();
   await db.metodoEnvio.deleteMany();
   await db.usuario.deleteMany();
-  await db.tramoPrecio.deleteMany();
   await db.acabado.deleteMany();
 
   const acabado = await db.acabado.create({
     data: {
       nombre: "Brillante",
-      tramos: { create: [{ desdeStickers: 1, precioPorCopiaCents: 500 }] },
+      materialCents: 1000,
+      multiplicadorPorMil: 3000,
+      precioMinimoHojaCents: 0,
     },
   });
   acabadoId = acabado.id;
@@ -93,14 +94,14 @@ describe("preparar el pago (HU-7)", () => {
 
   // FR-015a: lo que el cliente vio es lo que se le cobra, pase lo que pase
   // después con los precios del catálogo.
-  it("congela el precio: 6 stickers a 5,00 € más 4,95 € de envío", async () => {
+  it("congela el precio: una hoja a 30,00 € más 4,95 € de envío", async () => {
     await pedidoListoParaPagar();
     const { codigo } = await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
 
     const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo } });
     expect(pedido.cobradoCents).toBe(3000 + 495);
 
-    await db.tramoPrecio.updateMany({ data: { precioPorCopiaCents: 900 } });
+    await db.acabado.updateMany({ data: { multiplicadorPorMil: 9900 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalConEnvioCents).toBe(3000 + 495);

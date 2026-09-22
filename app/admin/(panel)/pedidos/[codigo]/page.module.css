@@ -91,6 +91,18 @@
   overflow-wrap: anywhere;
 }
 
+/* Un pedido que recoge el cliente se despacha distinto: se avisa antes de
+   la direccion, no despues. */
+.avisoRecogida {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--hueso);
+  font-size: 0.87rem;
+  font-weight: 500;
+}
+
 .metodoEnvio {
   margin: 0.7rem 0 0;
   padding-top: 0.6rem;
@@ -179,6 +191,8 @@
 }
 
 .hojas {
+  /* La hoja se mide contra esta columna, no contra la pantalla entera. */
+  container-type: inline-size;
   display: flex;
   gap: 0.9rem;
   overflow-x: auto;

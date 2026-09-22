@@ -105,7 +105,8 @@ de ella se piden en esa hoja (FR-006a).
 | `id` | string (cuid) | |
 | `pliegoId` | string | |
 | `publicId` | string | identificador de la imagen en Cloudinary; de él salen todas sus versiones |
-| `sinFondo` | boolean | si se le quitó el fondo (FR-002) |
+| `publicIdOriginal` | string? | la imagen de la que salió esta, cuando el cliente retocó el recorte a mano (FR-031). Vacío mientras nadie retoque nada. El retoque se guarda como imagen nueva —la goma trabaja sobre píxeles, no sobre una transformación—, así que sin esto no habría vuelta atrás, y lo que sube el cliente no se sobrescribe nunca |
+| `sinFondo` | boolean | si se le quitó el fondo (FR-002). Queda en falso tras un retoque: el recorte ya va dentro del archivo |
 | `sinMargenes` | boolean | si se le recortó el margen vacío (FR-037) |
 | `bordeMm` | decimal | grosor del borde blanco; 0 si no lleva (FR-029) |
 | `anchoPx`, `altoPx` | int | píxeles de la imagen que se está usando. Sirven para avisar si no da la resolución al tamaño pedido (FR-039) |

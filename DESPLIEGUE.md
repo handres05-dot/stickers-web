@@ -2,9 +2,11 @@
 
 Apuntes para dentro de seis meses, cuando no te acuerdes de nada.
 
-La tienda está publicada **para poder enseñarla**, no para vender. Está
-cerrada con contraseña a propósito: hasta que no haya alta y datos fiscales
-en el aviso legal, no puede estar abierta al público (LSSI-CE).
+La tienda está publicada **para poder enseñarla**, no para vender. Desde el
+19-09-2026 se entra sin contraseña, pero **no está abierta**: manda
+`noindex` y un `robots.txt` que lo prohíbe todo, porque hasta que no haya
+alta y datos fiscales en el aviso legal no puede figurar como tienda
+(LSSI-CE).
 
 ## Las piezas
 
@@ -25,20 +27,72 @@ tiempo del que cuesta el salto extra hasta España.
 https://tienda-358865130609.europe-west3.run.app
 ```
 
-Pide usuario y contraseña. **El usuario da igual**, pon cualquier cosa. La
-contraseña se lee así:
+Se entra sin contraseña.
+
+## Verse y estar abierta no son lo mismo
+
+Que cualquiera pueda mirarla no significa que sea una tienda en marcha.
+Mientras no exista la variable `TIENDA_ABIERTA`:
+
+- cada respuesta lleva `X-Robots-Tag: noindex, nofollow`;
+- `/robots.txt` dice `Disallow: /`.
+
+El día que haya alta, datos fiscales y Stripe en modo real, se abre así:
 
 ```bash
-gcloud secrets versions access latest --secret=tienda-clave-visita --project=pliegostickers-tienda
+gcloud run services update tienda --project=pliegostickers-tienda   --region=europe-west3 --update-env-vars=TIENDA_ABIERTA=si
 ```
 
-Esa puerta es andamiaje: vive en `proxy.ts` y `lib/puerta.ts`. El día que la
-tienda abra de verdad se borran esos dos archivos y la variable
-`TIENDA_CLAVE_VISITA`, y no queda rastro.
+Y se cierra otra vez quitando esa variable con `--remove-env-vars`.
 
-No tapa `/api/pagos/aviso`, y eso es a propósito: ese lo llama Stripe, no una
-persona, y ya viene firmado. Taparlo dejaría los pedidos pagados sin
-confirmar.
+> **`--update-env-vars`, no `--set-env-vars`.** El segundo no añade: deja
+> **solo** lo que le escribas y borra el resto. Con `--set-env-vars` aquí se
+> llevaría por delante `ADMIN_SIN_CLAVE` y el panel volvería a pedir la
+> contraseña vieja sin que nadie hubiera tocado nada.
+
+La contraseña de visita **ya no está puesta**, pero el andamiaje sigue en
+`proxy.ts` y `lib/puerta.ts` por si hace falta volver a cerrarla:
+
+```bash
+gcloud run services update tienda --project=pliegostickers-tienda   --region=europe-west3 --update-secrets=TIENDA_CLAVE_VISITA=tienda-clave-visita:latest
+```
+
+El secreto `tienda-clave-visita` sigue guardado en la caja fuerte.
+
+## El panel de administración
+
+No hay que montarlo aparte: va dentro de la misma aplicación que la tienda,
+así que sube con ella en cada despliegue.
+
+```
+https://tienda-358865130609.europe-west3.run.app/admin
+```
+
+**El panel entra sin contraseña, y seguirá así también cuando la tienda
+abra.** Es una decisión tomada a propósito el 2026-09-19, no un descuido.
+Está puesta en la variable `ADMIN_SIN_CLAVE=si` del servicio.
+
+Lo que eso significa, dicho sin rodeos: el día que la tienda venda de
+verdad, cualquiera que escriba `/admin` verá los pedidos, los correos y las
+direcciones de los clientes, y podrá cambiar estados y mandar a la papelera.
+Mientras la tienda esté cerrada no hay nada real detrás —solo los datos de
+relleno del `seed`—, así que hoy no expone nada.
+
+Para volver a cerrarlo, quitar la variable y redesplegar la configuración:
+
+```bash
+gcloud run services update tienda --project=pliegostickers-tienda   --region=europe-west3 --remove-env-vars=ADMIN_SIN_CLAVE
+```
+
+Sin esa variable queda la regla automática: el panel se abre solo mientras
+la tienda esté cerrada, y vuelve a pedir contraseña en cuanto se ponga
+`TIENDA_ABIERTA`. Ojo entonces con el orden: hay que tener la contraseña
+puesta **antes**, porque con la tienda abierta y sin `ADMIN_CLAVE_HUELLA`
+válida no entra nadie, ni tú.
+
+Todo esto vive en `panelSinClave()`, en `lib/admin/acceso.ts`, con sus
+pruebas al lado. Cuando hay contraseña, el panel además limita los intentos:
+a partir de cinco fallos seguidos, cada tanda dobla la espera.
 
 ## Volver a subir un cambio
 
@@ -103,6 +157,9 @@ Nada de esto impide enseñarla. Todo esto impide cobrar.
 
 - Rotar el **API Secret de Cloudinary**: se expuso en una conversación y sigue
   vivo.
-- Cambiar la contraseña del panel con `npm run admin:clave`. El secreto de
-  sesión de producción ya se regeneró, pero la huella de la contraseña se vio
-  en una captura.
+- La contraseña del panel **no se usa**, porque el panel entra sin ella
+  (`ADMIN_SIN_CLAVE`). La huella que hay guardada se vio una vez en una
+  captura, así que el día que se vuelva a cerrar el panel hay que cambiarla
+  con `npm run admin:clave` **antes**, no después: si no, se estaría
+  cerrando con una contraseña que ya vio alguien. El secreto de sesión de
+  producción sí se regeneró en su día.

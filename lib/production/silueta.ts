@@ -24,6 +24,20 @@ export type Punto = { x: number; y: number };
 /** Opacidad a partir de la cual se considera que ahí hay dibujo. */
 const UMBRAL_ALFA = 24;
 
+/**
+ * Separación entre el dibujo y el corte (FR-048).
+ *
+ * La cuchilla tiene una tolerancia de unas décimas y el papel se mueve un
+ * poco al avanzar. Sin este margen, cualquier desvío se comería parte del
+ * dibujo. Va **por dentro** del tamaño pedido, como el borde blanco: un
+ * sticker de 40 mm mide 40 mm cortado, no 42.
+ *
+ * Vive aquí, y no junto al PDF, porque decide también si dos trozos del
+ * dibujo quedan unidos o sueltos: el editor necesita el mismo número para
+ * avisar de lo mismo (FR-031).
+ */
+export const SANGRE_DE_CORTE_MM = 1;
+
 export function mascaraDeAlfa(
   rgba: Uint8Array | Uint8ClampedArray,
   ancho: number,

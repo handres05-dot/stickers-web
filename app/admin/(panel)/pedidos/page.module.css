@@ -25,6 +25,10 @@
 }
 
 .pastilla {
+  display: inline-flex;
+  align-items: center;
+  /* 44 px de zona tactil (principio XII). */
+  min-height: 44px;
   padding: 0.35rem 0.8rem;
   border: 2px solid var(--linea);
   border-radius: 999px;

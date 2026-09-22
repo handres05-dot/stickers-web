@@ -16,10 +16,18 @@
 
 .nav {
   display: flex;
+  /* Envuelve: con la pestaña de Precios son cinco enlaces y en un móvil
+     estrecho el último se salía por el borde. */
+  flex-wrap: wrap;
   gap: 0.2rem;
 }
 
 .enlace {
+  display: inline-flex;
+  align-items: center;
+  /* 44 px de zona tactil (principio XII): estaban en 36 y en un movil eso
+     se falla con el pulgar. */
+  min-height: 44px;
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
   font-size: 0.95rem;
@@ -80,9 +88,35 @@
   color: var(--tinta);
 }
 
+/* Ocupa el mismo sitio que el botón de salir. Discreto a propósito: es un
+   recordatorio para el dueño, no una alarma. El borde de puntos dice
+   "aquí falta algo" sin gritar. */
+.abierto {
+  margin-left: auto;
+  padding: 0.4rem 0.8rem;
+  border: 2px dashed var(--linea);
+  border-radius: 999px;
+  color: var(--gris-claro);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: help;
+}
+
 @media (min-width: 720px) {
   .buscador {
     order: 0;
     max-width: 20rem;
+  }
+}
+
+/* La barra se fija arriba solo donde cabe en una linea. En un movil mide
+   203 px —el menu se parte y lleva buscador— y pegarla se comeria un
+   cuarto de la pantalla, que es peor que perderla al bajar. */
+@media (min-width: 760px) {
+  .barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--papel);
   }
 }

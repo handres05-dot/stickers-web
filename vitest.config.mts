@@ -26,6 +26,12 @@ export default defineConfig({
       DATABASE_URL: URL_DB_PRUEBAS,
       STRIPE_CLAVE_SECRETA: "",
       STRIPE_SECRETO_WEBHOOK: "",
+      // Por el mismo motivo: si alguien abre su tienda o deja el panel sin
+      // contraseña en su máquina, las pruebas de la cerradura tienen que
+      // seguir diciendo lo mismo. Las que necesitan otro valor se lo ponen
+      // ellas con `vi.stubEnv`.
+      TIENDA_ABIERTA: "",
+      ADMIN_SIN_CLAVE: "",
     },
     // Las pruebas de propiedades lanzan cientos de casos: 5 s se quedan
     // cortos en un portátil cargado y fallarían sin que nada esté roto.

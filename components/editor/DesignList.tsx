@@ -12,7 +12,10 @@ type Props = {
   disenos: DisenoEditor[];
   /** Copias realmente acomodadas en la hoja, por diseño: es lo que se cobra (FR-015). */
   colocadasPorDiseno: Map<string, number>;
-  precioPorCopiaCents: number;
+  /** Lo que vale un juego de hojas entero, antes de las copias del pliego. */
+  precioJuegoCents: number;
+  /** Stickers de ese juego: sirve para repartir el precio entre los diseños. */
+  stickersEnElJuego: number;
   acabado: string;
   onEditar: (id: string) => void;
 };
@@ -20,11 +23,24 @@ type Props = {
 export function DesignList({
   disenos,
   colocadasPorDiseno,
-  precioPorCopiaCents,
+  precioJuegoCents,
+  stickersEnElJuego,
   acabado,
   onEditar,
 }: Props) {
   if (disenos.length === 0) return null;
+
+  // El precio va por hoja, no por sticker, así que un diseño suelto no tiene
+  // precio propio: lo que se enseña es la parte que le toca de la hoja, a
+  // reparto por número de copias. Es la reparto natural —todas las piezas de
+  // una hoja cuestan lo mismo de producir— y sirve para ver de un vistazo qué
+  // se está llevando el sitio. El total del pliego se calcula aparte y no sale
+  // de sumar estas partes, así que un céntimo de redondeo aquí no descuadra
+  // nada.
+  const parteDelPrecio = (colocadas: number) =>
+    stickersEnElJuego === 0
+      ? 0
+      : Math.round((precioJuegoCents * colocadas) / stickersEnElJuego);
 
   return (
     <ul className={styles.lista} aria-label="Diseños en el pliego">
@@ -55,9 +71,7 @@ export function DesignList({
                 <span className="dato">{colocadas}</span>{" "}
                 {colocadas === 1 ? "copia" : "copias"}
                 <span className={styles.separador}>·</span>
-                <span className="dato">
-                  {formatearEuros(precioPorCopiaCents * colocadas)}
-                </span>
+                <span className="dato">{formatearEuros(parteDelPrecio(colocadas))}</span>
               </p>
 
               {/* Si no cabe todo lo pedido hay que decirlo aquí, junto al

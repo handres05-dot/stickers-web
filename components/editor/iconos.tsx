@@ -106,6 +106,37 @@ export function IconoMas(props: Props) {
   );
 }
 
+/** Borrar a mano: la goma de lápiz, de canto. */
+export function IconoGoma(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M14.5 3.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 19H6.2L3.5 16.3a2 2 0 0 1 0-2.8z" />
+      <path d="M11 19h10" />
+      <path d="M9 9l6 6" />
+    </svg>
+  );
+}
+
+/** Deshacer el último trazo: la flecha que vuelve sobre sus pasos. */
+export function IconoDeshacer(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 10h10a5 5 0 0 1 0 10H9" />
+      <path d="M4 10l4-4M4 10l4 4" />
+    </svg>
+  );
+}
+
+/** Volver a la imagen de partida: la vuelta entera. */
+export function IconoVolverAlOriginal(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.9-6.4" />
+      <path d="M3 4.5v5h5" />
+    </svg>
+  );
+}
+
 /** Quitar el diseño. */
 export function IconoPapelera(props: Props) {
   return (

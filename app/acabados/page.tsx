@@ -2,18 +2,16 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
-import { precioPorCopiaSegunTramos } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
 
 /** Mismo motivo que en la home: los precios vienen del panel (ver app/page.tsx). */
 export const dynamic = "force-dynamic";
 
 // FR-005: el cliente elige acabado antes de empezar a armar el pliego.
-const DESCRIPCIONES: Record<string, string> = {
-  Brillante: "Color vivo y superficie satinada. El acabado de siempre.",
-  Mate: "Sin reflejos, tacto suave. Se lee bien de cerca.",
-  Holograma: "Base iridiscente que cambia con la luz.",
-};
+//
+// La descripción y la muestra salen de la base de datos, no de aquí: FR-025
+// dice que el administrador crea materiales sin tocar código, y con el texto
+// fijo en esta página uno nuevo salía con la tarjeta vacía.
 
 export default async function Acabados() {
   const acabados = await acabadosActivos();
@@ -33,14 +31,12 @@ export default async function Acabados() {
           {acabados.map((acabado) => (
             <li key={acabado.id}>
               <Link href={`/editor?acabado=${acabado.id}`} className={styles.tarjeta}>
-                <span className={styles.muestra} data-acabado={acabado.nombre} aria-hidden="true" />
+                <span className={styles.muestra} data-muestra={acabado.muestra} aria-hidden="true" />
                 <span className={styles.nombre}>{acabado.nombre}</span>
-                <span className={styles.descripcion}>
-                  {DESCRIPCIONES[acabado.nombre] ?? ""}
-                </span>
+                <span className={styles.descripcion}>{acabado.descripcion}</span>
                 <span className={`dato ${styles.precio}`}>
-                  {formatearEuros(precioPorCopiaSegunTramos(acabado.tramos, 1))}
-                  <small> / copia</small>
+                  {formatearEuros(acabado.precioMinimoHojaCents)}
+                  <small> / hoja mínimo</small>
                 </span>
               </Link>
             </li>

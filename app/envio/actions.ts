@@ -37,6 +37,9 @@ export async function guardarDireccion(
       codigoPostal: texto(formulario, "codigoPostal"),
       ciudad: texto(formulario, "ciudad"),
       metodoId: texto(formulario, "metodoId"),
+      // Solo viene relleno cuando el método elegido es de recogida; el
+      // servidor decide cuál de los dos destinos vale (FR-018a).
+      puntoId: texto(formulario, "puntoId"),
     });
   } catch (error) {
     console.error("[envio] no se pudieron guardar los datos:", error);

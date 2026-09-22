@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "db:migrar-precios": "tsx prisma/migrar-precio-congelado.ts",
     "db:studio": "prisma studio",
     "admin:clave": "tsx scripts/clave-admin.ts",
     "db:codigos-postales": "tsx prisma/importar-codigos-postales.ts",

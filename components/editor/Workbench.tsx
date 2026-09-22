@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
+import { recuadroContenido, type Medida } from "@/lib/retoque/lienzo";
 import {
   estiloDiseno,
   ladosDesde,
@@ -34,6 +35,8 @@ type Props = {
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
   onProporcion: (proporcion: number) => void;
   onHerramienta: (cambio: { sinFondo?: boolean; sinMargenes?: boolean }) => void;
+  /** Abre la goma de borrar a mano (FR-031). */
+  onRetocar: () => void;
   onEliminar: () => void;
   onListo: () => void;
 };
@@ -44,12 +47,13 @@ export function Workbench({
   onCambiar,
   onProporcion,
   onHerramienta,
+  onRetocar,
   onEliminar,
   onListo,
 }: Props) {
   const lienzoRef = useRef<HTMLDivElement>(null);
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
-  const [caja, setCaja] = useState<{ w: number; h: number } | null>(null);
+  const [natural, setNatural] = useState<Medida | null>(null);
+  const [caja, setCaja] = useState<Medida | null>(null);
 
   // Hay que medir el hueco de verdad: el marco se dibuja encima de la
   // imagen tal como se ve, no de una caja teórica.
@@ -57,23 +61,28 @@ export function Workbench({
     const lienzo = lienzoRef.current;
     if (!lienzo) return;
     const observador = new ResizeObserver(([entrada]) =>
-      setCaja({ w: entrada.contentRect.width, h: entrada.contentRect.height }),
+      setCaja({ ancho: entrada.contentRect.width, alto: entrada.contentRect.height }),
     );
     observador.observe(lienzo);
     return () => observador.disconnect();
   }, []);
 
   // La imagen se dibuja con `contain`: se escala hasta tocar el lado que
-  // antes se quede corto, y queda centrada.
-  const recuadro = (() => {
-    if (!natural || !caja || natural.w === 0 || natural.h === 0) return null;
-    const escala = Math.min(caja.w / natural.w, caja.h / natural.h);
-    const w = natural.w * escala;
-    const h = natural.h * escala;
-    return { left: (caja.w - w) / 2, top: (caja.h - h) / 2, width: w, height: h };
-  })();
+  // antes se quede corto y queda centrada. La cuenta está en lib/retoque,
+  // con sus pruebas, porque de ella depende que las cotas caigan justo
+  // sobre el dibujo.
+  const encaje = natural && caja ? recuadroContenido(caja, natural) : null;
+  const recuadro = encaje
+    ? {
+        left: encaje.izquierda,
+        top: encaje.arriba,
+        width: encaje.ancho,
+        height: encaje.alto,
+      }
+    : null;
   const url = urlVisible(diseno);
   const ocupado = diseno.estado !== "listo";
+  const retocada = diseno.publicIdOriginal !== null;
   const rangoAncho = rangoLado(diseno.proporcion, "ancho");
   const rangoAlto = rangoLado(diseno.proporcion, "alto");
 
@@ -97,7 +106,7 @@ export function Workbench({
           // de la pieza (FR-007).
           onLoad={(e) => {
             const { naturalWidth, naturalHeight } = e.currentTarget;
-            setNatural({ w: naturalWidth, h: naturalHeight });
+            setNatural({ ancho: naturalWidth, alto: naturalHeight });
             onProporcion(naturalWidth / naturalHeight);
           }}
         />
@@ -129,7 +138,10 @@ export function Workbench({
         <button
           type="button"
           className={`herramienta ${diseno.sinFondo ? "herramienta--activa" : ""}`}
-          disabled={ocupado || !diseno.publicId}
+          // Con la imagen ya retocada el fondo está quitado dentro del
+          // archivo: volver a pasarle el quitafondos costaría cuota para
+          // no cambiar nada.
+          disabled={ocupado || !diseno.publicId || retocada}
           aria-pressed={diseno.sinFondo}
           onClick={() => onHerramienta({ sinFondo: !diseno.sinFondo })}
         >
@@ -166,7 +178,16 @@ export function Workbench({
           <span>Recortar</span>
         </button>
 
-        <button type="button" className="herramienta" disabled title="Próximamente">
+        {/* FR-031: el recorte automático falla a veces y deja medio
+            dibujo. Aquí se arregla a mano, que es la única salida cuando
+            la máquina se equivoca. */}
+        <button
+          type="button"
+          className={`herramienta ${retocada ? "herramienta--activa" : ""}`}
+          disabled={ocupado || !diseno.publicId}
+          aria-pressed={retocada}
+          onClick={onRetocar}
+        >
           <IconoRetocar />
           <span>Retocar</span>
         </button>
@@ -237,6 +258,16 @@ export function Workbench({
           />
         )}
       </div>
+
+      {/* La goma es destructiva: lo borrado va cocido dentro de la imagen
+          nueva. Decirlo aquí evita que el cliente busque el fondo quitado
+          en un botón que ya no le responde. */}
+      {retocada && (
+        <p className={styles.aviso}>
+          Esta imagen la has retocado a mano, y lo borrado ya va dentro de ella. Para
+          recuperar la foto de partida, entra en Retocar y pulsa Original.
+        </p>
+      )}
 
       {/* FR-003: el fallo se cuenta, no bloquea. */}
       {diseno.aviso && <p className={styles.aviso}>{diseno.aviso}</p>}

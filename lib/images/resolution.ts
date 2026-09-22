@@ -1,11 +1,11 @@
 import { configCloudinary } from "./cloudinary";
-import { urlPieza, PPP_PRODUCCION, pixelesParaMm } from "./urls";
+import { urlPieza, LADO_TRABAJO_PX, PPP_PRODUCCION, pixelesParaMm } from "./urls";
 
 // Envoltorio de servidor sobre lib/images/urls.ts: añade el nombre de la
 // nube desde la configuración. Los constructores de URL en sí son puros y
 // viven allí, para poder usarlos también en el navegador.
 
-export { PPP_PRODUCCION, pixelesParaMm };
+export { LADO_TRABAJO_PX, PPP_PRODUCCION, pixelesParaMm };
 
 /** Pieza a tamaño de impresión (FR-001a, FR-027: 250 ppp). */
 export function urlParaPieza(
@@ -25,7 +25,7 @@ export function urlParaPieza(
 export function urlVistaPrevia(
   publicId: string,
   opciones: { sinFondo: boolean; sinMargenes: boolean },
-  ladoPx = 500,
+  ladoPx = LADO_TRABAJO_PX,
 ): string {
   const { cloudName } = configCloudinary();
   return urlPieza(cloudName, publicId, {

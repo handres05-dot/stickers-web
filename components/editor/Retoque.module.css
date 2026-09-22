@@ -1,0 +1,123 @@
+.retoque {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+/* Mismo lienzo que la mesa de trabajo, sin las cotas: aquí el cliente no
+   juzga medidas, juzga el recorte. */
+.lienzo {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  /* Sin proporción fija: la caja se ciñe a la imagen. Forzándola cuadrada,
+     un dibujo apaisado dejaba media pantalla de hueco muerto debajo justo
+     en un móvil, que es donde menos sobra. */
+  min-height: 32vh;
+  max-height: 56vh;
+  padding: 0.6rem;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--papel);
+}
+
+/* FR-036: sin el cuadriculado no se distingue lo borrado de lo blanco, y
+   borrar a ciegas no es borrar. */
+.conCuadros {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
+    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+
+/*
+ * El lienzo se encaja solo: con la proporción de la imagen puesta desde el
+ * componente y un tope del 100 % por los dos lados, el navegador hace el
+ * mismo ajuste que `object-fit: contain` y lo deja centrado. Así no hay
+ * ninguna medida guardada que pueda quedarse vieja.
+ *
+ * `touch-action: none` es lo que hace que se pueda borrar con el dedo: sin
+ * él, el navegador se queda el gesto para desplazar la página y la goma no
+ * llega a pintar nada.
+ */
+.pintura {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.estado {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--gris);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* El botón de herramienta se define una sola vez en globals.css; aquí solo
+   se coloca (constitución XII). */
+.herramientas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 0.4rem;
+}
+
+.ajustes {
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--linea);
+}
+
+/* El aviso del troquel no es un error del cliente: es una consecuencia de
+   lo que acaba de hacer, y se cuenta con el mismo tono con el que se
+   cuenta cualquier otra cosa. */
+.troquel {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tinta);
+  background: #fffaf0;
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tinta);
+  background: #fff5f7;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+}
+
+/* Guardar pesa más que cancelar, y se nota en el ancho. */
+.cierre {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 900px) {
+  .lienzo {
+    max-height: none;
+  }
+}

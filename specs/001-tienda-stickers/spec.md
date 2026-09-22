@@ -173,7 +173,8 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 - **FR-005** El cliente elige un acabado (material) antes de empezar a armar el pliego; cada acabado tiene su propio precio por copia, configurado por el administrador. Todas las piezas de un mismo pliego comparten ese acabado.
 - **FR-006** El sistema acomoda automáticamente, dentro de un mismo pliego, todas las piezas que el cliente definió (una o varias imágenes distintas, cada una con su cantidad de copias), maximizando cuántas caben en el área útil de la hoja SRA3 (ver S-01), con una separación de 3 mm entre piezas. Las piezas llegan hasta el borde de esa área útil; la franja reservada para las marcas de registro queda siempre libre.
 - **FR-006a** El cliente puede añadir varios diseños distintos a un mismo pliego, indicando cuántas copias quiere de cada uno, y puede quitar o modificar un diseño sin afectar a los demás del mismo pliego.
-- **FR-007** Cada pieza conserva la proporción de su dibujo: no se fuerza a cuadrada. El cliente ajusta el ancho o el alto y el otro lado le sigue solo. El lado más largo va de 20 a 60 mm; el corto puede quedar por debajo de 20 mm si el dibujo es muy alargado. El sistema reajusta la resolución de la imagen automáticamente al cambiar el tamaño (ver FR-001a).
+- **FR-007** Cada pieza conserva la proporción de su dibujo: no se fuerza a cuadrada. El cliente ajusta el ancho o el alto y el otro lado le sigue solo. Cada lado va de 30 a 100 mm. El sistema reajusta la resolución de la imagen automáticamente al cambiar el tamaño (ver FR-001a). *(Enmienda 2026-09-22: antes iba de 20 a 60 mm, con el lado corto libre de bajar de 20 mm si el dibujo era muy alargado. El dueño amplió el máximo y subió el mínimo; se deja de admitir la excepción del lado corto porque el nuevo mínimo ya es una medida "normal" y no una casi vacía.)*
+- **FR-007a** Una hoja SRA3 no admite más de **96 piezas**, sea cual sea su tamaño dentro del rango de FR-007. Es una consecuencia de FR-007 y FR-006, no una regla aparte: 96 es cuántas piezas de 30×30 mm (el tamaño mínimo) caben en el área útil con su separación de 3 mm; con piezas más grandes, siempre caben menos. Este número es también la unidad de referencia de la escala de precios (ver FR-015).
 - **FR-008** Un pliego contiene un solo acabado (aunque varios diseños distintos); un pedido puede contener varios pliegos de acabados distintos.
 - **FR-009** El acomodo de piezas en la hoja se recalcula automáticamente cada vez que cambia el tamaño o la cantidad de copias de cualquier diseño, o se añade o quita un diseño del pliego.
 
@@ -193,6 +194,7 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 **Envío**
 - **FR-017** El cliente ingresa una dirección de envío con validación de los campos obligatorios antes de continuar.
 - **FR-018** El sistema calcula el costo de envío en dos tramos según el número de **hojas físicas** del pedido (un pliego pedido tres veces son tres hojas, porque es lo que va dentro del paquete): tarifa plana mientras quepan en sobre rígido, y un suplemento por cada hoja de más a partir de ahí, que es cuando hay que pasar a caja. El importe base, el suplemento y el punto de corte son configurables desde el panel de administración (no fijos en el código).
+- **FR-018a** Además de la entrega a domicilio, el cliente puede elegir **recogerlo él** en un punto de la lista del taller (un locker tipo Citypaq o InPost, un punto de conveniencia, o el propio taller). Sale más barato porque el transportista hace una sola parada para muchos paquetes, y ese ahorro se le pasa al cliente: el precio de esa forma de envío se configura en el panel como cualquier otra. Al elegirla **no se le pide su dirección**, sino cuál de los puntos; la dirección que se guarda con el pedido es la del punto, copiada, para que la ficha siga diciendo adónde fue aunque ese punto se dé de baja. La lista de puntos la escribe el dueño en el panel, y mientras no haya ninguno encendido la opción no se le ofrece a nadie.
 - **FR-016a** El cliente indica a dónde va el pedido: quién lo recibe, correo, teléfono y dirección postal en España. La provincia no se pregunta —se deduce del código postal—, y el sistema avisa cuando el destino está fuera de la península (Baleares, Canarias, Ceuta o Melilla), porque cambian el plazo y el papeleo.
 - **FR-016c** Al escribir el código postal, el sistema propone la ciudad y deduce la provincia a partir del callejero del INE. Si ese código postal lo comparten varios municipios, se le pide al cliente que elija cuál, en vez de adivinar; si no está en la lista, puede escribirlo a mano. La provincia que se guarda es la del municipio elegido, no la de los dos primeros dígitos del código postal, porque hay códigos que cruzan la frontera provincial.
 - **FR-016b** Las hojas se envían **planas, en sobre rígido**, nunca dobladas ni enrolladas: el vinilo enrollado conserva la curva y el laminado del holograma puede cuartearse al desenrollarlo. Se le dice al cliente en el paso de envío.
@@ -225,7 +227,25 @@ imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
 **Calidad de impresión y control del negocio**
 - **FR-039** Si una imagen no alcanza la resolución necesaria para el tamaño físico al que se va a imprimir, el sistema avisa al cliente antes de que pague, indicando a qué medida se le quedaría corta. No lo impide: lo advierte, porque después de pagar ya es una reclamación.
-- **FR-040** El administrador configura, por acabado, lo que le cuesta una hoja de ese material y su impresión; y, de forma general, el coste de manipulación por sticker y el coste fijo por pedido. El sistema le muestra el coste y el margen de cada pedido, para que pueda fijar los tramos de precio con datos y no a ojo.
+- **FR-040** El administrador configura once partidas de coste, cada una independiente — un número suelto que él mismo estima y escribe, nada se deriva de otro dato. Ocho son iguales para todos los acabados (las pone el taller); tres cambian según el material (material, tinta y laminado). El panel enseña, al lado de cada partida, cuánto representa esa partida sobre una hoja llena. *(Enmienda 2026-09-22, dos veces el mismo día: primero se borró el desglose por pedirlo más simple —949 líneas de formulario con calculadoras de amortización y energía, y un simulador—, dejando solo dos precios por acabado. Después el dueño pidió que cada partida se pudiera volver a tocar sola, para poder subir el coste del material sin tener que adivinar cuánto mover el precio final. Se hizo así, pero sin traer de vuelta las calculadoras ni el simulador: cada partida sigue siendo un único número.*
+
+  *Fijas por hoja — dan igual las piezas que lleve:*
+  1. *Material (vinilo o papel adhesivo SRA3). Por acabado.*
+  2. *Tinta o tóner de la pasada de impresión. Por acabado.*
+  3. *Laminado, si ese acabado lo lleva. Por acabado.*
+  4. *Cargar la máquina, vigilarla y empaquetar la hoja terminada (mano de obra fija).*
+  5. *Bolsa o sobre para protegerla en el envío (embalaje).*
+  6. *Energía de impresora y plóter — escrita cada 100 hojas: suelta sería una fracción de céntimo.*
+  7. *Amortización: la máquina también se gasta hoja a hoja — también cada 100 hojas.*
+  8. *Merma: hojas que se estropean por pruebas de color o fallos de registro.*
+  9. *Gastos generales del taller (alquiler, seguros...).*
+
+  *Por pieza — suben con cuántos stickers lleve la hoja, no con el área que ocupen. También van cada 100, por el mismo motivo que energía y amortización:*
+
+  10. *Corte de cada pieza: el plóter recorre un contorno más por cada una.*
+  11. *Retirar el sobrante alrededor de cada pieza a mano ("weeding").*
+
+  *No entra aquí el coste del envío al cliente: eso lo fija el administrador aparte, en FR-018. Tampoco entra el precio de venta en sí — hoy sigue siendo un multiplicador sobre el coste más un mínimo por hoja, a la espera de la fórmula de fichas de 3×3 cm que sustituirá a ambos.)*
 - **FR-041** El administrador ve los clientes agrupados por su correo, con su historial de pedidos y su gasto total, aunque hayan comprado como invitados.
 
 ## 5. Requisitos no funcionales

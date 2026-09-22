@@ -1,0 +1,1143 @@
+/* =====================================================================
+   PIEL "CUADERNO" — capa de aspecto sobre la tienda ya construida.
+
+   Esta hoja NO cambia el funcionamiento: no toca etiquetas, ni IDs, ni
+   clases funcionales, ni scripts. Solo pinta. Si algún día no gusta,
+   se borra la línea `import "./piel-cuaderno.css";` de app/layout.tsx y
+   la tienda vuelve exactamente a como estaba.
+
+   Cuatro lenguajes mezclados:
+     1. Estudiantil  — papel cuadriculado, margen rojo, flúor, cinta washi.
+     2. Indie        — giros de -2 a 2 grados: nada perfectamente recto.
+     3. Manualidades — bordes rasgados, tonos de papel reciclado, capas.
+     4. Urbano       — bordes negros gruesos y sombras duras sin difuminar.
+
+   ZONA PROTEGIDA (al final del archivo): el pliego, el lienzo, las cotas
+   y los controles del editor quedan rectos, blancos y sin adornos. Ahí
+   el cliente juzga lo que se va a imprimir, y lo que ve tiene que ser
+   la verdad.
+   ===================================================================== */
+
+/* Rotulador. Se carga directo de Google Fonts, sin tocar layout.tsx. */
+@font-face {
+  font-family: "Rotulador";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/permanentmarker/v16/Fh4uPib9Iyv2ucM6pGQMWimMp004La2Cfw.woff2)
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC;
+}
+
+/* ---------------------------------------------------------------------
+   1. TOKENS
+   Los mismos nombres que globals.css: cambiar el valor aquí repinta toda
+   la tienda sin tocar un solo componente.
+   --------------------------------------------------------------------- */
+
+:root {
+  --tinta: #16151a;
+  --papel: #ffffff; /* NO SE TOCA: es el fondo de todo lo que se imprime. */
+  --hueso: #f2eee1;
+  --rosa: #d8352a;
+  --rosa-oscuro: #ad2a21;
+  --azul: #2b3fae;
+  --azul-oscuro: #1f2f89;
+  --gris: #55504a;
+  --gris-claro: #726d61;
+  --linea: #ddd6c4;
+
+  --borde: 3px solid var(--tinta);
+  --sombra: 6px 6px 0 var(--tinta);
+  --sombra-chica: 4px 4px 0 var(--tinta);
+  --radio: 12px;
+
+  /* Nuevos, solo para esta piel. */
+  --fluor: #f7e94a;
+  --cartulina: #e7dfcc;
+  --cartulina-clara: #faf6ea;
+  --margen-rojo: #e0776c;
+  --cuadricula: rgba(122, 152, 190, 0.28);
+  --cinta-1: #f4a9c0;
+  --cinta-2: #8fd8e8;
+  --cinta-3: #b9e08a;
+  --mano: "Rotulador", var(--font-principal), system-ui, cursive;
+  --trama-cinta: repeating-linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.6) 0 5px,
+    rgba(255, 255, 255, 0.14) 5px 11px
+  );
+  /* Borde inferior rasgado a mano. Se voltea con scaleY(-1) cuando hace
+     falta que el desgarro mire hacia arriba. */
+  --rasgado: polygon(
+    0 0, 100% 0, 100% 62%, 97% 88%, 94% 46%, 91% 80%, 88% 38%, 85% 92%,
+    82% 55%, 79% 74%, 76% 34%, 73% 86%, 70% 50%, 67% 78%, 64% 42%, 61% 90%,
+    58% 58%, 55% 70%, 52% 36%, 49% 84%, 46% 52%, 43% 76%, 40% 40%, 37% 88%,
+    34% 56%, 31% 72%, 28% 44%, 25% 82%, 22% 48%, 19% 90%, 16% 60%, 13% 74%,
+    10% 38%, 7% 86%, 4% 54%, 1% 78%, 0 44%
+  );
+}
+
+/* ---------------------------------------------------------------------
+   2. EL PAPEL
+   --------------------------------------------------------------------- */
+
+body {
+  background-color: var(--hueso);
+  background-image:
+    repeating-linear-gradient(to right, var(--cuadricula) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, var(--cuadricula) 0 1px, transparent 1px 24px);
+}
+
+/* El margen rojo de la libreta, de arriba abajo de la pantalla. Decorativo:
+   no recibe clics ni tapa nada. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 2px;
+  background: var(--margen-rojo);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (min-width: 1240px) {
+  body::before {
+    left: calc(50% - 560px);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   3. CABECERA Y PIE — el papel se rasga contra ellos
+   --------------------------------------------------------------------- */
+
+header[class*="header"] {
+  position: sticky;
+  border-bottom: 0;
+}
+
+/* Tira rasgada colgando de la cabecera: el bloque negro no termina en una
+   línea recta, termina roto. No ocupa sitio, así que no descuadra nada de
+   lo que está pegado debajo. */
+header[class*="header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -11px;
+  height: 12px;
+  background: var(--tinta);
+  clip-path: var(--rasgado);
+  pointer-events: none;
+}
+
+/* El logo, escrito a mano; "Stickers", pegado encima como una pegatina. */
+a[class*="logo"] {
+  font-family: var(--mano);
+  font-weight: 400;
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+span[class*="logoAcento"] {
+  display: inline-block;
+  background: var(--rosa);
+  color: #fff;
+  padding: 2px 9px 3px;
+  border-radius: 9px;
+  border: 2px solid #fff;
+  font-size: 0.82em;
+  rotate: -4deg;
+}
+
+/* "Crear": pegatina con sombra dura blanca sobre el negro. */
+a[class*="accion"] {
+  border-radius: 11px;
+  border: 2px solid #fff;
+  box-shadow: 3px 3px 0 #fff;
+  font-weight: 700;
+  rotate: -1.5deg;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+a[class*="accion"]:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #fff;
+}
+
+footer[class*="footer"] {
+  position: relative;
+  margin-top: 4.5rem;
+  border-top: 3px solid var(--tinta);
+  background: var(--cartulina-clara);
+}
+
+/* Cartulina rasgada por arriba: el pie parece un trozo pegado al final. */
+footer[class*="footer"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -13px;
+  height: 14px;
+  background: var(--tinta);
+  clip-path: var(--rasgado);
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+
+footer[class*="footer"] p[class*="marca"] {
+  font-family: var(--mano);
+  font-weight: 400;
+  font-size: 1.45rem;
+}
+
+footer[class*="footer"] p[class*="titulo"] {
+  font-family: var(--mano);
+  font-size: 0.95rem;
+  color: var(--tinta);
+  text-transform: lowercase;
+}
+
+/* ---------------------------------------------------------------------
+   4. LETRA
+   El cuerpo sigue siendo Space Grotesk, la que ya tenías: pega con el
+   fanzine y no cuesta una descarga más. El rotulador se reserva para lo
+   escrito a mano — nunca para textos largos, que se leen peor.
+   --------------------------------------------------------------------- */
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.04em;
+}
+
+/* Trazo de rotulador bajo cada título de sección. */
+main h2 {
+  position: relative;
+}
+
+main h2::after {
+  content: "";
+  display: block;
+  width: 118px;
+  max-width: 60%;
+  height: 8px;
+  margin-top: 0.3rem;
+  border-radius: 4px 6px 5px 7px;
+  background: var(--fluor);
+  rotate: -1deg;
+}
+
+/* Subrayado de flúor: el bloque rosa pasa a ser una pasada de marcador. */
+span[class*="resaltado"] {
+  background: linear-gradient(
+    transparent 52%,
+    var(--fluor) 52%,
+    var(--fluor) 93%,
+    transparent 93%
+  );
+  color: var(--tinta);
+  padding: 0 0.12em;
+  border-radius: 0;
+}
+
+/* El código de pedido, apuntado a mano en boli. */
+p[class*="codigo"] .dato,
+p[class*="codigo"] span {
+  font-family: var(--mano);
+  color: var(--azul);
+  font-size: 1.15em;
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------------
+   5. BOTONES — bloque, borde negro y sombra dura
+   --------------------------------------------------------------------- */
+
+.boton {
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  font-weight: 700;
+  rotate: var(--giro, 0deg);
+}
+
+.boton:active:not(:disabled) {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--tinta);
+}
+
+.boton:disabled {
+  box-shadow: var(--sombra-chica);
+  border-color: var(--gris-claro);
+}
+
+/* Fuera del editor y de los formularios, los botones van torcidos. */
+main > section .boton {
+  --giro: -1.2deg;
+}
+
+main > section .boton.boton--secundario {
+  --giro: 1deg;
+}
+
+form .boton,
+[class*="barraCompra"] .boton,
+[class*="Workbench"] .boton,
+[class*="Editor"] .boton {
+  --giro: 0deg;
+}
+
+/* Botón de herramienta: mismo idioma de bloque, pero SIEMPRE recto.
+   Son controles de precisión; torcerlos solo estorba. */
+.herramienta {
+  border-width: 3px;
+  border-radius: 11px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  font-weight: 700;
+  rotate: 0deg;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+}
+
+.herramienta:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--tinta);
+}
+
+.herramienta:disabled {
+  box-shadow: 3px 3px 0 var(--linea);
+}
+
+/* ---------------------------------------------------------------------
+   6. TARJETAS — papel pegado con cinta
+   --------------------------------------------------------------------- */
+
+.tarjeta {
+  position: relative;
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  rotate: var(--giro, 0deg);
+  transition: rotate 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Detalle: al pasar por encima, la tarjeta se endereza. */
+.tarjeta:hover {
+  rotate: 0deg;
+}
+
+/* Trozo de cinta washi sujetando la esquina. Decorativa: ni recibe clics
+   ni la leen los lectores de pantalla. */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  width: 76px;
+  height: 25px;
+  background-color: var(--cinta-1);
+  background-image: var(--trama-cinta);
+  box-shadow: 0 1px 2px rgba(30, 25, 15, 0.2);
+  rotate: -6deg;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tarjeta:nth-of-type(2n)::before {
+  left: auto;
+  right: 22px;
+  background-color: var(--cinta-2);
+  rotate: 5deg;
+}
+
+.tarjeta:nth-of-type(3n)::before {
+  background-color: var(--cinta-3);
+  rotate: -3deg;
+  width: 62px;
+}
+
+/* Cerca del pago no hay adornos: los formularios van limpios y rectos. */
+.tarjeta:has(input)::before,
+.tarjeta:has(select)::before,
+.tarjeta:has(textarea)::before {
+  display: none;
+}
+
+.tarjeta:has(input),
+.tarjeta:has(select),
+.tarjeta:has(textarea) {
+  --giro: 0deg;
+}
+
+/* --- Giros indie, uno a uno. Nada por encima de 2 grados. --- */
+
+ol[class*="listaPasos"] > li:nth-child(1) { --giro: -1.4deg; }
+ol[class*="listaPasos"] > li:nth-child(2) { --giro: 0.9deg; }
+ol[class*="listaPasos"] > li:nth-child(3) { --giro: -0.6deg; }
+
+ul[class*="listaAcabados"] > li:nth-child(1) { --giro: 1.2deg; }
+ul[class*="listaAcabados"] > li:nth-child(2) { --giro: -1deg; }
+ul[class*="listaAcabados"] > li:nth-child(3) { --giro: 1.6deg; }
+
+/* Las fichas del pedido NO se tuercen: dentro llevan los pliegos de
+   verdad, con los dibujos del cliente. Ahí manda la regla del papel. */
+aside[class*="resumen"] { --giro: 0.5deg; }
+section[class*="vacio"] { --giro: -1deg; }
+
+/* ---------------------------------------------------------------------
+   7. SECCIONES — el papel se rasga entre una y otra
+   --------------------------------------------------------------------- */
+
+main > section {
+  position: relative;
+}
+
+main > section + section {
+  padding-top: 2.6rem;
+}
+
+main > section + section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: var(--cartulina);
+  clip-path: var(--rasgado);
+  pointer-events: none;
+}
+
+/* --- Portada --- */
+
+main > section:first-of-type p[class*="etiqueta"] {
+  background: var(--fluor);
+  color: var(--tinta);
+  border: 2.5px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  font-family: var(--mano);
+  font-size: 0.86rem;
+  padding: 0.3rem 0.8rem 0.35rem;
+  rotate: -2deg;
+}
+
+/* Los números de "Tres pasos y ya", escritos a mano en boli. */
+ol[class*="listaPasos"] span[class*="numero"] {
+  font-family: var(--mano);
+  background: var(--papel);
+  color: var(--azul);
+  border: 2.5px solid var(--azul);
+  font-size: 1.15rem;
+  rotate: -5deg;
+}
+
+/* Precios: etiqueta de flúor, como marcada a mano en el catálogo. */
+span[class*="acabadoPrecio"],
+a[class*="tarjeta"] > span[class*="precio"] {
+  display: inline-block;
+  /* Que la etiqueta mida lo que mide el precio, no toda la columna. */
+  width: fit-content;
+  justify-self: start;
+  background: var(--fluor);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 8px;
+  padding: 0.1rem 0.5rem 0.15rem;
+  font-weight: 700;
+  rotate: 1.5deg;
+}
+
+span[class*="acabadoPrecio"] small,
+a[class*="tarjeta"] > span[class*="precio"] small {
+  color: var(--tinta);
+  opacity: 0.7;
+}
+
+/* Portada: la hoja de muestra, pegada con cinta como una foto en la libreta.
+   Es una ilustración, no el pliego de nadie: aquí sí puede ir torcida. */
+div[class*="SheetMock"] > svg,
+div[class*="envoltura"] > svg[class*="hoja"] {
+  border: var(--borde);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  rotate: 1.4deg;
+}
+
+/* --- Página de acabados: las tarjetas son enlaces, no tarjetas globales --- */
+
+a[class*="tarjeta"] {
+  position: relative;
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  background: var(--papel);
+  rotate: var(--giro, -0.9deg);
+  transition: rotate 0.2s ease;
+}
+
+a[class*="tarjeta"]:nth-of-type(2n) {
+  --giro: 1.1deg;
+}
+
+a[class*="tarjeta"]:hover {
+  rotate: 0deg;
+}
+
+a[class*="tarjeta"]::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  width: 70px;
+  height: 24px;
+  background-color: var(--cinta-2);
+  background-image: var(--trama-cinta);
+  box-shadow: 0 1px 2px rgba(30, 25, 15, 0.2);
+  rotate: -5deg;
+  pointer-events: none;
+}
+
+li:nth-child(2) > a[class*="tarjeta"]::before { background-color: var(--cinta-1); rotate: 4deg; }
+li:nth-child(3) > a[class*="tarjeta"]::before { background-color: var(--cinta-3); rotate: -3deg; }
+
+span[class*="muestra"] {
+  border: 2.5px solid var(--tinta);
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+
+/* ---------------------------------------------------------------------
+   8. BARRA DE PASOS — recta siempre: dice dónde estás
+   --------------------------------------------------------------------- */
+
+nav[class*="barra"] {
+  background: var(--cartulina-clara);
+  border-bottom: 3px solid var(--tinta);
+}
+
+span[class*="circulo"] {
+  font-family: var(--mano);
+  border-width: 2.5px;
+  font-size: 0.85rem;
+}
+
+div[class*="progreso"] {
+  height: 10px;
+  border: 2.5px solid var(--tinta);
+}
+
+/* ---------------------------------------------------------------------
+   9. FORMULARIOS — bloque y borde, pero sin adornos ni giros
+   --------------------------------------------------------------------- */
+
+form input:not([type="radio"]):not([type="checkbox"]),
+form select,
+form textarea {
+  border: 3px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--linea);
+}
+
+form input:not([type="radio"]):not([type="checkbox"]):focus,
+form select:focus,
+form textarea:focus {
+  box-shadow: 3px 3px 0 var(--azul);
+}
+
+form span[class*="etiqueta"] {
+  font-weight: 700;
+}
+
+/* Las dos formas de envío: bloques que se marcan al elegirlos. */
+label[class*="opcion"] {
+  border-width: 3px;
+  border-radius: 12px;
+  background: var(--papel);
+}
+
+label[class*="opcionElegida"] {
+  border-color: var(--tinta);
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+/* ---------------------------------------------------------------------
+   10. EDITOR — lo mismo, pero en voz baja
+   --------------------------------------------------------------------- */
+
+div[class*="panelPliego"] {
+  border-bottom: 3px solid var(--tinta);
+}
+
+div[class*="barraCompra"] {
+  border-top: 3px solid var(--tinta);
+}
+
+span[class*="acabadoChip"] {
+  font-family: var(--mano);
+  border-width: 2.5px;
+  padding: 0.15rem 0.75rem 0.2rem;
+}
+
+span[class*="contadorNumero"] {
+  font-family: var(--mano);
+  border: 2.5px solid var(--tinta);
+}
+
+section[class*="mesa"] {
+  border: var(--borde);
+  box-shadow: var(--sombra);
+}
+
+/* ---------------------------------------------------------------------
+   11. FOCO
+   El azul oscuro se ve sobre papel, pero no sobre la cabecera negra.
+   Ahí el foco pasa a flúor.
+   --------------------------------------------------------------------- */
+
+header[class*="header"] :focus-visible {
+  outline-color: var(--fluor);
+}
+
+/* =====================================================================
+   12. ZONA PROTEGIDA
+   Lo que representa lo que se imprime no se tuerce, no se tiñe y no se
+   decora: ni el pliego, ni el lienzo, ni las cotas, ni los controles de
+   medida. Lo que el cliente ve aquí es lo que va a recibir en el sobre.
+   ===================================================================== */
+
+div[class*="lienzo"],
+div[class*="area"],
+img[class*="imagen"],
+div[class*="marco"],
+span[class*="cota"],
+div[class*="SheetPreview"],
+div[class*="SheetPreview"] *,
+div[class*="hojas"] *,
+div[class*="ControlPasos"],
+div[class*="ControlPasos"] *,
+div[class*="control"] *,
+button[class*="paso"],
+input[class*="valor"],
+input[class*="inputNumero"],
+span[class*="disenoMiniatura"],
+span[class*="disenoMiniatura"] *,
+article[class*="ficha"],
+li[class*="diseno"] {
+  rotate: 0deg !important;
+}
+
+/* Nada de cinta ni de cuadrícula sobre el papel que se imprime. */
+div[class*="lienzo"]::before,
+div[class*="SheetPreview"]::before,
+div[class*="hoja"]::before,
+article[class*="ficha"] [class*="hoja"]::before {
+  content: none !important;
+}
+
+/* Los controles de medida mantienen su borde fino y su fondo blanco:
+   son instrumentos, no decoración. */
+input[class*="valor"],
+input[class*="inputNumero"] {
+  box-shadow: none !important;
+  background: var(--papel) !important;
+}
+
+/* =====================================================================
+   13. PANEL LISO — el panel de administración no se decora
+
+   El panel es una herramienta de trabajo: ahí el dueño lee números,
+   compara céntimos y mueve pedidos. La cuadrícula, el margen rojo, la
+   cinta washi, los giros y el trazo de rotulador ocupan sitio y estorban
+   la lectura.
+
+   Es el mismo criterio que la zona protegida del editor: donde hay que
+   juzgar un dato, no se decora. La diferencia es que aquí se apaga desde
+   la raíz, `body` incluido, porque el papel de libreta se pinta ahí.
+
+   Para volver a los adornos se quita `panel-liso` de
+   app/admin/(panel)/layout.tsx y el panel vuelve a como estaba.
+   ===================================================================== */
+
+/* El papel de libreta y el margen rojo viven en el body, así que hay que
+   apagarlos desde fuera del panel. */
+body:has(.panel-liso) {
+  /* Gris neutro, no el hueso de la tienda: el panel tiene que distinguirse
+     de un vistazo de lo que ve el cliente. Con el tono papel seguia
+     pareciendo la tienda aunque no llevara cuadricula. */
+  background-color: #f1f1f0;
+  background-image: none;
+}
+
+body:has(.panel-liso)::before,
+body:has(.panel-liso) header::after,
+body:has(.panel-liso) footer::before {
+  content: none !important;
+}
+
+.panel-liso,
+.panel-liso * {
+  rotate: 0deg !important;
+}
+
+/* Fuera el trazo de rotulador de los títulos y la cinta de las tarjetas. */
+.panel-liso h1::after,
+.panel-liso h2::after,
+.panel-liso h3::after,
+.panel-liso .tarjeta::before,
+.panel-liso section::before,
+.panel-liso section + section::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Cajas planas: un borde fino y nada más. */
+.panel-liso .tarjeta,
+.panel-liso section,
+.panel-liso article {
+  border: 1px solid var(--linea) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background: var(--papel) !important;
+}
+
+.panel-liso .tarjeta:hover {
+  box-shadow: none !important;
+}
+
+/* Los botones pierden la sombra dura pero conservan su tamaño: el
+   principio XII manda y por debajo de 44 px no baja nada. */
+.panel-liso .boton,
+.panel-liso button {
+  box-shadow: none !important;
+}
+
+/* ---------------------------------------------------------------------
+   Compactado del panel
+
+   Vale para las cinco pestañas a la vez. Se aprietan los títulos, los
+   textos y las tablas; los controles no se tocan, porque el principio XII
+   fija 44 px de zona táctil y 8 px de separación y ahí no se recorta.
+   --------------------------------------------------------------------- */
+
+.panel-liso h1 {
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.panel-liso h2 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.panel-liso h3 {
+  font-size: 0.85rem;
+  letter-spacing: -0.01em;
+}
+
+.panel-liso p {
+  line-height: 1.35;
+}
+
+.panel-liso .tarjeta,
+.panel-liso section,
+.panel-liso article {
+  padding: 0.7rem 0.75rem !important;
+}
+
+.panel-liso table {
+  font-size: 0.85rem;
+}
+
+.panel-liso table th,
+.panel-liso table td {
+  padding-block: 0.28rem;
+}
+
+/* ---------------------------------------------------------------------
+   La cabecera de la tienda no pinta nada en el panel
+
+   Ocupaba 64 px fijos arriba del todo con «Mi pedido» y «Crear», que son
+   botones para el cliente: en el panel no se usan y llevan fuera de él.
+   Peor aun, la barra del panel —Hoy, Pedidos, Precios— no estaba fija y
+   se perdia al bajar. Estaba al reves.
+
+   Se cambia: fuera la del cliente, fija la del panel.
+   --------------------------------------------------------------------- */
+
+body:has(.panel-liso) > header {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------
+   Nada de rotulador ni esquinas redondas en el panel
+
+   Lo que mas "estilo" le quedaba al panel no era la cinta ni las sombras:
+   era la letra. Con la tipografia de la tienda, una tabla de numeros se
+   lee peor y ocupa mas. Aqui va la del sistema, que es la que usan todas
+   las herramientas de trabajo, y las esquinas casi rectas.
+   --------------------------------------------------------------------- */
+
+.panel-liso,
+.panel-liso h1,
+.panel-liso h2,
+.panel-liso h3,
+.panel-liso button,
+.panel-liso input,
+.panel-liso a {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif !important;
+}
+
+.panel-liso .tarjeta,
+.panel-liso section,
+.panel-liso article {
+  border-radius: 4px !important;
+}
+
+/* Los controles compartidos: mismo borde, esquinas casi rectas. Su tamano
+   no se toca, que el principio XII fija 44 px. */
+.panel-liso div[class*="fila"],
+.panel-liso [class*="pastilla"],
+.panel-liso [class*="material"],
+.panel-liso [class*="opcion"],
+.panel-liso [class*="secundario"],
+.panel-liso .boton,
+.panel-liso button {
+  border-radius: 5px !important;
+}
+
+/* Las insignias de la tabla, rectangulos pequenos y sin color de relleno:
+   son una etiqueta, no un boton. */
+.panel-liso [class*="aMano"] {
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: var(--gris) !important;
+  border: 1px solid var(--linea);
+  font-weight: 400 !important;
+}
+
+/* ---------------------------------------------------------------------
+   PANEL DESNUDO — sin cajas
+
+   Fuera los recuadros: ni alrededor de las secciones, ni alrededor de los
+   controles. Queda el dato, su etiqueta y una linea fina donde hace falta
+   separar. Es como se lee una hoja de calculo, que es lo que esto es.
+
+   Lo que NO se quita, y no es capricho: las flechas menos y mas, y los
+   44 px de zona tactil. Eso lo fija el principio XII de la constitucion y
+   es el mecanismo del control, no su decoracion.
+
+   El campo conserva una raya fina debajo. Sin ella nada distingue un
+   numero que se puede escribir de uno que solo se lee, y eso no es
+   estilo: es saber donde tocar.
+   --------------------------------------------------------------------- */
+
+body:has(.panel-liso) {
+  background-color: var(--papel);
+}
+
+/* Las secciones dejan de ser cajas. */
+.panel-liso .tarjeta,
+.panel-liso section,
+.panel-liso article {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Una linea fina separa una seccion de la siguiente. */
+.panel-liso section + section,
+.panel-liso .tarjeta + .tarjeta:not(a) {
+  border-top: 1px solid var(--linea) !important;
+  padding-top: 0.9rem !important;
+  margin-top: 0.3rem;
+}
+
+/* El control pierde su recuadro y sus separadores internos. */
+.panel-liso div[class*="fila"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+.panel-liso span[class*="medida"] {
+  border-inline: 0 !important;
+}
+
+/* Solo el campo lleva raya: es lo unico que dice "esto se escribe". */
+.panel-liso input[class*="valor"] {
+  border-bottom: 1px solid var(--linea) !important;
+  border-radius: 0 !important;
+}
+
+.panel-liso input[class*="valor"]:focus {
+  border-bottom-color: var(--azul) !important;
+}
+
+/* Las flechas: el simbolo y nada mas. Siguen midiendo 44 px. */
+.panel-liso button[class*="paso"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--gris) !important;
+}
+
+.panel-liso button[class*="paso"]:hover:not(:disabled) {
+  background: transparent !important;
+  color: var(--tinta) !important;
+}
+
+.panel-liso button[class*="paso"]:disabled {
+  color: var(--linea) !important;
+}
+
+/* Los botones de accion pasan a ser texto. El principal, en rojo; los
+   demas, en tinta. Sin relleno y sin recuadro, pero con sus 44 px. */
+.panel-liso .boton,
+.panel-liso button[class*="secundario"],
+.panel-liso button[class*="desplegar"],
+.panel-liso button[class*="opcion"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-inline: 0 !important;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panel-liso .boton {
+  color: var(--rosa) !important;
+  font-weight: 600;
+}
+
+.panel-liso button[class*="secundario"],
+.panel-liso button[class*="desplegar"] {
+  color: var(--tinta) !important;
+}
+
+/* El material elegido se marca en negrita y con una raya, no con relleno:
+   sigue viendose cual esta activo sin pintar una pastilla. */
+.panel-liso button[class*="material"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--gris) !important;
+  padding-inline: 0.2rem !important;
+}
+
+.panel-liso button[class*="materialElegido"] {
+  color: var(--tinta) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+/* Las pastillas de filtro de Pedidos, igual. */
+.panel-liso a[class*="pastilla"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-inline: 0.3rem !important;
+}
+
+/* Las insignias de la tabla: texto pequeno entre parentesis, sin recuadro. */
+.panel-liso [class*="aMano"] {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--gris-claro) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.panel-liso [class*="aMano"]::before {
+  content: "(";
+}
+
+.panel-liso [class*="aMano"]::after {
+  content: ")";
+}
+
+/* El buscador de la barra, una raya y ya. */
+.panel-liso input[type="search"] {
+  border: 0 !important;
+  border-bottom: 1px solid var(--linea) !important;
+  border-radius: 0 !important;
+}
+
+/* Sin la caja, el menos y el mas se iban a los extremos opuestos de la
+   fila y no parecian del mismo control. Se agrupan a la izquierda, y la
+   cifra va en una columna de ancho fijo para que todas queden alineadas
+   una debajo de otra, como en una hoja de calculo. */
+.panel-liso div[class*="fila"] {
+  justify-content: flex-start;
+}
+
+.panel-liso span[class*="medida"] {
+  flex: 0 0 auto;
+  min-width: 5.5rem;
+  justify-content: flex-end;
+  gap: 0.2rem;
+}
+
+.panel-liso button[class*="paso"] {
+  width: 44px !important;
+}
+
+/* ---------------------------------------------------------------------
+   Las filas de lista son enlaces, no adornos
+
+   En Pedidos y en Clientes cada fila de la lista es un enlace con la
+   clase .tarjeta. Al quitarle el recuadro se le fue tambien el relleno,
+   y la zona que se toca para abrir un pedido se quedo en 27 px. El
+   principio XII pide 44 como suelo, asi que se le devuelve la altura con
+   relleno, que no se ve, en vez de con recuadro, que si se veia.
+
+   La raya va entre fila y fila, como los renglones de un cuaderno de
+   cuentas: separa sin encerrar.
+   --------------------------------------------------------------------- */
+
+.panel-liso a.tarjeta {
+  min-height: 44px !important;
+  padding-block: 0.5rem !important;
+  align-content: center;
+}
+
+.panel-liso a.tarjeta + a.tarjeta {
+  border-top: 1px solid var(--linea) !important;
+}
+
+/* ---------------------------------------------------------------------
+   Remate: lo que aun conservaba esquina, sombra o borde grueso
+
+   Quedaban cuatro sitios con caja que no se veian a simple vista y si en
+   cuanto se mide: el buscador de la barra (con su sombra dura de
+   cuaderno), el aviso de "Sin contrasena" hecho pastilla de puntos, los
+   enlaces de las pestanas con la esquina redonda, y los tres envoltorios
+   de materiales, envio y subir todo.
+
+   Los selectores llevan el doble guion bajo a proposito: asi apuntan al
+   nombre real de la clase que escribe el compilador y no pescan por
+   casualidad cualquier clase que lleve esas letras dentro.
+   --------------------------------------------------------------------- */
+
+.panel-liso [class*="__enlace"],
+.panel-liso [class*="__abierto"],
+.panel-liso [class*="__materiales"],
+.panel-liso [class*="__envio"],
+.panel-liso [class*="__subirTodo"],
+.panel-liso [class*="__iva"],
+.panel-liso [class*="__entrada"] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.panel-liso [class*="__abierto"],
+.panel-liso [class*="__materiales"],
+.panel-liso [class*="__envio"],
+.panel-liso [class*="__subirTodo"] {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* El aviso de la puerta abierta deja de ser una pastilla y pasa a ser lo
+   que es: una linea de texto que avisa. */
+.panel-liso [class*="__abierto"] {
+  padding-inline: 0 !important;
+  color: var(--gris) !important;
+}
+
+.panel-liso input[class*="__entrada"] {
+  border: 0 !important;
+  border-bottom: 1px solid var(--linea) !important;
+  background: transparent !important;
+}
+
+/* La muestra de color se queda redonda: ahi el circulo no es adorno, es
+   el dato —de que color es el material—. Pierde la sombra y el borde
+   gordo, que si lo eran. */
+.panel-liso [class*="__muestra"] {
+  box-shadow: none !important;
+  border: 1px solid var(--linea) !important;
+}
+
+/* Las rayas de la tabla, todas del mismo grosor fino. */
+.panel-liso table th,
+.panel-liso table td {
+  border-width: 1px !important;
+}
+
+/* Ultimos tres: la etiqueta del IVA, las insignias de linea retocada a
+   mano y las fichas de los puntos de recogida. Todas eran recuadros. */
+.panel-liso [class*="__iva"],
+.panel-liso [class*="__aMano"],
+.panel-liso [class*="__punto"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Sin su recuadro, un punto de recogida se pegaria al siguiente. Una raya
+   fina entre uno y otro, como los renglones de la lista de pedidos. */
+.panel-liso [class*="__punto"] + [class*="__punto"] {
+  border-top: 1px solid var(--linea) !important;
+  padding-top: 0.6rem !important;
+}
+
+/* ---------------------------------------------------------------------
+   Las insignias de las otras pestanas
+
+   En Hoy, Pedidos y Clientes quedaban pastillas de color: el estado del
+   pedido, el aviso de medida, el contador, la marca de cliente que
+   repite. Fuera el relleno de color y la esquina redonda; el estado se
+   lee en la palabra, que es lo que de verdad lo dice.
+
+   Queda fuera a proposito la vista previa de la hoja: ahi el rectangulo
+   no es adorno, es la hoja SRA3 y el area util dentro de ella. Quitarle
+   la forma seria quitarle la informacion (principio XIV).
+   --------------------------------------------------------------------- */
+
+.panel-liso [class*="__estado"],
+.panel-liso [class*="__alarma"],
+.panel-liso [class*="__cuenta"],
+.panel-liso [class*="__repite"],
+.panel-liso [class*="__medidaAvisa"] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+
+/* La vista previa de la hoja se queda, porque es el dibujo de la hoja
+   SRA3 y del area util dentro de ella: ahi el rectangulo es el dato
+   (principio XIV). Lo que se le quita es lo que el papel no tiene:
+   la esquina redondeada y la sombra de comic. */
+.panel-liso [class*="SheetPreview"][class*="hoja"] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid var(--tinta) !important;
+}
+
+/* Las medidas de cada diseno iban en pastillas. Pasan a ser una lista
+   de medidas separadas por una raya fina, que es como se leen. */
+.panel-liso [class*="__medidas"] > li {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}

@@ -112,6 +112,8 @@
 - [x] **T050** `[test]` Dirección de envío: se guarda, se cambia sin duplicar, el precio lo calcula el servidor y el cliente queda registrado por su correo — FR: FR-016, FR-016a, FR-018, FR-041 · Archivo: `lib/orders/orders.test.ts`
 - [x] **T051** `lib/shipping` con la interfaz `Transportista`, lista para que cada API sea otra implementación; las tarifas de hoy salen de la tabla que configura el dueño — FR: FR-018 · Archivos: `lib/shipping/`
 - [x] **T052** Paso 3: quién recibe, dónde y cómo, con la provincia deducida del código postal, aviso fuera de península y el total sumando el envío a la vista — FR: FR-016, FR-016a, FR-016b, FR-018 · Archivos: `app/envio/`, `components/envio/`
+- [x] **T053a** `[test]` Recogida en punto: una forma de envío sin puntos encendidos no se ofrece, un punto apagado no se puede elegir, y la dirección que se guarda es la del punto y no la que venga del navegador — FR: FR-018a · Archivos: `lib/shipping/recogida.test.ts`, `lib/orders/orders.test.ts`, `lib/admin/puntos.test.ts`
+- [x] **T053b** Recogida en punto de principio a fin: la lista de puntos en el panel de Envío, la tercera opción del paso 3 con lo que se ahorra, el formulario sin pedir dirección, y el aviso en la ficha del pedido de que lo recoge el cliente — FR: FR-018a · Archivos: `lib/shipping/recogida.ts`, `lib/admin/puntos.ts`, `components/admin/PuntosDeRecogida.tsx`, `components/envio/FormularioEnvio.tsx`, `app/envio/`, `app/pago/page.tsx`, `app/admin/(panel)/`
 - [x] **T053** Dirección y enlace de WhatsApp en la ficha del pedido del panel — FR: FR-026, FR-045 · Archivos: `lib/whatsapp.ts`, `app/admin/(panel)/pedidos/[codigo]/`
 - [x] **T055** `[test]` Papelera: el pedido desaparece del trabajo pero vuelve entero, el cliente deja de ver su borrador, y un pedido cobrado no se puede destruir — FR: FR-046 · Archivo: `lib/admin/papelera.test.ts`
 - [x] **T056** Papelera en el panel: mover, recuperar y borrar del todo, con la protección de los registros contables — FR: FR-046 · Archivos: `app/admin/(panel)/papelera/`, `components/admin/AccionPapelera.tsx`, `lib/admin/pedidos.ts`
@@ -136,9 +138,143 @@
 - [x] **T068** Línea de corte en el PDF: un camino cerrado por sticker, siguiendo la silueta, con vuelta al rectángulo cuando no se puede — FR: FR-048 · Archivos: `lib/production/silueta.ts`, `lib/production/pdf.ts`
 - [ ] **T069** Si una imagen ya no está en Cloudinary, el PDF falla con un error técnico: el panel debería decir qué pedido y qué diseño, y que hay que pedírsela al cliente — FR: FR-026
 
+- [x] **T070** `[test]` Goma de borrar a mano: geometría del lienzo y aviso cuando el retoque parte el dibujo, con una prueba que ata el aviso del editor a lo que hace producción — FR: FR-031, FR-048 · Archivos: `lib/retoque/`
+- [x] **T071** Retocar el recorte a mano en la mesa de trabajo: borrar, recuperar, deshacer y volver al original; el resultado se sube como imagen nueva y el original se conserva — FR: FR-031 · Archivos: `components/editor/Retoque.tsx`, `app/editor/actions.ts`, `prisma/schema.prisma`
+- [ ] **T072** Zoom de dos dedos en la goma: recuperar un detalle fino en un móvil pide más aumento del que cabe en la pantalla — FR: FR-031
+
 - [ ] **T054** Conectar la API de un transportista real (etiqueta y seguimiento) — FR: FR-018, FR-024 · **Pendiente** de elegir transportista y firmar tarifas
 
 ---
+
+---
+
+## Fase 8 — La ventana de Precios y Gastos (FR-025, FR-040)
+
+El precio pasa a ir **por hoja** en vez de por copia. El dueño escribe dos
+precios —lo que cobra una hoja casi vacía y lo que cobra la hoja llena— y de
+ahí sale la tabla entera con la fórmula `precio = P1 x N^b`, la misma que usa
+la competencia. Con el exponente resuelto de dos precios en orden, una hoja con
+más stickers nunca puede cobrarse menos: esa familia de errores desaparece por
+construcción.
+
+- [x] **T073** `[test]` La curva: dos precios a tabla, el precio nunca baja, redondeo con máximo acumulado, subir un % — FR: FR-025, FR-040 · Archivo: `lib/pricing/curva.test.ts`
+- [x] **T074** `lib/pricing/curva.ts` — FR: FR-025, FR-040
+- [x] **T075** `[test]` La escala: ida y vuelta tabla↔puntos de cambio, agrupado, descuentos, avisos, cuentas por hoja con IVA, y cuántos stickers caben de verdad — FR: FR-025, FR-040 · Archivo: `lib/pricing/escala.test.ts`
+- [x] **T076** `lib/pricing/escala.ts` — FR: FR-025, FR-040
+- [x] **T077** `[test]` Euros escritos a mano y desglose de IVA, ida y vuelta sin perder un céntimo — FR: FR-025 · Archivo: `lib/money.test.ts`
+- [x] **T078** `parsearEurosACents` y `desglosarIva` — FR: FR-025 · Archivo: `lib/money.ts`
+- [x] **T079** `[test]` Precio **por hoja**: un pliego de varias hojas se cobra hoja a hoja, no todo al precio de la más llena — FR: FR-015 · Archivos: `lib/pricing/pricing.test.ts`, `lib/orders/calculo.test.ts`
+- [x] **T080** El cálculo pasa a precio por hoja — FR: FR-015 · Archivos: `lib/pricing/index.ts`, `lib/orders/calculo.ts`
+- [x] **T081** `[test]` La migración no mueve ni un céntimo de lo ya pagado — FR: FR-015a · Archivo: `lib/orders/migracion.test.ts`
+- [x] **T082** Migración del esquema y de los precios congelados, con comprobación contra lo cobrado — FR: FR-015a · Archivos: `prisma/schema.prisma`, `lib/orders/migracion.ts`, `prisma/migrar-precio-congelado.ts`
+- [x] **T083** El plóter en el coste: pasada por hoja y recorrido de cuchilla por sticker — FR: FR-040 · Archivos: `lib/orders/costes.ts`, `lib/admin/pedidos.ts`
+- [x] **T084** `[test]` Guardar precios: tramo desde 1 obligatorio, retoques a mano que sobreviven, nada se escribe si la entrada no vale, archivar no mueve lo cobrado — FR: FR-025, FR-015a · Archivo: `lib/admin/precios.test.ts`
+- [x] **T085** `lib/admin/precios.ts`: zod, invariantes y transacciones — FR: FR-025, FR-040
+- [x] **T086** `[test]` «Qué habría pasado el mes pasado» sobre pedidos cobrados de verdad — FR: FR-040 · Archivo: `lib/admin/simulacion.test.ts`
+- [x] **T087** `lib/admin/simulacion.ts` — FR: FR-040
+- [x] **T088** `ControlImporte`, hermano de `ControlPasos` para dinero en céntimos: sin `type="number"`, sin decimales, misma forma y mismos 48 px (constitución XII) — FR: FR-025 · Archivo: `components/admin/ControlImporte.tsx`
+- [x] **T089** La ventana: material, costes, curva, tabla agrupada con descuento y margen, avisos, «prueba una hoja», subir un %, y las tarifas de envío — FR: FR-025, FR-040, FR-018 · Archivos: `app/admin/(panel)/precios/`
+- [x] **T090** Descripción y muestra del material en la base de datos: uno creado desde el panel sale con su texto, sin tocar código — FR: FR-025 · Archivos: `prisma/schema.prisma`, `prisma/seed.ts`, `app/acabados/page.tsx`
+- [x] **T091** Un material activo sin escala desaparece del catálogo en vez de tumbar la página — FR: FR-005, FR-015 · Archivo: `lib/catalog/index.ts`
+- [x] **T092** El IVA existe: los precios del panel lo llevan dentro y el margen se calcula sobre el neto — FR: FR-040 · **Enmienda pendiente en `spec.md`**: ningún FR menciona el IVA todavía
+
+### Pendiente
+
+- [ ] **T093** `[test]` Las acciones de precios no escriben sin sesión — FR: FR-025 · Requiere ampliar `include` de `vitest.config.mts` a `app/**`
+- [ ] **T094** Crear, archivar y borrar materiales desde la ventana: la capa de escritura está y probada (`guardarMaterial`, `archivarMaterial`, `borrarMaterial`), falta la parte de pantalla — FR: FR-025
+- [ ] **T095** El coste de los pedidos pasados se recalcula con los costes de hoy: el precio está congelado (FR-015a) y el coste no. De momento se avisa en la pantalla del pedido; decidir si se congela al pagar — FR: FR-040 · **Enmienda pendiente en `spec.md`**
+- [ ] **T096** Nadie devuelve `precioCongeladoCents` a `null`: un borrador que llegó a la pantalla de pago conserva el precio viejo para siempre, aunque se edite después — FR: FR-015a
+- [ ] **T097** `Ajustes.margenRegistroMm` no lo lee nadie: `lib/packing` tiene 15 mm fijo. O se conecta o se quita, pero no se enseña como editable — FR: FR-040
+- [ ] **T098** Quitar `Pliego.precioPorCopiaCents` cuando la migración esté hecha en todas las bases — FR: FR-015a
+
+---
+
+## Fase 9 — El precio sale del coste, no de una tabla (20-09-2026)
+
+Se borra la tabla de cantidades de la Fase 8. El precio de cada hoja sale de lo
+que cuesta hacerla, y la parte que más cambia de una hoja a otra es el
+**corte**, proporcional al perímetro:
+
+```
+perímetro (m) = factor de forma × Σ 2×(ancho+alto) de cada pieza
+coste  = papel + impresión + arranque del plóter
+       + perímetro × céntimos por metro
+       + nº piezas × manipulación
+precio = coste × multiplicador   (suelo: precio mínimo de hoja)
+```
+
+El céntimo por metro de corte se configura como «cortar 100 metros me cuesta
+X €», porque por metro son céntimos con decimales y aquí el dinero son enteros.
+
+**Hallazgo que fija el modelo:** la energía de cortar es despreciable. Un
+Graphtec de 100 W a 200 mm/s con la luz a 0,15 €/kWh gasta **0,21 céntimos por
+cada 100 metros** — el 0,02 % de lo que cuesta cortarlos. Lo que se gasta de
+verdad es la cuchilla (≈67 %) y el tiempo de máquina (≈33 %), y las dos suben
+con el perímetro igual que la luz.
+
+- [x] **T099** `[test]` Perímetro de corte, coste de hoja partido en tres y precio con multiplicador y mínimo — FR: FR-015, FR-025, FR-040 · Archivo: `lib/pricing/hoja.test.ts`
+- [x] **T100** `lib/pricing/hoja.ts`: la fórmula, el adaptador desde la base y la calculadora del céntimo por metro — FR: FR-015, FR-025, FR-040
+- [x] **T101** Fuera `TramoPrecio`, `curva.ts` y `escala.ts`; `Acabado` pasa a llevar costes y multiplicador — FR: FR-015, FR-025
+- [x] **T102** El cálculo del pliego cobra cada hoja por su perímetro y devuelve también su coste — FR: FR-015, FR-040 · Archivo: `lib/orders/calculo.ts`
+- [x] **T103** La ventana de Precios, rehecha: costes de hoja, coste de corte con su calculadora, otros gastos, multiplicador y «prueba una hoja» con el desglose — FR: FR-025, FR-040
+- [x] **T104** `guardarCostesYPrecio` aparte de `guardarMaterial`, para que la ventana no borre la descripción del catálogo al guardar — FR: FR-025
+
+### Pendiente
+
+- [ ] **T105** El perímetro se calcula sobre el **rectángulo** de cada dibujo, corregido por un factor de forma global. El troquel real sigue la silueta, y esa ya se traza en `lib/production/silueta.ts` al generar el PDF: se podría medir de verdad y guardarla por diseño — FR: FR-040, FR-048
+- [ ] **T106** El catálogo anuncia «desde X € la hoja» (el mínimo). Decidir si el cliente entiende mejor un precio por sticker — FR: FR-005
+- [ ] **T107** Crear, archivar y borrar materiales desde la ventana: la capa de escritura está y probada, falta la pantalla — FR: FR-025
+- [ ] **T108** `[test]` Las acciones de precios no escriben sin sesión — FR: FR-025 · Requiere ampliar `include` de `vitest.config.mts` a `app/**`
+- [ ] **T109** Quitar `Pliego.precioPorCopiaCents` cuando la migración esté hecha en todas las bases — FR: FR-015a
+
+**Enmiendas pendientes en `spec.md`:** FR-015 describe una fórmula por copia
+que ya no existe, y ningún FR menciona el IVA ni el coste de corte por
+perímetro. El principio I obliga a arreglar la spec, no a taparlo.
+
+---
+
+## Fase 10 — El precio sale de la estructura de costes del taller (20-09-2026)
+
+Se descarta el modelo por perímetro de la Fase 9. El coste de una hoja SRA3 se
+calcula con los **nueve conceptos** del taller: material, tinta, laminado,
+energía, amortización, merma, mano de obra, embalaje y gastos generales.
+
+```
+consumibles = material + tinta + laminado
+merma       = consumibles × %merma                  ← porcentaje, no importe
+mano de obra = (segundos por hoja + piezas × segundos por pieza) × €/hora
+directo     = consumibles + merma + energía + amortización + mano de obra + embalaje
+overhead    = directo × %gastos generales           ← porcentaje, no importe
+precio      = (directo + overhead) × multiplicador  (suelo: mínimo por hoja)
+```
+
+**Hallazgos sobre la estructura que aportó el dueño:**
+
+1. **La columna de porcentajes sumaba 136,5 %.** Los euros estaban bien; los
+   porcentajes no. El panel los calcula de los euros y no los pide.
+2. **La mano de obra estaba mal por un factor de siete.** 5-8 minutos por hoja
+   a 0,15-0,40 € implica una hora de taller a 1,80 €. A 15 €/hora reales son
+   1,50 €/hoja, y la mano de obra pasa del 30 % al **58 %** del coste. Por eso
+   se teclean los minutos y el precio de la hora, no un importe.
+3. **Merma y gastos generales son porcentajes**, y así se guardan: si fueran
+   importes fijos dejarían de seguir al material cuando este suba.
+4. **La energía se confirma en el 0,2 %.** Una hoja gasta 0,45 céntimos de
+   luz. El cálculo va por dentro en **milésimas de céntimo** y redondea una
+   sola vez: en céntimos enteros ese concepto sería cero y desaparecería.
+
+- [x] **T110** `[test]` Los nueve conceptos, las partidas que suman exacto, la merma y el overhead como porcentajes, y las calculadoras de amortización y energía — FR: FR-040 · Archivo: `lib/pricing/hoja.test.ts`
+- [x] **T111** `lib/pricing/hoja.ts` con la cuenta en milésimas — FR: FR-015, FR-025, FR-040
+- [x] **T112** Esquema: `Acabado` lleva los consumibles, `Ajustes` lleva lo que pone el taller — FR: FR-040
+- [x] **T113** La ventana, rehecha: consumibles por material, taller aparte, calculadoras, y «prueba una hoja» con el desglose de los nueve conceptos y su peso en % — FR: FR-025, FR-040
+- [x] **T114** El cálculo del pliego cobra cada hoja por las piezas que lleva — FR: FR-015
+
+### Pendiente
+
+- [ ] **T115** La tinta va a cobertura media. La cobertura real de cada diseño se podría medir de la imagen: un dibujo que llena la hoja gasta el triple que una línea — FR: FR-040
+- [ ] **T116** Los gastos generales se aplican por hoja. Si el alquiler es mensual, lo correcto sería repartirlo entre las hojas del mes, no cargarlo por unidad — FR: FR-040
+- [ ] **T117** Crear, archivar y borrar materiales desde la ventana: la capa de escritura está y probada, falta la pantalla — FR: FR-025
+- [ ] **T118** `[test]` Las acciones de precios no escriben sin sesión — FR: FR-025
+- [ ] **T119** Quitar `Pliego.precioPorCopiaCents` cuando la migración esté hecha en todas las bases — FR: FR-015a
 
 ---
 

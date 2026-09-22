@@ -51,17 +51,17 @@
   margin-bottom: 0.6rem;
 }
 
-.muestra[data-acabado="Brillante"] {
+.muestra[data-muestra="brillante"] {
   background: linear-gradient(135deg, #fff 0%, #e6e4ea 45%, #fff 56%, #d8d5de 100%);
 }
 
-.muestra[data-acabado="Mate"] {
+.muestra[data-muestra="mate"] {
   background: linear-gradient(135deg, #f2f0ee 0%, #ddd9d5 100%);
 }
 
 /* Único degradado decorativo de la interfaz: la muestra del holográfico,
    que imita el material real. */
-.muestra[data-acabado="Holograma"] {
+.muestra[data-muestra="holograma"] {
   background: linear-gradient(
     115deg,
     #b9ecf5 0%,

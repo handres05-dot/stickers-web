@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { tiendaAbierta } from "../puerta";
 import { verificarClave } from "./clave";
 import { crearFicha, verificarFicha } from "./sesion";
 
@@ -38,7 +39,42 @@ export function configuracionAdmin(): ConfigAdmin | null {
   return { huella, secreto };
 }
 
+/**
+ * Si el panel se abre sin pedir nada.
+ *
+ * Son dos motivos distintos, y conviene no confundirlos:
+ *
+ * 1. **Mientras la tienda no pueda vender.** Detrás del panel no hay
+ *    pedidos de verdad, solo los datos de relleno del `seed`: teclear una
+ *    contraseña para verlos es estorbo sin nada a cambio.
+ * 2. **Porque el dueño lo ha pedido así**, con `ADMIN_SIN_CLAVE`. Decisión
+ *    suya, tomada sabiendo lo que hay: con la tienda vendiendo, esto deja
+ *    los correos y las direcciones de sus clientes a la vista de cualquiera
+ *    que escriba la dirección del panel. La variable existe para que eso
+ *    sea una elección visible y se pueda deshacer sin tocar el código, no
+ *    para esconderlo.
+ *
+ * Sin esa variable, el panel se cierra solo el día que se ponga
+ * `TIENDA_ABIERTA`, sin que nadie tenga que acordarse.
+ */
+export function panelSinClave(): boolean {
+  if (dijoQueSi(process.env.ADMIN_SIN_CLAVE)) return true;
+  return !tiendaAbierta();
+}
+
+/**
+ * La misma vara de medir que usa `TIENDA_ABIERTA`: solo un «sí» claro
+ * cuenta. Cualquier otra cosa —vacío, «no», «true», un espacio— deja las
+ * cosas como estaban, que es el lado por el que conviene equivocarse.
+ */
+function dijoQueSi(valor: string | undefined): boolean {
+  const limpio = valor?.trim().toLowerCase();
+  return limpio === "si" || limpio === "sí";
+}
+
 export async function haySesionAdmin(): Promise<boolean> {
+  if (panelSinClave()) return true;
+
   const config = configuracionAdmin();
   if (!config) return false;
 
@@ -49,6 +85,11 @@ export async function haySesionAdmin(): Promise<boolean> {
 export type ResultadoEntrada = { ok: true } | { ok: false; error: string };
 
 export async function entrarComoAdmin(clave: string): Promise<ResultadoEntrada> {
+  // Sin cerradura no hay nada que comprobar, y decir «contraseña
+  // incorrecta» sería mentir: no hay contraseña correcta posible. Quien
+  // llega aquí es alguien con una pantalla de entrada vieja delante.
+  if (panelSinClave()) return { ok: true };
+
   const config = configuracionAdmin();
   if (!config) {
     return {

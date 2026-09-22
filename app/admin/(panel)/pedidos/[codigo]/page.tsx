@@ -99,9 +99,27 @@ export default async function PedidoDetalle({
           entero y en una sola pieza, listo para seleccionar. */}
       {resumen.envio && (
         <section className={`tarjeta ${styles.bloque}`}>
-          <h2 className={styles.bloqueTitulo}>A dónde va</h2>
+          <h2 className={styles.bloqueTitulo}>
+            {resumen.envio.puntoNombre ? "Va a un punto de recogida" : "A dónde va"}
+          </h2>
+
+          {/* Un pedido de recogida se etiqueta distinto: la dirección es la
+              del locker y el nombre del cliente va como destinatario dentro.
+              Se avisa arriba del todo para que no se despache como si fuera
+              a una casa. */}
+          {resumen.envio.puntoNombre && (
+            <p className={styles.avisoRecogida}>
+              El cliente lo recoge él. Esta dirección es la del punto, no la suya.
+            </p>
+          )}
 
           <address className={styles.direccion}>
+            {resumen.envio.puntoNombre && (
+              <>
+                <strong>{resumen.envio.puntoNombre}</strong>
+                <br />
+              </>
+            )}
             <strong>{resumen.envio.nombre}</strong>
             <br />
             {resumen.envio.calle}
@@ -272,8 +290,11 @@ export default async function PedidoDetalle({
         )}
 
         <p className={styles.notaCostes}>
-          El coste sale de lo que hayas puesto por material (hoja e impresión), de la
-          manipulación por sticker y del fijo por pedido. Todavía no incluye el envío.
+          El coste sale de lo que hayas puesto en <strong>Precios</strong>: papel,
+          impresión y arranque del plóter por hoja, el corte según los metros que
+          recorre la cuchilla, la manipulación por pieza y el fijo de cada pedido.
+          Todavía no incluye el envío, y se calcula con los costes de hoy: si sube el
+          papel, este pedido parecerá dejar menos de lo que dejó.
         </p>
       </section>
 

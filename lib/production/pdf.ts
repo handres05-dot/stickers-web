@@ -21,6 +21,7 @@ import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
 import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./geometria";
 import {
+  SANGRE_DE_CORTE_MM,
   contornoExterior,
   dilatar,
   mascaraDeAlfa,
@@ -64,6 +65,12 @@ const MARCA_MM = 5;
 /** Separación de la marca respecto al borde del papel. */
 const MARCA_DESDE_BORDE_MM = 5;
 
+/** Cuánto se puede desviar el trazado simplificado del contorno real. */
+const TOLERANCIA_CORTE_MM = 0.2;
+
+/** Grosor con el que se dibuja la línea de corte. No se imprime: se corta. */
+const TRAZO_CORTE_MM = 0.1;
+
 /**
  * Tamaño del texto del margen.
  *
@@ -71,22 +78,6 @@ const MARCA_DESDE_BORDE_MM = 5;
  * letras se empastan y deja de leerse. Se encoge hasta 1,6 mm solo si un
  * correo muy largo no cabe de otra forma.
  */
-/**
- * Separación entre el dibujo y el corte (FR-048).
- *
- * La cuchilla tiene una tolerancia de unas décimas y el papel se mueve un
- * poco al avanzar. Sin este margen, cualquier desvío se comería parte del
- * dibujo. Va **por dentro** del tamaño pedido, como el borde blanco: un
- * sticker de 40 mm mide 40 mm cortado, no 42.
- */
-const SANGRE_DE_CORTE_MM = 1;
-
-/** Cuánto se puede desviar el trazado simplificado del contorno real. */
-const TOLERANCIA_CORTE_MM = 0.2;
-
-/** Grosor con el que se dibuja la línea de corte. No se imprime: se corta. */
-const TRAZO_CORTE_MM = 0.1;
-
 const TEXTO_MM = 2;
 const TEXTO_MINIMO_MM = 1.6;
 /** Hasta dónde puede llegar la línea sin acercarse a las esquinas. */
@@ -206,6 +197,18 @@ export async function pdfDeMaterial(
               corte: siluetaDeCorte(bytes, dibujoAnchoMm, dibujoAltoMm),
             };
             imagenes.set(clave, preparada);
+
+            // Constitución XI: cuando el corte se rinde y sale un
+            // rectángulo, queda dicho. El motivo se calculaba desde el
+            // principio y se tiraba, así que un sticker salía cuadrado sin
+            // que nadie pudiera saber por qué. Va una sola vez por diseño
+            // y medida, no por cada sticker colocado.
+            if (preparada.corte.tipo === "rectangulo") {
+              console.warn(
+                `[corte] ${resumen.codigo} · diseño ${diseno.id} · ` +
+                  `sale cuadrado: ${preparada.corte.motivo}`,
+              );
+            }
           }
 
           const posicion = posicionEnPagina(pieza, {
@@ -346,7 +349,7 @@ type PiezaPreparada = {
  * izquierda del dibujo. Si no se pudo trazar, se corta el rectángulo, que
  * es la salida segura: vale más un sticker cuadrado que uno partido.
  */
-type Corte =
+export type Corte =
   | { tipo: "silueta"; puntos: Punto[] }
   | { tipo: "rectangulo"; motivo: string };
 
@@ -367,7 +370,7 @@ type LineaDeCorte = {
  * corta el rectángulo: rodear solo el trozo más grande dejaría el resto sin
  * cortar, o peor, lo cortaría por la mitad.
  */
-function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Corte {
+export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Corte {
   try {
     const png = PNG.sync.read(Buffer.from(bytes));
 

@@ -22,14 +22,12 @@ async function sembrarAcabado() {
   const acabado = await db.acabado.create({
     data: {
       nombre: "Brillante",
-      costeHojaCents: 40,
-      costeImpresionCents: 25,
-      tramos: {
-        create: [
-          { desdeStickers: 1, precioPorCopiaCents: 500 },
-          { desdeStickers: 21, precioPorCopiaCents: 400 },
-        ],
-      },
+      // Una hoja de 10,00 € de papel por el multiplicador ×3 son 30,00 €.
+      // Sin corte ni manipulación: estas pruebas son de fontanería del
+      // pedido, no de la fórmula de precios.
+      materialCents: 1000,
+      multiplicadorPorMil: 3000,
+      precioMinimoHojaCents: 0,
     },
   });
   return acabado.id;
@@ -62,10 +60,10 @@ beforeEach(async () => {
   await db.disenoEnPliego.deleteMany();
   await db.pliego.deleteMany();
   await db.envio.deleteMany();
+  await db.puntoDeRecogida.deleteMany();
   await db.pedido.deleteMany();
   await db.metodoEnvio.deleteMany();
   await db.usuario.deleteMany();
-  await db.tramoPrecio.deleteMany();
   await db.acabado.deleteMany();
   acabadoId = await sembrarAcabado();
 });
@@ -199,9 +197,9 @@ describe("importes del pedido (principio IV)", () => {
     expect(resumen!.pliegos).toHaveLength(1);
 
     const pliego = resumen!.pliegos[0];
-    // 6 stickers a 5,00 €: por debajo de 21, así que tramo de 500.
+    // Una hoja de 10,00 € de papel por el multiplicador ×3 = 30,00 €.
     expect(pliego.calculo.stickersPorJuego).toBe(6);
-    expect(pliego.calculo.precioPorCopiaCents).toBe(500);
+    expect(pliego.calculo.preciosPorHojaCents).toEqual([3000]);
     expect(pliego.calculo.precioCents).toBe(3000);
     expect(resumen!.totalCents).toBe(3000);
   });
@@ -217,14 +215,11 @@ describe("importes del pedido (principio IV)", () => {
 
   // FR-015a: lo que se cobró no puede moverse porque el taller cambie los
   // precios al día siguiente.
-  it("una vez congelado, el precio ya no cambia aunque cambien los tramos", async () => {
+  it("una vez congelado, el precio ya no cambia aunque cambien los precios", async () => {
     const { pedidoId } = await guardarPliego(SESION, entrada());
     await congelarPrecios(pedidoId);
 
-    await db.tramoPrecio.updateMany({
-      where: { acabadoId },
-      data: { precioPorCopiaCents: 100 },
-    });
+    await db.acabado.update({ where: { id: acabadoId }, data: { multiplicadorPorMil: 100 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalCents).toBe(3000);
@@ -232,10 +227,7 @@ describe("importes del pedido (principio IV)", () => {
 
   it("mientras es borrador, el precio sigue al catálogo", async () => {
     await guardarPliego(SESION, entrada());
-    await db.tramoPrecio.updateMany({
-      where: { acabadoId },
-      data: { precioPorCopiaCents: 600 },
-    });
+    await db.acabado.update({ where: { id: acabadoId }, data: { multiplicadorPorMil: 3600 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalCents).toBe(3600);
@@ -424,5 +416,138 @@ describe("datos de envío (HU-6, FR-016, FR-018)", () => {
       where: { email: "marta.ruiz@ejemplo.es" },
     });
     expect(usuario?.nombre).toBe("Marta Ruiz");
+  });
+});
+
+/**
+ * Recogida en un punto: el cliente va a buscarlo y paga menos (FR-018a).
+ *
+ * Lo que se prueba aquí no es el precio —eso ya lo cubre `precioEnvioCents`—
+ * sino que la dirección que se guarda es la del punto y no la que venga del
+ * navegador. Si eso fallara, el paquete saldría hacia la casa del cliente
+ * con la tarifa de recogida, o peor: hacia una dirección inventada.
+ */
+describe("recogida en un punto (FR-018a)", () => {
+  async function sembrarPunto(parcial = {}) {
+    return db.puntoDeRecogida.create({
+      data: {
+        nombre: "Citypaq Atocha",
+        calle: "Glorieta del Emperador Carlos V, 1",
+        detalle: "Vestíbulo",
+        codigoPostal: "28012",
+        ciudad: "Madrid",
+        provincia: "Madrid",
+        ...parcial,
+      },
+    });
+  }
+
+  it("guarda la dirección del punto, no la del cliente", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo({ nombre: "Recogida", entrega: "recogida" });
+    const punto = await sembrarPunto();
+
+    await guardarEnvio(SESION, {
+      nombre: "Marta Ruiz",
+      email: "marta.ruiz@ejemplo.es",
+      telefono: "612 345 678",
+      metodoId: metodo.id,
+      puntoId: punto.id,
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.puntoNombre).toBe("Citypaq Atocha");
+    expect(resumen!.envio!.calle).toBe("Glorieta del Emperador Carlos V, 1");
+    expect(resumen!.envio!.detalle).toBe("Vestíbulo");
+    expect(resumen!.envio!.codigoPostal).toBe("28012");
+    expect(resumen!.envio!.ciudad).toBe("Madrid");
+    expect(resumen!.envio!.provincia).toBe("Madrid");
+    // El contacto sigue siendo el suyo: es quien lo va a recoger.
+    expect(resumen!.envio!.nombre).toBe("Marta Ruiz");
+  });
+
+  it("ignora la dirección que venga del navegador", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo({ nombre: "Recogida", entrega: "recogida" });
+    const punto = await sembrarPunto();
+
+    // Una petición hecha a mano puede traer las dos cosas. Manda el punto.
+    await guardarEnvio(SESION, {
+      ...DIRECCION,
+      metodoId: metodo.id,
+      puntoId: punto.id,
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.calle).toBe("Glorieta del Emperador Carlos V, 1");
+    expect(resumen!.envio!.ciudad).toBe("Madrid");
+  });
+
+  it("no deja elegir recogida sin decir dónde", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo({ nombre: "Recogida", entrega: "recogida" });
+    await sembrarPunto();
+
+    await expect(
+      guardarEnvio(SESION, {
+        nombre: "Marta Ruiz",
+        email: "marta.ruiz@ejemplo.es",
+        telefono: "612 345 678",
+        metodoId: metodo.id,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("no deja elegir un punto apagado", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo({ nombre: "Recogida", entrega: "recogida" });
+    const apagado = await sembrarPunto({ activo: false });
+
+    await expect(
+      guardarEnvio(SESION, {
+        nombre: "Marta Ruiz",
+        email: "marta.ruiz@ejemplo.es",
+        telefono: "612 345 678",
+        metodoId: metodo.id,
+        puntoId: apagado.id,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("un envío a domicilio sigue exigiendo la dirección del cliente", async () => {
+    await guardarPliego(SESION, entrada());
+    const metodo = await sembrarMetodo();
+    const punto = await sembrarPunto();
+
+    // Mandar un punto no convierte un envío a casa en una recogida.
+    await expect(
+      guardarEnvio(SESION, {
+        nombre: "Marta Ruiz",
+        email: "marta.ruiz@ejemplo.es",
+        telefono: "612 345 678",
+        metodoId: metodo.id,
+        puntoId: punto.id,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("cambiar de recogida a domicilio borra el punto del pedido", async () => {
+    await guardarPliego(SESION, entrada());
+    const recogida = await sembrarMetodo({ nombre: "Recogida", entrega: "recogida" });
+    const aCasa = await sembrarMetodo({ nombre: "Estándar" });
+    const punto = await sembrarPunto();
+
+    await guardarEnvio(SESION, {
+      nombre: "Marta Ruiz",
+      email: "marta.ruiz@ejemplo.es",
+      telefono: "612 345 678",
+      metodoId: recogida.id,
+      puntoId: punto.id,
+    });
+    await guardarEnvio(SESION, { ...DIRECCION, metodoId: aCasa.id });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.puntoNombre).toBeNull();
+    expect(resumen!.envio!.calle).toBe("Calle Mayor 14");
   });
 });

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
+// Capa de aspecto. No toca el funcionamiento: quitando esta linea,
+// la tienda vuelve exactamente a como estaba.
+import "./piel-cuaderno.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 

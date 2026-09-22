@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { resumenDePedidoId, type ResumenPedido } from "@/lib/orders";
-import { costePedidoCents, costePliegoCents, margenCents } from "@/lib/orders/costes";
+import { costePedidoCents, margenCents } from "@/lib/orders/costes";
 import { normalizarCodigo } from "@/lib/orders/codigo";
 import { diasHabilesDesde } from "@/lib/fechas";
 
@@ -165,35 +165,13 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
   if (!resumen) return null;
 
   const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
-  const tarifas = {
-    costeManipulacionStickerCents: ajustes?.costeManipulacionStickerCents ?? 0,
-    costeFijoPedidoCents: ajustes?.costeFijoPedidoCents ?? 0,
-  };
+  const costeFijoPedidoCents = ajustes?.costeFijoPedidoCents ?? 0;
 
-  const costesPorPliego = new Map(
-    pedido.pliegos.map((pliego) => [
-      pliego.id,
-      {
-        costeHojaCents: pliego.acabado.costeHojaCents,
-        costeImpresionCents: pliego.acabado.costeImpresionCents,
-      },
-    ]),
-  );
-
-  const entradas = resumen.pliegos.map((pliego) => ({
-    pliego,
-    costes: {
-      hojasPorJuego: pliego.calculo.hojas.length,
-      stickersPorJuego: pliego.calculo.stickersPorJuego,
-      copiasCompletas: pliego.copiasCompletas,
-      costeHojaCents: costesPorPliego.get(pliego.id)?.costeHojaCents ?? 0,
-      costeImpresionCents: costesPorPliego.get(pliego.id)?.costeImpresionCents ?? 0,
-    },
-  }));
-
+  // El coste de cada pliego ya viene calculado: `calcularPliego` es quien sabe
+  // cómo quedaron acomodadas las piezas y cuánto perímetro hay que cortar.
   const costeTotal = costePedidoCents(
-    entradas.map((entrada) => entrada.costes),
-    tarifas,
+    resumen.pliegos.map((pliego) => pliego.calculo.costeCents),
+    costeFijoPedidoCents,
   );
 
   const estado = estadoDe(pedido.estado);
@@ -213,18 +191,18 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
     conRetraso:
       (estado === "pagado" || estado === "en_produccion") &&
       diasEsperando > resumen.produccion.diasMax,
-    desglose: entradas.map(({ pliego, costes }) => ({
+    desglose: resumen.pliegos.map((pliego) => ({
       id: pliego.id,
       acabado: pliego.acabado.nombre,
-      hojasPorJuego: costes.hojasPorJuego,
-      stickersPorJuego: costes.stickersPorJuego,
-      copiasCompletas: costes.copiasCompletas,
+      hojasPorJuego: pliego.calculo.hojas.length,
+      stickersPorJuego: pliego.calculo.stickersPorJuego,
+      copiasCompletas: pliego.copiasCompletas,
       cobradoCents: pliego.calculo.precioCents,
-      costeCents: costePliegoCents(costes, tarifas),
+      costeCents: pliego.calculo.costeCents,
     })),
     costeCents: costeTotal,
     margenCents: margenCents(resumen.totalCents, costeTotal),
-    costeFijoCents: tarifas.costeFijoPedidoCents,
+    costeFijoCents: costeFijoPedidoCents,
   };
 }
 

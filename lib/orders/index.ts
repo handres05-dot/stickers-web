@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { configuracionDePrecio } from "@/lib/pricing";
 import { ErrorDeCliente } from "@/lib/errores";
 import { generarCodigo } from "./codigo";
 import {
@@ -8,7 +9,13 @@ import {
   type AvisoResolucion,
   type CalculoPliego,
 } from "./calculo";
-import { esCodigoPostalValido, precioEnvioCents, provinciaDeDireccion } from "@/lib/shipping";
+import {
+  esCodigoPostalValido,
+  formaDeEntrega,
+  precioEnvioCents,
+  provinciaDeDireccion,
+  puntoDeRecogidaActivo,
+} from "@/lib/shipping";
 import {
   BORDE_MAX_MM,
   LADO_MAX_MM,
@@ -38,6 +45,8 @@ export { LARGO_MAXIMO_NOTA };
 
 const disenoSchema = z.object({
   publicId: z.string().min(1).max(300),
+  // Solo viene cuando el cliente ha retocado la imagen a mano (FR-031).
+  publicIdOriginal: z.string().min(1).max(300).nullish(),
   sinFondo: z.boolean(),
   sinMargenes: z.boolean(),
   bordeMm: z.number().min(0).max(BORDE_MAX_MM),
@@ -64,11 +73,12 @@ export type EntradaPliego = z.infer<typeof pliegoSchema>;
  * servidor a partir del método elegido y de las hojas que lleva el pedido
  * (constitución, principio IV).
  */
-const envioSchema = z.object({
+const contactoSchema = z.object({
   nombre: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().email().max(200),
   // Los transportistas piden un teléfono para avisar del reparto, y es el
-  // que hará falta para escribirle por WhatsApp (FR-045).
+  // que hará falta para escribirle por WhatsApp (FR-045). También cuando
+  // recoge él: el código para abrir el locker llega por SMS.
   telefono: z
     .string()
     .trim()
@@ -77,6 +87,17 @@ const envioSchema = z.object({
     .refine((valor) => /^\+?[\d\s.-]{9,20}$/.test(valor) && valor.replace(/\D/g, "").length >= 9, {
       message: "Ese teléfono no parece completo",
     }),
+  metodoId: z.string().min(1).max(64),
+  /** Solo cuando el método elegido es de recogida (FR-018a). */
+  puntoId: z.string().trim().max(64).optional(),
+});
+
+/**
+ * La dirección del cliente. Se valida aparte porque no siempre hace falta:
+ * si el pedido se recoge en un locker, la dirección que se guarda es la del
+ * punto y al cliente no se le pide la suya.
+ */
+const direccionSchema = z.object({
   calle: z.string().trim().min(3).max(200),
   detalle: z.string().trim().max(100).optional(),
   codigoPostal: z
@@ -84,10 +105,10 @@ const envioSchema = z.object({
     .trim()
     .refine(esCodigoPostalValido, { message: "Ese código postal no existe en España" }),
   ciudad: z.string().trim().min(2).max(120),
-  metodoId: z.string().min(1).max(64),
 });
 
-export type EntradaEnvio = z.infer<typeof envioSchema>;
+export type EntradaEnvio = z.infer<typeof contactoSchema> &
+  Partial<z.infer<typeof direccionSchema>>;
 
 /** El borrador de esta sesión, si lo hay. Un pedido ya pagado no cuenta. */
 export function borradorDeSesion(sessionToken: string) {
@@ -236,7 +257,7 @@ export async function guardarEnvio(
   sessionToken: string,
   entrada: EntradaEnvio,
 ): Promise<void> {
-  const datos = envioSchema.parse(entrada);
+  const datos = contactoSchema.parse(entrada);
 
   const pedido = await borradorDeSesion(sessionToken);
   if (!pedido) throw new ErrorDeCliente("Tu pedido ya no está disponible en este navegador.");
@@ -254,10 +275,10 @@ export async function guardarEnvio(
   }
 
   const precioCents = precioEnvioCents(metodo, Math.max(1, resumen.hojasTotales));
-  // La provincia sale del municipio cuando lo reconocemos, y solo si no,
-  // de los dos primeros dígitos del código postal: hay códigos que cruzan
-  // la frontera provincial (FR-016c).
-  const provincia = await provinciaDeDireccion(datos.codigoPostal, datos.ciudad);
+  const destino =
+    formaDeEntrega(metodo.entrega) === "recogida"
+      ? await destinoDeRecogida(datos.puntoId)
+      : await destinoADomicilio(entrada);
 
   const usuario = await db.usuario.upsert({
     where: { email: datos.email },
@@ -269,11 +290,7 @@ export async function guardarEnvio(
     nombre: datos.nombre,
     email: datos.email,
     telefono: datos.telefono,
-    calle: datos.calle,
-    detalle: datos.detalle && datos.detalle.length > 0 ? datos.detalle : null,
-    codigoPostal: datos.codigoPostal.trim(),
-    ciudad: datos.ciudad,
-    provincia,
+    ...destino,
     pais: "ES",
     metodoId: metodo.id,
     metodoNombre: metodo.nombre,
@@ -290,9 +307,63 @@ export async function guardarEnvio(
   ]);
 }
 
+/**
+ * El destino cuando lo lleva el transportista: la dirección del cliente.
+ *
+ * La provincia sale del municipio cuando lo reconocemos, y solo si no, de
+ * los dos primeros dígitos del código postal: hay códigos que cruzan la
+ * frontera provincial (FR-016c).
+ */
+async function destinoADomicilio(entrada: EntradaEnvio) {
+  const datos = direccionSchema.parse(entrada);
+  const provincia = await provinciaDeDireccion(datos.codigoPostal, datos.ciudad);
+
+  return {
+    calle: datos.calle,
+    detalle: datos.detalle && datos.detalle.length > 0 ? datos.detalle : null,
+    codigoPostal: datos.codigoPostal.trim(),
+    ciudad: datos.ciudad,
+    provincia,
+    puntoId: null as string | null,
+    puntoNombre: null as string | null,
+  };
+}
+
+/**
+ * El destino cuando el cliente va a buscarlo: la dirección del punto
+ * (FR-018a).
+ *
+ * La dirección se **copia** en vez de dejarla solo en la relación, por el
+ * mismo motivo que el nombre del método: si mañana ese locker se cierra y
+ * se borra de la lista, el pedido tiene que seguir diciendo adónde fue.
+ *
+ * Y se comprueba que sigue activo aquí, no solo al pintar la lista: entre
+ * que el cliente abrió la página y le dio a guardar pueden pasar horas.
+ */
+async function destinoDeRecogida(puntoId: string | undefined) {
+  const punto = puntoId ? await puntoDeRecogidaActivo(puntoId) : null;
+  if (!punto) {
+    throw new ErrorDeCliente(
+      "Elige el punto donde quieres recogerlo: ese ya no está disponible.",
+    );
+  }
+
+  return {
+    calle: punto.calle,
+    detalle: punto.detalle,
+    codigoPostal: punto.codigoPostal,
+    ciudad: punto.ciudad,
+    provincia: punto.provincia,
+    puntoId: punto.id,
+    puntoNombre: punto.nombre,
+  };
+}
+
 export type DisenoResumen = {
   id: string;
   publicId: string;
+  /** De dónde salió, si el cliente la retocó a mano (FR-031). */
+  publicIdOriginal: string | null;
   sinFondo: boolean;
   sinMargenes: boolean;
   bordeMm: number;
@@ -329,8 +400,13 @@ export type EnvioResumen = {
   ciudad: string;
   provincia: string;
   pais: string;
+  /** Para que el paso 3 vuelva a marcar lo que ya se eligió. */
+  metodoId: string | null;
   metodoNombre: string;
   precioCents: number;
+  /** Si lo recoge él, cuál es el sitio; si no, null (FR-018a). */
+  puntoId: string | null;
+  puntoNombre: string | null;
 };
 
 export type ResumenPedido = {
@@ -363,7 +439,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       pliegos: {
         orderBy: { creadoEn: "asc" },
         include: {
-          acabado: { include: { tramos: { orderBy: { desdeStickers: "asc" } } } },
+          acabado: true,
           disenos: { orderBy: { orden: "asc" } },
         },
       },
@@ -382,9 +458,9 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
         copias: d.copias,
       })),
       {
-        tramos: pliego.acabado.tramos,
+        ...configuracionDePrecio(pliego.acabado, ajustes),
         copiasCompletas: pliego.copiasCompletas,
-        precioPorCopiaCents: pliego.precioPorCopiaCents,
+        precioCongeladoCents: pliego.precioCongeladoCents,
       },
     );
 
@@ -393,11 +469,12 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       acabado: { id: pliego.acabado.id, nombre: pliego.acabado.nombre },
       copiasCompletas: pliego.copiasCompletas,
       nota: pliego.nota,
-      precioCongelado: pliego.precioPorCopiaCents !== null,
+      precioCongelado: pliego.precioCongeladoCents !== null,
       calculo,
       disenos: pliego.disenos.map((d) => ({
         id: d.id,
         publicId: d.publicId,
+        publicIdOriginal: d.publicIdOriginal,
         sinFondo: d.sinFondo,
         sinMargenes: d.sinMargenes,
         bordeMm: d.bordeMm,
@@ -437,8 +514,11 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
           ciudad: pedido.envio.ciudad,
           provincia: pedido.envio.provincia,
           pais: pedido.envio.pais,
+          metodoId: pedido.envio.metodoId,
           metodoNombre: pedido.envio.metodoNombre,
           precioCents: pedido.envio.precioCents,
+          puntoId: pedido.envio.puntoId,
+          puntoNombre: pedido.envio.puntoNombre,
         }
       : null,
     produccion: {
@@ -449,11 +529,15 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
 }
 
 /**
- * Fija el precio de cada pliego tal y como está ahora (FR-015a).
+ * Fija el importe de cada pliego tal y como está ahora (FR-015a).
  *
- * Se llama al cobrar. A partir de ahí, cambiar los tramos desde el panel ya
+ * Se llama al cobrar. A partir de ahí, cambiar la escala desde el panel ya
  * no toca lo que este cliente pagó: lo contrario sería reescribir una
  * factura después de emitirla.
+ *
+ * Se congela el importe del pliego entero, no un precio por copia: cada hoja
+ * del juego puede ir a un precio distinto según lo que lleve, así que un solo
+ * número por copia no describiría lo cobrado.
  */
 export async function congelarPrecios(pedidoId: string): Promise<void> {
   const resumen = await resumenDePedidoId(pedidoId);
@@ -463,7 +547,7 @@ export async function congelarPrecios(pedidoId: string): Promise<void> {
     resumen.pliegos.map((pliego) =>
       db.pliego.update({
         where: { id: pliego.id },
-        data: { precioPorCopiaCents: pliego.calculo.precioPorCopiaCents },
+        data: { precioCongeladoCents: pliego.calculo.precioCents },
       }),
     ),
   );

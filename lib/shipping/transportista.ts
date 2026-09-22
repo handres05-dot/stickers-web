@@ -1,4 +1,5 @@
 import type { ZonaDeEnvio } from "./espana";
+import type { FormaDeEntrega } from "./tarifas";
 
 /**
  * El hueco por donde entrarán los transportistas de verdad.
@@ -27,6 +28,8 @@ export type TarifaOfrecida = {
   metodoId: string;
   nombre: string;
   descripcion: string;
+  /** A domicilio, o a un punto de recogida al que va el cliente. */
+  entrega: FormaDeEntrega;
   precioCents: number;
   diasMin: number;
   diasMax: number;

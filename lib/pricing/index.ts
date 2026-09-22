@@ -1,54 +1,52 @@
 // Cálculo de precio (FR-015). Constitución, principio IV: esto solo corre en
 // el servidor y nunca recibe un importe propuesto por el cliente — recibe
-// cantidades y el precio del catálogo, y calcula.
+// cantidades, y calcula.
 //
-// Todo en céntimos enteros: con decimales, redondear tres veces en sitios
-// distintos acaba cobrando un céntimo de más o de menos.
+// El precio de cada hoja sale de lo que cuesta hacerla, concepto a concepto.
+// La fórmula y de dónde sale cada número están en `./hoja`.
+//
+// Un pliego es un juego de hojas repetido: se suma lo que vale cada hoja por
+// lo que de verdad lleva —dos hojas llenas y una a medias no son tres hojas
+// llenas— y se multiplica por las copias del pliego.
+//
+// Todo en céntimos enteros de cara afuera.
 
-/** Escalón de precio por cantidad de stickers en la hoja (FR-015). */
-export type Tramo = {
-  desdeStickers: number;
-  precioPorCopiaCents: number;
-};
-
-/**
- * Precio por copia que le toca a una hoja según cuántos stickers lleve.
- *
- * Se aplica el tramo de mayor `desdeStickers` que no supere la cantidad.
- * Un catálogo sin tramo inicial es un error de configuración, y es mejor
- * que reviente aquí a que la tienda se invente un precio.
- */
-export function precioPorCopiaSegunTramos(tramos: Tramo[], stickers: number): number {
-  const aplicables = tramos
-    .filter((tramo) => tramo.desdeStickers <= Math.max(1, stickers))
-    .sort((a, b) => b.desdeStickers - a.desdeStickers);
-
-  const tramo = aplicables[0];
-  if (!tramo) {
-    throw new Error(
-      `Acabado sin tramo de precio aplicable a ${stickers} stickers: falta el tramo que empieza en 1`,
-    );
-  }
-
-  enteroNoNegativo(tramo.precioPorCopiaCents, "precioPorCopiaCents");
-  return tramo.precioPorCopiaCents;
-}
+export {
+  MILESIMAS_POR_CENTIMO,
+  aCentimos,
+  amortizacionPor100Hojas,
+  configuracionDePrecio,
+  costeDeHoja,
+  energiaPor100Hojas,
+  pesoPorCiento,
+  precioDeHoja,
+  type AjustesGuardados,
+  type ConfiguracionDePrecio,
+  type Consumibles,
+  type CosteHoja,
+  type MaterialGuardado,
+  type PrecioHoja,
+  type Taller,
+  type Venta,
+} from "./hoja";
 
 export type LineaPliego = {
-  /** Precio por copia del acabado elegido, leído del catálogo. */
-  precioPorCopiaCents: number;
-  /** Piezas realmente acomodadas en la hoja: se cobra lo que cabe, no lo que se pidió. */
-  copiasColocadas: number;
-  /** Veces que se repite la hoja entera (FR-011). */
+  /** Lo que vale cada hoja de un juego, ya resuelta cada una por su contenido. */
+  preciosPorHojaCents: number[];
+  /** Veces que se repite el juego de hojas entero (FR-011). */
   copiasCompletas: number;
 };
 
 export function precioPliegoCents(linea: LineaPliego): number {
-  enteroNoNegativo(linea.precioPorCopiaCents, "precioPorCopiaCents");
-  enteroNoNegativo(linea.copiasColocadas, "copiasColocadas");
   enteroPositivo(linea.copiasCompletas, "copiasCompletas");
 
-  return linea.precioPorCopiaCents * linea.copiasColocadas * linea.copiasCompletas;
+  let juego = 0;
+  for (const precio of linea.preciosPorHojaCents) {
+    enteroNoNegativo(precio, "precioHojaCents");
+    juego += precio;
+  }
+
+  return juego * linea.copiasCompletas;
 }
 
 export function precioPedidoCents(lineas: LineaPliego[]): number {

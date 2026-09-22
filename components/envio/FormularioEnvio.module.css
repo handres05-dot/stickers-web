@@ -151,6 +151,26 @@
   white-space: nowrap;
 }
 
+/* Lo que se ahorra por ir a buscarlo. Es el motivo entero de la opcion, asi
+   que se resalta en vez de dejarlo en gris con el resto. */
+.ahorro {
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--azul-oscuro);
+}
+
+/* Un punto de recogida no lleva precio propio: el de la tarjeta es el del
+   metodo. Sin la tercera columna, la direccion ocupa todo el ancho. */
+.opcionPunto {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.opcionPunto .radio {
+  margin-top: 0.15rem;
+}
+
 .error {
   margin: 0;
   padding: 0.7rem 0.85rem;

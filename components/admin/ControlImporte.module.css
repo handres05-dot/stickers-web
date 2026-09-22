@@ -1,0 +1,46 @@
+/* El control se diseña una vez y se repite igual en toda la tienda
+   (constitución, principio XII): la forma, los 48 px y los iconos se toman
+   tal cual de ControlPasos en vez de volver a escribirlos aquí.
+
+   El precio de esto es un import de estilos entre carpetas, que puede
+   separarse con el tiempo. La solución limpia sería mover los dos controles a
+   una carpeta común, y eso es una tarea propia, no un efecto colateral de la
+   ventana de precios. */
+
+.control {
+  composes: control from "../editor/ControlPasos.module.css";
+}
+
+.titulo {
+  composes: titulo from "../editor/ControlPasos.module.css";
+}
+
+.fila {
+  composes: fila from "../editor/ControlPasos.module.css";
+}
+
+.paso {
+  composes: paso from "../editor/ControlPasos.module.css";
+}
+
+.medida {
+  composes: medida from "../editor/ControlPasos.module.css";
+}
+
+.unidad {
+  composes: unidad from "../editor/ControlPasos.module.css";
+}
+
+.valor {
+  composes: valor from "../editor/ControlPasos.module.css";
+  /* Suelo para que un importe corto no deje la casilla encogida. El ancho de
+     verdad lo pone el componente, midiendo lo que hay escrito. */
+  min-width: 4ch;
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--gris);
+}

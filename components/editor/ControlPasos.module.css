@@ -50,8 +50,16 @@
    ve queda en el medio del rectángulo. */
 .medida {
   flex: 1;
+  /* Sin esto, el ancho del campo —que se mide por las cifras que lleva—
+     empuja al boton de mas fuera de la caja y `overflow: hidden` lo
+     corta. Con min-width a cero encoge la cifra antes que romper el
+     control. */
+  min-width: 0;
   display: flex;
-  align-items: baseline;
+  /* Estirado, no alineado por la base: asi el campo ocupa los 48 px de la
+     caja y no 26. Con la base, tocar la franja de arriba o la de abajo no
+     hacia nada, y eso son 22 de los 48 px muertos (principio XII). */
+  align-items: stretch;
   justify-content: center;
   gap: 0.15rem;
   padding-inline: 0.2rem;
@@ -59,7 +67,8 @@
 }
 
 .valor {
-  min-width: 1.4ch;
+  min-width: 0;
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
@@ -85,6 +94,8 @@
 
 .unidad {
   flex-shrink: 0;
+  /* La unidad si va centrada: estirada quedaria pegada arriba. */
+  align-self: center;
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--gris);

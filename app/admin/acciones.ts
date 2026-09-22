@@ -2,7 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { entrarComoAdmin, haySesionAdmin, salirDelPanel } from "@/lib/admin/acceso";
+import {
+  entrarComoAdmin,
+  haySesionAdmin,
+  panelSinClave,
+  salirDelPanel,
+} from "@/lib/admin/acceso";
 import {
   borrarDefinitivamente,
   cambiarEstado,
@@ -17,6 +22,17 @@ export async function entrar(
   _previo: EstadoEntrada,
   formulario: FormData,
 ): Promise<EstadoEntrada> {
+  /**
+   * Antes que nada: si el panel ya no pide contraseña, adentro.
+   *
+   * La pantalla de entrada desaparece al cargarla, pero una que se quedó
+   * abierta en un móvil sigue ahí, con su formulario, hasta que alguien la
+   * recarga. Sin esto, ese botón manda a comprobar una contraseña que ya no
+   * existe y responde «Contraseña incorrecta» pase lo que pase: la puerta
+   * está quitada y la pantalla sigue diciendo que no pasas.
+   */
+  if (panelSinClave()) redirect("/admin");
+
   const clave = formulario.get("clave");
   if (typeof clave !== "string" || clave.length === 0) {
     return { error: "Escribe la contraseña." };

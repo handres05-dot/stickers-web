@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { acabadoPorId } from "@/lib/catalog";
+import { db } from "@/lib/db";
+import { configuracionDePrecio } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
 import { Editor } from "@/components/editor/Editor";
 import { disenoEditorDesde } from "@/components/editor/desdeResumen";
@@ -19,6 +21,9 @@ export default async function EditorPage({
   const acabado = await acabadoPorId(acabadoId);
   if (!acabado) redirect("/acabados");
 
+  // Los costes de cortar y manipular son del taller, no del material.
+  const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
+
   // FR-013: se vuelve a abrir un pliego que ya estaba en el pedido, con sus
   // diseños y sus medidas tal y como se guardaron. Si el pliego no es de
   // esta sesión, sencillamente no aparece: se empieza uno nuevo.
@@ -32,10 +37,7 @@ export default async function EditorPage({
           acabado={{
             id: acabado.id,
             nombre: acabado.nombre,
-            tramos: acabado.tramos.map((t) => ({
-              desdeStickers: t.desdeStickers,
-              precioPorCopiaCents: t.precioPorCopiaCents,
-            })),
+            precio: configuracionDePrecio(acabado, ajustes),
           }}
           pliego={pliego}
         />

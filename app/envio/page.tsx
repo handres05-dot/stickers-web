@@ -27,7 +27,7 @@ export default async function EnvioPage() {
   // de enseñar un formulario que no lleva a ninguna parte.
   if (!pedido || pedido.pliegos.length === 0) redirect("/pedido");
 
-  const { tarifas } = await opcionesDeEnvio(pedido.hojasTotales);
+  const { tarifas, puntos } = await opcionesDeEnvio(pedido.hojasTotales);
 
   return (
     <>
@@ -42,7 +42,7 @@ export default async function EnvioPage() {
         </header>
 
         <div className={styles.columnas}>
-          <FormularioEnvio opciones={tarifas} envio={pedido.envio} />
+          <FormularioEnvio opciones={tarifas} puntos={puntos} envio={pedido.envio} />
 
           <aside className={`tarjeta ${styles.resumen}`} aria-label="Total del pedido">
             <h2 className={styles.resumenTitulo}>Tu pedido</h2>
@@ -56,7 +56,7 @@ export default async function EnvioPage() {
               </div>
               <div className={styles.linea}>
                 <dt>
-                  Envío
+                  {pedido.envio?.puntoNombre ? "Recogida" : "Envío"}
                   {pedido.envio && (
                     <span className={styles.detalle}> ({pedido.envio.metodoNombre})</span>
                   )}
@@ -73,6 +73,15 @@ export default async function EnvioPage() {
                 {formatearEuros(pedido.totalConEnvioCents)}
               </span>
             </p>
+
+            {/* Adónde va, en una línea. Si lo recoge él, el sitio es el dato
+                que necesita ver confirmado antes de pagar. */}
+            {pedido.envio?.puntoNombre && (
+              <p className={styles.plazo}>
+                Lo recoges en <strong>{pedido.envio.puntoNombre}</strong>, en{" "}
+                {pedido.envio.calle} ({pedido.envio.codigoPostal} {pedido.envio.ciudad}).
+              </p>
+            )}
 
             <p className={styles.plazo}>
               <span className="dato">{pedido.hojasTotales}</span>{" "}

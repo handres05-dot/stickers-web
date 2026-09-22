@@ -1,0 +1,155 @@
+/* Los puntos de recogida, dentro del bloque de Envío del panel. */
+
+.zona {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--linea);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.explica {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--gris);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+.punto {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 2px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--papel);
+}
+
+.campos {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.etiqueta {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--gris);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.entrada {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid var(--linea);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.entrada:focus-visible {
+  outline: none;
+  border-color: var(--tinta);
+}
+
+.pareja {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.provincia {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Cada botón dice lo que hace y, debajo, en qué estado está: sin eso hay
+   que adivinar si «Apagar» describe el botón o el punto. */
+.secundario {
+  display: grid;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.secundario:hover:not(:disabled) {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.secundario:disabled {
+  border-color: var(--linea);
+  color: var(--gris-claro);
+  cursor: not-allowed;
+}
+
+.estado {
+  font-size: 0.72rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.peligro {
+  border-color: var(--rosa);
+  color: var(--rosa-oscuro);
+}
+
+.peligro:hover:not(:disabled) {
+  background: var(--rosa);
+  color: #fff;
+}
+
+.recuerda {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gris);
+}
+
+.mensaje {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--hueso);
+  font-size: 0.9rem;
+}
+
+.mensajeMal {
+  border-color: var(--rosa);
+  color: var(--rosa-oscuro);
+}
+
+@media (min-width: 560px) {
+  .pareja {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
