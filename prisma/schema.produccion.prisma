@@ -1,0 +1,353 @@
+// Modelo de datos de specs/001-tienda-stickers/data-model.md
+//
+// Provider: SQLite en local (no requiere cuenta ni servidor), PostgreSQL en
+// producción (Neon, ADR-003). El esquema evita deliberadamente tipos Json y
+// enum nativos para que ambos funcionen sin cambios más allá del provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Acabado {
+  id     String  @id @default(cuid())
+  nombre String  @unique
+  activo Boolean @default(true)
+  orden  Int     @default(0)
+
+  // Texto y muestra de la tarjeta del catálogo. Están aquí y no en el código
+  // porque FR-025 dice "sin tocar código": un material creado desde el panel
+  // tiene que salir con su descripción puesta.
+  descripcion String @default("")
+  /** Clave de la muestra visual: brillante | mate | holograma. */
+  muestra     String @default("mate")
+
+  // Lo que consume una hoja de este material (FR-040). Son los tres conceptos
+  // que dependen del material; el resto del coste lo pone el taller y está en
+  // Ajustes, porque es igual para todos.
+  /** Vinilo o papel adhesivo SRA3. */
+  materialCents Int @default(0)
+  /** Tóner o tinta, a cobertura media. */
+  tintaCents    Int @default(0)
+  /** Laminado mate o brillo. Cero si este material no lo lleva. */
+  laminadoCents Int @default(0)
+
+  // Del coste al precio (FR-025). No hay tabla de cantidades: el precio de
+  // cada hoja sale de lo que cuesta hacerla, multiplicado por esto.
+  /** 3000 = el coste por tres. */
+  multiplicadorPorMil   Int @default(3000)
+  /** Suelo: lo que se cobra una hoja aunque salga casi vacía. */
+  precioMinimoHojaCents Int @default(600)
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  pliegos Pliego[]
+}
+
+// Configuración general del taller. Una sola fila, siempre con id = 1.
+model Ajustes {
+  id Int @id @default(1)
+
+  // --- Lo que pone el taller en cada hoja, sea del material que sea ---
+  //
+  // La energía y la amortización van **por 100 hojas** porque por hoja son
+  // décimas de céntimo y no se podrían escribir en céntimos enteros. El
+  // cálculo se lleva por dentro en milésimas y solo redondea al final, así
+  // que ningún concepto se pierde por el camino.
+
+  /** Luz de imprimir y cortar, por 100 hojas. Es menos del 1 % del coste. */
+  energiaPor100HojasCents      Int @default(45)
+  /** Máquinas repartidas entre las hojas de su vida útil, por 100 hojas. */
+  amortizacionPor100HojasCents Int @default(1350)
+
+  /**
+   * Lo que vale una hora de taller.
+   *
+   * De aquí sale la línea más grande del coste con diferencia: seis minutos a
+   * 15 €/hora son 1,50 € por hoja, más que el material, la tinta, el laminado,
+   * la energía y la amortización juntos.
+   */
+  costeHoraTallerCents Int @default(1500)
+  /** Cargar la máquina, vigilar la impresión y empaquetar. No depende de las piezas. */
+  segundosPorHoja      Int @default(240)
+  /** Retirar los sobrantes de cada pieza. Aquí sí cuenta cuántas lleve la hoja. */
+  segundosPorSticker   Int @default(1)
+
+  /** Bolsa, cartón protector y soporte, por hoja. */
+  embalajeHojaCents Int @default(3)
+  /** Lo que se paga una vez por pedido: sobre y etiqueta. */
+  costeFijoPedidoCents Int @default(0)
+
+  // Estos dos son porcentajes, no importes: si se tecleasen fijos dejarían de
+  // seguir al material cuando este suba, que es justo para lo que existen.
+  /** Merma sobre los consumibles: fallos de registro, pruebas. 50 = 5,0 %. */
+  mermaPorMil    Int @default(50)
+  /** Gastos generales sobre el coste directo: alquiler, software. 120 = 12,0 %. */
+  overheadPorMil Int @default(120)
+  // Franja reservada por borde para las marcas del plóter (ADR-009).
+  margenRegistroMm               Int @default(15)
+  diasProduccionMin              Int @default(1)
+  diasProduccionMax              Int @default(2)
+
+  // Los precios que se escriben en el panel llevan el IVA dentro, porque es
+  // el precio final lo que hay que enseñarle al consumidor. El margen se
+  // calcula sobre el neto: hacerlo sobre el bruto sería engañarse en el 21 %.
+  ivaPorMil          Int @default(210)
+  /** Por debajo de esto, la ventana de precios avisa. */
+  margenMinimoPorMil Int @default(550)
+
+  actualizadoEn DateTime @updatedAt @default(now())
+}
+
+model Usuario {
+  id    String @id @default(cuid())
+  email String @unique
+  // Se recoge en el paso de envio, cuando exista. Hasta entonces esta
+  // vacio y en el archivo de produccion se usa el correo (FR-042).
+  nombre   String?
+  creadoEn DateTime @default(now())
+
+  pedidos Pedido[]
+}
+
+/**
+ * Municipios de España por codigo postal (FR-016c).
+ *
+ * Se carga del callejero del INE (ver prisma/datos/FUENTE.md). Un codigo
+ * postal puede cubrir varios municipios —el 18 % lo hace—, asi que aqui
+ * hay una fila por cada pareja.
+ *
+ * La provincia sale de los dos primeros digitos del **municipio**, no del
+ * codigo postal: hay codigos que cruzan la frontera provincial.
+ */
+model CodigoPostal {
+  id          String @id @default(cuid())
+  codigo      String
+  municipioId String
+  municipio   String
+  provincia   String
+
+  @@unique([codigo, municipioId])
+  @@index([codigo])
+}
+
+/**
+ * Una forma de enviar, tal y como la ve el cliente (FR-018).
+ *
+ * El precio va en dos tramos: una tarifa plana hasta cierto numero de
+ * pliegos, y a partir de ahi un suplemento por pliego. El punto de corte y
+ * los importes se configuran desde el panel, no estan fijos en el codigo.
+ *
+ * `transportista` y `servicioCodigo` estan vacios de momento: son los que
+ * usara la integracion con la API de cada transportista cuando se escriba.
+ */
+model MetodoEnvio {
+  id          String  @id @default(cuid())
+  nombre      String
+  descripcion String
+  activo      Boolean @default(true)
+  orden       Int     @default(0)
+
+  // "domicilio" = el transportista lo lleva a casa del cliente.
+  // "recogida"  = lo deja en un locker o punto de la lista del taller, y el
+  // cliente va a buscarlo. Sale mas barato porque el repartidor hace una
+  // sola parada para muchos paquetes, y por eso se ofrece.
+  entrega String @default("domicilio")
+
+  precioBaseCents          Int
+  pliegosIncluidos         Int @default(10)
+  precioPorPliegoExtraCents Int @default(0)
+
+  diasMin Int @default(2)
+  diasMax Int @default(3)
+
+  // Para cuando se conecte la API del transportista.
+  transportista   String?
+  servicioCodigo  String?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  envios Envio[]
+}
+
+/** Adonde va el pedido y como (HU-6, FR-016, FR-018). */
+model Envio {
+  id       String @id @default(cuid())
+  pedidoId String @unique
+
+  // Contacto. El telefono lo piden los transportistas para avisar del
+  // reparto, y es lo que hara falta para el chat de WhatsApp (FR-045).
+  nombre   String
+  email    String
+  telefono String
+
+  calle        String
+  detalle      String?
+  codigoPostal String
+  ciudad       String
+  provincia    String
+  pais         String  @default("ES")
+
+  metodoId String?
+  // Copia del nombre y del precio al elegirlo: si manana cambia la tarifa,
+  // lo que se cobro no se mueve (mismo motivo que FR-015a).
+  metodoNombre String
+  precioCents  Int
+
+  // Solo cuando el cliente recoge. La direccion de arriba es entonces la del
+  // punto, no la suya: es la que hay que escribir en la etiqueta. El nombre
+  // se copia por lo mismo que el del metodo — si el punto se da de baja, el
+  // pedido tiene que seguir diciendo adonde fue.
+  puntoId     String?
+  puntoNombre String?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  pedido Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  metodo MetodoEnvio?     @relation(fields: [metodoId], references: [id])
+  punto  PuntoDeRecogida? @relation(fields: [puntoId], references: [id])
+}
+
+/**
+ * Un sitio al que el cliente puede ir a buscar su pedido (locker, punto de
+ * conveniencia, el propio taller).
+ *
+ * La lista la escribe el duenyo en el panel y es corta a proposito: no es un
+ * directorio de todos los lockers de Espanya, son los sitios a los que este
+ * taller manda de verdad. Mientras no haya ninguno activo, la forma de envio
+ * de recogida no se le ensenya al cliente.
+ */
+model PuntoDeRecogida {
+  id     String  @id @default(cuid())
+  nombre String
+  activo Boolean @default(true)
+  orden  Int     @default(0)
+
+  calle        String
+  detalle      String?
+  codigoPostal String
+  ciudad       String
+  provincia    String
+  pais         String  @default("ES")
+
+  // Texto libre: "24 h", "L-V de 9 a 20". Lo lee el cliente antes de elegir.
+  horario String?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  envios Envio[]
+}
+
+model Pedido {
+  id            String   @id @default(cuid())
+  codigo        String   @unique
+  sessionToken  String
+  usuarioId     String?
+  estado        String   @default("borrador")
+  // Cuando entro el dinero. Es la fecha que marca el reloj del plazo de
+  // produccion (FR-019): desde aqui cuentan los dias habiles prometidos.
+  pagadoEn      DateTime?
+  // Papelera (FR-046): un pedido con fecha aqui desaparece de todas las
+  // pantallas de trabajo, pero sigue existiendo y se puede recuperar.
+  // Borrar de verdad es otra cosa, y solo vale para lo que nunca se pago.
+  borradoEn     DateTime?
+
+  // --- Pago (HU-7, FR-020) ---
+  // Referencia de la sesion de pago del proveedor. Aqui NO hay nada de la
+  // tarjeta: eso vive solo en el proveedor (constitucion, principio V).
+  referenciaPago String? @unique
+  // Lo que se cobro de verdad, stickers mas envio, congelado al pagar.
+  cobradoCents   Int?
+
+  // Consentimientos, con la hora en que se dieron: en una reclamacion hay
+  // que poder enseñar que el cliente los acepto antes de pagar.
+  aceptoCondicionesEn    DateTime?
+  aceptoSinDesistimientoEn DateTime?
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+  pliegos Pliego[]
+  envio   Envio?
+
+  @@index([sessionToken])
+}
+
+model Pliego {
+  id              String   @id @default(cuid())
+  pedidoId        String
+  acabadoId       String
+  copiasCompletas Int      @default(1)
+  // Aclaracion que escribe el cliente en el paso 2 (FR-044). Es una
+  // instruccion para el taller, no un dato decorativo: se enseña en el
+  // panel y se marca en el archivo de produccion.
+  nota            String?
+  // Se fija al pagar y ya no cambia, aunque luego se edite la escala de
+  // precios (FR-015a). Null mientras el pedido es borrador.
+  //
+  // Es el importe del pliego entero, copias completas incluidas. Antes se
+  // guardaba el precio por copia, cuando el cobro se calculaba multiplicando
+  // por los stickers; al pasar a cobrar por hoja, un solo número por copia ya
+  // no vale, porque cada hoja del juego puede ir a un precio distinto.
+  precioCongeladoCents Int?
+  /**
+   * [OBSOLETO] El precio por copia congelado del modelo anterior.
+   *
+   * Se conserva mientras quede algún pedido pagado sin convertir: es el dato
+   * del que sale `precioCongeladoCents` en `migrarPrecioCongelado()`. Se
+   * quita cuando la conversión esté hecha en todas las bases.
+   */
+  precioPorCopiaCents Int?
+  creadoEn        DateTime @default(now())
+  actualizadoEn   DateTime @updatedAt
+
+  pedido  Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  acabado Acabado          @relation(fields: [acabadoId], references: [id])
+  disenos DisenoEnPliego[]
+
+  @@index([pedidoId])
+}
+
+model DisenoEnPliego {
+  id       String @id @default(cuid())
+  pliegoId String
+
+  // De este identificador salen todas las versiones de la imagen; las
+  // herramientas aplicadas se guardan como estado, no como URLs sueltas.
+  publicId     String
+  sinFondo     Boolean @default(false)
+  sinMargenes  Boolean @default(false)
+  bordeMm      Float   @default(0)
+
+  // La imagen de la que salió esta, cuando el cliente la retocó a mano
+  // (FR-031). La goma es destructiva —sube una imagen nueva con lo
+  // borrado ya cocido—, así que sin esto no habría forma de volver atrás.
+  // Vacío mientras nadie retoque nada, que es el caso normal.
+  // Constitución VII: lo que sube el cliente no se sobrescribe nunca.
+  publicIdOriginal String?
+
+  // Píxeles de la imagen en uso: sirven para avisar si no da la
+  // resolución al tamaño físico pedido (FR-039).
+  anchoPx Int
+  altoPx  Int
+
+  anchoMm Int
+  altoMm  Int
+  copias  Int
+  orden   Int
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  pliego Pliego @relation(fields: [pliegoId], references: [id], onDelete: Cascade)
+
+  @@index([pliegoId])
+}

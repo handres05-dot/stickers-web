@@ -1,0 +1,57 @@
+/**
+ * Convierte los precios congelados del modelo viejo al nuevo (FR-015a).
+ *
+ * Hasta ahora, al cobrar se guardaba en cada pliego el **precio por copia** y
+ * el importe salía de multiplicarlo por los stickers colocados y por las
+ * copias completas. Al pasar a cobrar por hoja, un solo número por copia ya no
+ * describe el pliego: cada hoja del juego puede ir a un precio distinto.
+ *
+ * Así que se guarda directamente el importe del pliego entero, y esta función
+ * lo calcula para los pedidos que ya se cobraron **con la fórmula vieja**, no
+ * con la nueva. Es la diferencia entre conservar una factura y reescribirla.
+ *
+ * Se ejecuta a mano una vez por base de datos, y se puede repetir sin miedo:
+ * solo toca los pliegos que aún no tienen el importe puesto.
+ */
+
+import { db } from "@/lib/db";
+import { AREA_UTIL, SEPARACION_MM, empaquetarEnHojas } from "@/lib/packing";
+
+export async function migrarPrecioCongelado(): Promise<{ convertidos: number }> {
+  const pendientes = await db.pliego.findMany({
+    where: { precioPorCopiaCents: { not: null }, precioCongeladoCents: null },
+    include: { disenos: { orderBy: { orden: "asc" } } },
+  });
+
+  const cambios = pendientes.map((pliego) => {
+    // El mismo acomodo que veía el cliente: la cuenta vieja necesita saber
+    // cuántas piezas entraron de verdad, no cuántas se pidieron.
+    const { hojas } = empaquetarEnHojas(
+      pliego.disenos.map((d) => ({
+        id: d.id,
+        anchoMm: d.anchoMm,
+        altoMm: d.altoMm,
+        copias: d.copias,
+      })),
+      {
+        anchoHojaMm: AREA_UTIL.anchoMm,
+        altoHojaMm: AREA_UTIL.altoMm,
+        separacionMm: SEPARACION_MM,
+      },
+    );
+
+    const stickersPorJuego = hojas.reduce((total, hoja) => total + hoja.colocadas.length, 0);
+
+    return db.pliego.update({
+      where: { id: pliego.id },
+      data: {
+        precioCongeladoCents:
+          pliego.precioPorCopiaCents! * stickersPorJuego * pliego.copiasCompletas,
+      },
+    });
+  });
+
+  if (cambios.length > 0) await db.$transaction(cambios);
+
+  return { convertidos: cambios.length };
+}
