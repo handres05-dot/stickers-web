@@ -22,9 +22,12 @@ import { formatearEuros } from "@/lib/money";
 export function FormularioPago({
   importeCents,
   cobroReal,
+  simuladoAProposito,
 }: {
   importeCents: number;
   cobroReal: boolean;
+  /** El dueño ha encendido el cobro de mentira teniendo Stripe puesto. */
+  simuladoAProposito: boolean;
 }) {
   const [estado, accion, enviando] = useActionState<EstadoPago, FormData>(irAPagar, null);
   const [condiciones, setCondiciones] = useState(false);
@@ -83,9 +86,20 @@ export function FormularioPago({
       {/* Que el dueño no descubra en el peor momento que no estaba cobrando. */}
       {!cobroReal && (
         <p className={styles.sinCobro}>
-          <strong>Modo de pruebas.</strong> Todavía no hay pasarela de pago configurada, así
-          que este botón simula el cobro sin mover dinero. Al poner las claves de Stripe,
-          empieza a cobrar de verdad sin tocar nada más.
+          <strong>Modo de pruebas.</strong>{" "}
+          {simuladoAProposito ? (
+            <>
+              Tienes encendido el cobro de mentira (<code>PAGO_SIMULADO</code> en tu
+              archivo <code>.env</code>), así que este botón no mueve dinero aunque las claves de
+              Stripe estén puestas. Quita esa línea para volver a cobrar por Stripe.
+            </>
+          ) : (
+            <>
+              Todavía no hay pasarela de pago configurada, así que este botón simula el cobro
+              sin mover dinero. Al poner las claves de Stripe, empieza a cobrar de verdad sin
+              tocar nada más.
+            </>
+          )}
         </p>
       )}
     </form>

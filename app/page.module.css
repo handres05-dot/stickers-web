@@ -1,15 +1,31 @@
 /* Móvil primero: una columna. El escritorio es la ampliación. */
 
+/* Banda a sangre completa: el color fuerte vive en la zona de marketing
+   (identidad-visual.md), así que el hero rompe el --hueso neutro del resto
+   de la página. Textura sutil de puntos para no dejar el negro plano. */
+.heroBanda {
+  position: relative;
+  background: var(--tinta);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  overflow: hidden;
+}
+
 .hero {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 2rem;
-  padding-block: 2.5rem 3rem;
+  padding-block: 3rem 3.5rem;
 }
 
 .etiqueta {
   display: inline-block;
-  background: var(--tinta);
-  color: #fff;
+  background: #fff;
+  color: var(--tinta);
   border-radius: 999px;
   padding: 0.3rem 0.85rem;
   font-size: 0.75rem;
@@ -17,9 +33,19 @@
   margin-bottom: 1rem;
 }
 
-/* Bloque de color plano bajo la palabra clave: lenguaje de pegatina, y el
-   rosa queda contenido en vez de invadir el fondo. */
-.resaltado {
+.hero h1 {
+  color: #fff;
+}
+
+/* La piel cuaderno convierte .resaltado en un subrayado flúor en
+   gradiente; sobre fondo oscuro, con un h1 en dos líneas, ese gradiente
+   pinta mucho más arriba de lo que parece (prueba: con un fondo sólido en
+   vez de gradiente, el mismo bloque queda perfectamente separado de la
+   línea de arriba). En vez de perseguir el porcentaje del gradiente, aquí
+   se vuelve al bloque sólido original: mismo lenguaje de pegatina, sin el
+   problema. Especificidad .heroBanda .resaltado > span[class*="resaltado"]
+   de piel-cuaderno.css, así que gana sin !important. */
+.heroBanda .resaltado {
   background: var(--rosa);
   color: #fff;
   padding: 0 0.3em;
@@ -30,7 +56,7 @@
 
 .entradilla {
   font-size: 1.08rem;
-  color: var(--gris);
+  color: rgba(255, 255, 255, 0.75);
   max-width: 44ch;
   margin-bottom: 1.6rem;
 }
@@ -43,8 +69,16 @@
 }
 
 .desde {
-  color: var(--gris);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 0.9rem;
+}
+
+/* SheetMock trae su pie en --gris, pensado para el --hueso claro del resto
+   de la tienda. Aquí el fondo es oscuro, así que se sobreescribe solo en
+   este contexto (misma técnica de selector por atributo que ya usa
+   piel-cuaderno.css para no tocar el componente). */
+.heroBanda :global([class*="pie"]) {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .pasos,
@@ -88,32 +122,120 @@
   font-size: 0.95rem;
 }
 
-.acabado {
+/* Misma banda oscura del hero, para la sección de acabados: tarjeta
+   estilo etiqueta de producto (fondo oscuro, borde blanco grueso, sombra
+   dura de color) en vez de la tarjeta clara de papel del resto del sitio. */
+.acabadosBanda {
+  padding-block: 3.5rem 4rem;
+}
+
+.acabados {
+  padding-block: 0;
+}
+
+.acabadosTitulo {
+  color: #fff;
+}
+
+.acabadoCard {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.3rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.5rem 1.4rem 1.6rem;
+  background: #1a1a1a;
+  border: 3px solid #fff;
+  border-radius: var(--radio);
+  box-shadow: 5px 5px 0 var(--rosa);
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.acabadoCard:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--rosa);
+}
+
+.acabadoCard:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--rosa);
+}
+
+.acabadoBadge {
+  position: absolute;
+  top: -12px;
+  left: 18px;
+  background: var(--rosa);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.acabadoSwatch {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+.swatch_brillante {
+  background: radial-gradient(circle at 35% 30%, #fff, #fbbf24 35%, #b45309 100%);
+}
+
+.swatch_mate {
+  background: #6b7280;
+}
+
+.swatch_holograma {
+  background: linear-gradient(135deg, #f0abfc, #60a5fa, #34d399, #fbbf24, #f472b6);
+}
+
+.swatch_otro {
+  background: var(--rosa);
 }
 
 .acabadoNombre {
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
-.acabadoPrecio {
-  color: var(--gris);
+/* Pisa el badge flúor que piel-cuaderno.css aplica por defecto a
+   [class*="acabadoPrecio"] — aquí el precio es texto plano bajo el
+   swatch, no una etiqueta rotada. */
+.acabadosBanda .acabadoPrecio {
+  display: block;
+  background: none;
+  color: rgba(255, 255, 255, 0.7);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-weight: 500;
+  rotate: 0deg;
 }
 
 .acabadoPrecio small {
-  color: var(--gris-claro);
+  color: rgba(255, 255, 255, 0.5);
   font-size: 0.78rem;
 }
 
-.cierre {
-  margin-top: 2rem;
-  display: flex;
-  justify-content: center;
+.acabadoBoton {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #ffd400;
+  color: #1a1a1a;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  font-weight: 700;
+  font-size: 0.85rem;
 }
 
 @media (min-width: 768px) {

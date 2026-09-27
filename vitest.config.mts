@@ -26,6 +26,9 @@ export default defineConfig({
       DATABASE_URL: URL_DB_PRUEBAS,
       STRIPE_CLAVE_SECRETA: "",
       STRIPE_SECRETO_WEBHOOK: "",
+      // Y el interruptor de cobrar de mentira: si el dueño lo deja puesto
+      // en su máquina, las pruebas del cobro real dejarían de probar nada.
+      PAGO_SIMULADO: "",
       // Por el mismo motivo: si alguien abre su tienda o deja el panel sin
       // contraseña en su máquina, las pruebas de la cerradura tienen que
       // seguir diciendo lo mismo. Las que necesitan otro valor se lo ponen

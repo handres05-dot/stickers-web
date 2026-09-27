@@ -1,0 +1,48 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: var(--tinta);
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.saliendo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.logo {
+  width: clamp(180px, 45vw, 320px);
+  height: auto;
+  animation: sello 0.6s cubic-bezier(0.22, 1.6, 0.4, 1) both;
+}
+
+@keyframes sello {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  80% {
+    transform: scale(0.96) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo {
+    animation: none;
+  }
+
+  .overlay {
+    transition: none;
+  }
+}

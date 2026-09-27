@@ -6,7 +6,7 @@ import { FormularioPago } from "@/components/pago/FormularioPago";
 import { formatearEuros } from "@/lib/money";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido } from "@/lib/orders";
-import { cobroConfigurado } from "@/lib/payments";
+import { cobroConfigurado, simulacionForzada } from "@/lib/payments";
 
 export const metadata = { title: "Pago — PliegoStickers" };
 
@@ -98,6 +98,7 @@ export default async function PagoPage() {
             <FormularioPago
               importeCents={pedido.totalConEnvioCents}
               cobroReal={cobroConfigurado()}
+              simuladoAProposito={simulacionForzada()}
             />
           </div>
 

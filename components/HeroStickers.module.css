@@ -1,0 +1,59 @@
+/* Reutiliza .tarjeta (troquel + sombra dura + cinta washi de
+   piel-cuaderno.css) en vez de inventar un segundo lenguaje de sticker.
+   Solo añade tamaño, texto a mano y dónde va cada nota. */
+
+.capa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nota {
+  position: absolute;
+  margin: 0;
+  padding: 0.55rem 1rem;
+  font-family: var(--mano, inherit);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.a {
+  top: 6%;
+  left: 3%;
+  rotate: -7deg;
+  display: none;
+}
+
+.b {
+  top: 10%;
+  right: 4%;
+  rotate: 5deg;
+}
+
+.c {
+  bottom: 8%;
+  right: 6%;
+  rotate: -4deg;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .a,
+  .c {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) {
+  .b {
+    top: 8%;
+    right: 10%;
+  }
+
+  .c {
+    bottom: 12%;
+    right: 12%;
+  }
+}

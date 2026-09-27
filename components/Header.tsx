@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import styles from "./Header.module.css";
 
@@ -7,8 +8,15 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.interior}>
-        <Link href="/" className={styles.logo}>
-          Pliego<span className={styles.logoAcento}>Stickers</span>
+        <Link href="/" className={styles.logo} aria-label="Sticker Planet">
+          <Image
+            src="/logo-sticker-planet.svg"
+            alt="Sticker Planet"
+            width={96}
+            height={75}
+            className={styles.logoImg}
+            priority
+          />
         </Link>
 
         <nav className={styles.nav} aria-label="Principal">
