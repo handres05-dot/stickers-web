@@ -79,8 +79,15 @@ export default async function PedidoDetalle({
           />
         )}
 
-        {/* FR-027 y SDD §5: por material, el PDF para imprimir y un
-            archivo de corte por página para la Cameo. */}
+        {/* FR-027 y SDD §5: por material, el PDF para imprimir y, por
+            página, los dos cortes en DXF para la Cameo. */}
+        {materiales.length > 0 && (
+          <p className={styles.pliegoDatos}>
+            En Silhouette Studio: marcas de registro activadas con los valores por defecto,
+            Preferencias › Importar › DXF › Abrir «Tal cual», abrir el medio corte y añadir el
+            perforado con Archivo › Combinar.
+          </p>
+        )}
         {materiales.map((material) => (
           <div key={material.acabadoId} className={styles.archivosMaterial}>
             <a
@@ -92,16 +99,18 @@ export default async function PedidoDetalle({
                 {material.paginas} {material.paginas === 1 ? "página" : "páginas"}
               </span>
             </a>
-            {Array.from({ length: material.paginas }, (_, i) => (
-              <a
-                key={i}
-                href={`/admin/pedidos/${resumen.codigo}/corte?acabado=${material.acabadoId}&pagina=${i + 1}`}
-                className={`boton boton--secundario ${styles.descargar}`}
-              >
-                Corte · {material.nombre}
-                <span className={styles.paginas}>página {i + 1}</span>
-              </a>
-            ))}
+            {Array.from({ length: material.paginas }, (_, i) =>
+              (["medio", "perforado"] as const).map((corte) => (
+                <a
+                  key={`${i}-${corte}`}
+                  href={`/admin/pedidos/${resumen.codigo}/corte?acabado=${material.acabadoId}&pagina=${i + 1}&corte=${corte}`}
+                  className={`boton boton--secundario ${styles.descargar}`}
+                >
+                  {corte === "medio" ? "Medio corte" : "Perforado"} · {material.nombre}
+                  <span className={styles.paginas}>página {i + 1} · DXF</span>
+                </a>
+              )),
+            )}
           </div>
         ))}
       </div>

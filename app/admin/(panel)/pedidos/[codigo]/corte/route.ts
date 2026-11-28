@@ -3,8 +3,13 @@ import { detalleDePedido } from "@/lib/admin/pedidos";
 import { cortesDeMaterial, materialesDePedido } from "@/lib/production/pdf";
 
 /**
- * El archivo de corte de una página del pedido (SDD §5): SVG a tamaño real
- * para Silhouette Studio, con los caminos y las marcas de registro.
+ * El archivo de corte de una página del pedido (SDD §5), a tamaño real y
+ * sin marcas (las pone Silhouette Studio).
+ *
+ * `?corte=medio` o `?corte=perforado`: un DXF con ese corte solo. Es lo que
+ * abre Silhouette Studio Standard, la edición que hay en el taller.
+ * `?corte=svg`: los dos cortes juntos en SVG, por si algún día se usa
+ * Studio Designer, que sí abre SVG.
  *
  * Igual que el PDF, **comprueba la sesión ella misma**: es una dirección
  * que devuelve un archivo y no hereda la protección del panel.
@@ -26,6 +31,10 @@ export async function GET(
   const busqueda = new URL(peticion.url).searchParams;
   const acabadoId = busqueda.get("acabado") ?? undefined;
   const pagina = Number(busqueda.get("pagina") ?? "1");
+  const corte = busqueda.get("corte") ?? "medio";
+  if (corte !== "medio" && corte !== "perforado" && corte !== "svg") {
+    return new Response("Ese tipo de corte no existe.", { status: 404 });
+  }
 
   const materiales = materialesDePedido(detalle.resumen.pliegos);
   const material = acabadoId
@@ -51,11 +60,15 @@ export async function GET(
       material.acabadoId,
     );
 
-    return new Response(cortes[pagina - 1], {
+    const archivos = cortes[pagina - 1];
+    const cuerpo =
+      corte === "svg" ? archivos.svg : corte === "medio" ? archivos.medioCorteDxf : archivos.perforadoDxf;
+
+    return new Response(cuerpo, {
       headers: {
-        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Content-Type": corte === "svg" ? "image/svg+xml; charset=utf-8" : "application/dxf",
         // "attachment": se guarda para abrirlo en Silhouette Studio.
-        "Content-Disposition": `attachment; filename="${nombreDeArchivo(detalle.resumen.codigo, material.nombre, pagina)}"`,
+        "Content-Disposition": `attachment; filename="${nombreDeArchivo(detalle.resumen.codigo, material.nombre, pagina, corte)}"`,
         "Cache-Control": "no-store",
       },
     });
@@ -68,12 +81,16 @@ export async function GET(
   }
 }
 
-/** "EV8F-DKX9-Brillante-corte-1.svg": va al lado de su PDF en la carpeta. */
-function nombreDeArchivo(codigo: string, material: string, pagina: number): string {
+/**
+ * "EV8F-DKX9-Brillante-1-medio-corte.dxf": va al lado de su PDF en la
+ * carpeta, y la página y el corte se leen en el nombre.
+ */
+function nombreDeArchivo(codigo: string, material: string, pagina: number, corte: string): string {
   const limpio = material
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^A-Za-z0-9]+/g, "-");
 
-  return `${codigo}-${limpio}-corte-${pagina}.svg`;
+  if (corte === "svg") return `${codigo}-${limpio}-${pagina}-corte.svg`;
+  return `${codigo}-${limpio}-${pagina}-${corte === "medio" ? "medio-corte" : "perforado"}.dxf`;
 }

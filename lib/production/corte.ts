@@ -1,7 +1,8 @@
 /**
  * El archivo de corte para la Cameo (SDD §5): un SVG por hoja, a tamaño
- * real en milímetros, **sin imágenes**. Las marcas de registro van en su
- * propia capa y son las mismas del archivo imprimible.
+ * real en milímetros, **sin imágenes y sin marcas de registro**: las marcas
+ * las pone Silhouette Studio con los mismos números del imprimible (ver
+ * marcas.ts). Si fueran dibujadas aquí, Studio las cortaría.
  *
  * Los stickers se entregan sueltos, así que cada uno lleva **dos cortes**,
  * cada uno en su capa y con su color, para darle a cada color su cuchilla y
@@ -16,8 +17,6 @@
  * Función pura: recibe milímetros y devuelve texto.
  */
 
-import type { Rectangulo } from "./marcas";
-
 export type Punto = { x: number; y: number };
 
 export type HojaDeCorte = {
@@ -27,7 +26,6 @@ export type HojaDeCorte = {
   caminos: Punto[][];
   /** Corte perforado de cada sticker, mismas unidades. */
   exteriores?: Punto[][];
-  marcas: Rectangulo[];
   /** Texto para identificar la hoja al abrir el archivo (no se corta). */
   titulo: string;
 };
@@ -56,17 +54,10 @@ export function svgDeCorte(hoja: HojaDeCorte): string {
   const caminos = caminosSvg(hoja.caminos);
   const exteriores = caminosSvg(hoja.exteriores ?? []);
 
-  const marcas = hoja.marcas
-    .map((m) => `    <rect x="${n(m.x)}" y="${n(m.y)}" width="${n(m.ancho)}" height="${n(m.alto)}"/>`)
-    .join("\n");
-
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<svg xmlns="http://www.w3.org/2000/svg" width="${n(hoja.anchoMm)}mm" height="${n(hoja.altoMm)}mm" viewBox="0 0 ${n(hoja.anchoMm)} ${n(hoja.altoMm)}">`,
     `  <title>${escaparXml(hoja.titulo)}</title>`,
-    `  <g id="marcas" fill="#000" stroke="none">`,
-    marcas,
-    `  </g>`,
     `  <g id="medio-corte" fill="none" stroke="#ff00ff" stroke-width="0.1" stroke-linejoin="round">`,
     caminos,
     `  </g>`,

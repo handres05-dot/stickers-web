@@ -118,8 +118,9 @@ describe("empaquetar", () => {
       [{ id: "a", anchoMm: 60, altoMm: 60, copias: 100 }],
       opciones,
     );
-    // Area util 290x420: (290+3)/(60+3) = 4 columnas · (420+3)/63 = 6 filas
-    expect(colocadas.length).toBe(24);
+    // Área útil 277 × 376 con 5 mm entre piezas:
+    // (277+5)/(60+5) = 4 columnas · (376+5)/65 = 5 filas
+    expect(colocadas.length).toBe(20);
   });
 
   it("reparte en varias hojas lo que no cabe en una (FR-038)", () => {

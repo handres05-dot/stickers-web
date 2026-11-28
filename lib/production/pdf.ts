@@ -4,8 +4,9 @@ import { HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
 import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
 import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./geometria";
-import { marcasDeRegistro, MARCA_DESDE_BORDE_MM, MARCA_MM } from "./marcas";
+import { marcasDeRegistro, ESQUINA_RESERVADA_MM } from "./marcas";
 import { svgDeCorte } from "./corte";
+import { dxfDeCorte } from "./dxf";
 import {
   BORDE_DE_PAPEL_MM,
   SANGRE_DE_CORTE_MM,
@@ -52,7 +53,7 @@ const TOLERANCIA_CORTE_MM = 0.2;
 const TEXTO_MM = 2;
 const TEXTO_MINIMO_MM = 1.6;
 /** Hasta dónde puede llegar la línea sin acercarse a las esquinas. */
-const ANCHO_SEGURO_MM = HOJA_SRA3.anchoMm - (MARCA_DESDE_BORDE_MM + MARCA_MM + 5) * 2;
+const ANCHO_SEGURO_MM = HOJA_SRA3.anchoMm - (ESQUINA_RESERVADA_MM + 5) * 2;
 
 export type DatosDelPedido = {
   codigo: string;
@@ -276,35 +277,51 @@ export async function pdfDeMaterial(
   return documento.save();
 }
 
+/** Los archivos de corte de una hoja, en los formatos que sirven en el taller. */
+export type ArchivosDeCorte = {
+  /** Los dos cortes juntos, por color. Para Studio Designer o superior. */
+  svg: string;
+  /** Solo el medio corte, para Studio Standard (no abre SVG). */
+  medioCorteDxf: string;
+  /** Solo el perforado, para Studio Standard. */
+  perforadoDxf: string;
+};
+
 /**
- * Los archivos de corte de un material, uno por hoja (SVG, en mm). Llevan
- * los caminos de corte y las mismas marcas que el imprimible, sin imágenes.
+ * Los archivos de corte de un material, uno por hoja, a tamaño real en mm:
+ * solo los caminos de corte, sin imágenes ni marcas. Las marcas las pone
+ * Silhouette Studio con los mismos números que el imprimible.
  */
 export async function cortesDeMaterial(
   resumen: ResumenPedido,
   datos: DatosDelPedido,
   acabadoId?: string,
-): Promise<string[]> {
+): Promise<ArchivosDeCorte[]> {
   const plan = await planDeMaterial(resumen, datos, acabadoId);
   const alto = HOJA_SRA3.altoMm;
 
-  return plan.hojas.map((hoja, i) =>
-    svgDeCorte({
-      ...HOJA_SRA3,
-      // El SVG cuenta desde arriba, como la pantalla: se da la vuelta.
-      caminos: hoja.piezas.map((p) => p.contorno.map((q) => ({ x: q.x, y: alto - q.y }))),
-      exteriores: hoja.piezas.map((p) => p.exterior.map((q) => ({ x: q.x, y: alto - q.y }))),
-      marcas: marcasDeRegistro(),
-      titulo: `${resumen.codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
-    }),
-  );
+  return plan.hojas.map((hoja, i) => {
+    // El plan cuenta desde abajo, como el PDF; los cortes, desde arriba.
+    const caminos = hoja.piezas.map((p) => p.contorno.map((q) => ({ x: q.x, y: alto - q.y })));
+    const exteriores = hoja.piezas.map((p) => p.exterior.map((q) => ({ x: q.x, y: alto - q.y })));
+    return {
+      svg: svgDeCorte({
+        ...HOJA_SRA3,
+        caminos,
+        exteriores,
+        titulo: `${resumen.codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
+      }),
+      medioCorteDxf: dxfDeCorte({ ...HOJA_SRA3, caminos, capa: "medio-corte", color: 6 }),
+      perforadoDxf: dxfDeCorte({ ...HOJA_SRA3, caminos: exteriores, capa: "perforado", color: 4 }),
+    };
+  });
 }
 
 type Pagina = ReturnType<PDFDocument["addPage"]>;
 
 /**
- * Las cuatro marcas que la Cameo busca para saber dónde está la hoja
- * (FR-043). Son las mismas del archivo de corte (lib/production/marcas).
+ * Las cuatro L que la Cameo busca para saber dónde está la hoja (FR-043).
+ * Son las que Silhouette Studio pone al cortar (lib/production/marcas).
  */
 function dibujarMarcasDeRegistro(pagina: Pagina): void {
   for (const marca of marcasDeRegistro()) {
