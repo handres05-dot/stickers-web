@@ -16,3 +16,8 @@ tsconfig.tsbuildinfo
 
 # Base de datos temporal de las pruebas
 test/.tmp/
+
+# Media pesada y PDFs de pedidos reales: fuera del repositorio
+*.mp4
+/R9VZ-*.pdf
+/Gemini_Generated_*
