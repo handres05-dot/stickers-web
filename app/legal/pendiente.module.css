@@ -1,8 +1,0 @@
-/* Un texto legal a medio hacer tiene que verse a medio hacer: fingir que
-   está listo es peor que no tenerlo. */
-.aviso {
-  padding: 0.9rem 1rem;
-  border: 2px solid var(--rosa);
-  border-radius: var(--radio);
-  background: #fff5f7;
-}

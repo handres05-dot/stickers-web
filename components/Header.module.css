@@ -26,10 +26,6 @@
   white-space: nowrap;
 }
 
-.logoImg {
-  height: 40px;
-  width: auto;
-}
 
 .nav {
   display: flex;

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import styles from "./IntroLogo.module.css";
+import { Marca } from "./marca/Marca";
 
 /**
  * Presentación breve del logo sobre la cabecera al cargar la home. Se
@@ -56,14 +56,9 @@ export function IntroLogo() {
       className={`${styles.overlay} ${saliendo ? styles.saliendo : ""}`}
       aria-hidden="true"
     >
-      <Image
-        src="/logo-sticker-planet.svg"
-        alt="Sticker Planet"
-        width={96}
-        height={75}
-        className={styles.logo}
-        priority
-      />
+      <div className={styles.logo}>
+        <Marca grande />
+      </div>
     </div>
   );
 }

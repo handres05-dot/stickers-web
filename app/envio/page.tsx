@@ -54,7 +54,7 @@ import { modoDePruebas } from "@/lib/payments";
 import { AtajoDePruebas } from "@/components/envio/AtajoDePruebas";
 
 export async function generateMetadata() {
-  return { title: (await idiomaActual()) === "ca" ? "Enviament — PliegoStickers" : "Envío — PliegoStickers" };
+  return { title: (await idiomaActual()) === "ca" ? "Enviament — Visual" : "Envío — Visual" };
 }
 
 /**

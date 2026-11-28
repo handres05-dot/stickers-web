@@ -40,5 +40,5 @@ export function enlaceWhatsApp(telefono: string, mensaje: string): string | null
 
 export function mensajeParaPedido(codigo: string, nombre: string | null): string {
   const saludo = nombre ? `Hola ${nombre.split(" ")[0]}` : "Hola";
-  return `${saludo}, te escribimos de PliegoStickers por tu pedido ${codigo}.`;
+  return `${saludo}, te escribimos de Visual por tu pedido ${codigo}.`;
 }

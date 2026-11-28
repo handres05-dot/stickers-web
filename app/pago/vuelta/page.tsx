@@ -9,8 +9,8 @@ export async function generateMetadata() {
   return {
     title:
       (await idiomaActual()) === "ca"
-        ? "Confirmant el teu pagament — PliegoStickers"
-        : "Confirmando tu pago — PliegoStickers",
+        ? "Confirmant el teu pagament — Visual"
+        : "Confirmando tu pago — Visual",
   };
 }
 

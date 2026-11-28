@@ -8,8 +8,8 @@ cero, a partir de una sola decisión de negocio: **quién compra**.
 > botella, casco. Compra por impulso, **desde el móvil**, y quiere ver su
 > diseño convertido en stickers cuanto antes.
 
-De ahí sale todo lo demás. El nombre de marca sigue sin decidir; se usa el
-placeholder **"Pliego Stickers"**, que es solo texto y logo.
+De ahí sale todo lo demás. La tienda se llama **Visual** (nov 2026). El logo
+es provisional: la palabra como pegatina, en `components/marca/Marca.tsx`.
 
 ---
 

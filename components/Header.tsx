@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./Header.module.css";
 import { SelectorIdioma } from "./idioma/SelectorIdioma";
+import { Marca } from "./marca/Marca";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
 // identidad-visual.md v2: en móvil, solo logo y una acción. Los enlaces de
@@ -11,15 +11,8 @@ export async function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.interior}>
-        <Link href="/" className={styles.logo} aria-label="Sticker Planet">
-          <Image
-            src="/logo-sticker-planet.svg"
-            alt="Sticker Planet"
-            width={96}
-            height={75}
-            className={styles.logoImg}
-            priority
-          />
+        <Link href="/" className={styles.logo} aria-label={ca ? "Visual, inici" : "Visual, inicio"}>
+          <Marca />
         </Link>
 
         <nav className={styles.nav} aria-label="Principal">

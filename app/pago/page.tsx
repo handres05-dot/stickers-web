@@ -58,7 +58,7 @@ import { resumenDePedido } from "@/lib/orders";
 import { cobroConfigurado, simulacionForzada } from "@/lib/payments";
 
 export async function generateMetadata() {
-  return { title: (await idiomaActual()) === "ca" ? "Pagament — PliegoStickers" : "Pago — PliegoStickers" };
+  return { title: (await idiomaActual()) === "ca" ? "Pagament — Visual" : "Pago — Visual" };
 }
 
 /**
