@@ -15,6 +15,9 @@ import {
   moverAPapelera,
   restaurarDePapelera,
 } from "@/lib/admin/pedidos";
+import { devolverDinero } from "@/lib/admin/reembolsos";
+import { limpiar } from "@/lib/limpieza";
+import { formatearEuros, parsearEurosACents } from "@/lib/money";
 
 export type EstadoEntrada = { error: string } | null;
 
@@ -128,4 +131,60 @@ function refrescarPanel(codigo: string): void {
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin/papelera");
   revalidatePath(`/admin/pedidos/${codigo}`);
+}
+
+export type RespuestaDevolucion = { ok: true; mensaje: string } | { ok: false; error: string };
+
+/**
+ * Devuelve dinero al cliente y, si se pide, cancela el pedido. Igual que
+ * las demás acciones, comprueba aquí la sesión: es una dirección pública.
+ */
+export async function devolverDineroDelPedido(
+  codigo: string,
+  datos: { importe: string; motivo: string; cancelar: boolean },
+): Promise<RespuestaDevolucion> {
+  if (!(await haySesionAdmin())) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+
+  const importeCents = parsearEurosACents(datos.importe);
+  if (importeCents === null) return { ok: false, error: "Escribe el importe en euros, por ejemplo 12,50." };
+
+  const resultado = await devolverDinero(codigo, {
+    importeCents,
+    motivo: String(datos.motivo ?? ""),
+    cancelar: datos.cancelar === true,
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/pedidos");
+  revalidatePath(`/admin/pedidos/${codigo}`);
+
+  if (!resultado.ok) return resultado;
+  const que = resultado.cancelado ? "Pedido cancelado y devueltos" : "Devueltos";
+  const correo =
+    resultado.correo === "enviado"
+      ? "El cliente tiene un correo avisándole."
+      : resultado.correo === "fallo"
+        ? "El correo al cliente no ha salido: avísale tú."
+        : "Este pedido no tiene correo del cliente.";
+  return { ok: true, mensaje: `${que} ${formatearEuros(resultado.importeCents)}. ${correo}` };
+}
+
+/** Limpieza a mano desde la papelera: la misma que la programada. */
+export async function limpiarAhora(): Promise<RespuestaDevolucion> {
+  if (!(await haySesionAdmin())) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+  try {
+    const r = await limpiar();
+    revalidatePath("/admin/papelera");
+    const imagenes =
+      r.imagenesRevisadas === null
+        ? "Cloudinary no está configurado, así que no se han revisado las imágenes."
+        : `${r.imagenesBorradas} ${r.imagenesBorradas === 1 ? "imagen sin usar borrada" : "imágenes sin usar borradas"}.`;
+    return {
+      ok: true,
+      mensaje: `${r.pedidosBorrados} ${r.pedidosBorrados === 1 ? "carrito abandonado borrado" : "carritos abandonados borrados"}. ${imagenes}`,
+    };
+  } catch (error) {
+    console.error("[limpieza] ha fallado:", error);
+    return { ok: false, error: "La limpieza ha fallado a medias. Vuelve a probar; lo que ya se borró no vuelve." };
+  }
 }

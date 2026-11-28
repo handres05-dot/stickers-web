@@ -163,3 +163,23 @@ Nada de esto impide enseñarla. Todo esto impide cobrar.
   con `npm run admin:clave` **antes**, no después: si no, se estaría
   cerrando con una contraseña que ya vio alguien. El secreto de sesión de
   producción sí se regeneró en su día.
+
+## Limpieza diaria (opcional)
+
+Borra los carritos sin pagar que nadie toca desde hace 30 días y las imágenes
+de Cloudinary que no están en ningún pedido. Nunca toca un pedido cobrado. Se
+puede hacer a mano desde **Papelera › Limpiar carritos abandonados**.
+
+Para que se haga sola cada noche:
+
+```
+# 1. El secreto, en Secret Manager y en el servicio
+openssl rand -hex 32 | gcloud secrets create limpieza-secreto --data-file=- --project=pliegostickers-tienda
+gcloud run services update tienda --project=pliegostickers-tienda --region=europe-west3 --update-secrets=LIMPIEZA_SECRETO=limpieza-secreto:latest
+
+# 2. La tarea, a las 4:00 de Madrid
+gcloud scheduler jobs create http limpieza-diaria --project=pliegostickers-tienda --location=europe-west3 \
+  --schedule="0 4 * * *" --time-zone="Europe/Madrid" --http-method=POST \
+  --uri="https://tienda-358865130609.europe-west3.run.app/api/limpieza" \
+  --headers="Authorization=Bearer $(gcloud secrets versions access latest --secret=limpieza-secreto --project=pliegostickers-tienda)"
+```

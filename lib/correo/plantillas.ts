@@ -82,6 +82,17 @@ const TEXTOS = {
       comoSeguir:
         "Puedes seguirlo con este número en la web de Correos, en el apartado «Localizador».",
     },
+    reembolso: {
+      asunto: (c: string) => `Te hemos devuelto dinero de tu pedido ${c}`,
+      asuntoCancelado: (c: string) => `Hemos cancelado tu pedido ${c}`,
+      cuerpo: (importe: string) => [`Te hemos devuelto ${importe} de tu pedido.`],
+      cuerpoCancelado: (importe: string) => [
+        `Hemos cancelado tu pedido y te hemos devuelto ${importe}. No se va a imprimir ni a enviar.`,
+      ],
+      cuando:
+        "El dinero vuelve a la tarjeta o cuenta con la que pagaste. Según tu banco, puede tardar entre 5 y 10 días hábiles en aparecer.",
+      devuelto: "Devuelto",
+    },
   },
   ca: {
     saludo: (n: string) => (n ? `Hola, ${n}:` : "Hola:"),
@@ -121,6 +132,17 @@ const TEXTOS = {
       cuerpoRecogida: (p: string) => [`La teva comanda ja està a punt. Pots passar a recollir-la a: ${p}.`],
       comoSeguir:
         "Pots seguir-la amb aquest número al web de Correos, a l'apartat «Localizador».",
+    },
+    reembolso: {
+      asunto: (c: string) => `T'hem retornat diners de la teva comanda ${c}`,
+      asuntoCancelado: (c: string) => `Hem cancel·lat la teva comanda ${c}`,
+      cuerpo: (importe: string) => [`T'hem retornat ${importe} de la teva comanda.`],
+      cuerpoCancelado: (importe: string) => [
+        `Hem cancel·lat la teva comanda i t'hem retornat ${importe}. No s'imprimirà ni s'enviarà.`,
+      ],
+      cuando:
+        "Els diners tornen a la targeta o el compte amb què vas pagar. Segons el teu banc, pot trigar entre 5 i 10 dies feiners a aparèixer.",
+      devuelto: "Retornat",
     },
   },
 } as const;
@@ -192,11 +214,64 @@ export function correoParaCliente(tipo: TipoDeCorreo, datos: DatosDelCorreo): Co
     "Visual",
   ].join("\n");
 
+  const html = maquetar({ idioma: datos.idioma, asunto, saludo, parrafos, seguimiento, t, filas, cierre });
+
+  return { asunto, html, texto };
+}
+
+/** El correo de una devolución de dinero, con o sin cancelación del pedido. */
+export function correoDeReembolso(
+  datos: Pick<DatosDelCorreo, "codigo" | "nombre" | "idioma" | "totalCents" | "contacto">,
+  reembolso: { importeCents: number; cancela: boolean; totalDevueltoCents: number },
+): Correo {
+  const t = TEXTOS[datos.idioma];
+  const importe = formatearEuros(reembolso.importeCents);
+  const asunto = reembolso.cancela ? t.reembolso.asuntoCancelado(datos.codigo) : t.reembolso.asunto(datos.codigo);
+  const parrafos = [
+    ...(reembolso.cancela ? t.reembolso.cuerpoCancelado(importe) : t.reembolso.cuerpo(importe)),
+    t.reembolso.cuando,
+  ];
+  const filas: Fila[] = [
+    [t.pedido, datos.codigo],
+    [t.total, formatearEuros(datos.totalCents)],
+    [t.reembolso.devuelto, formatearEuros(reembolso.totalDevueltoCents)],
+  ];
+  const cierre = [datos.contacto ? t.dudas(datos.contacto) : t.dudasSinCorreo, t.firma];
+  const saludo = t.saludo(primerNombre(datos.nombre));
+
+  const texto = [
+    saludo,
+    "",
+    ...parrafos.flatMap((x) => [x, ""]),
+    ...filas.map(([e, v]) => `${e}: ${v}`),
+    "",
+    ...cierre,
+    "",
+    "Visual",
+  ].join("\n");
+
+  const html = maquetar({ idioma: datos.idioma, asunto, saludo, parrafos, seguimiento: null, t, filas, cierre });
+  return { asunto, html, texto };
+}
+
+type Maqueta = {
+  idioma: Idioma;
+  asunto: string;
+  saludo: string;
+  parrafos: string[];
+  seguimiento: string | null;
+  t: (typeof TEXTOS)[Idioma];
+  filas: Fila[];
+  cierre: string[];
+};
+
+/** El HTML común a todos los correos: una columna y estilos en línea. */
+function maquetar({ idioma, asunto, saludo, parrafos, seguimiento, t, filas, cierre }: Maqueta): string {
   const p = (contenido: string) =>
     `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#1d1d1f">${contenido}</p>`;
 
-  const html = `<!doctype html>
-<html lang="${datos.idioma}">
+  return `<!doctype html>
+<html lang="${idioma}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escaparHtml(asunto)}</title></head>
 <body style="margin:0;padding:24px 16px;background:#f6f5f2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px">
@@ -225,6 +300,4 @@ ${cierre.map((x) => p(escaparHtml(x))).join("\n")}
 </body>
 </html>
 `;
-
-  return { asunto, html, texto };
 }

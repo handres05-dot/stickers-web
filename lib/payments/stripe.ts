@@ -4,6 +4,8 @@ import type {
   PagoConfirmado,
   PasarelaDePago,
   PeticionDeCobro,
+  PeticionDeReembolso,
+  ReembolsoHecho,
 } from "./pasarela";
 
 /**
@@ -92,5 +94,22 @@ export class PasarelaStripe implements PasarelaDePago {
       codigo,
       importeCents: sesion.amount_total ?? 0,
     };
+  }
+
+  async reembolsar(peticion: PeticionDeReembolso): Promise<ReembolsoHecho> {
+    // Lo que se guarda al cobrar es la sesión de Checkout; el reembolso se
+    // hace sobre su pago, que hay que ir a buscar.
+    const sesion = await this.stripe.checkout.sessions.retrieve(peticion.referenciaPago);
+    const pago = typeof sesion.payment_intent === "string" ? sesion.payment_intent : sesion.payment_intent?.id;
+    if (!pago) throw new Error("Stripe no tiene ningún pago para esta sesión");
+
+    const reembolso = await this.stripe.refunds.create(
+      { payment_intent: pago, amount: peticion.importeCents },
+      { idempotencyKey: peticion.idempotencia },
+    );
+    if (reembolso.status === "failed" || reembolso.status === "canceled") {
+      throw new Error(`Stripe ha rechazado la devolución (${reembolso.status})`);
+    }
+    return { referencia: reembolso.id };
   }
 }

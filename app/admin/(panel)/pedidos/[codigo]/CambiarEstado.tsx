@@ -34,7 +34,7 @@ export function CambiarEstado({
 
   return (
     <div className={styles.estados} role="group" aria-label="Estado del pedido">
-      {ESTADOS.map((estado) => (
+      {ESTADOS.filter((estado) => estado !== "cancelado").map((estado) => (
         <button
           key={estado}
           type="button"

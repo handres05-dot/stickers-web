@@ -367,3 +367,57 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* Devolver dinero */
+.devolver {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin-top: 0.5rem;
+}
+
+.campoDevolver {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.campoDevolver input {
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px solid var(--gris-claro, #ccc);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.casillaDevolver {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.88rem;
+}
+
+.confirmarDevolver {
+  padding: 0.8rem 0.9rem;
+  border: 2px solid var(--rosa);
+  border-radius: 10px;
+  color: var(--tinta);
+}
+
+.confirmarDevolver p {
+  margin: 0 0 0.6rem;
+}
+
+.botonesDevolver {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.historial {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+}

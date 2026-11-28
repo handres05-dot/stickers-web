@@ -16,8 +16,12 @@
  * ningún pedido. Taparlo aquí dejaría los pedidos pagados sin confirmar.
  */
 
-/** Lo que Stripe llama. Va firmado; no necesita esta puerta ni puede pasarla. */
-const SIN_PUERTA = ["/api/pagos/aviso"];
+/**
+ * Lo que llaman máquinas, no personas: el aviso de Stripe (va firmado) y la
+ * limpieza programada (va con su propio secreto). No necesitan esta puerta
+ * ni pueden pasarla.
+ */
+const SIN_PUERTA = ["/api/pagos/aviso", "/api/limpieza"];
 
 /** Lo que pide el navegador solo para pintar: sin esto, ni la pantalla de
  * la contraseña se ve bien. No revelan nada. */
