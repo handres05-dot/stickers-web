@@ -93,6 +93,43 @@ export async function subirRetoque(formulario: FormData): Promise<RespuestaSubid
   }
 }
 
+/**
+ * Guarda el recorte que hizo la IA en el navegador del cliente (SDD §4).
+ *
+ * Va a la carpeta "recortes", que es lo que le dice a `urlPieza` que esa
+ * imagen ya no tiene fondo y no hay que pedírselo a Cloudinary otra vez.
+ * El original no se toca (constitución VII).
+ */
+export async function subirRecorte(formulario: FormData): Promise<RespuestaSubida> {
+  const archivo = formulario.get("archivo");
+
+  if (!(archivo instanceof File)) {
+    return { ok: false, error: "No se recibió el recorte." };
+  }
+
+  try {
+    validarArchivo(archivo);
+    const subida = await subirImagen(archivo, "recortes");
+
+    return {
+      ok: true,
+      publicId: subida.publicId,
+      url: urlVistaPrevia(subida.publicId, { sinFondo: true, sinMargenes: false }),
+      anchoPx: subida.anchoPx,
+      altoPx: subida.altoPx,
+    };
+  } catch (error) {
+    console.error("[recorte] fallo al subir el recorte del navegador:", error);
+    return {
+      ok: false,
+      error: mensajeParaCliente(
+        error,
+        "No hemos podido guardar el recorte. Inténtalo otra vez en un momento.",
+      ),
+    };
+  }
+}
+
 export type OpcionesVista = { sinFondo: boolean; sinMargenes: boolean };
 
 export type RespuestaVista = { ok: true; url: string } | { ok: false; error: string };

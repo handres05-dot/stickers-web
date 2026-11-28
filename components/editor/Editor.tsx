@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import styles from "./Editor.module.css";
 import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
@@ -18,8 +18,15 @@ import {
   anadirAlPedido,
   generarVista,
   subirDiseno,
+  subirRecorte,
   subirRetoque,
 } from "@/app/editor/actions";
+import {
+  precargarQuitafondos,
+  quitarFondoLocal,
+  type RecorteLocal,
+} from "@/lib/fondo";
+import { yaSinFondo } from "@/lib/images/urls";
 import { claveVariante, ladosDesde, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
@@ -48,6 +55,23 @@ export function Editor({ acabado, pliego }: Props) {
   const [subiendo, iniciarSubida] = useTransition();
   const [guardando, iniciarGuardado] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
+  // Recortes que la IA del navegador empieza a hacer en cuanto se sube
+  // cada imagen, por diseño. Cuando el cliente pulsa "Quitar fondo" el
+  // trabajo casi siempre está hecho (SDD §4: menos de 3 s).
+  const recortesLocales = useRef(new Map<string, Promise<RecorteLocal | null>>());
+
+  // El modelo se descarga y se prepara al abrir el editor, sin esperar a
+  // que nadie lo pida. Si el equipo no puede, no pasa nada: el recorte lo
+  // hace el servidor como siempre.
+  useEffect(() => {
+    const empezar = () => void precargarQuitafondos();
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(empezar, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(empezar, 1000);
+    return () => clearTimeout(id);
+  }, []);
 
   const editando = disenos.find((d) => d.id === editandoId) ?? null;
   const enPliego = useMemo(() => disenos.filter((d) => d.enPliego), [disenos]);
@@ -147,6 +171,7 @@ export function Editor({ acabado, pliego }: Props) {
     // Se abre en grande desde el primer momento (FR-034), sin esperar a
     // que termine de subir: el cliente ya ve su imagen.
     setEditandoId(idLocal);
+    recortesLocales.current.set(idLocal, quitarFondoLocal(archivo));
 
     const formulario = new FormData();
     formulario.append("archivo", archivo);
@@ -199,32 +224,117 @@ export function Editor({ acabado, pliego }: Props) {
       return;
     }
 
+    // Quitar el fondo con el recorte que ya hizo el navegador. Solo sobre
+    // la imagen tal como se subió: si el cliente la retocó a mano, el
+    // recorte local es de otra imagen y toca el del servidor.
+    const recorteLocal = recortesLocales.current.get(id);
+    if (sinFondo && !diseno.sinFondo && !diseno.publicIdOriginal && recorteLocal) {
+      actualizar(id, { estado: "procesando", aviso: null });
+      iniciarSubida(async () => {
+        if (await usarRecorteLocal(diseno, recorteLocal, sinMargenes)) return;
+        await generarEnServidor(id, diseno.publicId, sinFondo, sinMargenes, clave);
+      });
+      return;
+    }
+
+    // Poner el fondo otra vez a un recorte del navegador es volver a la
+    // imagen que subió el cliente.
+    if (!sinFondo && yaSinFondo(diseno.publicId) && diseno.publicIdOriginal) {
+      const original = diseno.publicIdOriginal;
+      actualizar(id, { estado: "procesando", aviso: null });
+      iniciarSubida(async () => {
+        const respuesta = await generarVista(original, { sinFondo: false, sinMargenes });
+        if (!respuesta.ok) {
+          actualizar(id, { estado: "listo", aviso: respuesta.error });
+          return;
+        }
+        actualizar(id, {
+          publicId: original,
+          publicIdOriginal: null,
+          sinFondo: false,
+          sinMargenes,
+          variantes: { [clave]: respuesta.url },
+          urlLocal: respuesta.url,
+          estado: "listo",
+          aviso: null,
+        });
+      });
+      return;
+    }
+
     actualizar(id, { estado: "procesando", aviso: null });
+    iniciarSubida(() => generarEnServidor(id, diseno.publicId, sinFondo, sinMargenes, clave));
+  }
 
-    iniciarSubida(async () => {
-      const respuesta = await generarVista(diseno.publicId, { sinFondo, sinMargenes });
+  /**
+   * Sube el recorte hecho en el navegador y lo pone en el diseño. Devuelve
+   * false si no hay recorte o no se pudo subir: entonces se pide al
+   * servidor, que es lo que se hacía siempre (FR-003).
+   */
+  async function usarRecorteLocal(
+    diseno: DisenoEditor,
+    recorte: Promise<RecorteLocal | null>,
+    sinMargenes: boolean,
+  ): Promise<boolean> {
+    const hecho = await recorte;
+    if (!hecho) return false;
 
-      // FR-003: si falla, se sigue con lo que ya había y se avisa.
-      if (!respuesta.ok) {
-        actualizar(id, { estado: "listo", aviso: respuesta.error });
-        return;
-      }
+    const formulario = new FormData();
+    formulario.append("archivo", hecho.png);
+    const subida = await subirRecorte(formulario);
+    if (!subida.ok) return false;
 
-      setDisenos((previos) =>
-        previos.map((d) =>
-          d.id === id
-            ? {
-                ...d,
-                sinFondo,
-                sinMargenes,
-                estado: "listo" as const,
-                aviso: null,
-                variantes: { ...d.variantes, [clave]: respuesta.url },
-              }
-            : d,
-        ),
-      );
+    let url = subida.url;
+    if (sinMargenes) {
+      const vista = await generarVista(subida.publicId, { sinFondo: true, sinMargenes: true });
+      if (!vista.ok) return false;
+      url = vista.url;
+    }
+
+    actualizar(diseno.id, {
+      publicId: subida.publicId,
+      publicIdOriginal: diseno.publicId,
+      sinFondo: true,
+      sinMargenes,
+      variantes: { [claveVariante(true, sinMargenes)]: url },
+      anchoPx: subida.anchoPx,
+      altoPx: subida.altoPx,
+      estado: "listo",
+      aviso: null,
     });
+    return true;
+  }
+
+  /** Lo de siempre: Cloudinary aplica las herramientas a la imagen. */
+  async function generarEnServidor(
+    id: string,
+    publicId: string,
+    sinFondo: boolean,
+    sinMargenes: boolean,
+    clave: string,
+  ) {
+    const respuesta = await generarVista(publicId, { sinFondo, sinMargenes });
+
+    // FR-003: si falla, se sigue con lo que ya había y se avisa.
+    if (!respuesta.ok) {
+      actualizar(id, { estado: "listo", aviso: respuesta.error });
+      return;
+    }
+
+    setDisenos((previos) =>
+      previos.map((d) =>
+        d.id === id
+          ? {
+              ...d,
+              sinFondo,
+              sinMargenes,
+              estado: "listo" as const,
+              aviso: null,
+              variantes: { ...d.variantes, [clave]: respuesta.url },
+            }
+          : d,
+      ),
+    );
   }
 
   function actualizar(id: string, cambios: Partial<DisenoEditor>) {

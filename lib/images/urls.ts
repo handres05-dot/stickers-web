@@ -34,6 +34,18 @@ export const LADO_TRABAJO_PX = Math.ceil(
   pixelesParaMm(LADO_MAX_MM) * MARGEN_SOBRE_IMPRENTA,
 );
 
+/** Carpeta de Cloudinary donde se guardan los recortes hechos en el navegador. */
+export const CARPETA_RECORTES = "recortes";
+
+/**
+ * ¿Esta imagen ya viene sin fondo de serie? Es el caso de los recortes que
+ * hizo la IA en el navegador del cliente: pedirle a Cloudinary que vuelva
+ * a quitar el fondo costaría cuota y podría comerse parte del dibujo.
+ */
+export function yaSinFondo(publicId: string): boolean {
+  return publicId.startsWith(`${CARPETA_RECORTES}/`);
+}
+
 export type OpcionesPieza = {
   /** Lado de la pieza en milímetros, borde incluido (FR-007). */
   anchoMm: number;
@@ -75,7 +87,7 @@ export function urlPieza(
   const pasos = [
     // El recorte va primero: el borde se dibuja sobre la silueta ya
     // recortada, no sobre la foto entera.
-    opciones.sinFondo ? "e_background_removal:fineedges_y" : "",
+    opciones.sinFondo && !yaSinFondo(publicId) ? "e_background_removal:fineedges_y" : "",
     // El recorte del margen va después de quitar el fondo (ya hay
     // transparencia que recortar) y antes de medir, que es lo que hace que
     // el dibujo ocupe de verdad los milímetros indicados.
