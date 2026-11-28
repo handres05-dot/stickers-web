@@ -49,18 +49,58 @@ const ACABADOS = [
 /**
  * Formas de envío de partida: Correos desde Barcelona (SDD §7).
  *
- * Son las tarifas de oficina de Correos 2026 para Península y Baleares, con
- * IVA. Hay dos tramos de peso: hasta 1 kg y de 1 a 5 kg. Las hojas van planas
- * en sobre rígido: 120 g de sobre y unos 29 g por hoja SRA3, así que hasta 30
- * hojas entran en el primer tramo. Con un contrato de empresa saldrán más
- * baratas; se cambian desde el panel.
+ * Son hojas, así que lo normal es una **carta certificada en sobre rígido**:
+ * tarifa nacional única (sirve también para Baleares) y con seguimiento.
+ * Tarifas de oficina de Correos 2026, IVA incluido:
+ *   hasta 500 g 8,48 €, hasta 1 kg 11,68 €, hasta 2 kg 12,23 €.
+ * Con 120 g de sobre y unos 29 g por hoja SRA3, hasta 13 hojas pesan menos
+ * de 500 g y hasta 30 menos de 1 kg. Pasadas las 30 hojas se ofrece el
+ * paquete (Paq Estándar o Premium), que tiene tramos de 1 y de 5 kg.
+ *
+ * La carta ordinaria (3,70 € hasta 500 g) se deja apagada: no tiene
+ * seguimiento y un pedido perdido cuesta más que la diferencia.
+ *
+ * El sobre SRA3 rígido mide unos 35×50 cm: Correos admite cartas de hasta
+ * 60 cm de lado y 90 cm sumando largo, ancho y grueso.
  *
  * No hay envío gratis. A Canarias, Ceuta y Melilla todavía no se envía: van
- * con aduana y otro IVA.
+ * con aduana y otro IVA. Con un contrato de empresa saldrá más barato; se
+ * cambia desde el panel.
  */
+const HOJAS_HASTA_500_G = 13;
 const HOJAS_HASTA_1_KG = 30;
 
 const METODOS_DE_ENVIO = [
+  {
+    nombre: "Correos carta certificada",
+    descripcion: "Plano, en sobre rígido, con seguimiento. Entrega en tu dirección.",
+    entrega: "domicilio",
+    zonas: "peninsula,baleares",
+    precioBaseCents: 848,
+    pliegosIncluidos: HOJAS_HASTA_500_G,
+    precioPasadoCorteCents: 1168,
+    precioPorPliegoExtraCents: 0,
+    hojasMaximas: HOJAS_HASTA_1_KG,
+    diasMin: 2,
+    diasMax: 4,
+    orden: 1,
+    transportista: "Correos",
+  },
+  {
+    nombre: "Correos carta ordinaria",
+    descripcion: "Plano, en sobre rígido. Sin seguimiento.",
+    entrega: "domicilio",
+    zonas: "peninsula,baleares",
+    precioBaseCents: 370,
+    pliegosIncluidos: HOJAS_HASTA_500_G,
+    precioPorPliegoExtraCents: 0,
+    hojasMaximas: HOJAS_HASTA_500_G,
+    diasMin: 2,
+    diasMax: 5,
+    orden: 2,
+    transportista: "Correos",
+    activo: false,
+  },
   {
     nombre: "Correos Paq Estándar",
     descripcion: "Plano, en sobre rígido. Entrega en tu dirección.",
@@ -72,7 +112,7 @@ const METODOS_DE_ENVIO = [
     precioPorPliegoExtraCents: 0,
     diasMin: 2,
     diasMax: 3,
-    orden: 1,
+    orden: 3,
     transportista: "Correos",
   },
   {
@@ -86,7 +126,7 @@ const METODOS_DE_ENVIO = [
     precioPorPliegoExtraCents: 0,
     diasMin: 1,
     diasMax: 2,
-    orden: 2,
+    orden: 4,
     transportista: "Correos",
   },
   {
@@ -100,7 +140,7 @@ const METODOS_DE_ENVIO = [
     precioPorPliegoExtraCents: 0,
     diasMin: 3,
     diasMax: 5,
-    orden: 3,
+    orden: 5,
     transportista: "Correos",
   },
   {
@@ -114,7 +154,7 @@ const METODOS_DE_ENVIO = [
     precioPorPliegoExtraCents: 0,
     diasMin: 2,
     diasMax: 3,
-    orden: 4,
+    orden: 6,
     transportista: "Correos",
   },
   {
@@ -129,7 +169,7 @@ const METODOS_DE_ENVIO = [
     precioPorPliegoExtraCents: 0,
     diasMin: 1,
     diasMax: 2,
-    orden: 5,
+    orden: 7,
   },
 ];
 

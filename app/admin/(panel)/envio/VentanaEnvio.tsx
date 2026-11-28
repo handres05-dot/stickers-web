@@ -21,6 +21,8 @@ export type Envio = {
   precioPasadoCorteCents: number | null;
   /** Zonas a las que llega, separadas por comas; "*" = todas. */
   zonas: string;
+  /** Hojas como mucho; por encima no se ofrece. */
+  hojasMaximas: number | null;
   diasMin: number;
   diasMax: number;
 };
@@ -95,7 +97,10 @@ export function VentanaEnvio({
                 )}
                 {!envio.activo && <span className={styles.apagado}>apagado</span>}
               </p>
-              <p className={styles.explica}>Llega a: {zonasLegibles(envio.zonas)}</p>
+              <p className={styles.explica}>
+                Llega a: {zonasLegibles(envio.zonas)}
+                {envio.hojasMaximas != null && ` · hasta ${envio.hojasMaximas} hojas`}
+              </p>
 
               {/* Sin puntos no hay recogida posible, así que la tienda la
                   esconde sola. Decirlo aquí evita el rato de buscar por qué

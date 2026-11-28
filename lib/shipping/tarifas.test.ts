@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
+  admiteHojas,
   pesoDelEnvioGramos,
   precioEnvioCents,
   type MetodoDeEnvio,
@@ -118,5 +119,29 @@ describe("tramos de peso de Correos", () => {
 
   it("30 hojas en sobre rígido no pasan de 1 kg", () => {
     expect(pesoDelEnvioGramos(30)).toBeLessThanOrEqual(1000);
+  });
+});
+
+describe("carta certificada en sobre rígido", () => {
+  // Correos 2026: 8,48 € hasta 500 g y 11,68 € hasta 1 kg.
+  const carta = metodo({
+    precioBaseCents: 848,
+    pliegosIncluidos: 13,
+    precioPasadoCorteCents: 1168,
+    precioPorPliegoExtraCents: 0,
+    hojasMaximas: 30,
+  });
+
+  it("hasta 13 hojas va en el tramo de 500 g", () => {
+    expect(pesoDelEnvioGramos(13)).toBeLessThanOrEqual(500);
+    expect(precioEnvioCents(carta, 1)).toBe(848);
+    expect(precioEnvioCents(carta, 13)).toBe(848);
+    expect(precioEnvioCents(carta, 14)).toBe(1168);
+  });
+
+  it("pasadas las 30 hojas ya no se ofrece: va en paquete", () => {
+    expect(admiteHojas(carta, 30)).toBe(true);
+    expect(admiteHojas(carta, 31)).toBe(false);
+    expect(admiteHojas(metodo(), 500)).toBe(true);
   });
 });

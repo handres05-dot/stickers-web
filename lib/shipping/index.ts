@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { pesoDelEnvioGramos, precioEnvioCents } from "./tarifas";
+import { admiteHojas, pesoDelEnvioGramos, precioEnvioCents } from "./tarifas";
 import { zonaDeCodigoPostal, type ZonaDeEnvio } from "./espana";
 import { formaDeEntrega, puntosDeRecogidaActivos, type PuntoDeRecogida } from "./recogida";
 import type { PeticionDeTarifa, TarifaOfrecida, Transportista } from "./transportista";
@@ -31,7 +31,7 @@ export class TarifasConfiguradas implements Transportista {
     // No se filtra por zona aquí: el formulario elige antes la forma de envío
     // que el código postal, así que filtra él, y el servidor lo vuelve a
     // comprobar al guardar (ver `llegaA`).
-    return metodos.map((metodo) => ({
+    return metodos.filter((metodo) => admiteHojas(metodo, peticion.hojas)).map((metodo) => ({
       metodoId: metodo.id,
       nombre: metodo.nombre,
       descripcion: metodo.descripcion,

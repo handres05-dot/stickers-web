@@ -183,6 +183,12 @@ model MetodoEnvio {
    */
   zonas String @default("peninsula")
 
+  /**
+   * Hojas como mucho. Por encima no se ofrece: una carta pasa de 1 kg y
+   * ya sale mejor en paquete. Vacío: sin límite.
+   */
+  hojasMaximas Int?
+
   diasMin Int @default(2)
   diasMax Int @default(3)
 

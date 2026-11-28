@@ -27,6 +27,7 @@ export default async function Envio() {
         precioPorPliegoExtraCents: envio.precioPorPliegoExtraCents,
         precioPasadoCorteCents: envio.precioPasadoCorteCents,
         zonas: envio.zonas,
+        hojasMaximas: envio.hojasMaximas,
         diasMin: envio.diasMin,
         diasMax: envio.diasMax,
       }))}

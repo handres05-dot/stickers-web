@@ -11,6 +11,7 @@ import {
 } from "./calculo";
 import {
   esCodigoPostalValido,
+  admiteHojas,
   formaDeEntrega,
   llegaA,
   precioEnvioCents,
@@ -276,7 +277,11 @@ export async function guardarEnvio(
     throw new ErrorDeCliente("Esa forma de envío ya no está disponible. Elige otra.");
   }
 
-  const precioCents = precioEnvioCents(metodo, Math.max(1, resumen.hojasTotales));
+  const hojas = Math.max(1, resumen.hojasTotales);
+  if (!admiteHojas(metodo, hojas)) {
+    throw new ErrorDeCliente("Tu pedido no cabe en esa forma de envío. Elige otra.");
+  }
+  const precioCents = precioEnvioCents(metodo, hojas);
   const destino =
     formaDeEntrega(metodo.entrega) === "recogida"
       ? await destinoDeRecogida(datos.puntoId)

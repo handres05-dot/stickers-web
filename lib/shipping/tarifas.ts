@@ -44,9 +44,16 @@ export type MetodoDeEnvio = {
    * con el precio base.
    */
   precioPasadoCorteCents?: number | null;
+  /** Hojas como mucho; por encima esta forma de envío no se ofrece. */
+  hojasMaximas?: number | null;
   diasMin: number;
   diasMax: number;
 };
+
+/** Si esta forma de envío admite tantas hojas. */
+export function admiteHojas(metodo: Pick<MetodoDeEnvio, "hojasMaximas">, hojas: number): boolean {
+  return metodo.hojasMaximas == null || hojas <= metodo.hojasMaximas;
+}
 
 export function precioEnvioCents(metodo: MetodoDeEnvio, hojas: number): number {
   enteroPositivo(hojas, "hojas");
