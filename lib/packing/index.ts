@@ -11,22 +11,33 @@
 export const HOJA_SRA3 = { anchoMm: 320, altoMm: 450 } as const;
 
 /**
- * Franja que se reserva en cada borde para las marcas de registro del
- * plóter y para los rodillos de arrastre (ADR-009, Graphtec CE8000).
+ * Dónde puede ir cada sticker dentro de la hoja (SDD §5).
  *
- * Las marcas miden de 5 a 20 mm, van apartadas del borde del material y
- * los rodillos tienen que quedar por fuera de ellas. Con 15 mm caben la
- * marca y su holgura sin comerse área vendible de más.
+ * El cliente llena como mucho un A3 (297 × 420 mm) menos el margen de
+ * impresión, y ese A3 no va centrado en el SRA3: el lado corto de abajo
+ * lleva un margen más ancho, que es donde van los datos del cliente y del
+ * pedido. Las cuatro esquinas del SRA3, fuera del área, quedan para las
+ * marcas de registro de la Cameo.
  *
- * [PENDIENTE: confirmar con una hoja real — depende de dónde agarren los
- * rodillos en esta máquina.]
+ * Se mide desde los bordes del SRA3:
+ *   - lados: (320 − 297) / 2 = 11,5 de SRA3 a A3 + 10 de margen de impresión
+ *   - arriba: (450 − 420) / 2 = 15 + 10
+ *   - abajo: 15 + 10 + 10 más para la línea de datos
+ *
+ * [PENDIENTE: confirmar con la primera prueba de corte. El SDD deja el
+ * margen ampliado "por definir"; se cambia aquí y todo lo demás se ajusta.]
  */
-export const MARGEN_REGISTRO_MM = 15;
+export const MARGENES_MM = {
+  izquierda: 21.5,
+  derecha: 21.5,
+  arriba: 25,
+  abajo: 35,
+} as const;
 
 /** Lo que de verdad queda para stickers dentro de la hoja. */
 export const AREA_UTIL = {
-  anchoMm: HOJA_SRA3.anchoMm - MARGEN_REGISTRO_MM * 2,
-  altoMm: HOJA_SRA3.altoMm - MARGEN_REGISTRO_MM * 2,
+  anchoMm: HOJA_SRA3.anchoMm - MARGENES_MM.izquierda - MARGENES_MM.derecha,
+  altoMm: HOJA_SRA3.altoMm - MARGENES_MM.arriba - MARGENES_MM.abajo,
 } as const;
 
 export const SEPARACION_MM = 3;

@@ -24,22 +24,26 @@ export type PiezaColocada = {
 
 export type Pagina = { anchoMm: number; altoMm: number };
 
+/** Distancia del área útil a cada borde de la página (SDD §5). */
+export type Margenes = { izquierda: number; arriba: number };
+
 /**
  * Dónde va una pieza en la página, contando desde abajo a la izquierda.
  *
  * El empaquetado cuenta desde arriba, como una pantalla; el PDF cuenta
  * desde abajo, como un plano. Aquí se le da la vuelta al eje vertical y se
- * añade la franja de margen reservada para las marcas del plóter.
+ * suma el margen de la izquierda y el de arriba, que no tienen por qué
+ * ser iguales a los de enfrente.
  */
 export function posicionEnPagina(
   pieza: PiezaColocada,
-  opciones: { margenMm: number; pagina: Pagina },
+  opciones: { margenes: Margenes; pagina: Pagina },
 ): { xMm: number; yMm: number } {
-  const { margenMm, pagina } = opciones;
+  const { margenes, pagina } = opciones;
 
   return {
-    xMm: margenMm + pieza.x,
-    yMm: pagina.altoMm - margenMm - pieza.y - pieza.altoMm,
+    xMm: margenes.izquierda + pieza.x,
+    yMm: pagina.altoMm - margenes.arriba - pieza.y - pieza.altoMm,
   };
 }
 

@@ -7,7 +7,7 @@ import { urlPieza, LADO_TRABAJO_PX, PPP_PRODUCCION, pixelesParaMm } from "./urls
 
 export { LADO_TRABAJO_PX, PPP_PRODUCCION, pixelesParaMm };
 
-/** Pieza a tamaño de impresión (FR-001a, FR-027: 250 ppp). */
+/** Pieza a tamaño de impresión (FR-001a, FR-027, SDD §5: 300 ppp). */
 export function urlParaPieza(
   publicId: string,
   opciones: { anchoMm: number; altoMm: number; sinFondo: boolean; bordeMm?: number },

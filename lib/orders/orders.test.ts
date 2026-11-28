@@ -245,7 +245,8 @@ describe("importes del pedido (principio IV)", () => {
     const aviso = resumen!.pliegos[0].disenos[0].aviso;
 
     expect(aviso).not.toBeNull();
-    expect(aviso!.ladoMaximoMm).toBe(30);
+    // 300 px a 300 ppp dan 25,4 mm.
+    expect(aviso!.ladoMaximoMm).toBe(25);
   });
 });
 

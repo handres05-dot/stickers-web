@@ -1,25 +1,11 @@
-import {
-  LineJoinStyle,
-  PDFDocument,
-  StandardFonts,
-  closePath,
-  lineTo,
-  moveTo,
-  popGraphicsState,
-  pushGraphicsState,
-  rgb,
-  setLineJoin,
-  setLineWidth,
-  setStrokingColor,
-  stroke,
-  type PDFFont,
-  type PDFImage,
-} from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pdf-lib";
 import { PNG } from "pngjs";
-import { HOJA_SRA3, MARGEN_REGISTRO_MM } from "@/lib/packing";
+import { HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
 import { urlPieza } from "@/lib/images/urls";
 import { configCloudinary } from "@/lib/images/cloudinary";
 import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./geometria";
+import { marcasDeRegistro, MARCA_DESDE_BORDE_MM, MARCA_MM } from "./marcas";
+import { svgDeCorte } from "./corte";
 import {
   SANGRE_DE_CORTE_MM,
   contornoExterior,
@@ -43,33 +29,17 @@ import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
  * pliego se pide tres veces, salen sus tres hojas numeradas. La página mide
  * lo que mide la hoja de verdad (SRA3) y cada pieza va exactamente donde el
  * empaquetado dijo, en milímetros: lo que se imprime es lo que el cliente
- * vio y lo que se le cobró. Las imágenes se piden a 250 ppp al tamaño
- * físico de la pieza (FR-001a).
- */
-
-/**
- * Marcas de registro del plóter (FR-043).
+ * vio y lo que se le cobró. Las imágenes se piden a la resolución de
+ * producción al tamaño físico de la pieza (FR-001a).
  *
- * **Apagadas.** Son los cuadrados que el Graphtec busca para saber dónde
- * está la hoja y cortar por donde toca, pero su tamaño y su posición nunca
- * se han comprobado con una impresión real: tal y como estaban, eran cuatro
- * cuadrados negros que a lo mejor el sensor ni encuentra.
- *
- * Cuando se haga la primera prueba con el plóter, se pone esto en `true`,
- * se ajustan las dos medidas de abajo con lo que pida la máquina, y vuelven
- * — pero medidas, no adivinadas.
+ * **Dos archivos por hoja** (SDD §5): el imprimible (imágenes, marcas de
+ * registro y datos, sin línea de corte) y el de corte para la Cameo (los
+ * caminos y las mismas marcas, sin imágenes). Los dos salen del mismo
+ * plan, así que no pueden descuadrarse entre sí.
  */
-const MARCAS_DE_REGISTRO = false;
-/** Lado de cada marca de registro del plóter. */
-const MARCA_MM = 5;
-/** Separación de la marca respecto al borde del papel. */
-const MARCA_DESDE_BORDE_MM = 5;
 
 /** Cuánto se puede desviar el trazado simplificado del contorno real. */
 const TOLERANCIA_CORTE_MM = 0.2;
-
-/** Grosor con el que se dibuja la línea de corte. No se imprime: se corta. */
-const TRAZO_CORTE_MM = 0.1;
 
 /**
  * Tamaño del texto del margen.
@@ -127,15 +97,29 @@ export function materialesDePedido(pliegos: PliegoResumen[]): MaterialDePedido[]
   return [...porAcabado.values()];
 }
 
+/** Una pieza lista para dibujar y cortar, en mm desde abajo a la izquierda. */
+type PiezaDelPlan = {
+  clave: string;
+  bytes: ArrayBuffer;
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
+  /** Camino de corte cerrado, en mm absolutos desde abajo a la izquierda. */
+  contorno: { x: number; y: number }[];
+};
+
+type HojaDelPlan = { datos: DatosDeHoja; piezas: PiezaDelPlan[] };
+
 /**
- * El archivo de un material. Sin `acabadoId` entran todos los pliegos, que
- * es lo que pasa cuando el pedido lleva un solo material.
+ * Todo lo que llevan las hojas de un material: qué imagen va dónde y por
+ * dónde se corta. De aquí salen los dos archivos.
  */
-export async function pdfDeMaterial(
+async function planDeMaterial(
   resumen: ResumenPedido,
   datos: DatosDelPedido,
   acabadoId?: string,
-): Promise<Uint8Array> {
+): Promise<{ material: string; hojas: HojaDelPlan[] }> {
   const pliegos = acabadoId
     ? resumen.pliegos.filter((pliego) => pliego.acabado.id === acabadoId)
     : resumen.pliegos;
@@ -145,34 +129,24 @@ export async function pdfDeMaterial(
   }
 
   const { cloudName } = configCloudinary();
-  const documento = await PDFDocument.create();
-  const tipografia = await documento.embedFont(StandardFonts.Helvetica);
-
-  documento.setTitle(`Produccion ${resumen.codigo} ${pliegos[0].acabado.nombre}`);
-  documento.setCreator("PliegoStickers");
-
-  // Cada diseño se descarga una sola vez y se dibuja tantas veces como
-  // haga falta: una hoja con veinte stickers iguales son veinte dibujos,
-  // pero una sola descarga. Y se traza una sola vez, que es lo caro.
-  const imagenes = new Map<string, PiezaPreparada>();
+  // Cada diseño se descarga y se traza una sola vez por medida: una hoja
+  // con veinte stickers iguales son veinte dibujos, pero una descarga.
+  const preparadas = new Map<string, PiezaPreparada>();
+  const hojas: HojaDelPlan[] = [];
 
   for (const pliego of pliegos) {
     const porId = new Map(pliego.disenos.map((d) => [d.id, d]));
 
     for (let copia = 1; copia <= pliego.copiasCompletas; copia++) {
       for (const [indice, hoja] of pliego.calculo.hojas.entries()) {
-        const pagina = documento.addPage([
-          mmAPuntos(HOJA_SRA3.anchoMm),
-          mmAPuntos(HOJA_SRA3.altoMm),
-        ]);
-        const cortes: LineaDeCorte[] = [];
+        const piezas: PiezaDelPlan[] = [];
 
         for (const pieza of hoja.colocadas) {
           const diseno = porId.get(pieza.id);
           if (!diseno) continue;
 
           const clave = `${diseno.id}@${pieza.anchoMm}x${pieza.altoMm}`;
-          let preparada = imagenes.get(clave);
+          let preparada = preparadas.get(clave);
 
           if (!preparada) {
             // El dibujo se pide un milímetro más pequeño por cada lado: ese
@@ -191,18 +165,15 @@ export async function pdfDeMaterial(
 
             const bytes = await descargar(url);
             preparada = {
-              imagen: await documento.embedPng(bytes),
+              bytes,
               dibujoAnchoMm,
               dibujoAltoMm,
               corte: siluetaDeCorte(bytes, dibujoAnchoMm, dibujoAltoMm),
             };
-            imagenes.set(clave, preparada);
+            preparadas.set(clave, preparada);
 
             // Constitución XI: cuando el corte se rinde y sale un
-            // rectángulo, queda dicho. El motivo se calculaba desde el
-            // principio y se tiraba, así que un sticker salía cuadrado sin
-            // que nadie pudiera saber por qué. Va una sola vez por diseño
-            // y medida, no por cada sticker colocado.
+            // rectángulo, queda dicho, una vez por diseño y medida.
             if (preparada.corte.tipo === "rectangulo") {
               console.warn(
                 `[corte] ${resumen.codigo} · diseño ${diseno.id} · ` +
@@ -211,80 +182,128 @@ export async function pdfDeMaterial(
             }
           }
 
-          const posicion = posicionEnPagina(pieza, {
-            margenMm: MARGEN_REGISTRO_MM,
-            pagina: HOJA_SRA3,
+          const posicion = posicionEnPagina(pieza, { margenes: MARGENES_MM, pagina: HOJA_SRA3 });
+          const x = posicion.xMm + (pieza.anchoMm - preparada.dibujoAnchoMm) / 2;
+          const y = posicion.yMm + (pieza.altoMm - preparada.dibujoAltoMm) / 2;
+
+          const contorno =
+            preparada.corte.tipo === "silueta"
+              ? preparada.corte.puntos.map((p) => ({ x: x + p.x, y: y + p.y }))
+              : rectanguloDeCorte(posicion, pieza);
+
+          piezas.push({
+            clave,
+            bytes: preparada.bytes,
+            x,
+            y,
+            ancho: preparada.dibujoAnchoMm,
+            alto: preparada.dibujoAltoMm,
+            contorno,
           });
-
-          const dibujoX = posicion.xMm + (pieza.anchoMm - preparada.dibujoAnchoMm) / 2;
-          const dibujoY = posicion.yMm + (pieza.altoMm - preparada.dibujoAltoMm) / 2;
-
-          pagina.drawImage(preparada.imagen, {
-            x: mmAPuntos(dibujoX),
-            y: mmAPuntos(dibujoY),
-            width: mmAPuntos(preparada.dibujoAnchoMm),
-            height: mmAPuntos(preparada.dibujoAltoMm),
-          });
-
-          cortes.push({ corte: preparada.corte, x: dibujoX, y: dibujoY, pieza, posicion });
         }
 
-        // El corte va encima de todo lo impreso, para que ninguna pieza lo
-        // tape en el archivo.
-        for (const linea of cortes) dibujarCorte(pagina, linea);
-        cortes.length = 0;
-
-        if (MARCAS_DE_REGISTRO) dibujarMarcasDeRegistro(pagina);
-
-        escribirDatosDeLaHoja(pagina, tipografia, {
-          ...datos,
-          hoja: indice + 1,
-          deHojas: pliego.calculo.hojas.length,
-          copia,
-          deCopias: pliego.copiasCompletas,
-          acabado: pliego.acabado.nombre,
-          stickers: hoja.colocadas.length,
-          // FR-044: la hoja avisa de que hay una aclaración que leer. La
-          // nota entera vive en el panel: en letra de 2 mm no se leería.
-          tieneNota: Boolean(pliego.nota),
+        hojas.push({
+          piezas,
+          datos: {
+            ...datos,
+            hoja: indice + 1,
+            deHojas: pliego.calculo.hojas.length,
+            copia,
+            deCopias: pliego.copiasCompletas,
+            acabado: pliego.acabado.nombre,
+            stickers: hoja.colocadas.length,
+            // FR-044: la hoja avisa de que hay una aclaración que leer.
+            tieneNota: Boolean(pliego.nota),
+          },
         });
       }
     }
   }
 
+  return { material: pliegos[0].acabado.nombre, hojas };
+}
+
+/**
+ * El archivo imprimible de un material: imágenes, marcas de registro y la
+ * línea de datos. **Sin línea de corte**: el corte va en su propio archivo.
+ * Sin `acabadoId` entran todos los pliegos, que es lo que pasa cuando el
+ * pedido lleva un solo material.
+ */
+export async function pdfDeMaterial(
+  resumen: ResumenPedido,
+  datos: DatosDelPedido,
+  acabadoId?: string,
+): Promise<Uint8Array> {
+  const plan = await planDeMaterial(resumen, datos, acabadoId);
+
+  const documento = await PDFDocument.create();
+  const tipografia = await documento.embedFont(StandardFonts.Helvetica);
+  documento.setTitle(`Produccion ${resumen.codigo} ${plan.material}`);
+  documento.setCreator("Visual");
+
+  const imagenes = new Map<string, PDFImage>();
+
+  for (const hoja of plan.hojas) {
+    const pagina = documento.addPage([mmAPuntos(HOJA_SRA3.anchoMm), mmAPuntos(HOJA_SRA3.altoMm)]);
+
+    for (const pieza of hoja.piezas) {
+      let imagen = imagenes.get(pieza.clave);
+      if (!imagen) {
+        imagen = await documento.embedPng(pieza.bytes);
+        imagenes.set(pieza.clave, imagen);
+      }
+      pagina.drawImage(imagen, {
+        x: mmAPuntos(pieza.x),
+        y: mmAPuntos(pieza.y),
+        width: mmAPuntos(pieza.ancho),
+        height: mmAPuntos(pieza.alto),
+      });
+    }
+
+    dibujarMarcasDeRegistro(pagina);
+    escribirDatosDeLaHoja(pagina, tipografia, hoja.datos);
+  }
+
   return documento.save();
+}
+
+/**
+ * Los archivos de corte de un material, uno por hoja (SVG, en mm). Llevan
+ * los caminos de corte y las mismas marcas que el imprimible, sin imágenes.
+ */
+export async function cortesDeMaterial(
+  resumen: ResumenPedido,
+  datos: DatosDelPedido,
+  acabadoId?: string,
+): Promise<string[]> {
+  const plan = await planDeMaterial(resumen, datos, acabadoId);
+  const alto = HOJA_SRA3.altoMm;
+
+  return plan.hojas.map((hoja, i) =>
+    svgDeCorte({
+      ...HOJA_SRA3,
+      // El SVG cuenta desde arriba, como la pantalla: se da la vuelta.
+      caminos: hoja.piezas.map((p) => p.contorno.map((q) => ({ x: q.x, y: alto - q.y }))),
+      marcas: marcasDeRegistro(),
+      titulo: `${resumen.codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
+    }),
+  );
 }
 
 type Pagina = ReturnType<PDFDocument["addPage"]>;
 
 /**
- * Las cuatro marcas que el plóter busca para saber dónde está la hoja
- * (FR-043, ADR-009). Van dentro de la franja reservada, así que no se comen
- * área vendible, y quedan separadas del área de stickers.
- *
- * [PENDIENTE] Tamaño y posición hay que confirmarlos con una impresión real
- * en el Graphtec CE8000 antes de producir de verdad: si el sensor no las
- * encuentra, el corte no arranca.
+ * Las cuatro marcas que la Cameo busca para saber dónde está la hoja
+ * (FR-043). Son las mismas del archivo de corte (lib/production/marcas).
  */
 function dibujarMarcasDeRegistro(pagina: Pagina): void {
-  const lado = mmAPuntos(MARCA_MM);
-  const desde = mmAPuntos(MARCA_DESDE_BORDE_MM);
-  const ancho = mmAPuntos(HOJA_SRA3.anchoMm);
-  const alto = mmAPuntos(HOJA_SRA3.altoMm);
-
-  const esquinas = [
-    { x: desde, y: desde },
-    { x: ancho - desde - lado, y: desde },
-    { x: desde, y: alto - desde - lado },
-    { x: ancho - desde - lado, y: alto - desde - lado },
-  ];
-
-  for (const esquina of esquinas) {
+  for (const marca of marcasDeRegistro()) {
     pagina.drawRectangle({
-      x: esquina.x,
-      y: esquina.y,
-      width: lado,
-      height: lado,
+      x: mmAPuntos(marca.x),
+      // Las marcas cuentan desde arriba; el PDF, desde abajo.
+      y: mmAPuntos(HOJA_SRA3.altoMm - marca.y - marca.alto),
+      width: mmAPuntos(marca.ancho),
+      height: mmAPuntos(marca.alto),
       color: rgb(0, 0, 0),
     });
   }
@@ -293,10 +312,9 @@ function dibujarMarcasDeRegistro(pagina: Pagina): void {
 /**
  * Los datos del pedido impresos en la hoja (FR-042).
  *
- * Una sola línea, en el margen de abajo y centrada, lo más pequeña que se
- * puede leer. El margen es sitio reservado para el plóter, no sitio libre:
- * cuanto menos se ocupe, mejor. Y en un solo borde, para no obligar a girar
- * la hoja para leerla entera.
+ * Una sola línea, centrada en el margen ancho de abajo (SDD §5), que es el
+ * que se reserva para esto. En un solo borde, para no obligar a girar la
+ * hoja para leerla entera.
  */
 function escribirDatosDeLaHoja(
   pagina: Pagina,
@@ -309,7 +327,7 @@ function escribirDatosDeLaHoja(
 
   pagina.drawText(linea, {
     x: (ancho - tipografia.widthOfTextAtSize(linea, tamano)) / 2,
-    y: mmAPuntos(MARGEN_REGISTRO_MM / 2 - TEXTO_MM / 2),
+    y: mmAPuntos(MARGENES_MM.abajo / 2 - TEXTO_MM / 2),
     size: tamano,
     font: tipografia,
     color: rgb(0.35, 0.35, 0.35),
@@ -336,7 +354,7 @@ function tamanoQueCabe(texto: string, tipografia: PDFFont): number {
 }
 
 type PiezaPreparada = {
-  imagen: PDFImage;
+  bytes: ArrayBuffer;
   dibujoAnchoMm: number;
   dibujoAltoMm: number;
   corte: Corte;
@@ -352,14 +370,6 @@ type PiezaPreparada = {
 export type Corte =
   | { tipo: "silueta"; puntos: Punto[] }
   | { tipo: "rectangulo"; motivo: string };
-
-type LineaDeCorte = {
-  corte: Corte;
-  x: number;
-  y: number;
-  pieza: { anchoMm: number; altoMm: number };
-  posicion: { xMm: number; yMm: number };
-};
 
 /**
  * Convierte la transparencia de la imagen en un camino de corte (FR-048).
@@ -419,51 +429,13 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
   }
 }
 
-/**
- * Dibuja la línea de corte (FR-048).
- *
- * **Un solo camino cerrado por sticker**, no un montón de rayas sueltas.
- * La diferencia no es de limpieza: el plóter trata cada trazo como un corte
- * aparte, así que con rayas sueltas levantaría y bajaría la cuchilla
- * cincuenta veces por sticker — lento, ruidoso y con una marca en cada
- * pinchazo. Con un camino cerrado da una sola vuelta sin levantar.
- *
- * Va en magenta puro y con trazo finísimo: es una instrucción para la
- * máquina, no tinta. En el programa del plóter se elige ese color como "lo
- * que se corta" y el resto se imprime.
- */
-function dibujarCorte(pagina: Pagina, linea: LineaDeCorte): void {
-  const puntos =
-    linea.corte.tipo === "silueta"
-      ? linea.corte.puntos.map((punto) => ({
-          x: linea.x + punto.x,
-          y: linea.y + punto.y,
-        }))
-      : rectanguloDeCorte(linea);
-
-  if (puntos.length < 3) return;
-
-  const operadores = [
-    pushGraphicsState(),
-    setStrokingColor(rgb(1, 0, 1)),
-    setLineWidth(mmAPuntos(TRAZO_CORTE_MM)),
-    // Esquinas redondeadas: una punta en pico hace que la cuchilla gire
-    // sobre sí misma y deje una marca en el vinilo.
-    setLineJoin(LineJoinStyle.Round),
-    moveTo(mmAPuntos(puntos[0].x), mmAPuntos(puntos[0].y)),
-    ...puntos.slice(1).map((punto) => lineTo(mmAPuntos(punto.x), mmAPuntos(punto.y))),
-    closePath(),
-    stroke(),
-    popGraphicsState(),
-  ];
-
-  pagina.pushOperators(...operadores);
-}
-
 /** La salida segura: el rectángulo de la pieza, cuando no hay silueta. */
-function rectanguloDeCorte(linea: LineaDeCorte): { x: number; y: number }[] {
-  const { xMm, yMm } = linea.posicion;
-  const { anchoMm, altoMm } = linea.pieza;
+function rectanguloDeCorte(
+  posicion: { xMm: number; yMm: number },
+  pieza: { anchoMm: number; altoMm: number },
+): { x: number; y: number }[] {
+  const { xMm, yMm } = posicion;
+  const { anchoMm, altoMm } = pieza;
 
   return [
     { x: xMm, y: yMm },
