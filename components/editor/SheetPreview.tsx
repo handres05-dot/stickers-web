@@ -6,6 +6,7 @@ import {
   AREA_UTIL,
   HOJA_SRA3,
   MARGEN_REGISTRO_MM,
+  llenadoDeHoja,
   type Colocacion,
 } from "@/lib/packing";
 import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
@@ -135,8 +136,40 @@ export function SheetPreview({
         )}
       </div>
 
+      {!compacta && colocadas.length > 0 && <Llenado fraccion={llenadoDeHoja(colocadas)} />}
+
       <p className={`dato ${styles.pie}`}>
         {etiqueta ?? `SRA3 · ${HOJA_SRA3.anchoMm} × ${HOJA_SRA3.altoMm} mm`}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Cuánto de la hoja está aprovechado (SDD §5). La hoja se cobra entera, así
+ * que el hueco que queda es sitio pagado: se le dice al cliente.
+ */
+function Llenado({ fraccion }: { fraccion: number }) {
+  const porcentaje = Math.round(fraccion * 100);
+  const casiLlena = porcentaje >= 85;
+  return (
+    <div className={styles.llenado}>
+      <div
+        className={styles.llenadoBarra}
+        role="meter"
+        aria-label="Hoja aprovechada"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={porcentaje}
+      >
+        <span
+          className={`${styles.llenadoRelleno} ${casiLlena ? styles.llenadoCompleto : ""}`}
+          style={{ width: `${porcentaje}%` }}
+        />
+      </div>
+      <p className={styles.llenadoTexto}>
+        <span className="dato">Hoja llena al {porcentaje} %</span>
+        {!casiLlena && <span> · se cobra entera: aún te cabe más</span>}
       </p>
     </div>
   );
