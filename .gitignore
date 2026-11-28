@@ -21,3 +21,6 @@ test/.tmp/
 *.mp4
 /R9VZ-*.pdf
 /Gemini_Generated_*
+
+# Modelo y motor del quitafondos: se alojan fuera del repositorio
+/public/modelos/

@@ -25,10 +25,14 @@ export type ImagenSubida = {
  *
  * Los retoques hechos a mano van aparte (FR-031) para poder distinguir de
  * un vistazo lo que subió el cliente de lo que salió de la goma. Es una
- * lista cerrada y no un texto libre: la carpeta viaja firmada hasta
+ * Los recortes hechos por la IA en el navegador del cliente van a
+ * "recortes": ya vienen sin fondo, y la carpeta es lo que le dice a
+ * `urlPieza` que no vuelva a pedírselo a Cloudinary.
+ *
+ * Es una lista cerrada y no un texto libre: la carpeta viaja firmada hasta
  * Cloudinary y no tiene por qué poder decidirla nadie desde fuera.
  */
-export type Carpeta = "disenos" | "retoques";
+export type Carpeta = "disenos" | "retoques" | "recortes";
 
 export function validarArchivo(archivo: { type: string; size: number }): void {
   if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
