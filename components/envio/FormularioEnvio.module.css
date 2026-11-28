@@ -40,7 +40,7 @@
   min-height: 48px;
   margin-top: 0.15rem;
   padding: 0.6rem 0.8rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 10px;
   background: var(--papel);
   color: var(--tinta);
@@ -83,7 +83,7 @@
 .avisoZona {
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border: 2px solid var(--azul);
+  border: 1.5px solid var(--azul);
   border-radius: 10px;
   background: #f2f6ff;
   font-size: 0.87rem;
@@ -108,25 +108,28 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.7rem 0.8rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 12px;
   cursor: pointer;
 }
 
 .opcion:hover {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
 }
 
 /* La elegida se rellena: se ve cuál es sin tener que buscar el punto. */
 .opcionElegida {
-  border-color: var(--tinta);
-  background: var(--hueso);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f7f5ff, #f7f5ff) padding-box,
+    var(--ia) border-box;
+  box-shadow: var(--halo);
 }
 
 .radio {
   width: 20px;
   height: 20px;
-  accent-color: var(--tinta);
+  accent-color: var(--azul);
 }
 
 .opcionDatos {
@@ -174,7 +177,7 @@
 .error {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border: 2px solid var(--rosa);
+  border: 1.5px solid var(--rosa);
   border-radius: 12px;
   background: #fff5f7;
   font-size: 0.9rem;
@@ -183,7 +186,7 @@
 .guardado {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--papel);
   font-size: 0.9rem;

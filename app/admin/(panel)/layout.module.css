@@ -11,7 +11,7 @@
   gap: 0.6rem 1rem;
   margin-bottom: 1.4rem;
   padding-bottom: 0.8rem;
-  border-bottom: 2px solid var(--tinta);
+  border-bottom: 1px solid var(--linea);
 }
 
 .nav {
@@ -59,7 +59,7 @@
   width: 100%;
   min-height: 44px;
   padding: 0.45rem 0.8rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   background: var(--papel);
   color: var(--tinta);
@@ -68,13 +68,13 @@
 }
 
 .entrada:hover {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
 }
 
 .salir {
   margin-left: auto;
   padding: 0.4rem 0.8rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   background: transparent;
   color: var(--gris);
@@ -84,7 +84,7 @@
 }
 
 .salir:hover {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   color: var(--tinta);
 }
 
@@ -94,7 +94,7 @@
 .abierto {
   margin-left: auto;
   padding: 0.4rem 0.8rem;
-  border: 2px dashed var(--linea);
+  border: 1.5px dashed var(--trazo);
   border-radius: 999px;
   color: var(--gris-claro);
   font-size: 0.85rem;

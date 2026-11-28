@@ -3,7 +3,7 @@
 .anadir {
   justify-self: start;
   padding: 0.4rem 0.7rem;
-  border: 2px dashed var(--linea);
+  border: 1.5px dashed var(--trazo);
   border-radius: 10px;
   background: transparent;
   color: var(--gris);
@@ -13,7 +13,7 @@
 }
 
 .anadir:hover {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   border-style: solid;
   color: var(--tinta);
 }
@@ -22,7 +22,7 @@
   display: grid;
   gap: 0.4rem;
   padding: 0.8rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--hueso);
 }
@@ -46,7 +46,7 @@
 .area {
   margin-top: 0.3rem;
   padding: 0.55rem 0.7rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 10px;
   background: var(--papel);
   color: var(--tinta);

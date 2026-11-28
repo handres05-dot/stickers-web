@@ -1,4 +1,40 @@
-# Identidad visual — Tienda de stickers (nombre provisional)
+# Identidad visual de Visual
+
+**Versión 3 · 2026-11-28 · estilo «Filete».** Sustituye a la v2 (contorno
+negro, sombra dura y piel de cuaderno), que julio descartó por básica y muy
+vista. Lo que sigue en «Versión 2» queda solo como historia: donde choque,
+manda esta sección.
+
+**La idea:** interfaz ligera y vectorial, blanca, con colores RGB de luz.
+La luz aparece solo en hilos finos (filetes de 1 px) con un degradado
+cian, violeta y magenta, como un efecto de inteligencia artificial. Todo
+lo demás es blanco, gris azulado y tinta. Así el color de verdad lo ponen
+los diseños del cliente.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--tinta` | `#0B0E1A` | Texto principal |
+| `--papel` | `#FFFFFF` | Fondo de página, tarjetas y pliego |
+| `--hueso` | `#F6F7FB` | Fondos suaves (hover, zonas de trabajo) |
+| `--gris` / `--gris-claro` | `#5B6380` / `#8A92AD` | Texto secundario / notas |
+| `--linea` / `--trazo` | `#E6E9F2` / `#D5DAE8` | Separadores / bordes de 1 px |
+| `--cian` `--violeta` `--magenta` `--verde` | `#00B8F5` `#7A5CFF` `#FF2BD6` `#12C98F` | Los colores de luz |
+| `--ia` | degradado cian → violeta → magenta | Filetes, texto destacado, elemento elegido |
+| `--azul` | `#5A3DFF` (violeta) | Solo «dónde estás»: paso actual, foco, enlaces de acción |
+| `--rosa` | `#E5194A` | Solo avisos, errores y acciones sin vuelta atrás |
+
+**Reglas**
+1. Los filetes son de 1 px (1,5 px en lo elegido). Nunca rellenos grandes de degradado.
+2. Botón principal (`.boton`): blanco, borde de luz que gira despacio y resplandor RGB debajo. Uno por pantalla.
+3. Elegido (`.herramienta--activa`, opción de envío): fondo lila muy claro, borde de luz y halo. Debe verse encendido; lo apagado es gris sin borde de color.
+4. Tarjeta (`.tarjeta`): blanca, borde gris de 1 px, sombra suave y reflejo de luz en la arista de arriba.
+5. Nada torcido ni sombras duras.
+6. Letra: Geist para todo; Geist Mono solo en etiquetas pequeñas en mayúsculas y en el selector de idioma. Las cifras usan Geist con `tabular-nums`.
+7. El pliego, el lienzo del editor y las cotas siguen blancos y sin adornos.
+
+---
+
+# Versión 2 (histórica)
 
 **Versión 2 · 2026-09-17.** Rediseño completo. La versión 1 arrastraba sin
 decirlo la estructura del proyecto anterior (STIKERS WEB); esta parte de

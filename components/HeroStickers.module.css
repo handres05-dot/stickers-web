@@ -1,6 +1,6 @@
-/* Reutiliza .tarjeta (troquel + sombra dura + cinta washi de
-   piel-cuaderno.css) en vez de inventar un segundo lenguaje de sticker.
-   Solo añade tamaño, texto a mano y dónde va cada nota. */
+/* Reutiliza .tarjeta (hilo gris, sombra suave y reflejo de luz arriba).
+   Solo añade tamaño, letra mono y dónde va cada nota. Rectas: en el
+   estilo Filete nada va torcido. */
 
 .capa {
   position: absolute;
@@ -13,34 +13,36 @@
 .nota {
   position: absolute;
   margin: 0;
-  padding: 0.55rem 1rem;
-  font-family: var(--mano, inherit);
-  font-size: 0.95rem;
+  padding: 0.5rem 0.85rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--gris);
+  border-radius: 999px;
   white-space: nowrap;
 }
 
 .a {
   top: 6%;
   left: 3%;
-  rotate: -7deg;
   display: none;
 }
 
 .b {
   top: 10%;
   right: 4%;
-  rotate: 5deg;
+  display: none;
 }
 
 .c {
   bottom: 8%;
   right: 6%;
-  rotate: -4deg;
   display: none;
 }
 
 @media (min-width: 640px) {
   .a,
+  .b,
   .c {
     display: block;
   }

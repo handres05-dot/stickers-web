@@ -28,7 +28,7 @@
 .boton {
   min-height: 44px;
   padding: 0.5rem 1rem;
-  border: 2px solid var(--azul);
+  border: 1.5px solid var(--azul);
   border-radius: 10px;
   background: var(--papel);
   color: var(--azul);

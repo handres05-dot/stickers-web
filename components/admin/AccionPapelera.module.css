@@ -1,7 +1,7 @@
 .boton {
   min-height: 42px;
   padding: 0.45rem 0.9rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   background: var(--papel);
   color: var(--gris);
@@ -12,7 +12,7 @@
 }
 
 .boton:hover:not(:disabled) {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   color: var(--tinta);
 }
 
@@ -30,7 +30,7 @@
 }
 
 .recuperar {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   color: var(--tinta);
   font-weight: 500;
 }
@@ -45,7 +45,7 @@
   gap: 0.4rem;
   justify-items: start;
   padding: 0.6rem 0.75rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--hueso);
 }

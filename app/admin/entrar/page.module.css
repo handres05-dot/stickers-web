@@ -41,7 +41,7 @@
 .error {
   margin: 0;
   padding: 0.55rem 0.7rem;
-  border: 2px solid var(--rosa);
+  border: 1.5px solid var(--rosa);
   border-radius: 10px;
   background: #fff5f7;
   font-size: 0.87rem;

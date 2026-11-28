@@ -1,10 +1,23 @@
+/* Cabecera blanca y translúcida. Su borde de abajo es el primer filete de
+   luz que ve el cliente. */
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--cabecera-h);
-  background: var(--tinta);
-  border-bottom: 2px solid var(--tinta);
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ia);
 }
 
 .interior {
@@ -26,7 +39,6 @@
   white-space: nowrap;
 }
 
-
 .nav {
   display: flex;
   align-items: center;
@@ -35,7 +47,7 @@
 
 .navLink {
   display: none;
-  color: #fff;
+  color: var(--gris);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.92rem;
@@ -44,36 +56,36 @@
 }
 
 .navLink:hover {
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--tinta);
+  background: var(--hueso);
 }
 
-/* Acción principal: siempre visible, también en móvil. 44px mínimo. */
+/* Acción principal: siempre visible, también en móvil. Píldora negra con
+   un hilo de luz: es lo único oscuro de la cabecera. */
 .accion {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 0.4rem 1.1rem;
-  background: var(--rosa);
-  color: #fff;
-  border: 2px solid #fff;
+  border: 1px solid transparent;
   border-radius: 999px;
+  background:
+    linear-gradient(var(--tinta), var(--tinta)) padding-box,
+    var(--ia) border-box;
+  color: #fff;
   text-decoration: none;
   font-weight: 500;
-  font-size: 0.95rem;
-  transition: background 0.15s ease;
+  font-size: 0.92rem;
+  transition: box-shadow 0.2s ease;
 }
 
 .accion:hover {
-  background: var(--rosa-oscuro);
+  box-shadow: var(--halo);
 }
 
 @media (min-width: 768px) {
   .interior {
     padding-inline: 28px;
-  }
-
-  .logoImg {
-    height: 48px;
   }
 
   .navLink {

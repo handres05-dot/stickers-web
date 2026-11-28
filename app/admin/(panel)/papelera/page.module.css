@@ -37,7 +37,7 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-decoration: none;
-  border-bottom: 2px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
 }
 
 .codigo:hover {
@@ -46,7 +46,7 @@
 
 .estado {
   padding: 0.1rem 0.55rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   font-size: 0.74rem;
   color: var(--gris-claro);

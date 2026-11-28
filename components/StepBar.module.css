@@ -1,6 +1,6 @@
 .barra {
   background: var(--papel);
-  border-bottom: 2px solid var(--tinta);
+  border-bottom: 1px solid var(--linea);
 }
 
 /* --- Móvil: contador + barra fina --- */
@@ -26,9 +26,8 @@
 }
 
 .progreso {
-  height: 6px;
+  height: 4px;
   background: var(--linea);
-  border: 2px solid var(--tinta);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -36,7 +35,7 @@
 .progresoRelleno {
   display: block;
   height: 100%;
-  background: var(--azul);
+  background: var(--ia);
   transition: width 0.3s ease;
 }
 
@@ -74,15 +73,28 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 2px solid currentColor;
+  border: 1px solid currentColor;
   border-radius: 50%;
   font-size: 0.75rem;
   flex-shrink: 0;
 }
 
+/* Paso actual: texto en violeta y el filete de luz debajo. */
 .actual .enlace {
-  background: var(--azul);
-  color: #fff;
+  position: relative;
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.actual .enlace::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ia);
 }
 
 .recorrido .enlace {

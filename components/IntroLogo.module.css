@@ -4,7 +4,7 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  background: var(--tinta);
+  background: var(--papel);
   opacity: 1;
   transition: opacity 0.3s ease;
 }
@@ -15,23 +15,19 @@
 }
 
 .logo {
-  animation: sello 0.6s cubic-bezier(0.22, 1.6, 0.4, 1) both;
+  animation: sello 0.6s ease-out both;
 }
 
 @keyframes sello {
   0% {
     opacity: 0;
-    transform: scale(0.4) rotate(-10deg);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.08) rotate(2deg);
-  }
-  80% {
-    transform: scale(0.96) rotate(-1deg);
+    transform: scale(0.96);
+    filter: blur(6px);
   }
   100% {
-    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
   }
 }
 
