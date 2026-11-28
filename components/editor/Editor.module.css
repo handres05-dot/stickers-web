@@ -178,9 +178,13 @@
 
 .copiasHoja {
   display: grid;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 500;
+  gap: 0.4rem;
+  max-width: 20rem;
+}
+
+.ayudaCopias {
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--gris);
 }
 

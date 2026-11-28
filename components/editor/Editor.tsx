@@ -32,6 +32,8 @@ import { yaSinFondo } from "@/lib/images/urls";
 import { claveVariante, ladosDesde, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
+import { ControlPasos } from "./ControlPasos";
+import { MAX_COPIAS_COMPLETAS } from "@/lib/piezas/limites";
 
 const TAMANO_INICIAL_MM = 40;
 
@@ -703,20 +705,21 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             )}
 
             {hayPliego && (
-              <label className={styles.copiasHoja}>
-                {t.copiasPliego}
-                <input
-                  type="number"
-                  inputMode="numeric"
+              <div className={styles.copiasHoja}>
+                <ControlPasos
+                  titulo={t.copiasPliego}
+                  valor={copiasCompletas}
                   min={1}
-                  max={99}
-                  value={copiasCompletas}
-                  onChange={(e) =>
-                    setCopiasCompletas(Math.max(1, Math.min(99, Number(e.target.value) || 1)))
-                  }
-                  className={`dato ${styles.inputNumero}`}
+                  max={MAX_COPIAS_COMPLETAS}
+                  paso={1}
+                  etiquetaMenos={t.menosCopiasPliego}
+                  etiquetaMas={t.masCopiasPliego}
+                  onCambiar={setCopiasCompletas}
                 />
-              </label>
+                <p className={styles.ayudaCopias}>
+                  {t.ayudaCopiasPliego(copiasCompletas, todasLasPiezas.length * copiasCompletas)}
+                </p>
+              </div>
             )}
           </section>
 
