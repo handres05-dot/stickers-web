@@ -40,7 +40,13 @@ export const AREA_UTIL = {
   altoMm: HOJA_SRA3.altoMm - MARGENES_MM.arriba - MARGENES_MM.abajo,
 } as const;
 
-export const SEPARACION_MM = 3;
+/**
+ * Hueco entre stickers vecinos. Los stickers se entregan sueltos y llevan
+ * dos cortes: el medio corte por la silueta y, 1,5 mm por fuera, el
+ * perforado que atraviesa el papel de atrás (ver lib/production). Con 5 mm,
+ * entre los perforados de dos vecinos quedan 2 mm y no se pisan.
+ */
+export const SEPARACION_MM = 5;
 
 export type Pieza = {
   id: string;

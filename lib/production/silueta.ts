@@ -38,6 +38,16 @@ const UMBRAL_ALFA = 24;
  */
 export const SANGRE_DE_CORTE_MM = 1;
 
+/**
+ * Cuánto papel de soporte queda alrededor de cada sticker suelto.
+ *
+ * Es la distancia entre el medio corte (por la silueta, solo el vinilo) y
+ * el corte perforado (atraviesa también el papel). Ese borde de papel es lo
+ * que el cliente agarra para despegarlo, y donde quedan los puentecitos del
+ * perforado, fuera del dibujo.
+ */
+export const BORDE_DE_PAPEL_MM = 1.5;
+
 export function mascaraDeAlfa(
   rgba: Uint8Array | Uint8ClampedArray,
   ancho: number,

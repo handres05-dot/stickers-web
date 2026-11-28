@@ -101,20 +101,18 @@ describe("cálculo de un pliego", () => {
     expect(grande.costeCents).toBe(pequena.costeCents);
   });
 
-  // El cambio de fondo frente al modelo anterior, donde todo el pliego iba al
-  // precio de la hoja más llena: 54 piezas de 40 mm llenan una hoja y las 46
-  // que sobran pasan a otra, que se cobra por lo que lleva, no por lo que
-  // lleva su hermana.
+  // Cada hoja se cobra por lo que lleva, no por lo que lleva su hermana.
   it("un pliego de varias hojas se cobra hoja a hoja (FR-015)", () => {
     const calculo = calcularPliego([diseno({ copias: 100 })], {
       ...CONFIG,
       copiasCompletas: 1,
     });
 
-    expect(calculo.hojas.map((h) => h.colocadas.length)).toEqual([54, 46]);
-    // 54 piezas pasan del tramo de 51 (+9 €); 46 se quedan en el de 26 (+6 €).
-    expect(calculo.preciosPorHojaCents).toEqual([2700, 2400]);
-    expect(calculo.precioCents).toBe(5100);
+    // Con 5 mm de separación caben 48 piezas de 40 mm por hoja.
+    expect(calculo.hojas.map((h) => h.colocadas.length)).toEqual([48, 48, 4]);
+    // 48 piezas caen en el tramo de 26 (+6 €); 4 no llegan a ninguno.
+    expect(calculo.preciosPorHojaCents).toEqual([2400, 2400, 1800]);
+    expect(calculo.precioCents).toBe(6600);
   });
 
   it("solo cobra lo que de verdad cabe, y dice qué se quedó fuera (FR-038)", () => {

@@ -77,6 +77,19 @@ function veredictos(manchas: { x: number; y: number; r: number }[], mm = 40) {
 
 const CENTRO = LADO_PRODUCCION_PX / 2;
 
+describe("stickers sueltos: el perforado va por fuera del medio corte", () => {
+  it("deja alrededor el borde de papel, a cada lado", () => {
+    const mm = 40;
+    const corte = siluetaDeCorte(png(LADO_PRODUCCION_PX, [{ x: CENTRO, y: CENTRO, r: 120 }]), mm, mm);
+    if (corte.tipo !== "silueta") throw new Error("debería salir silueta");
+
+    const ancho = (puntos: { x: number }[]) =>
+      Math.max(...puntos.map((p) => p.x)) - Math.min(...puntos.map((p) => p.x));
+    // 1,5 mm de papel por cada lado: el perforado es 3 mm más ancho.
+    expect(ancho(corte.exterior) - ancho(corte.puntos)).toBeCloseTo(3, 0);
+  });
+});
+
 describe("el editor avisa de lo mismo que hace producción", () => {
   it("un dibujo de una pieza: silueta, y sin aviso", () => {
     const resultado = veredictos([{ x: CENTRO, y: CENTRO, r: 120 }]);

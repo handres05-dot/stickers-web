@@ -7,6 +7,7 @@ import { lineaDeHoja, mmAPuntos, posicionEnPagina, type DatosDeHoja } from "./ge
 import { marcasDeRegistro, MARCA_DESDE_BORDE_MM, MARCA_MM } from "./marcas";
 import { svgDeCorte } from "./corte";
 import {
+  BORDE_DE_PAPEL_MM,
   SANGRE_DE_CORTE_MM,
   contornoExterior,
   dilatar,
@@ -105,8 +106,10 @@ type PiezaDelPlan = {
   y: number;
   ancho: number;
   alto: number;
-  /** Camino de corte cerrado, en mm absolutos desde abajo a la izquierda. */
+  /** Medio corte, por la silueta: en mm absolutos desde abajo a la izquierda. */
   contorno: { x: number; y: number }[];
+  /** Corte perforado, el papel de alrededor: mismas unidades. */
+  exterior: { x: number; y: number }[];
 };
 
 type HojaDelPlan = { datos: DatosDeHoja; piezas: PiezaDelPlan[] };
@@ -186,10 +189,15 @@ async function planDeMaterial(
           const x = posicion.xMm + (pieza.anchoMm - preparada.dibujoAnchoMm) / 2;
           const y = posicion.yMm + (pieza.altoMm - preparada.dibujoAltoMm) / 2;
 
+          const corte = preparada.corte;
           const contorno =
-            preparada.corte.tipo === "silueta"
-              ? preparada.corte.puntos.map((p) => ({ x: x + p.x, y: y + p.y }))
+            corte.tipo === "silueta"
+              ? corte.puntos.map((p) => ({ x: x + p.x, y: y + p.y }))
               : rectanguloDeCorte(posicion, pieza);
+          const exterior =
+            corte.tipo === "silueta"
+              ? corte.exterior.map((p) => ({ x: x + p.x, y: y + p.y }))
+              : rectanguloDeCorte(posicion, pieza, BORDE_DE_PAPEL_MM);
 
           piezas.push({
             clave,
@@ -199,6 +207,7 @@ async function planDeMaterial(
             ancho: preparada.dibujoAnchoMm,
             alto: preparada.dibujoAltoMm,
             contorno,
+            exterior,
           });
         }
 
@@ -284,6 +293,7 @@ export async function cortesDeMaterial(
       ...HOJA_SRA3,
       // El SVG cuenta desde arriba, como la pantalla: se da la vuelta.
       caminos: hoja.piezas.map((p) => p.contorno.map((q) => ({ x: q.x, y: alto - q.y }))),
+      exteriores: hoja.piezas.map((p) => p.exterior.map((q) => ({ x: q.x, y: alto - q.y }))),
       marcas: marcasDeRegistro(),
       titulo: `${resumen.codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
     }),
@@ -368,7 +378,13 @@ type PiezaPreparada = {
  * es la salida segura: vale más un sticker cuadrado que uno partido.
  */
 export type Corte =
-  | { tipo: "silueta"; puntos: Punto[] }
+  | {
+      tipo: "silueta";
+      /** Medio corte, por la silueta. */
+      puntos: Punto[];
+      /** Corte perforado, `BORDE_DE_PAPEL_MM` más por fuera. */
+      exterior: Punto[];
+    }
   | { tipo: "rectangulo"; motivo: string };
 
 /**
@@ -393,13 +409,19 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
 
     // El radio se toma de la escala mayor para que la separación sea de al
     // menos un milímetro también en el eje más apretado.
-    const radio = Math.max(1, Math.round(SANGRE_DE_CORTE_MM * Math.max(pxPorMmX, pxPorMmY)));
+    const escala = Math.max(pxPorMmX, pxPorMmY);
+    const radio = Math.max(1, Math.round(SANGRE_DE_CORTE_MM * escala));
+    // El perforado va más por fuera: el marco tiene que dejarle sitio a él.
+    const radioExterior = Math.max(
+      radio + 1,
+      Math.round((SANGRE_DE_CORTE_MM + BORDE_DE_PAPEL_MM) * escala),
+    );
 
     // El marco es lo que permite que la silueta se salga de la imagen. Sin
     // él, un dibujo que llega al filo —una foto recortada por los hombros—
     // se queda sin separación justo por ese lado y el corte sale
     // descentrado.
-    const conSitio = rellenar(mascaraDeAlfa(png.data, png.width, png.height), radio);
+    const conSitio = rellenar(mascaraDeAlfa(png.data, png.width, png.height), radioExterior);
     const engordada = dilatar(conSitio, radio);
 
     const trozos = trozosSueltos(engordada, 3);
@@ -413,16 +435,22 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
       return { tipo: "rectangulo", motivo: "no se pudo rodear el dibujo" };
     }
 
-    const simple = simplificar(contorno, TOLERANCIA_CORTE_MM * Math.max(pxPorMmX, pxPorMmY));
+    // Si el medio corte rodea el dibujo entero, el perforado —más gordo—
+    // también: no puede tener más trozos que él.
+    const contornoFuera = contornoExterior(dilatar(conSitio, radioExterior));
+    if (!contornoFuera || contornoFuera.length < 8) {
+      return { tipo: "rectangulo", motivo: "no se pudo rodear el papel del sticker" };
+    }
 
     // De píxeles a milímetros, descontando el marco. El eje vertical se da
     // la vuelta: la imagen cuenta desde arriba y el PDF desde abajo.
-    const puntos = simple.map((punto) => ({
-      x: (punto.x - radio) / pxPorMmX,
-      y: altoMm - (punto.y - radio) / pxPorMmY,
-    }));
+    const aMm = (camino: Punto[]) =>
+      simplificar(camino, TOLERANCIA_CORTE_MM * escala).map((punto) => ({
+        x: (punto.x - radioExterior) / pxPorMmX,
+        y: altoMm - (punto.y - radioExterior) / pxPorMmY,
+      }));
 
-    return { tipo: "silueta", puntos };
+    return { tipo: "silueta", puntos: aMm(contorno), exterior: aMm(contornoFuera) };
   } catch (error) {
     console.error("[corte] no se pudo trazar la silueta:", error);
     return { tipo: "rectangulo", motivo: "la imagen no se pudo leer" };
@@ -433,9 +461,12 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
 function rectanguloDeCorte(
   posicion: { xMm: number; yMm: number },
   pieza: { anchoMm: number; altoMm: number },
+  holgura = 0,
 ): { x: number; y: number }[] {
-  const { xMm, yMm } = posicion;
-  const { anchoMm, altoMm } = pieza;
+  const xMm = posicion.xMm - holgura;
+  const yMm = posicion.yMm - holgura;
+  const anchoMm = pieza.anchoMm + holgura * 2;
+  const altoMm = pieza.altoMm + holgura * 2;
 
   return [
     { x: xMm, y: yMm },
