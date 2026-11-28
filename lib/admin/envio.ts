@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { leerTramosPeso } from "@/lib/shipping/tarifas";
 
 export type Respuesta = { ok: true } | { ok: false; error: string };
 
@@ -22,7 +23,20 @@ const envioSchema = z.object({
   precioBaseCents: cents,
   pliegosIncluidos: z.number().int().min(1).max(9999),
   precioPorPliegoExtraCents: cents,
-  precioPasadoCorteCents: cents.nullable().optional(),
+  /** "gramos:céntimos" separados por comas, o vacío para tarifa por hojas. */
+  tramosPeso: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((t) => {
+      try {
+        leerTramosPeso(t);
+        return true;
+      } catch {
+        return false;
+      }
+    }, "Los tramos de peso no se entienden: escribe gramos:céntimos separados por comas.")
+    .optional(),
   diasMin: z.number().int().min(0).max(60),
   diasMax: z.number().int().min(0).max(60),
   activo: z.boolean(),

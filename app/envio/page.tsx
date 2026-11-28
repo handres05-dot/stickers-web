@@ -27,7 +27,10 @@ export default async function EnvioPage() {
   // de enseñar un formulario que no lleva a ninguna parte.
   if (!pedido || pedido.pliegos.length === 0) redirect("/pedido");
 
-  const { tarifas, puntos } = await opcionesDeEnvio(pedido.hojasTotales);
+  const { tarifas, puntos } = await opcionesDeEnvio({
+    hojas: pedido.hojasTotales,
+    areaStickersMm2: pedido.areaStickersMm2,
+  });
 
   return (
     <>

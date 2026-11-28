@@ -11,9 +11,10 @@ import {
 } from "./calculo";
 import {
   esCodigoPostalValido,
-  admiteHojas,
+  admitePaquete,
   formaDeEntrega,
   llegaA,
+  pesoDelEnvioGramos,
   precioEnvioCents,
   provinciaDeDireccion,
   puntoDeRecogidaActivo,
@@ -277,11 +278,14 @@ export async function guardarEnvio(
     throw new ErrorDeCliente("Esa forma de envío ya no está disponible. Elige otra.");
   }
 
-  const hojas = Math.max(1, resumen.hojasTotales);
-  if (!admiteHojas(metodo, hojas)) {
-    throw new ErrorDeCliente("Tu pedido no cabe en esa forma de envío. Elige otra.");
+  const paquete = {
+    hojas: Math.max(1, resumen.hojasTotales),
+    gramos: pesoDelEnvioGramos(resumen.areaStickersMm2),
+  };
+  if (!admitePaquete(metodo, paquete)) {
+    throw new ErrorDeCliente("Tu pedido pesa demasiado para esa forma de envío. Elige otra.");
   }
-  const precioCents = precioEnvioCents(metodo, hojas);
+  const precioCents = precioEnvioCents(metodo, paquete);
   const destino =
     formaDeEntrega(metodo.entrega) === "recogida"
       ? await destinoDeRecogida(datos.puntoId)
@@ -434,6 +438,8 @@ export type ResumenPedido = {
   pliegos: PliegoResumen[];
   hojasTotales: number;
   stickersTotales: number;
+  /** Superficie de todos los stickers, en mm². Se entregan sueltos. */
+  areaStickersMm2: number;
   /** Solo los stickers. */
   totalCents: number;
   /** Stickers más envío. Igual al anterior mientras no haya dirección. */
@@ -519,6 +525,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       0,
     ),
     stickersTotales: pliegos.reduce((total, p) => total + p.calculo.stickersTotales, 0),
+    areaStickersMm2: pliegos.reduce((total, p) => total + p.calculo.areaStickersMm2, 0),
     totalCents,
     totalConEnvioCents: totalCents + (pedido.envio?.precioCents ?? 0),
     envio: pedido.envio

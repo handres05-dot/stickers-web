@@ -196,8 +196,8 @@ export function FormularioEnvio({
       <section className={`tarjeta ${styles.bloque}`}>
         <h2 className={styles.titulo}>Cómo lo recibes</h2>
         <p className={styles.nota}>
-          Las hojas van <strong>planas, en sobre rígido</strong>. Nunca dobladas ni enrolladas:
-          el vinilo se queda con la curva y cuesta pegarlo.
+          Tus stickers van <strong>sueltos, ya cortados</strong>, en un sobre con un cartón
+          para que lleguen planos. El envío se cobra por lo que pesan.
         </p>
 
         <div className={styles.opciones} role="radiogroup" aria-label="Forma de envío">

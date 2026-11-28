@@ -6,6 +6,7 @@ import { ControlImporte } from "@/components/admin/ControlImporte";
 import { PuntosDeRecogida, type PuntoAdmin } from "@/components/admin/PuntosDeRecogida";
 import { ControlPasos } from "@/components/editor/ControlPasos";
 import { accionGuardarEnvio } from "@/app/admin/acciones-envio";
+import { leerTramosPeso, type TramoPeso } from "@/lib/shipping/tarifas";
 import styles from "./page.module.css";
 
 export type Envio = {
@@ -17,12 +18,10 @@ export type Envio = {
   precioBaseCents: number;
   pliegosIncluidos: number;
   precioPorPliegoExtraCents: number;
-  /** Precio fijo pasado el corte (siguiente tramo de peso). Vacío: el base. */
-  precioPasadoCorteCents: number | null;
+  /** Tarifa por peso, "gramos:céntimos" separados por comas. Vacío: por hojas. */
+  tramosPeso: string;
   /** Zonas a las que llega, separadas por comas; "*" = todas. */
   zonas: string;
-  /** Hojas como mucho; por encima no se ofrece. */
-  hojasMaximas: number | null;
   diasMin: number;
   diasMax: number;
 };
@@ -35,6 +34,19 @@ const NOMBRE_ZONA: Record<string, string> = {
   canarias: "Canarias",
   "ceuta-melilla": "Ceuta y Melilla",
 };
+
+function escribirTramos(tramos: TramoPeso[]): string {
+  return tramos.map((t) => `${t.hastaGramos}:${t.precioCents}`).join(",");
+}
+
+/** Lee los tramos sin romper la pantalla si alguno está mal escrito. */
+function tramosSeguros(texto: string): TramoPeso[] {
+  try {
+    return leerTramosPeso(texto);
+  } catch {
+    return [];
+  }
+}
 
 function zonasLegibles(zonas: string): string {
   if (zonas.split(",").some((z) => z.trim() === "*")) return "Todas las zonas";
@@ -62,7 +74,7 @@ export function VentanaEnvio({
         precioBaseCents: envio.precioBaseCents,
         pliegosIncluidos: envio.pliegosIncluidos,
         precioPorPliegoExtraCents: envio.precioPorPliegoExtraCents,
-        precioPasadoCorteCents: envio.precioPasadoCorteCents,
+        tramosPeso: envio.tramosPeso,
         diasMin: envio.diasMin,
         diasMax: envio.diasMax,
         activo: envio.activo,
@@ -99,7 +111,6 @@ export function VentanaEnvio({
               </p>
               <p className={styles.explica}>
                 Llega a: {zonasLegibles(envio.zonas)}
-                {envio.hojasMaximas != null && ` · hasta ${envio.hojasMaximas} hojas`}
               </p>
 
               {/* Sin puntos no hay recogida posible, así que la tienda la
@@ -112,6 +123,51 @@ export function VentanaEnvio({
                 </p>
               )}
 
+              {envio.tramosPeso.trim() !== "" ? (
+                <>
+                  <p className={styles.explica}>
+                    Tarifa por peso, como la cobra el transportista. Los stickers van sueltos: el
+                    peso sale de lo que ocupan, más el sobre.
+                  </p>
+                  <div className={styles.importes}>
+                    {tramosSeguros(envio.tramosPeso).map((tramo, t, todos) => {
+                      const cambiar = (nuevo: TramoPeso) => {
+                        const lista = todos.map((x, k) => (k === t ? nuevo : x));
+                        setEnvios(
+                          envios.map((e, j) =>
+                            i === j ? { ...e, tramosPeso: escribirTramos(lista) } : e,
+                          ),
+                        );
+                      };
+                      return (
+                        <div key={t} className={styles.tramo}>
+                          <ControlPasos
+                            titulo={`Tramo ${t + 1}: hasta`}
+                            valor={tramo.hastaGramos}
+                            unidad="g"
+                            min={1}
+                            max={30000}
+                            paso={50}
+                            etiquetaMenos={`Bajar el peso del tramo ${t + 1}`}
+                            etiquetaMas={`Subir el peso del tramo ${t + 1}`}
+                            onCambiar={(g) => cambiar({ ...tramo, hastaGramos: Math.round(g) })}
+                          />
+                          <ControlImporte
+                            titulo={`Tramo ${t + 1}: precio`}
+                            valorCents={tramo.precioCents}
+                            minCents={0}
+                            maxCents={TOPE_IMPORTE}
+                            pasoCents={5}
+                            etiquetaMenos={`Bajar el precio del tramo ${t + 1}`}
+                            etiquetaMas={`Subir el precio del tramo ${t + 1}`}
+                            onCambiar={(precioCents) => cambiar({ ...tramo, precioCents })}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
               <div className={styles.importes}>
                 <ControlImporte
                   titulo="Precio base"
@@ -138,21 +194,6 @@ export function VentanaEnvio({
                   }
                 />
                 <ControlImporte
-                  titulo="Precio pasadas esas hojas"
-                  valorCents={envio.precioPasadoCorteCents ?? envio.precioBaseCents}
-                  minCents={0}
-                  maxCents={TOPE_IMPORTE}
-                  pasoCents={10}
-                  ayuda="El siguiente tramo de peso del transportista."
-                  etiquetaMenos="Bajar el precio pasado el corte"
-                  etiquetaMas="Subir el precio pasado el corte"
-                  onCambiar={(precioPasadoCorteCents) =>
-                    setEnvios(
-                      envios.map((e, j) => (i === j ? { ...e, precioPasadoCorteCents } : e)),
-                    )
-                  }
-                />
-                <ControlImporte
                   titulo="Por hoja de más"
                   valorCents={envio.precioPorPliegoExtraCents}
                   minCents={0}
@@ -167,6 +208,7 @@ export function VentanaEnvio({
                   }
                 />
               </div>
+              )}
 
               <div className={styles.botonesEnvio}>
                 <button

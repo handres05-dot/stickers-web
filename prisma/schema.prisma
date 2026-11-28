@@ -172,22 +172,17 @@ model MetodoEnvio {
   precioPorPliegoExtraCents Int @default(0)
 
   /**
-   * Precio fijo cuando se pasa del corte de hojas (otro tramo de peso del
-   * transportista). Vacío: se sigue con el precio base.
+   * Tarifa por peso, como la cobra el transportista: "100:653,500:848"
+   * quiere decir hasta 100 g 6,53 € y hasta 500 g 8,48 €. Por encima del
+   * último tramo no se ofrece. Vacío: se usan los campos de hojas de arriba.
    */
-  precioPasadoCorteCents Int?
+  tramosPeso String @default("")
 
   /**
    * A qué zonas llega, separadas por comas: peninsula, baleares, canarias,
    * ceuta-melilla. "*" vale para todas (la recogida en mano).
    */
   zonas String @default("peninsula")
-
-  /**
-   * Hojas como mucho. Por encima no se ofrece: una carta pasa de 1 kg y
-   * ya sale mejor en paquete. Vacío: sin límite.
-   */
-  hojasMaximas Int?
 
   diasMin Int @default(2)
   diasMax Int @default(3)

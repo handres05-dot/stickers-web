@@ -53,6 +53,11 @@ export type CalculoPliego = {
   stickersPorJuego: number;
   /** Stickers del pliego entero, con sus copias completas. */
   stickersTotales: number;
+  /**
+   * Superficie de los stickers del pliego entero, copias incluidas, en mm².
+   * Se entregan sueltos: es lo que viaja y lo que pesa (SDD §7).
+   */
+  areaStickersMm2: number;
   /** La hoja más llena del juego. Informativo. */
   stickersHojaMasLlena: number;
   /** Lo que vale cada hoja del juego, cada una según lo que lleve (FR-015). */
@@ -140,6 +145,12 @@ export function calcularPliego(
     stickersPorJuego,
     stickersTotales: stickersPorJuego * copiasCompletas,
     stickersHojaMasLlena,
+    areaStickersMm2:
+      acomodo.hojas.reduce(
+        (total, hoja) =>
+          total + hoja.colocadas.reduce((suma, p) => suma + p.anchoMm * p.altoMm, 0),
+        0,
+      ) * copiasCompletas,
     preciosPorHojaCents,
     costeCents: Math.round((costeJuegoMilesimas * copiasCompletas) / 1000),
     precioCents,
