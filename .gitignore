@@ -24,3 +24,7 @@ test/.tmp/
 
 # Modelo y motor del quitafondos: se alojan fuera del repositorio
 /public/modelos/
+
+# Los genera "next dev" solo; no son parte del proyecto
+/AGENTS.md
+/CLAUDE.md

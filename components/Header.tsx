@@ -23,7 +23,7 @@ export function Header() {
           <Link href="/pedido" className={styles.navLink}>
             Mi pedido
           </Link>
-          <Link href="/acabados" className={styles.accion}>
+          <Link href="/editor" className={styles.accion}>
             Crear
           </Link>
         </nav>
