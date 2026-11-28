@@ -76,6 +76,7 @@ export default async function PedidoDetalle({
             codigo={resumen.codigo}
             estado={siguiente.estado}
             accion={siguiente.accion}
+            pideSeguimiento={siguiente.estado === "enviado" && !resumen.envio?.puntoId}
           />
         )}
 

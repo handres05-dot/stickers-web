@@ -228,6 +228,10 @@ model Envio {
   puntoId     String?
   puntoNombre String?
 
+  // Numero de seguimiento de Correos (la carta certificada lo lleva). Lo
+  // escribe el taller al marcar el pedido como enviado y va en el correo.
+  numeroSeguimiento String?
+
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 
@@ -292,6 +296,15 @@ model Pedido {
   // que poder enseñar que el cliente los acepto antes de pagar.
   aceptoCondicionesEn    DateTime?
   aceptoSinDesistimientoEn DateTime?
+
+  // Idioma en el que compro el cliente: "es" o "ca". Es el de sus correos.
+  idioma        String   @default("es")
+  // Cuando salio cada correo al cliente. Sirven para no mandar dos veces
+  // el mismo: el aviso de pago puede llegar repetido y el estado se puede
+  // mover adelante y atras desde el panel.
+  correoPagadoEn     DateTime?
+  correoProduccionEn DateTime?
+  correoEnviadoEn    DateTime?
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 
