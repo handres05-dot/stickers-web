@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_COPIAS_DISENO } from "@/lib/piezas/limites";
 import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { TEXTOS_EDITOR } from "./textos";
 import { useEffect, useRef, useState } from "react";
@@ -237,7 +238,7 @@ export function Workbench({
           titulo={t.copias}
           valor={diseno.copias}
           min={1}
-          max={200}
+          max={MAX_COPIAS_DISENO}
           paso={1}
           etiquetaMenos={t.menosCopias}
           etiquetaMas={t.masCopias}

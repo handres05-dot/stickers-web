@@ -29,7 +29,7 @@ import {
   type RecorteLocal,
 } from "@/lib/fondo";
 import { yaSinFondo } from "@/lib/images/urls";
-import { claveVariante, ladosDesde, urlVisible } from "./diseno";
+import { claveVariante, encajarMedida, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 import { ControlPasos } from "./ControlPasos";
@@ -449,11 +449,10 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
       previos.map((d) => {
         if (d.id !== id || Math.abs(d.proporcion - proporcion) < 0.001) return d;
 
-        const ladoLargo = Math.max(d.anchoMm, d.altoMm);
-        const lados =
-          proporcion >= 1
-            ? ladosDesde(ladoLargo, "ancho", proporcion)
-            : ladosDesde(ladoLargo, "alto", proporcion);
+        // Si con la forma nueva el tamaño ya no cumple los límites (un
+        // dibujo que al recortarse queda muy alargado), se lleva al más
+        // cercano que sí los cumple.
+        const lados = encajarMedida(Math.max(d.anchoMm, d.altoMm), proporcion);
 
         return { ...d, proporcion, ...lados };
       }),

@@ -104,4 +104,9 @@ describe("formatearEuros", () => {
     expect(formatearEuros(7500)).toMatch(/^75,00/);
     expect(formatearEuros(5)).toMatch(/^0,05/);
   });
+
+  it("pone el punto de los miles también con cuatro cifras", () => {
+    expect(formatearEuros(207900)).toMatch(/^2\.079,00/);
+    expect(formatearEuros(1234567)).toMatch(/^12\.345,67/);
+  });
 });

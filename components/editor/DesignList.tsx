@@ -74,8 +74,14 @@ export function DesignList({
               <p className={styles.cuentas}>
                 <span className="dato">{colocadas}</span>{" "}
                 {t.copia(colocadas)}
-                <span className={styles.separador}>·</span>
-                <span className="dato">{formatearEuros(parteDelPrecio(colocadas))}</span>
+                {/* Sin material todavía no hay precio: un «0,00 €» parecería
+                    que sale gratis. */}
+                {acabado && (
+                  <>
+                    <span className={styles.separador}>·</span>
+                    <span className="dato">{formatearEuros(parteDelPrecio(colocadas))}</span>
+                  </>
+                )}
               </p>
 
               {/* Si no cabe todo lo pedido hay que decirlo aquí, junto al

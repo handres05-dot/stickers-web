@@ -3,9 +3,90 @@
 // cliente, el servidor para volver a comprobarlo (constitución IX) y la
 // base de datos para no guardar un disparate.
 
-/** FR-007: el lado más largo de la pieza va de 20 a 60 mm. */
-export const LADO_MIN_MM = 20;
-export const LADO_MAX_MM = 60;
+/**
+ * Medidas de una pieza (SDD: de 3 cm hasta A4). julio lo concretó el 28 de
+ * noviembre de 2026:
+ *   - el lado largo, de 3 cm a 29,7 cm;
+ *   - como mucho un A4 de pie: 21 cm de ancho y 29,7 de alto;
+ *   - ningún lado por debajo de 1 cm, porque el perforado va 1,5 mm por
+ *     fuera de la silueta y en algo más fino no se puede despegar.
+ *
+ * El lado corto sale de la proporción del dibujo. Solo en un dibujo
+ * larguísimo (más de 21 veces más ancho que alto) no hay medida que cumpla
+ * las dos cosas; ahí gana el tope y el corto puede bajar de 1 cm.
+ */
+export const LADO_LARGO_MIN_MM = 30;
+export const LADO_CORTO_MIN_MM = 10;
+export const ANCHO_MAX_MM = 210;
+export const ALTO_MAX_MM = 297;
+/** El lado más largo que puede llegar a tener una pieza. */
+export const LADO_MAX_MM = Math.max(ANCHO_MAX_MM, ALTO_MAX_MM);
+
+/**
+ * Hasta dónde puede llegar un lado conservando la proporción (ancho / alto)
+ * del dibujo. Es lo que acota los controles de ancho y alto del editor.
+ */
+export function rangoLado(
+  proporcion: number,
+  eje: "ancho" | "alto",
+): { min: number; max: number } {
+  const p = proporcion > 0 && Number.isFinite(proporcion) ? proporcion : 1;
+
+  // Todo se calcula sobre el ancho; el alto es el ancho entre la proporción.
+  const maxAncho = Math.min(ANCHO_MAX_MM, ALTO_MAX_MM * p);
+  const minAncho = Math.min(
+    maxAncho,
+    Math.max(LADO_LARGO_MIN_MM * Math.min(1, p), LADO_CORTO_MIN_MM * Math.max(1, p)),
+  );
+
+  const [min, max] = eje === "ancho" ? [minAncho, maxAncho] : [minAncho / p, maxAncho / p];
+  const maxEntero = Math.max(1, Math.floor(max + 1e-9));
+  return { min: Math.min(maxEntero, Math.max(1, Math.ceil(min - 1e-9))), max: maxEntero };
+}
+
+/** Los dos lados a partir de uno, conservando la proporción. */
+export function ladosDesde(
+  valor: number,
+  eje: "ancho" | "alto",
+  proporcion: number,
+): { anchoMm: number; altoMm: number } {
+  return eje === "ancho"
+    ? { anchoMm: valor, altoMm: Math.max(1, Math.round(valor / proporcion)) }
+    : { anchoMm: Math.max(1, Math.round(valor * proporcion)), altoMm: valor };
+}
+
+/**
+ * La medida más parecida a la que se pide que cumple los límites. Se usa
+ * cuando cambia la forma del dibujo (al quitar el fondo o los márgenes): se
+ * intenta conservar el lado largo y, si ya no cabe, se lleva al tope.
+ */
+export function encajarMedida(
+  ladoLargoMm: number,
+  proporcion: number,
+): { anchoMm: number; altoMm: number } {
+  const eje = proporcion >= 1 ? "ancho" : "alto";
+  const { min, max } = rangoLado(proporcion, eje);
+  const valor = Math.min(max, Math.max(min, Math.round(ladoLargoMm)));
+  return ladosDesde(valor, eje, proporcion);
+}
+
+/**
+ * Lo que vuelve a comprobar el servidor. Es más suelto que el editor en el
+ * lado corto, a propósito: el editor redondea al milímetro y un dibujo muy
+ * alargado puede quedarse justo por debajo sin que el cliente haya hecho
+ * nada raro.
+ */
+export function medidaPermitida(anchoMm: number, altoMm: number): boolean {
+  return (
+    Number.isInteger(anchoMm) &&
+    Number.isInteger(altoMm) &&
+    anchoMm >= 1 &&
+    altoMm >= 1 &&
+    anchoMm <= ANCHO_MAX_MM &&
+    altoMm <= ALTO_MAX_MM &&
+    Math.max(anchoMm, altoMm) >= LADO_LARGO_MIN_MM
+  );
+}
 
 /** FR-029: grosor del borde blanco. */
 export const BORDE_MIN_MM = 0.5;

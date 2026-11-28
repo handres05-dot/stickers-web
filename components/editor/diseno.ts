@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { LADO_MIN_MM, LADO_MAX_MM } from "@/lib/piezas/limites";
 
 export type DisenoEditor = {
   id: string;
@@ -45,44 +44,15 @@ export type DisenoEditor = {
   aviso: string | null;
 };
 
-// Los límites viven en lib/piezas: el servidor los vuelve a comprobar y
-// tienen que ser exactamente los mismos números.
+// Los límites y la geometría de la medida viven en lib/piezas: el servidor
+// los vuelve a comprobar y tienen que ser exactamente los mismos números.
 export {
   BORDE_MIN_MM,
   BORDE_MAX_MM,
-  LADO_MIN_MM,
-  LADO_MAX_MM,
+  encajarMedida,
+  ladosDesde,
+  rangoLado,
 } from "@/lib/piezas/limites";
-
-/**
- * Hasta dónde puede llegar un lado conservando la proporción (FR-007).
- *
- * Quien manda es el lado más largo: es el que debe quedar entre 20 y 60 mm.
- * El corto sale de la proporción y puede bajar de 20 mm — en un dibujo muy
- * alargado, exigirle 20 mm al lado corto obligaría al largo a pasarse de
- * 60 y no habría ningún tamaño posible.
- */
-export function rangoLado(
-  proporcion: number,
-  eje: "ancho" | "alto",
-): { min: number; max: number } {
-  const factor = eje === "ancho" ? Math.min(1, proporcion) : Math.min(1, 1 / proporcion);
-  return {
-    min: Math.max(1, Math.round(LADO_MIN_MM * factor)),
-    max: Math.round(LADO_MAX_MM * factor),
-  };
-}
-
-/** Los dos lados a partir de uno, conservando la proporción. */
-export function ladosDesde(
-  valor: number,
-  eje: "ancho" | "alto",
-  proporcion: number,
-): { anchoMm: number; altoMm: number } {
-  return eje === "ancho"
-    ? { anchoMm: valor, altoMm: Math.max(1, Math.round(valor / proporcion)) }
-    : { anchoMm: Math.max(1, Math.round(valor * proporcion)), altoMm: valor };
-}
 
 export function claveVariante(sinFondo: boolean, sinMargenes: boolean): string {
   return `${sinFondo ? "sinFondo" : "conFondo"}-${sinMargenes ? "sinMargenes" : "conMargenes"}`;

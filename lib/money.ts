@@ -5,6 +5,9 @@ export function formatearEuros(cents: number): string {
   return new Intl.NumberFormat("es-ES", {
     style: "currency",
     currency: "EUR",
+    // En castellano Intl no pone el punto de los miles hasta las cinco
+    // cifras: salía «2079,00 €». Con "always" sale «2.079,00 €».
+    useGrouping: "always",
   }).format(cents / 100);
 }
 

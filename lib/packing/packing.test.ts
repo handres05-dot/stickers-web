@@ -15,11 +15,11 @@ const opciones = {
   separacionMm: SEPARACION_MM,
 };
 
-// FR-007: las piezas van de 20 a 60 mm de lado.
+// Las piezas van de 1 cm a un A4 de pie (lib/piezas/limites).
 const piezaArb = fc.record({
   id: fc.string({ minLength: 1, maxLength: 6 }),
-  anchoMm: fc.integer({ min: 20, max: 60 }),
-  altoMm: fc.integer({ min: 20, max: 60 }),
+  anchoMm: fc.integer({ min: 10, max: 210 }),
+  altoMm: fc.integer({ min: 10, max: 297 }),
   copias: fc.integer({ min: 1, max: 30 }),
 });
 
