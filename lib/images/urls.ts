@@ -5,7 +5,8 @@
 
 import { LADO_MAX_MM } from "@/lib/piezas/limites";
 
-export const PPP_PRODUCCION = 250;
+// SDD §5: 300 ppp, lo habitual para impresión láser a tamaño real.
+export const PPP_PRODUCCION = 300;
 const MM_POR_PULGADA = 25.4;
 
 export function pixelesParaMm(mm: number, ppp = PPP_PRODUCCION): number {
@@ -19,7 +20,7 @@ const MARGEN_SOBRE_IMPRENTA = 1.5;
  * El único tamaño al que se sirve una imagen para trabajarla en pantalla.
  *
  * Sale de lo que necesita la imprenta para el sticker más grande que se
- * vende —60 mm a 250 ppp son 591 px— con la mitad otra vez de holgura.
+ * vende —60 mm a 300 ppp son 709 px— con la mitad otra vez de holgura.
  *
  * Que sea **uno solo** es lo importante: la vista previa del editor y la
  * goma de borrar piden exactamente esta medida, así que Cloudinary genera
@@ -56,7 +57,7 @@ export type OpcionesPieza = {
   bordeMm?: number;
   /** Recorta el margen vacío alrededor del dibujo (FR-037). */
   sinMargenes?: boolean;
-  /** Lado en píxeles del render. Si se omite, se calcula a 250 ppp. */
+  /** Lado en píxeles del render. Si se omite, se calcula a PPP_PRODUCCION. */
   ladoPx?: number;
 };
 

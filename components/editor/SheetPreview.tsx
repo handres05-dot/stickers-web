@@ -5,7 +5,7 @@ import styles from "./SheetPreview.module.css";
 import {
   AREA_UTIL,
   HOJA_SRA3,
-  MARGEN_REGISTRO_MM,
+  MARGENES_MM,
   llenadoDeHoja,
   type Colocacion,
 } from "@/lib/packing";
@@ -55,7 +55,7 @@ export function SheetPreview({
   // Las piezas se colocan dentro del área útil, que empieza después de la
   // franja reservada para las marcas de registro (ADR-009).
   const enHoja = (mm: number, eje: "x" | "y") =>
-    ((mm + MARGEN_REGISTRO_MM) /
+    ((mm + (eje === "x" ? MARGENES_MM.izquierda : MARGENES_MM.arriba)) /
       (eje === "x" ? HOJA_SRA3.anchoMm : HOJA_SRA3.altoMm)) *
     100;
   const deHoja = (mm: number, eje: "x" | "y") =>
@@ -124,8 +124,8 @@ export function SheetPreview({
           className={styles.areaUtil}
           aria-hidden="true"
           style={{
-            left: `${deHoja(MARGEN_REGISTRO_MM, "x")}%`,
-            top: `${deHoja(MARGEN_REGISTRO_MM, "y")}%`,
+            left: `${deHoja(MARGENES_MM.izquierda, "x")}%`,
+            top: `${deHoja(MARGENES_MM.arriba, "y")}%`,
             width: `${deHoja(AREA_UTIL.anchoMm, "x")}%`,
             height: `${deHoja(AREA_UTIL.altoMm, "y")}%`,
           }}

@@ -186,14 +186,14 @@ describe("cálculo de un pliego", () => {
 
 describe("aviso de resolución (FR-039)", () => {
   it("no avisa cuando la imagen da de sobra", () => {
-    // 40 mm a 250 ppp son 394 px; con 1200 px va sobrada.
+    // 40 mm a 300 ppp son 473 px; con 1200 px va sobrada.
     expect(
       avisoDeResolucion({ anchoPx: 1200, altoPx: 1200, anchoMm: 40, altoMm: 40 }),
     ).toBeNull();
   });
 
   it("avisa y dice hasta qué medida aguanta bien", () => {
-    // 300 px son 30,48 mm a 250 ppp: a 40 mm se queda corta.
+    // 300 px son 25,4 mm a 300 ppp: a 40 mm se queda corta.
     const aviso = avisoDeResolucion({
       anchoPx: 300,
       altoPx: 300,
@@ -203,7 +203,7 @@ describe("aviso de resolución (FR-039)", () => {
 
     expect(aviso).not.toBeNull();
     expect(aviso?.ladoActualMm).toBe(40);
-    expect(aviso?.ladoMaximoMm).toBe(30);
+    expect(aviso?.ladoMaximoMm).toBe(25);
     expect(aviso?.pppReal).toBeLessThan(PPP_PRODUCCION);
   });
 

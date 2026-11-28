@@ -7,7 +7,7 @@ import {
   mmAPuntos,
   posicionEnPagina,
 } from "./geometria";
-import { HOJA_SRA3, MARGEN_REGISTRO_MM } from "@/lib/packing";
+import { AREA_UTIL, HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
 
 describe("milímetros a puntos", () => {
   // Un PDF mide en puntos: 72 por pulgada, 25,4 mm la pulgada. Si esta
@@ -34,7 +34,7 @@ describe("milímetros a puntos", () => {
 
 describe("posición de una pieza en la página", () => {
   const pagina = { anchoMm: HOJA_SRA3.anchoMm, altoMm: HOJA_SRA3.altoMm };
-  const margen = MARGEN_REGISTRO_MM;
+  const m = MARGENES_MM;
 
   /**
    * El empaquetado cuenta desde arriba a la izquierda, como una pantalla.
@@ -44,48 +44,51 @@ describe("posición de una pieza en la página", () => {
   it("da la vuelta al eje vertical", () => {
     const arriba = posicionEnPagina(
       { x: 0, y: 0, anchoMm: 40, altoMm: 40 },
-      { margenMm: margen, pagina },
+      { margenes: m, pagina },
     );
 
-    expect(arriba.xMm).toBe(margen);
-    // Pegada al borde de arriba del área útil: su base queda a 450 - 15 - 40.
-    expect(arriba.yMm).toBe(pagina.altoMm - margen - 40);
+    expect(arriba.xMm).toBe(m.izquierda);
+    // Pegada al borde de arriba del área útil.
+    expect(arriba.yMm).toBe(pagina.altoMm - m.arriba - 40);
   });
 
-  it("la pieza de más abajo queda justo encima del margen de abajo", () => {
-    const areaUtilAlto = pagina.altoMm - margen * 2;
+  it("la pieza de más abajo queda justo encima del margen ancho de abajo", () => {
     const abajo = posicionEnPagina(
-      { x: 0, y: areaUtilAlto - 40, anchoMm: 40, altoMm: 40 },
-      { margenMm: margen, pagina },
+      { x: 0, y: AREA_UTIL.altoMm - 40, anchoMm: 40, altoMm: 40 },
+      { margenes: m, pagina },
     );
 
-    expect(abajo.yMm).toBe(margen);
+    expect(abajo.yMm).toBeCloseTo(m.abajo, 9);
   });
 
-  it("ninguna pieza del área útil se mete en el margen reservado", () => {
-    const areaUtil = {
-      ancho: pagina.anchoMm - margen * 2,
-      alto: pagina.altoMm - margen * 2,
-    };
+  it("el margen de abajo es el más ancho: ahí van los datos (SDD §5)", () => {
+    expect(m.abajo).toBeGreaterThan(m.arriba);
+    expect(m.abajo).toBeGreaterThan(m.izquierda);
+  });
 
+  it("el área útil cabe en un A3 con margen de impresión", () => {
+    expect(AREA_UTIL.anchoMm).toBeLessThanOrEqual(297 - 20);
+    expect(AREA_UTIL.altoMm).toBeLessThanOrEqual(420 - 20);
+  });
+
+  it("ninguna pieza del área útil se mete en los márgenes", () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: areaUtil.ancho - 20 }),
-        fc.integer({ min: 0, max: areaUtil.alto - 20 }),
+        fc.integer({ min: 0, max: Math.floor(AREA_UTIL.anchoMm) - 20 }),
+        fc.integer({ min: 0, max: Math.floor(AREA_UTIL.altoMm) - 20 }),
         fc.integer({ min: 20, max: 60 }),
         (x, y, lado) => {
-          const cabe = x + lado <= areaUtil.ancho && y + lado <= areaUtil.alto;
-          fc.pre(cabe);
+          fc.pre(x + lado <= AREA_UTIL.anchoMm && y + lado <= AREA_UTIL.altoMm);
 
           const p = posicionEnPagina(
             { x, y, anchoMm: lado, altoMm: lado },
-            { margenMm: margen, pagina },
+            { margenes: m, pagina },
           );
 
-          expect(p.xMm).toBeGreaterThanOrEqual(margen);
-          expect(p.yMm).toBeGreaterThanOrEqual(margen);
-          expect(p.xMm + lado).toBeLessThanOrEqual(pagina.anchoMm - margen);
-          expect(p.yMm + lado).toBeLessThanOrEqual(pagina.altoMm - margen);
+          expect(p.xMm).toBeGreaterThanOrEqual(m.izquierda);
+          expect(p.yMm).toBeGreaterThanOrEqual(m.abajo - 1e-9);
+          expect(p.xMm + lado).toBeLessThanOrEqual(pagina.anchoMm - m.derecha + 1e-9);
+          expect(p.yMm + lado).toBeLessThanOrEqual(pagina.altoMm - m.arriba + 1e-9);
         },
       ),
     );

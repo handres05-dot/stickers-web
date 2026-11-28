@@ -79,19 +79,30 @@ export default async function PedidoDetalle({
           />
         )}
 
-        {/* FR-027: un archivo por material. Con dos acabados salen dos
-            PDF, para llevarlos a imprimir por separado. */}
+        {/* FR-027 y SDD §5: por material, el PDF para imprimir y un
+            archivo de corte por página para la Cameo. */}
         {materiales.map((material) => (
-          <a
-            key={material.acabadoId}
-            href={`/admin/pedidos/${resumen.codigo}/pdf?acabado=${material.acabadoId}`}
-            className={`boton boton--secundario ${styles.descargar}`}
-          >
-            PDF · {material.nombre}
-            <span className={styles.paginas}>
-              {material.paginas} {material.paginas === 1 ? "página" : "páginas"}
-            </span>
-          </a>
+          <div key={material.acabadoId} className={styles.archivosMaterial}>
+            <a
+              href={`/admin/pedidos/${resumen.codigo}/pdf?acabado=${material.acabadoId}`}
+              className={`boton boton--secundario ${styles.descargar}`}
+            >
+              Imprimir · {material.nombre}
+              <span className={styles.paginas}>
+                {material.paginas} {material.paginas === 1 ? "página" : "páginas"}
+              </span>
+            </a>
+            {Array.from({ length: material.paginas }, (_, i) => (
+              <a
+                key={i}
+                href={`/admin/pedidos/${resumen.codigo}/corte?acabado=${material.acabadoId}&pagina=${i + 1}`}
+                className={`boton boton--secundario ${styles.descargar}`}
+              >
+                Corte · {material.nombre}
+                <span className={styles.paginas}>página {i + 1}</span>
+              </a>
+            ))}
+          </div>
         ))}
       </div>
 
