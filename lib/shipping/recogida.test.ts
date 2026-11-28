@@ -23,6 +23,7 @@ function tarifa(parcial: Partial<TarifaOfrecida> = {}): TarifaOfrecida {
     nombre: "Estándar",
     descripcion: "A tu casa",
     entrega: "domicilio",
+    zonas: "peninsula",
     precioCents: 495,
     diasMin: 2,
     diasMax: 3,

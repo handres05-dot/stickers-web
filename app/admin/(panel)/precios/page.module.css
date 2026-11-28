@@ -159,3 +159,8 @@
     align-items: start;
   }
 }
+
+/* Cada tramo son dos controles que van a la rejilla como si fueran sueltos. */
+.tramo {
+  display: contents;
+}

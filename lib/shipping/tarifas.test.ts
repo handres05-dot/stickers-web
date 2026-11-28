@@ -96,3 +96,27 @@ describe("peso del envío", () => {
     );
   });
 });
+
+describe("tramos de peso de Correos", () => {
+  // Paq Estándar península 2026: 13,65 € hasta 1 kg y 17,10 € de 1 a 5 kg.
+  const paqEstandar = metodo({
+    precioBaseCents: 1365,
+    pliegosIncluidos: 30,
+    precioPasadoCorteCents: 1710,
+    precioPorPliegoExtraCents: 0,
+  });
+
+  it("hasta 30 hojas va en el tramo de 1 kg", () => {
+    expect(precioEnvioCents(paqEstandar, 1)).toBe(1365);
+    expect(precioEnvioCents(paqEstandar, 30)).toBe(1365);
+  });
+
+  it("pasadas las 30 hojas salta al tramo siguiente, plano", () => {
+    expect(precioEnvioCents(paqEstandar, 31)).toBe(1710);
+    expect(precioEnvioCents(paqEstandar, 120)).toBe(1710);
+  });
+
+  it("30 hojas en sobre rígido no pasan de 1 kg", () => {
+    expect(pesoDelEnvioGramos(30)).toBeLessThanOrEqual(1000);
+  });
+});

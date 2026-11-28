@@ -97,3 +97,12 @@ function prefijo(codigo: string): string | null {
   const dos = limpio.slice(0, 2);
   return dos in PROVINCIAS ? dos : null;
 }
+
+/**
+ * Si un método llega a esa zona. La lista va separada por comas y "*" vale
+ * para todas: la recogida en mano sirve venga de donde venga el cliente.
+ */
+export function llegaA(zonas: string, zona: ZonaDeEnvio): boolean {
+  const lista = zonas.split(",").map((z) => z.trim());
+  return lista.includes("*") || lista.includes(zona);
+}

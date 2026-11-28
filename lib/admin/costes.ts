@@ -12,15 +12,19 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 
+/** Las muestras de color que sabe pintar el catálogo. */
+export const MUESTRAS = ["brillante", "mate", "holograma", "transparente", "papel"] as const;
+
 export type Respuesta = { ok: true } | { ok: false; error: string };
 
 const cents = z.number().int().min(0).max(1_000_000);
+const piezas = z.number().int().min(1).max(9999);
 
 const materialSchema = z.object({
   acabadoId: z.string().min(1).optional(),
   nombre: z.string().trim().min(1).max(40),
   descripcion: z.string().trim().max(200),
-  muestra: z.enum(["brillante", "mate", "holograma"]),
+  muestra: z.enum(MUESTRAS),
   orden: z.number().int().min(0).max(99),
   activo: z.boolean(),
 
@@ -28,9 +32,8 @@ const materialSchema = z.object({
   tintaCents: cents,
   laminadoCents: cents,
 
-  /** 3000 = el coste por tres. */
-  multiplicadorPorMil: z.number().int().min(100).max(100_000),
-  precioMinimoHojaCents: cents,
+  /** Precio de una hoja, IVA incluido (SDD §6). */
+  precioHojaCents: cents,
 });
 
 /** Las once partidas del coste de una hoja, ver `lib/pricing/hoja.ts`. */
@@ -43,7 +46,18 @@ const tallerSchema = z.object({
   amortizacionPor100HojasCents: cents,
   mermaCents: cents,
   gastosGeneralesCents: cents,
-});
+
+  // Los tres tramos del suplemento de corte (SDD §6).
+  corteTramo1Desde: piezas,
+  corteTramo1Cents: cents,
+  corteTramo2Desde: piezas,
+  corteTramo2Cents: cents,
+  corteTramo3Desde: piezas,
+  corteTramo3Cents: cents,
+}).refine(
+  (t) => t.corteTramo1Desde < t.corteTramo2Desde && t.corteTramo2Desde < t.corteTramo3Desde,
+  { message: "Los tramos de corte tienen que ir de menos piezas a más." },
+);
 
 function primerError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Hay algo que no cuadra en lo que has escrito.";

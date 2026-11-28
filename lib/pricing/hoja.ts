@@ -72,12 +72,27 @@ export type Taller = {
   gastosGeneralesCents: number;
 };
 
-/** Cómo se pasa del coste al precio. */
+/** Un tramo del suplemento de corte: a partir de tantas piezas, tanto más. */
+export type TramoCorte = {
+  /** Piezas en la hoja a partir de las que se aplica. */
+  desdePiezas: number;
+  /** Lo que se suma al precio de la hoja, IVA incluido. */
+  suplementoCents: number;
+};
+
+/**
+ * Lo que se cobra (SDD §6).
+ *
+ * Un precio fijo por hoja de cada material, y encima un suplemento de corte
+ * según las piezas que lleve: no es lo mismo pasar la cuchilla por 8
+ * contornos que por 80. El coste de arriba ya no fija el precio; queda para
+ * que el panel enseñe el margen.
+ */
 export type Venta = {
-  /** Por cuánto se multiplica el coste. 3000 = ×3,0. */
-  multiplicadorPorMil: number;
-  /** Suelo: lo que se cobra una hoja aunque salga casi vacía. */
-  precioMinimoHojaCents: number;
+  /** Precio de una hoja de este material, IVA incluido. */
+  precioHojaCents: number;
+  /** Tramos del suplemento de corte; manda el más alto que se alcance. */
+  suplementosCorte: TramoCorte[];
 };
 
 /**
@@ -110,8 +125,8 @@ export type CosteHoja = {
 export type PrecioHoja = {
   coste: CosteHoja;
   precioCents: number;
-  /** El precio lo ha puesto el mínimo, no el multiplicador. */
-  porElMinimo: boolean;
+  /** La parte del precio que es suplemento de corte. */
+  suplementoCorteCents: number;
 };
 
 /** Lo que le cuesta al taller una hoja con esa cantidad de piezas. */
@@ -179,11 +194,32 @@ export function costeDeHoja(
 }
 
 /**
+ * El suplemento de corte de una hoja con tantas piezas.
+ *
+ * Manda el tramo más alto alcanzado, no se suman: con 60 piezas y tramos en
+ * 11, 26 y 51 se cobra el de 51.
+ */
+export function suplementoDeCorte(stickers: number, tramos: TramoCorte[]): number {
+  enteroNoNegativo(stickers, "stickers");
+
+  let suplemento = 0;
+  let desdeAlcanzado = -1;
+  for (const tramo of tramos) {
+    enteroPositivo(tramo.desdePiezas, "desdePiezas");
+    enteroNoNegativo(tramo.suplementoCents, "suplementoCents");
+    if (stickers >= tramo.desdePiezas && tramo.desdePiezas > desdeAlcanzado) {
+      desdeAlcanzado = tramo.desdePiezas;
+      suplemento = tramo.suplementoCents;
+    }
+  }
+  return suplemento;
+}
+
+/**
  * Lo que se le cobra al cliente por esa hoja, con IVA dentro.
  *
- * El mínimo de hoja no es un adorno: sin él, una hoja con una sola pegatina
- * se vendería por unos céntimos aunque haya consumido el material, la tinta y
- * el arranque de máquina enteros.
+ * Una hoja empezada se cobra entera (SDD §6): da igual que lleve una pieza
+ * o cincuenta, el material y la máquina se gastan igual.
  */
 export function precioDeHoja(
   stickers: number,
@@ -191,23 +227,18 @@ export function precioDeHoja(
   taller: Taller,
   venta: Venta,
 ): PrecioHoja {
-  enteroPositivo(venta.multiplicadorPorMil, "multiplicadorPorMil");
-  enteroNoNegativo(venta.precioMinimoHojaCents, "precioMinimoHojaCents");
+  enteroNoNegativo(venta.precioHojaCents, "precioHojaCents");
 
   const coste = costeDeHoja(stickers, consumibles, taller);
 
   // Una hoja sin piezas no existe como producto: no se cobra.
-  if (stickers === 0) return { coste, precioCents: 0, porElMinimo: false };
+  if (stickers === 0) return { coste, precioCents: 0, suplementoCorteCents: 0 };
 
-  const porMultiplicador = Math.round(
-    (coste.totalMilesimas * venta.multiplicadorPorMil) / (1000 * MILESIMAS_POR_CENTIMO),
-  );
-  const porElMinimo = porMultiplicador < venta.precioMinimoHojaCents;
-
+  const suplementoCorteCents = suplementoDeCorte(stickers, venta.suplementosCorte);
   return {
     coste,
-    precioCents: porElMinimo ? venta.precioMinimoHojaCents : porMultiplicador,
-    porElMinimo,
+    precioCents: venta.precioHojaCents + suplementoCorteCents,
+    suplementoCorteCents,
   };
 }
 
@@ -268,11 +299,20 @@ export function pesoPorCiento(parteMilesimas: number, totalMilesimas: number): n
 // --- Puente con la base de datos ---
 
 export type MaterialGuardado = Consumibles & {
-  multiplicadorPorMil: number;
-  precioMinimoHojaCents: number;
+  precioHojaCents: number;
 };
 
-export type AjustesGuardados = Taller | null;
+/** Los tres tramos del suplemento de corte, tal y como se guardan. */
+export type TramosGuardados = {
+  corteTramo1Desde: number;
+  corteTramo1Cents: number;
+  corteTramo2Desde: number;
+  corteTramo2Cents: number;
+  corteTramo3Desde: number;
+  corteTramo3Cents: number;
+};
+
+export type AjustesGuardados = (Taller & TramosGuardados) | null;
 
 export type ConfiguracionDePrecio = {
   consumibles: Consumibles;
@@ -292,6 +332,25 @@ const TALLER_VACIO: Taller = {
   gastosGeneralesCents: 0,
 };
 
+/** Los tramos de partida del SDD: +3 € desde 11 piezas, +6 € desde 26, +9 € desde 51. */
+export const TRAMOS_CORTE_INICIALES: TramosGuardados = {
+  corteTramo1Desde: 11,
+  corteTramo1Cents: 300,
+  corteTramo2Desde: 26,
+  corteTramo2Cents: 600,
+  corteTramo3Desde: 51,
+  corteTramo3Cents: 900,
+};
+
+/** De las seis columnas a la lista que usa la fórmula. */
+export function tramosDeCorte(guardados: TramosGuardados): TramoCorte[] {
+  return [
+    { desdePiezas: guardados.corteTramo1Desde, suplementoCents: guardados.corteTramo1Cents },
+    { desdePiezas: guardados.corteTramo2Desde, suplementoCents: guardados.corteTramo2Cents },
+    { desdePiezas: guardados.corteTramo3Desde, suplementoCents: guardados.corteTramo3Cents },
+  ];
+}
+
 /**
  * Pasa de las filas de la base de datos a los tres grupos de la fórmula.
  *
@@ -310,10 +369,21 @@ export function configuracionDePrecio(
       tintaCents: material.tintaCents,
       laminadoCents: material.laminadoCents,
     },
-    taller: ajustes ?? TALLER_VACIO,
+    taller: ajustes
+      ? {
+          manoDeObraCents: ajustes.manoDeObraCents,
+          corteCentsPor100Piezas: ajustes.corteCentsPor100Piezas,
+          retirarCentsPor100Piezas: ajustes.retirarCentsPor100Piezas,
+          embalajeCents: ajustes.embalajeCents,
+          energiaPor100HojasCents: ajustes.energiaPor100HojasCents,
+          amortizacionPor100HojasCents: ajustes.amortizacionPor100HojasCents,
+          mermaCents: ajustes.mermaCents,
+          gastosGeneralesCents: ajustes.gastosGeneralesCents,
+        }
+      : TALLER_VACIO,
     venta: {
-      multiplicadorPorMil: material.multiplicadorPorMil,
-      precioMinimoHojaCents: material.precioMinimoHojaCents,
+      precioHojaCents: material.precioHojaCents,
+      suplementosCorte: tramosDeCorte(ajustes ?? TRAMOS_CORTE_INICIALES),
     },
   };
 }

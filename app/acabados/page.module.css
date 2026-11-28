@@ -55,6 +55,15 @@
   background: linear-gradient(135deg, #fff 0%, #e6e4ea 45%, #fff 56%, #d8d5de 100%);
 }
 
+.muestra[data-muestra="transparente"] {
+  background:
+    repeating-conic-gradient(#e7e5ea 0% 25%, #fff 0% 50%) 0 0 / 14px 14px;
+}
+
+.muestra[data-muestra="papel"] {
+  background: #f5efe3;
+}
+
 .muestra[data-muestra="mate"] {
   background: linear-gradient(135deg, #f2f0ee 0%, #ddd9d5 100%);
 }

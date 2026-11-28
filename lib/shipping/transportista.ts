@@ -30,6 +30,8 @@ export type TarifaOfrecida = {
   descripcion: string;
   /** A domicilio, o a un punto de recogida al que va el cliente. */
   entrega: FormaDeEntrega;
+  /** Zonas a las que llega, separadas por comas; "*" = todas. */
+  zonas: string;
   precioCents: number;
   diasMin: number;
   diasMax: number;

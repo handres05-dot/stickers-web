@@ -28,11 +28,15 @@ export class TarifasConfiguradas implements Transportista {
       orderBy: [{ orden: "asc" }, { precioBaseCents: "asc" }],
     });
 
+    // No se filtra por zona aquí: el formulario elige antes la forma de envío
+    // que el código postal, así que filtra él, y el servidor lo vuelve a
+    // comprobar al guardar (ver `llegaA`).
     return metodos.map((metodo) => ({
       metodoId: metodo.id,
       nombre: metodo.nombre,
       descripcion: metodo.descripcion,
       entrega: formaDeEntrega(metodo.entrega),
+      zonas: metodo.zonas,
       precioCents: precioEnvioCents(metodo, peticion.hojas),
       diasMin: metodo.diasMin,
       diasMax: metodo.diasMax,

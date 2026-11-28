@@ -36,11 +36,16 @@ model Acabado {
   /** Laminado mate o brillo. Cero si este material no lo lleva. */
   laminadoCents Int @default(0)
 
-  // Del coste al precio (FR-025). No hay tabla de cantidades: el precio de
-  // cada hoja sale de lo que cuesta hacerla, multiplicado por esto.
-  /** 3000 = el coste por tres. */
+  // Lo que se cobra (SDD §6): un precio fijo por hoja de este material, con
+  // el IVA dentro. Cada hoja empezada se cobra entera. El suplemento de corte
+  // es del taller y está en Ajustes. El coste de arriba ya no fija el precio:
+  // sirve para que el panel enseñe el margen.
+  /** Precio de una hoja de este material, IVA incluido. */
+  precioHojaCents Int @default(1800)
+
+  // Sin uso desde el precio fijo por hoja (nov 2026). Se dejan para no
+  // perder datos al actualizar la base; se pueden borrar más adelante.
   multiplicadorPorMil   Int @default(3000)
-  /** Suelo: lo que se cobra una hoja aunque salga casi vacía. */
   precioMinimoHojaCents Int @default(600)
 
   creadoEn      DateTime @default(now())
@@ -80,6 +85,15 @@ model Ajustes {
   mermaCents Int @default(2)
   /** Alquiler, seguros... lo que no es de una hoja en concreto. */
   gastosGeneralesCents Int @default(23)
+
+  // Suplemento de corte por hoja, según las piezas que lleve (SDD §6). Tres
+  // tramos: a partir de "desde" piezas se suma su suplemento, IVA incluido.
+  corteTramo1Desde Int @default(11)
+  corteTramo1Cents Int @default(300)
+  corteTramo2Desde Int @default(26)
+  corteTramo2Cents Int @default(600)
+  corteTramo3Desde Int @default(51)
+  corteTramo3Cents Int @default(900)
 
   /** Lo que se paga una vez por pedido: sobre y etiqueta. */
   costeFijoPedidoCents Int @default(0)
@@ -156,6 +170,18 @@ model MetodoEnvio {
   precioBaseCents          Int
   pliegosIncluidos         Int @default(10)
   precioPorPliegoExtraCents Int @default(0)
+
+  /**
+   * Precio fijo cuando se pasa del corte de hojas (otro tramo de peso del
+   * transportista). Vacío: se sigue con el precio base.
+   */
+  precioPasadoCorteCents Int?
+
+  /**
+   * A qué zonas llega, separadas por comas: peninsula, baleares, canarias,
+   * ceuta-melilla. "*" vale para todas (la recogida en mano).
+   */
+  zonas String @default("peninsula")
 
   diasMin Int @default(2)
   diasMax Int @default(3)

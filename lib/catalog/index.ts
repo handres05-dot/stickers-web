@@ -19,16 +19,16 @@ export function acabadoPorId(id: string) {
 /**
  * La hoja más barata del catálogo, para el "desde X €" de la home.
  *
- * Es el precio mínimo de hoja, no una media ni una estimación: es lo menos
- * que puede costar un pliego, pase lo que pase. Prometer menos que eso sería
+ * Es el precio de una hoja del material más barato, sin suplemento de
+ * corte: es lo menos que puede costar un pliego, pase lo que pase. Prometer menos que eso sería
  * prometer lo que no se cumple.
  */
 export async function precioDesdeCents(): Promise<number | null> {
   const barato = await db.acabado.findFirst({
     where: { activo: true },
-    orderBy: { precioMinimoHojaCents: "asc" },
-    select: { precioMinimoHojaCents: true },
+    orderBy: { precioHojaCents: "asc" },
+    select: { precioHojaCents: true },
   });
 
-  return barato?.precioMinimoHojaCents ?? null;
+  return barato?.precioHojaCents ?? null;
 }

@@ -17,11 +17,30 @@ export type Envio = {
   precioBaseCents: number;
   pliegosIncluidos: number;
   precioPorPliegoExtraCents: number;
+  /** Precio fijo pasado el corte (siguiente tramo de peso). Vacío: el base. */
+  precioPasadoCorteCents: number | null;
+  /** Zonas a las que llega, separadas por comas; "*" = todas. */
+  zonas: string;
   diasMin: number;
   diasMax: number;
 };
 
 const TOPE_IMPORTE = 100_000;
+
+const NOMBRE_ZONA: Record<string, string> = {
+  peninsula: "Península",
+  baleares: "Baleares",
+  canarias: "Canarias",
+  "ceuta-melilla": "Ceuta y Melilla",
+};
+
+function zonasLegibles(zonas: string): string {
+  if (zonas.split(",").some((z) => z.trim() === "*")) return "Todas las zonas";
+  return zonas
+    .split(",")
+    .map((z) => NOMBRE_ZONA[z.trim()] ?? z.trim())
+    .join(", ");
+}
 
 export function VentanaEnvio({
   envios: enviosIniciales,
@@ -41,6 +60,7 @@ export function VentanaEnvio({
         precioBaseCents: envio.precioBaseCents,
         pliegosIncluidos: envio.pliegosIncluidos,
         precioPorPliegoExtraCents: envio.precioPorPliegoExtraCents,
+        precioPasadoCorteCents: envio.precioPasadoCorteCents,
         diasMin: envio.diasMin,
         diasMax: envio.diasMax,
         activo: envio.activo,
@@ -75,6 +95,7 @@ export function VentanaEnvio({
                 )}
                 {!envio.activo && <span className={styles.apagado}>apagado</span>}
               </p>
+              <p className={styles.explica}>Llega a: {zonasLegibles(envio.zonas)}</p>
 
               {/* Sin puntos no hay recogida posible, así que la tienda la
                   esconde sola. Decirlo aquí evita el rato de buscar por qué
@@ -109,6 +130,21 @@ export function VentanaEnvio({
                   etiquetaMas="Más hojas incluidas"
                   onCambiar={(pliegosIncluidos) =>
                     setEnvios(envios.map((e, j) => (i === j ? { ...e, pliegosIncluidos } : e)))
+                  }
+                />
+                <ControlImporte
+                  titulo="Precio pasadas esas hojas"
+                  valorCents={envio.precioPasadoCorteCents ?? envio.precioBaseCents}
+                  minCents={0}
+                  maxCents={TOPE_IMPORTE}
+                  pasoCents={10}
+                  ayuda="El siguiente tramo de peso del transportista."
+                  etiquetaMenos="Bajar el precio pasado el corte"
+                  etiquetaMas="Subir el precio pasado el corte"
+                  onCambiar={(precioPasadoCorteCents) =>
+                    setEnvios(
+                      envios.map((e, j) => (i === j ? { ...e, precioPasadoCorteCents } : e)),
+                    )
                   }
                 />
                 <ControlImporte

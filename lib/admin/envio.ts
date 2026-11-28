@@ -22,6 +22,7 @@ const envioSchema = z.object({
   precioBaseCents: cents,
   pliegosIncluidos: z.number().int().min(1).max(9999),
   precioPorPliegoExtraCents: cents,
+  precioPasadoCorteCents: cents.nullable().optional(),
   diasMin: z.number().int().min(0).max(60),
   diasMax: z.number().int().min(0).max(60),
   activo: z.boolean(),

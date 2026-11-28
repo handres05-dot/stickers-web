@@ -12,9 +12,11 @@ import {
 import {
   esCodigoPostalValido,
   formaDeEntrega,
+  llegaA,
   precioEnvioCents,
   provinciaDeDireccion,
   puntoDeRecogidaActivo,
+  zonaDeCodigoPostal,
 } from "@/lib/shipping";
 import {
   BORDE_MAX_MM,
@@ -279,6 +281,17 @@ export async function guardarEnvio(
     formaDeEntrega(metodo.entrega) === "recogida"
       ? await destinoDeRecogida(datos.puntoId)
       : await destinoADomicilio(entrada);
+
+  // Cada método llega a unas zonas: el precio de Correos a Baleares no es el
+  // de la península, y a Canarias de momento no se envía.
+  if (formaDeEntrega(metodo.entrega) === "domicilio") {
+    const zona = zonaDeCodigoPostal(destino.codigoPostal);
+    if (!zona || !llegaA(metodo.zonas, zona)) {
+      throw new ErrorDeCliente(
+        "Esa forma de envío no llega a tu código postal. Elige otra o la recogida en mano.",
+      );
+    }
+  }
 
   const usuario = await db.usuario.upsert({
     where: { email: datos.email },

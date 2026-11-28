@@ -4,7 +4,16 @@ import { useMemo, useState, useTransition } from "react";
 import { ControlImporte } from "@/components/admin/ControlImporte";
 import { ControlPasos } from "@/components/editor/ControlPasos";
 import { formatearEuros } from "@/lib/money";
-import { aCentimos, costeDeHoja, pesoPorCiento, type Consumibles, type Taller } from "@/lib/pricing";
+import {
+  aCentimos,
+  costeDeHoja,
+  pesoPorCiento,
+  suplementoDeCorte,
+  tramosDeCorte,
+  type Consumibles,
+  type Taller,
+  type TramosGuardados,
+} from "@/lib/pricing";
 import {
   accionArchivarMaterial,
   accionBorrarMaterial,
@@ -20,8 +29,7 @@ export type Material = Consumibles & {
   muestra: string;
   activo: boolean;
   orden: number;
-  multiplicadorPorMil: number;
-  precioMinimoHojaCents: number;
+  precioHojaCents: number;
 };
 
 const TOPE_IMPORTE = 100_000;
@@ -36,15 +44,20 @@ function contribucion(milesimas: number, total: number): string {
 export function VentanaCostes({
   materiales,
   taller: tallerInicial,
+  tramos: tramosIniciales,
+  ivaPorMil,
 }: {
   materiales: Material[];
   taller: Taller;
+  tramos: TramosGuardados;
+  ivaPorMil: number;
 }) {
   const [elegido, setElegido] = useState(materiales[0]?.id ?? "");
   const [borradores, setBorradores] = useState<Record<string, Material>>(() =>
     Object.fromEntries(materiales.map((m) => [m.id, m])),
   );
   const [taller, setTaller] = useState(tallerInicial);
+  const [tramos, setTramos] = useState(tramosIniciales);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "mal"; texto: string } | null>(null);
   const [guardando, iniciar] = useTransition();
 
@@ -67,6 +80,14 @@ export function VentanaCostes({
         : null,
     [material, taller],
   );
+
+  // Lo que se cobra por esa misma hoja llena, y lo que le queda al taller
+  // quitando el IVA y el coste.
+  const venta = material
+    ? material.precioHojaCents + suplementoDeCorte(PIEZAS_HOJA_LLENA, tramosDeCorte(tramos))
+    : 0;
+  const ventaNeta = Math.round((venta * 1000) / (1000 + ivaPorMil));
+  const margen = coste ? ventaNeta - coste.totalCents : 0;
 
   if (!material) {
     return <p className={styles.vacio}>Todavía no hay materiales que configurar.</p>;
@@ -98,8 +119,7 @@ export function VentanaCostes({
           materialCents: material.materialCents,
           tintaCents: material.tintaCents,
           laminadoCents: material.laminadoCents,
-          multiplicadorPorMil: material.multiplicadorPorMil,
-          precioMinimoHojaCents: material.precioMinimoHojaCents,
+          precioHojaCents: material.precioHojaCents,
         }),
         `«${material.nombre}» guardado.`,
       ),
@@ -107,7 +127,9 @@ export function VentanaCostes({
   }
 
   function guardarTaller() {
-    iniciar(async () => contar(await accionGuardarTaller(taller), "Gastos del taller guardados."));
+    iniciar(async () =>
+      contar(await accionGuardarTaller({ ...taller, ...tramos }), "Taller y suplemento de corte guardados."),
+    );
   }
 
   function archivar() {
@@ -196,36 +218,27 @@ export function VentanaCostes({
             />
           </div>
 
-          <p className={styles.grupoTitulo}>Precio de venta (provisional)</p>
+          <p className={styles.grupoTitulo}>Precio de venta</p>
           <div className={styles.importes}>
-            <ControlPasos
-              titulo="Multiplicador sobre el coste"
-              valor={material.multiplicadorPorMil / 1000}
-              unidad="×"
-              min={1}
-              max={20}
-              paso={0.1}
-              decimales={1}
-              etiquetaMenos="Bajar el multiplicador"
-              etiquetaMas="Subir el multiplicador"
-              onCambiar={(x) => cambiarMaterial({ multiplicadorPorMil: Math.round(x * 1000) })}
-            />
             <ControlImporte
-              titulo="Precio mínimo de una hoja"
-              valorCents={material.precioMinimoHojaCents}
+              titulo="Precio de una hoja, IVA incluido"
+              valorCents={material.precioHojaCents}
               minCents={0}
               maxCents={TOPE_IMPORTE}
-              pasoCents={10}
-              etiquetaMenos="Bajar el precio mínimo"
-              etiquetaMas="Subir el precio mínimo"
-              onCambiar={(precioMinimoHojaCents) => cambiarMaterial({ precioMinimoHojaCents })}
+              pasoCents={50}
+              etiquetaMenos="Bajar el precio de la hoja"
+              etiquetaMas="Subir el precio de la hoja"
+              ayuda="Cada hoja empezada se cobra entera. El suplemento de corte se suma aparte."
+              onCambiar={(precioHojaCents) => cambiarMaterial({ precioHojaCents })}
             />
           </div>
 
           {coste && (
             <p className={styles.resumen}>
               Una hoja llena de {material.nombre} ({PIEZAS_HOJA_LLENA} piezas de 30 mm) cuesta{" "}
-              <strong className="dato">{formatearEuros(coste.totalCents)}</strong>.
+              <strong className="dato">{formatearEuros(coste.totalCents)}</strong> y se vende a{" "}
+              <strong className="dato">{formatearEuros(venta)}</strong> con el corte. Sin IVA te
+              quedan <strong className="dato">{formatearEuros(margen)}</strong>.
             </p>
           )}
 
@@ -354,9 +367,47 @@ export function VentanaCostes({
             />
           </div>
 
+          <p className={styles.grupoTitulo}>Suplemento de corte, por hoja</p>
+          <p className={styles.explica}>
+            Se suma al precio de la hoja según cuántas piezas lleve. Manda el tramo más alto que
+            alcance.
+          </p>
+          <div className={styles.importes}>
+            {([1, 2, 3] as const).map((n) => {
+              const desde = `corteTramo${n}Desde` as const;
+              const importe = `corteTramo${n}Cents` as const;
+              return (
+                <div key={n} className={styles.tramo}>
+                  <ControlPasos
+                    titulo={`Tramo ${n}: desde cuántas piezas`}
+                    valor={tramos[desde]}
+                    unidad="uds"
+                    min={1}
+                    max={999}
+                    paso={1}
+                    decimales={0}
+                    etiquetaMenos={`Bajar las piezas del tramo ${n}`}
+                    etiquetaMas={`Subir las piezas del tramo ${n}`}
+                    onCambiar={(x) => setTramos({ ...tramos, [desde]: Math.round(x) })}
+                  />
+                  <ControlImporte
+                    titulo={`Tramo ${n}: suplemento`}
+                    valorCents={tramos[importe]}
+                    minCents={0}
+                    maxCents={TOPE_IMPORTE}
+                    pasoCents={50}
+                    etiquetaMenos={`Bajar el suplemento del tramo ${n}`}
+                    etiquetaMas={`Subir el suplemento del tramo ${n}`}
+                    onCambiar={(cents) => setTramos({ ...tramos, [importe]: cents })}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
           <div className={styles.botones}>
             <button type="button" className={styles.secundario} disabled={guardando} onClick={guardarTaller}>
-              Guardar el taller
+              Guardar taller y corte
             </button>
           </div>
         </section>

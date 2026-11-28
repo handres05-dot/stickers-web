@@ -4,9 +4,9 @@ import { HOJA_SRA3 } from "@/lib/packing";
  * Lo que cuesta mandar un pedido (FR-018).
  *
  * Función pura y en céntimos enteros, como todo lo que es dinero. El precio
- * va en dos tramos: tarifa plana hasta cierto número de hojas —que es lo
- * que cabe en un sobre rígido— y a partir de ahí un suplemento por cada
- * hoja de más, porque ya hay que meterlo en caja.
+ * va en dos tramos: tarifa plana hasta cierto número de hojas —el primer
+ * tramo de peso del transportista— y a partir de ahí otra tarifa plana, la
+ * del tramo siguiente, más un suplemento opcional por cada hoja de más.
  *
  * Lo que se cuenta son **hojas físicas**, no pliegos distintos: un pliego
  * pedido tres veces son tres hojas dentro del sobre, y es el sobre el que
@@ -38,6 +38,12 @@ export type MetodoDeEnvio = {
   pliegosIncluidos: number;
   /** Suplemento por cada hoja por encima del corte. */
   precioPorPliegoExtraCents: number;
+  /**
+   * Precio fijo pasado el corte: el siguiente tramo de peso del
+   * transportista (Correos cobra hasta 1 kg y de 1 a 5 kg). Vacío, se sigue
+   * con el precio base.
+   */
+  precioPasadoCorteCents?: number | null;
   diasMin: number;
   diasMax: number;
 };
@@ -48,8 +54,12 @@ export function precioEnvioCents(metodo: MetodoDeEnvio, hojas: number): number {
   enteroNoNegativo(metodo.precioPorPliegoExtraCents, "precioPorPliegoExtraCents");
   enteroPositivo(metodo.pliegosIncluidos, "pliegosIncluidos");
 
-  const sobrantes = Math.max(0, hojas - metodo.pliegosIncluidos);
-  return metodo.precioBaseCents + sobrantes * metodo.precioPorPliegoExtraCents;
+  if (hojas <= metodo.pliegosIncluidos) return metodo.precioBaseCents;
+
+  const pasado = metodo.precioPasadoCorteCents ?? metodo.precioBaseCents;
+  enteroNoNegativo(pasado, "precioPasadoCorteCents");
+  const sobrantes = hojas - metodo.pliegosIncluidos;
+  return pasado + sobrantes * metodo.precioPorPliegoExtraCents;
 }
 
 /**

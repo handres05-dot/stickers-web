@@ -2,113 +2,170 @@ import { PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
 
-// S-04: los tres materiales de lanzamiento, con la descripción y la muestra
-// que antes estaban fijas en app/acabados/page.tsx. Están aquí para que uno
-// creado desde el panel salga completo, sin tocar código (FR-025).
+// Los cinco materiales del SDD (§6), con su precio por hoja A3, IVA incluido.
+// Están aquí para que uno creado desde el panel salga completo, sin tocar
+// código (FR-025). El precio se puede mover luego desde el panel.
 const ACABADOS = [
   {
-    nombre: "Brillante",
+    nombre: "Vinilo blanco mate",
+    antes: "Mate",
     orden: 1,
-    muestra: "brillante",
-    descripcion: "Color vivo y superficie satinada. El acabado de siempre.",
-  },
-  {
-    nombre: "Mate",
-    orden: 2,
     muestra: "mate",
     descripcion: "Sin reflejos, tacto suave. Se lee bien de cerca.",
+    precioHojaCents: 1800,
   },
   {
-    nombre: "Holograma",
+    nombre: "Vinilo blanco brillante",
+    antes: "Brillante",
+    orden: 2,
+    muestra: "brillante",
+    descripcion: "Color vivo y superficie satinada. El acabado de siempre.",
+    precioHojaCents: 1800,
+  },
+  {
+    nombre: "Vinilo transparente",
     orden: 3,
+    muestra: "transparente",
+    descripcion: "Se ve lo que hay debajo. Ideal para cristal y portátiles.",
+    precioHojaCents: 2000,
+  },
+  {
+    nombre: "Vinilo holográfico",
+    antes: "Holograma",
+    orden: 4,
     muestra: "holograma",
     descripcion: "Base iridiscente que cambia con la luz.",
+    precioHojaCents: 2200,
+  },
+  {
+    nombre: "Papel adhesivo",
+    orden: 5,
+    muestra: "papel",
+    descripcion: "Mate y económico. Para etiquetas, cajas y sobres.",
+    precioHojaCents: 1400,
   },
 ];
 
 /**
- * Cómo se pasa del coste al precio, de partida.
+ * Formas de envío de partida: Correos desde Barcelona (SDD §7).
  *
- * Son valores de arranque, no una recomendación: el dueño los mueve desde la
- * ventana de Precios en cuanto sepa lo que le cuesta una hoja. Lo que sí
- * importa es que exista el mínimo de hoja, porque es lo que impide vender una
- * hoja casi vacía por debajo del papel que ha consumido.
+ * Son las tarifas de oficina de Correos 2026 para Península y Baleares, con
+ * IVA. Hay dos tramos de peso: hasta 1 kg y de 1 a 5 kg. Las hojas van planas
+ * en sobre rígido: 120 g de sobre y unos 29 g por hoja SRA3, así que hasta 30
+ * hojas entran en el primer tramo. Con un contrato de empresa saldrán más
+ * baratas; se cambian desde el panel.
+ *
+ * No hay envío gratis. A Canarias, Ceuta y Melilla todavía no se envía: van
+ * con aduana y otro IVA.
  */
-const VENTA_INICIAL = {
-  multiplicadorPorMil: 3000,
-  precioMinimoHojaCents: 600,
-} as const;
+const HOJAS_HASTA_1_KG = 30;
 
-/**
- * Formas de envío de partida, para península.
- *
- * Las hojas van **planas, en sobre rígido**: el vinilo enrollado se queda
- * con curva y el laminado del holograma puede cuartearse al desenrollarlo.
- * Hasta diez hojas caben en un sobre y el paquete no llega ni a medio kilo,
- * así que entra en el tramo más barato de cualquier transportista; por
- * encima hay que pasar a caja, y de ahí el suplemento por hoja.
- */
 const METODOS_DE_ENVIO = [
   {
-    nombre: "Estándar · 48-72 h",
+    nombre: "Correos Paq Estándar",
     descripcion: "Plano, en sobre rígido. Entrega en tu dirección.",
     entrega: "domicilio",
-    precioBaseCents: 495,
-    pliegosIncluidos: 10,
-    precioPorPliegoExtraCents: 25,
+    zonas: "peninsula",
+    precioBaseCents: 1365,
+    pliegosIncluidos: HOJAS_HASTA_1_KG,
+    precioPasadoCorteCents: 1710,
+    precioPorPliegoExtraCents: 0,
     diasMin: 2,
     diasMax: 3,
     orden: 1,
+    transportista: "Correos",
   },
   {
-    nombre: "Urgente · 24 h",
-    descripcion: "Plano, en sobre rígido. Al día siguiente laborable.",
+    nombre: "Correos Paq Premium",
+    descripcion: "Plano, en sobre rígido. Más rápido, a tu dirección.",
     entrega: "domicilio",
-    precioBaseCents: 795,
-    pliegosIncluidos: 10,
-    precioPorPliegoExtraCents: 35,
+    zonas: "peninsula",
+    precioBaseCents: 1535,
+    pliegosIncluidos: HOJAS_HASTA_1_KG,
+    precioPasadoCorteCents: 1890,
+    precioPorPliegoExtraCents: 0,
     diasMin: 1,
-    diasMax: 1,
+    diasMax: 2,
     orden: 2,
+    transportista: "Correos",
   },
   {
-    // Más barata que llevarlo a casa, y ese es el trato: el repartidor hace
-    // una sola parada para muchos paquetes y el ahorro se le pasa al
-    // cliente. No se ofrece mientras no haya ningún punto encendido en el
-    // panel: una recogida sin sitio al que ir es una vía muerta (FR-018a).
-    nombre: "Recogida en punto · 48-72 h",
-    descripcion: "Plano, en sobre rígido. Lo recoges tú en el punto que elijas.",
-    entrega: "recogida",
-    precioBaseCents: 295,
-    pliegosIncluidos: 10,
-    precioPorPliegoExtraCents: 20,
+    nombre: "Correos Paq Estándar · Baleares",
+    descripcion: "Plano, en sobre rígido. Entrega en tu dirección.",
+    entrega: "domicilio",
+    zonas: "baleares",
+    precioBaseCents: 1540,
+    pliegosIncluidos: HOJAS_HASTA_1_KG,
+    precioPasadoCorteCents: 2180,
+    precioPorPliegoExtraCents: 0,
+    diasMin: 3,
+    diasMax: 5,
+    orden: 3,
+    transportista: "Correos",
+  },
+  {
+    nombre: "Correos Paq Premium · Baleares",
+    descripcion: "Plano, en sobre rígido. Más rápido, a tu dirección.",
+    entrega: "domicilio",
+    zonas: "baleares",
+    precioBaseCents: 1710,
+    pliegosIncluidos: HOJAS_HASTA_1_KG,
+    precioPasadoCorteCents: 2425,
+    precioPorPliegoExtraCents: 0,
     diasMin: 2,
     diasMax: 3,
-    orden: 3,
+    orden: 4,
+    transportista: "Correos",
   },
   {
-    // Desactivada: solo tiene sentido si hay un sitio al que ir a buscarlo.
-    nombre: "Recoger en el taller",
+    // Solo aparece cuando hay un punto de recogida encendido en el panel:
+    // una recogida sin sitio al que ir es una vía muerta (FR-018a).
+    nombre: "Recogida en mano en Barcelona",
     descripcion: "Sin envío: lo recoges tú cuando esté listo.",
     entrega: "recogida",
+    zonas: "*",
     precioBaseCents: 0,
     pliegosIncluidos: 999,
     precioPorPliegoExtraCents: 0,
     diasMin: 1,
     diasMax: 2,
-    orden: 4,
-    activo: false,
+    orden: 5,
   },
 ];
 
+/** Los de antes del SDD, que eran de ejemplo. Se apagan, no se borran. */
+const METODOS_VIEJOS = [
+  "Estándar · 48-72 h",
+  "Urgente · 24 h",
+  "Recogida en punto · 48-72 h",
+  "Recoger en el taller",
+];
+
 async function main() {
-  for (const acabado of ACABADOS) {
+  for (const { antes, ...acabado } of ACABADOS) {
+    // Los tres materiales de antes del SDD pasan a llamarse como los nuevos.
+    // Como el precio por hoja es una columna nueva, aquí se pone el del SDD.
+    if (antes) {
+      const viejo = await db.acabado.findUnique({ where: { nombre: antes } });
+      const yaNuevo = await db.acabado.findUnique({ where: { nombre: acabado.nombre } });
+      if (viejo && !yaNuevo) {
+        await db.acabado.update({
+          where: { id: viejo.id },
+          data: {
+            nombre: acabado.nombre,
+            muestra: acabado.muestra,
+            precioHojaCents: acabado.precioHojaCents,
+          },
+        });
+      }
+    }
+
     const guardado = await db.acabado.upsert({
       where: { nombre: acabado.nombre },
       // No se pisa lo que el administrador haya cambiado: volver a sembrar no
       // debe revertir precios, costes ni la descripción que haya reescrito.
       update: { orden: acabado.orden },
-      create: { ...acabado, ...VENTA_INICIAL },
+      create: acabado,
     });
 
     // La descripción y la muestra se rellenan solo si están en blanco. Hace
@@ -147,6 +204,11 @@ async function main() {
       });
     }
   }
+
+  await db.metodoEnvio.updateMany({
+    where: { nombre: { in: METODOS_VIEJOS } },
+    data: { activo: false },
+  });
 
   const envios = await db.metodoEnvio.count();
   console.log(`Formas de envío: ${envios}`);

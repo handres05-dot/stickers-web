@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { TRAMOS_CORTE_INICIALES } from "@/lib/pricing";
 import { db } from "@/lib/db";
 import { acabadosActivos } from "@/lib/catalog";
 import { guardarPliego } from "@/lib/orders";
@@ -16,8 +17,7 @@ const COSTES = {
   materialCents: 31,
   tintaCents: 12,
   laminadoCents: 5,
-  multiplicadorPorMil: 3000,
-  precioMinimoHojaCents: 600,
+  precioHojaCents: 1800,
 };
 
 const TALLER = {
@@ -175,20 +175,35 @@ describe("archivarMaterial / borrarMaterial", () => {
 });
 
 describe("guardarTaller", () => {
-  it("guarda las once partidas en la fila única de ajustes", async () => {
-    const resultado = await guardarTaller(TALLER);
+  it("guarda las partidas y los tramos de corte en la fila única de ajustes", async () => {
+    const resultado = await guardarTaller({ ...TALLER, ...TRAMOS_CORTE_INICIALES, corteTramo3Cents: 1000 });
     expect(resultado.ok).toBe(true);
 
     const ajustes = await db.ajustes.findUniqueOrThrow({ where: { id: 1 } });
     expect(ajustes.manoDeObraCents).toBe(100);
     expect(ajustes.corteCentsPor100Piezas).toBe(150);
     expect(ajustes.gastosGeneralesCents).toBe(23);
+    expect(ajustes.corteTramo1Desde).toBe(11);
+    expect(ajustes.corteTramo3Cents).toBe(1000);
+  });
+
+  it("rechaza tramos de corte desordenados", async () => {
+    const resultado = await guardarTaller({
+      ...TALLER,
+      ...TRAMOS_CORTE_INICIALES,
+      corteTramo2Desde: 5,
+    });
+    expect(resultado.ok).toBe(false);
   });
 
   it("rechaza importes negativos sin escribir nada", async () => {
     const antes = await db.ajustes.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
-    const resultado = await guardarTaller({ ...TALLER, manoDeObraCents: -1 });
+    const resultado = await guardarTaller({
+      ...TALLER,
+      ...TRAMOS_CORTE_INICIALES,
+      manoDeObraCents: -1,
+    });
     expect(resultado.ok).toBe(false);
 
     const despues = await db.ajustes.findUniqueOrThrow({ where: { id: 1 } });

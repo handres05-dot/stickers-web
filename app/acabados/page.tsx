@@ -35,8 +35,8 @@ export default async function Acabados() {
                 <span className={styles.nombre}>{acabado.nombre}</span>
                 <span className={styles.descripcion}>{acabado.descripcion}</span>
                 <span className={`dato ${styles.precio}`}>
-                  {formatearEuros(acabado.precioMinimoHojaCents)}
-                  <small> / hoja mínimo</small>
+                  {formatearEuros(acabado.precioHojaCents)}
+                  <small> / hoja</small>
                 </span>
               </Link>
             </li>

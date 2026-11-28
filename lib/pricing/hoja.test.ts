@@ -5,6 +5,8 @@ import {
   costeDeHoja,
   energiaPor100Hojas,
   precioDeHoja,
+  suplementoDeCorte,
+  configuracionDePrecio,
   type Consumibles,
   type Taller,
   type Venta,
@@ -28,7 +30,15 @@ const TALLER: Taller = {
   gastosGeneralesCents: 23,
 };
 
-const VENTA: Venta = { multiplicadorPorMil: 3000, precioMinimoHojaCents: 600 };
+// Los tramos del SDD: +3 € desde 11 piezas, +6 € desde 26, +9 € desde 51.
+const VENTA: Venta = {
+  precioHojaCents: 1800,
+  suplementosCorte: [
+    { desdePiezas: 11, suplementoCents: 300 },
+    { desdePiezas: 26, suplementoCents: 600 },
+    { desdePiezas: 51, suplementoCents: 900 },
+  ],
+};
 
 describe("costeDeHoja", () => {
   // La cuenta a mano de una hoja con 54 pegatinas, en céntimos:
@@ -157,34 +167,52 @@ describe("costeDeHoja", () => {
   });
 });
 
-describe("precioDeHoja", () => {
-  it("multiplica el coste por lo que haya puesto el dueño", () => {
-    const precio = precioDeHoja(54, CONSUMIBLES, TALLER, VENTA);
-    // 2,9363 € × 3 = 8,81 € (redondeado)
-    expect(precio.precioCents).toBe(881);
-    expect(precio.porElMinimo).toBe(false);
+describe("suplementoDeCorte", () => {
+  it("sigue los tramos del SDD", () => {
+    const tramos = VENTA.suplementosCorte;
+    expect(suplementoDeCorte(1, tramos)).toBe(0);
+    expect(suplementoDeCorte(10, tramos)).toBe(0);
+    expect(suplementoDeCorte(11, tramos)).toBe(300);
+    expect(suplementoDeCorte(25, tramos)).toBe(300);
+    expect(suplementoDeCorte(26, tramos)).toBe(600);
+    expect(suplementoDeCorte(50, tramos)).toBe(600);
+    expect(suplementoDeCorte(51, tramos)).toBe(900);
+    expect(suplementoDeCorte(400, tramos)).toBe(900);
   });
 
-  it("una hoja con pocas piezas se cobra al mínimo si el multiplicador no llega", () => {
-    const precio = precioDeHoja(1, CONSUMIBLES, TALLER, {
-      ...VENTA,
-      precioMinimoHojaCents: 900,
-    });
+  it("manda el tramo alcanzado más alto aunque vengan desordenados", () => {
+    const desordenados = [...VENTA.suplementosCorte].reverse();
+    expect(suplementoDeCorte(30, desordenados)).toBe(600);
+  });
 
-    expect(precio.precioCents).toBe(900);
-    expect(precio.porElMinimo).toBe(true);
+  it("sin tramos no hay suplemento", () => {
+    expect(suplementoDeCorte(80, [])).toBe(0);
+  });
+});
+
+describe("precioDeHoja", () => {
+  it("una hoja con pocas piezas cuesta el precio del material, entera", () => {
+    const precio = precioDeHoja(1, CONSUMIBLES, TALLER, VENTA);
+    expect(precio.precioCents).toBe(1800);
+    expect(precio.suplementoCorteCents).toBe(0);
+  });
+
+  it("suma el suplemento de corte según las piezas", () => {
+    expect(precioDeHoja(20, CONSUMIBLES, TALLER, VENTA).precioCents).toBe(2100);
+    expect(precioDeHoja(40, CONSUMIBLES, TALLER, VENTA).precioCents).toBe(2400);
+    expect(precioDeHoja(54, CONSUMIBLES, TALLER, VENTA).precioCents).toBe(2700);
   });
 
   it("una hoja vacía no se cobra", () => {
     expect(precioDeHoja(0, CONSUMIBLES, TALLER, VENTA).precioCents).toBe(0);
   });
 
-  it("a más piezas, más precio, y nunca por debajo del mínimo", () => {
+  it("a más piezas, nunca menos precio, y nunca por debajo del de la hoja", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 400 }), (stickers) => {
         const precio = precioDeHoja(stickers, CONSUMIBLES, TALLER, VENTA);
         expect(Number.isInteger(precio.precioCents)).toBe(true);
-        expect(precio.precioCents).toBeGreaterThanOrEqual(VENTA.precioMinimoHojaCents);
+        expect(precio.precioCents).toBeGreaterThanOrEqual(VENTA.precioHojaCents);
         expect(
           precioDeHoja(stickers + 1, CONSUMIBLES, TALLER, VENTA).precioCents,
         ).toBeGreaterThanOrEqual(precio.precioCents);
@@ -192,10 +220,25 @@ describe("precioDeHoja", () => {
     );
   });
 
-  it("rechaza un multiplicador que regalaría la hoja", () => {
+  it("el coste se sigue calculando, para el margen del panel", () => {
+    const precio = precioDeHoja(54, CONSUMIBLES, TALLER, VENTA);
+    expect(precio.coste.totalCents).toBe(294);
+  });
+
+  it("rechaza un precio de hoja imposible", () => {
     expect(() =>
-      precioDeHoja(54, CONSUMIBLES, TALLER, { ...VENTA, multiplicadorPorMil: 0 }),
+      precioDeHoja(54, CONSUMIBLES, TALLER, { ...VENTA, precioHojaCents: -1 }),
     ).toThrow();
+  });
+});
+
+describe("configuracionDePrecio", () => {
+  it("sin ajustes guardados usa los tramos de partida del SDD", () => {
+    const config = configuracionDePrecio(
+      { ...CONSUMIBLES, precioHojaCents: 1400 },
+      null,
+    );
+    expect(config.venta).toEqual({ ...VENTA, precioHojaCents: 1400 });
   });
 });
 

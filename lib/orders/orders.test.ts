@@ -22,12 +22,11 @@ async function sembrarAcabado() {
   const acabado = await db.acabado.create({
     data: {
       nombre: "Brillante",
-      // Una hoja de 10,00 € de papel por el multiplicador ×3 son 30,00 €.
+      // Una hoja a 30,00 €, sin suplemento de corte (menos de 11 piezas).
       // Sin corte ni manipulación: estas pruebas son de fontanería del
       // pedido, no de la fórmula de precios.
       materialCents: 1000,
-      multiplicadorPorMil: 3000,
-      precioMinimoHojaCents: 0,
+      precioHojaCents: 3000,
     },
   });
   return acabado.id;
@@ -197,7 +196,7 @@ describe("importes del pedido (principio IV)", () => {
     expect(resumen!.pliegos).toHaveLength(1);
 
     const pliego = resumen!.pliegos[0];
-    // Una hoja de 10,00 € de papel por el multiplicador ×3 = 30,00 €.
+    // Una hoja a 30,00 €.
     expect(pliego.calculo.stickersPorJuego).toBe(6);
     expect(pliego.calculo.preciosPorHojaCents).toEqual([3000]);
     expect(pliego.calculo.precioCents).toBe(3000);
@@ -219,7 +218,7 @@ describe("importes del pedido (principio IV)", () => {
     const { pedidoId } = await guardarPliego(SESION, entrada());
     await congelarPrecios(pedidoId);
 
-    await db.acabado.update({ where: { id: acabadoId }, data: { multiplicadorPorMil: 100 } });
+    await db.acabado.update({ where: { id: acabadoId }, data: { precioHojaCents: 100 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalCents).toBe(3000);
@@ -227,7 +226,7 @@ describe("importes del pedido (principio IV)", () => {
 
   it("mientras es borrador, el precio sigue al catálogo", async () => {
     await guardarPliego(SESION, entrada());
-    await db.acabado.update({ where: { id: acabadoId }, data: { multiplicadorPorMil: 3600 } });
+    await db.acabado.update({ where: { id: acabadoId }, data: { precioHojaCents: 3600 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalCents).toBe(3600);

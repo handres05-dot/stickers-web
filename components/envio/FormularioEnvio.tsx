@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import styles from "./FormularioEnvio.module.css";
 import { buscarMunicipios, guardarDireccion, type EstadoEnvio } from "@/app/envio/actions";
 import { formatearEuros } from "@/lib/money";
-import { provinciaDeCodigoPostal, zonaDeCodigoPostal } from "@/lib/shipping/espana";
+import { llegaA, provinciaDeCodigoPostal, zonaDeCodigoPostal } from "@/lib/shipping/espana";
 import type { FormaDeEntrega } from "@/lib/shipping/tarifas";
 import type { PuntoDeRecogida } from "@/lib/shipping/recogida";
 import type { Municipio } from "@/lib/shipping/municipios";
@@ -15,6 +15,8 @@ export type OpcionEnvio = {
   nombre: string;
   descripcion: string;
   entrega: FormaDeEntrega;
+  /** Zonas a las que llega, separadas por comas; "*" = todas. */
+  zonas: string;
   precioCents: number;
   diasMin: number;
   diasMax: number;
@@ -71,12 +73,24 @@ export function FormularioEnvio({
   const [escribirCiudad, setEscribirCiudad] = useState(false);
   const [buscando, iniciarBusqueda] = useTransition();
 
-  const metodo = opciones.find((o) => o.metodoId === metodoId) ?? null;
+  // Cada tarifa llega a unas zonas: mientras no hay código postal se
+  // enseñan las de la península, y la recogida en mano siempre.
+  const zona = zonaDeCodigoPostal(codigoPostal);
+  const visibles = opciones.filter(
+    (o) => o.entrega === "recogida" || llegaA(o.zonas, zona ?? "peninsula"),
+  );
+  const sinEnvioACasa = zona !== null && !visibles.some((o) => o.entrega === "domicilio");
+  // Si la elegida ya no llega a ese código postal, pasa a la primera que sí.
+  const elegido = visibles.some((o) => o.metodoId === metodoId)
+    ? metodoId
+    : (visibles[0]?.metodoId ?? "");
+
+  const metodo = visibles.find((o) => o.metodoId === elegido) ?? null;
   const recoge = metodo?.entrega === "recogida";
 
   // Lo que se ahorra por ir a buscarlo, frente al envío a casa más barato.
   // Es el motivo entero de la opción, así que se dice con un número.
-  const masBaratoACasa = opciones
+  const masBaratoACasa = visibles
     .filter((o) => o.entrega === "domicilio")
     .reduce<number | null>(
       (min, o) => (min === null ? o.precioCents : Math.min(min, o.precioCents)),
@@ -123,7 +137,6 @@ export function FormularioEnvio({
   const provincia =
     municipios?.find((m) => m.nombre === ciudad)?.provincia ??
     provinciaDeCodigoPostal(codigoPostal);
-  const zona = zonaDeCodigoPostal(codigoPostal);
   const hayQueElegir = municipios !== null && municipios.length > 1 && !escribirCiudad;
 
   return (
@@ -188,7 +201,7 @@ export function FormularioEnvio({
         </p>
 
         <div className={styles.opciones} role="radiogroup" aria-label="Forma de envío">
-          {opciones.map((opcion) => {
+          {visibles.map((opcion) => {
             const ahorro =
               opcion.entrega === "recogida" && masBaratoACasa !== null
                 ? masBaratoACasa - opcion.precioCents
@@ -198,14 +211,14 @@ export function FormularioEnvio({
               <label
                 key={opcion.metodoId}
                 className={`${styles.opcion} ${
-                  metodoId === opcion.metodoId ? styles.opcionElegida : ""
+                  elegido === opcion.metodoId ? styles.opcionElegida : ""
                 }`}
               >
                 <input
                   type="radio"
                   name="metodoId"
                   value={opcion.metodoId}
-                  checked={metodoId === opcion.metodoId}
+                  checked={elegido === opcion.metodoId}
                   onChange={() => setMetodoId(opcion.metodoId)}
                   className={styles.radio}
                 />
@@ -220,7 +233,7 @@ export function FormularioEnvio({
                   )}
                 </span>
                 <span className={`dato ${styles.opcionPrecio}`}>
-                  {opcion.precioCents === 0 ? "Gratis" : formatearEuros(opcion.precioCents)}
+                  {opcion.precioCents === 0 ? "Sin coste" : formatearEuros(opcion.precioCents)}
                 </span>
               </label>
             );
@@ -384,7 +397,9 @@ export function FormularioEnvio({
               papeleo. Decirlo ahora evita una reclamación después. */}
           {zona && zona !== "peninsula" && (
             <p className={styles.avisoZona}>
-              {zona === "baleares"
+              {sinEnvioACasa
+                ? "De momento no enviamos a Canarias, Ceuta ni Melilla. Si puedes, elige la recogida en mano en Barcelona."
+                : zona === "baleares"
                 ? "Baleares: el transportista puede tardar un día más de lo indicado."
                 : "Fuera de la península: el paquete pasa por aduana, puede tardar más y llevar gastos aparte. Te escribiremos para confirmarlo antes de cobrarte."}
             </p>
