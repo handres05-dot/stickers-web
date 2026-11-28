@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./Retoque.module.css";
 import { ControlPasos } from "./ControlPasos";
@@ -62,6 +64,7 @@ export function Retoque({
   onVolverAlOriginal,
   onCerrar,
 }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   const vistaRef = useRef<HTMLCanvasElement>(null);
   const origenRef = useRef<HTMLCanvasElement | null>(null);
   const mascaraRef = useRef<HTMLCanvasElement | null>(null);
@@ -151,7 +154,7 @@ export function Retoque({
 
     imagen.onerror = () => {
       if (cancelado) return;
-      setError("No hemos podido abrir tu imagen para retocarla. Prueba otra vez.");
+      setError(t.noAbre);
       setCargando(false);
     };
 
@@ -341,7 +344,7 @@ export function Retoque({
 
     const png = await pngDeTrabajo(medida, componer);
     if (!png) {
-      setError("No hemos podido guardar el retoque. Prueba otra vez.");
+      setError(t.noGuarda);
       return;
     }
 
@@ -351,7 +354,7 @@ export function Retoque({
   const sinTocar = trazos.length === 0;
 
   return (
-    <section className={styles.retoque} aria-label="Retocar el recorte a mano">
+    <section className={styles.retoque} aria-label={t.retocarAMano}>
       <div className={`${styles.lienzo} ${styles.conCuadros}`}>
         {/*
           El encaje lo hace el navegador: con la proporción de la imagen y
@@ -368,12 +371,12 @@ export function Retoque({
           onPointerCancel={alSoltar}
         />
 
-        {cargando && <p className={styles.estado}>Preparando tu imagen…</p>}
+        {cargando && <p className={styles.estado}>{t.preparando}</p>}
       </div>
 
       {/* FR-031: borrar lo que sobró y recuperar lo que se perdió. Las dos
           hacen falta: con la goma sola, pasarse no tiene arreglo. */}
-      <div className={styles.herramientas} role="group" aria-label="Goma de borrar">
+      <div className={styles.herramientas} role="group" aria-label={t.goma}>
         <button
           type="button"
           className={`herramienta ${modo === "borrar" ? "herramienta--activa" : ""}`}
@@ -382,7 +385,7 @@ export function Retoque({
           onClick={() => setModo("borrar")}
         >
           <IconoGoma />
-          <span>Borrar</span>
+          <span>{t.borrar}</span>
         </button>
 
         <button
@@ -393,7 +396,7 @@ export function Retoque({
           onClick={() => setModo("recuperar")}
         >
           <IconoRetocar />
-          <span>Recuperar</span>
+          <span>{t.recuperar}</span>
         </button>
 
         <button
@@ -403,7 +406,7 @@ export function Retoque({
           onClick={deshacer}
         >
           <IconoDeshacer />
-          <span>Deshacer</span>
+          <span>{t.deshacer}</span>
         </button>
 
         {/* Solo si hay adónde volver: un botón que no hace nada estorba. */}
@@ -415,14 +418,14 @@ export function Retoque({
             onClick={onVolverAlOriginal}
           >
             <IconoVolverAlOriginal />
-            <span>Original</span>
+            <span>{t.original}</span>
           </button>
         )}
       </div>
 
       <div className={styles.ajustes}>
         <ControlPasos
-          titulo="Tamaño de la goma"
+          titulo={t.tamanoGoma}
           valor={gomaMm}
           unidad="mm"
           min={GOMA_MIN_MM}
@@ -430,8 +433,8 @@ export function Retoque({
           paso={0.5}
           decimales={1}
           deshabilitado={cargando || guardando}
-          etiquetaMenos="Goma más fina"
-          etiquetaMas="Goma más gruesa"
+          etiquetaMenos={t.gomaFina}
+          etiquetaMas={t.gomaGruesa}
           onCambiar={setGomaMm}
         />
       </div>
@@ -441,7 +444,11 @@ export function Retoque({
           convierte el sticker en un cuadrado (FR-048). */}
       {aviso && (
         <p className={styles.troquel} role="status">
-          {aviso.mensaje}
+          {aviso.clase === "vacio"
+            ? t.troquelVacio
+            : aviso.clase === "partido"
+              ? t.troquelPartido(aviso.trozos)
+              : t.troquelPequeno}
         </p>
       )}
 
@@ -458,7 +465,7 @@ export function Retoque({
           disabled={guardando}
           onClick={onCerrar}
         >
-          Cancelar
+          {t.cancelar}
         </button>
 
         <button
@@ -467,7 +474,7 @@ export function Retoque({
           disabled={sinTocar || cargando || guardando}
           onClick={guardar}
         >
-          {guardando ? "Guardando…" : "Guardar el retoque"}
+          {guardando ? t.guardando : t.guardarRetoque}
         </button>
       </div>
     </section>

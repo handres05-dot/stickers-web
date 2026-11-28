@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import styles from "./FormularioPago.module.css";
@@ -29,6 +30,7 @@ export function FormularioPago({
   /** El dueño ha encendido el cobro de mentira teniendo Stripe puesto. */
   simuladoAProposito: boolean;
 }) {
+  const ca = useIdioma() === "ca";
   const [estado, accion, enviando] = useActionState<EstadoPago, FormData>(irAPagar, null);
   const [condiciones, setCondiciones] = useState(false);
   const [sinDesistimiento, setSinDesistimiento] = useState(false);
@@ -37,7 +39,7 @@ export function FormularioPago({
 
   return (
     <form action={accion} className={`tarjeta ${styles.bloque}`}>
-      <h2 className={styles.titulo}>Antes de pagar</h2>
+      <h2 className={styles.titulo}>{ca ? "Abans de pagar" : "Antes de pagar"}</h2>
 
       <label className={styles.acuerdo}>
         <input
@@ -48,8 +50,17 @@ export function FormularioPago({
           className={styles.casilla}
         />
         <span>
-          He leído y acepto las <Link href="/legal/condiciones">condiciones de venta</Link> y
-          la <Link href="/legal/privacidad">política de privacidad</Link>.
+          {ca ? (
+            <>
+              He llegit i accepto les <Link href="/legal/condiciones">condicions de venda</Link> i
+              la <Link href="/legal/privacidad">política de privacitat</Link>.
+            </>
+          ) : (
+            <>
+              He leído y acepto las <Link href="/legal/condiciones">condiciones de venta</Link> y
+              la <Link href="/legal/privacidad">política de privacidad</Link>.
+            </>
+          )}
         </span>
       </label>
 
@@ -62,9 +73,19 @@ export function FormularioPago({
           className={styles.casilla}
         />
         <span>
-          Entiendo que mis pliegos se imprimen <strong>con mis dibujos y a mi medida</strong>,
-          y que por eso <strong>no se pueden devolver</strong> una vez impresos. Si llegan
-          dañados o mal impresos, los rehacemos.
+          {ca ? (
+            <>
+              Entenc que els meus fulls s'imprimeixen <strong>amb els meus dibuixos i a la meva mida</strong>,
+              i que per això <strong>no es poden retornar</strong> un cop impresos. Si arriben
+              malmesos o mal impresos, els tornem a fer.
+            </>
+          ) : (
+            <>
+              Entiendo que mis pliegos se imprimen <strong>con mis dibujos y a mi medida</strong>,
+              y que por eso <strong>no se pueden devolver</strong> una vez impresos. Si llegan
+              dañados o mal impresos, los rehacemos.
+            </>
+          )}
         </span>
       </label>
 
@@ -75,12 +96,13 @@ export function FormularioPago({
       )}
 
       <button type="submit" className={`boton ${styles.pagar}`} disabled={!puedePagar}>
-        {enviando ? "Un momento…" : `Pagar ${formatearEuros(importeCents)}`}
+        {enviando ? (ca ? "Un moment…" : "Un momento…") : `Pagar ${formatearEuros(importeCents)}`}
       </button>
 
       <p className={styles.seguridad}>
-        Los datos de tu tarjeta los escribes en la página del banco, no aquí: no pasan por
-        nuestra tienda ni los guardamos.
+        {ca
+          ? "Les dades de la teva targeta les escrius a la pàgina del banc, no aquí: no passen per la nostra botiga ni les guardem."
+          : "Los datos de tu tarjeta los escribes en la página del banco, no aquí: no pasan por nuestra tienda ni los guardamos."}
       </p>
 
       {/* Que el dueño no descubra en el peor momento que no estaba cobrando. */}

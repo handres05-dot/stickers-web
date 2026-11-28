@@ -3,6 +3,7 @@ import { resumenDePedidoId, type ResumenPedido } from "@/lib/orders";
 import { costePedidoCents, margenCents } from "@/lib/orders/costes";
 import { normalizarCodigo } from "@/lib/orders/codigo";
 import { diasHabilesDesde } from "@/lib/fechas";
+import { avisarAlCliente, correoDelEstado } from "@/lib/correo/avisos";
 
 /**
  * Lo que ve el administrador (FR-026, FR-040, FR-041). Solo servidor: aquí
@@ -269,13 +270,29 @@ export async function listaDeClientes(): Promise<FilaCliente[]> {
   return clientes.sort((a, b) => b.gastadoCents - a.gastadoCents);
 }
 
-/** Cambio de estado desde el panel (FR-026). */
-export async function cambiarEstado(codigo: string, estado: Estado): Promise<void> {
+/**
+ * Cambio de estado desde el panel (FR-026).
+ *
+ * Al llegar a un estado con correo (pagado, imprimiendo, enviado), se le
+ * manda al cliente. Cada correo sale una vez: volver atrás y adelante no lo
+ * repite. El número de seguimiento se guarda antes de mandar el de
+ * «enviado», que es donde va.
+ */
+export async function cambiarEstado(
+  codigo: string,
+  estado: Estado,
+  opciones: { numeroSeguimiento?: string } = {},
+): Promise<void> {
   const normalizado = normalizarCodigo(codigo);
   if (!normalizado) throw new Error("Código de pedido no válido");
 
   const pedido = await db.pedido.findUnique({ where: { codigo: normalizado } });
   if (!pedido) throw new Error(`No existe el pedido ${normalizado}`);
+
+  const seguimiento = limpiarSeguimiento(opciones.numeroSeguimiento);
+  if (seguimiento) {
+    await db.envio.updateMany({ where: { pedidoId: pedido.id }, data: { numeroSeguimiento: seguimiento } });
+  }
 
   await db.pedido.update({
     where: { codigo: normalizado },
@@ -286,6 +303,17 @@ export async function cambiarEstado(codigo: string, estado: Estado): Promise<voi
       ...(estado === "pagado" && pedido.pagadoEn === null ? { pagadoEn: new Date() } : {}),
     },
   });
+
+  const correo = correoDelEstado(estado);
+  if (correo) await avisarAlCliente(pedido.id, correo);
+}
+
+/** «pk 123 456 es» → «PK123456ES». Vacío o solo espacios: nada. */
+export function limpiarSeguimiento(texto: string | undefined): string | null {
+  const limpio = (texto ?? "").replace(/\s+/g, "").toUpperCase();
+  if (!limpio) return null;
+  if (!/^[A-Z0-9-]{4,40}$/.test(limpio)) throw new Error("Número de seguimiento no válido");
+  return limpio;
 }
 
 export type FilaPapelera = {

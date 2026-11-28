@@ -8,6 +8,7 @@ import {
   type PasarelaDePago,
 } from "@/lib/payments";
 import { borradorDeSesion, congelarPrecios, resumenDePedidoId } from "./index";
+import { avisarAlCliente } from "@/lib/correo/avisos";
 
 /**
  * El cobro de un pedido (HU-7, FR-020, FR-021, FR-022).
@@ -154,6 +155,10 @@ export async function confirmarPago(pago: PagoConfirmado): Promise<ResultadoConf
     where: { id: pedido.id },
     data: { estado: "pagado", pagadoEn: new Date() },
   });
+
+  // El correo de confirmación. Si falla, el pago sigue confirmado: el
+  // correo se apunta en el registro y nunca deshace un cobro.
+  await avisarAlCliente(pedido.id, "pagado");
 
   return { yaEstaba: false, codigo: pedido.codigo };
 }

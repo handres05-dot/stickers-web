@@ -7,6 +7,7 @@ import { completarSinPagar } from "@/lib/orders/pago";
 import { modoDePruebas } from "@/lib/payments";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
+import { enSuIdioma } from "@/lib/idioma/respuesta";
 import { municipiosDeCodigoPostal, type Municipio } from "@/lib/shipping";
 
 export type EstadoEnvio = { ok: true } | { ok: false; error: string } | null;
@@ -24,7 +25,7 @@ export async function guardarDireccion(
 ): Promise<EstadoEnvio> {
   const sesion = await leerTokenDeSesion();
   if (!sesion) {
-    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+    return { ok: false, error: await enSuIdioma("Tu pedido ya no está disponible en este navegador.") };
   }
 
   try {
@@ -45,10 +46,10 @@ export async function guardarDireccion(
     console.error("[envio] no se pudieron guardar los datos:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "Revisa los datos: hay algo que no hemos podido guardar.",
-      ),
+      )),
     };
   }
 
@@ -85,12 +86,12 @@ export type RespuestaAtajo = { ok: false; error: string };
  */
 export async function completarParaPruebas(): Promise<RespuestaAtajo> {
   if (!modoDePruebas()) {
-    return { ok: false, error: "Esto solo funciona mientras no haya cobro configurado." };
+    return { ok: false, error: await enSuIdioma("Esto solo funciona mientras no haya cobro configurado.") };
   }
 
   const sesion = await leerTokenDeSesion();
   if (!sesion) {
-    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+    return { ok: false, error: await enSuIdioma("Tu pedido ya no está disponible en este navegador.") };
   }
 
   let codigo: string;
@@ -101,10 +102,10 @@ export async function completarParaPruebas(): Promise<RespuestaAtajo> {
     console.error("[pruebas] no se pudo completar el pedido:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "No se ha podido completar. Comprueba que la dirección está guardada.",
-      ),
+      )),
     };
   }
 

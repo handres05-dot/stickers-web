@@ -6,6 +6,8 @@ import "./globals.css";
 import "./piel-cuaderno.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ProveedorIdioma } from "@/components/idioma/ProveedorIdioma";
+import { idiomaActual } from "@/lib/idioma/servidor";
 
 // identidad-visual.md v2: una sola familia para todo. Menos peso en móvil,
 // que es desde donde compra el cliente.
@@ -15,19 +17,33 @@ const principal = Space_Grotesk({
   variable: "--font-principal",
 });
 
-export const metadata: Metadata = {
-  title: "PliegoStickers — pliegos de stickers personalizados",
-  description:
-    "Sube tus diseños, quítales el fondo y llena un pliego A3 de stickers con el acabado que elijas.",
-};
+const METADATOS = {
+  es: {
+    title: "PliegoStickers — pliegos de stickers personalizados",
+    description:
+      "Sube tus diseños, quítales el fondo y llena un pliego A3 de stickers con el acabado que elijas.",
+  },
+  ca: {
+    title: "PliegoStickers — fulls d'adhesius personalitzats",
+    description:
+      "Puja els teus dissenys, treu-los el fons i omple un full A3 d'adhesius amb l'acabat que triïs.",
+  },
+} satisfies Record<string, Metadata>;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export async function generateMetadata(): Promise<Metadata> {
+  return METADATOS[await idiomaActual()];
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const idioma = await idiomaActual();
   return (
-    <html lang="es" className={principal.variable}>
+    <html lang={idioma} className={principal.variable}>
       <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <ProveedorIdioma idioma={idioma}>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </ProveedorIdioma>
       </body>
     </html>
   );

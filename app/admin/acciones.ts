@@ -56,11 +56,18 @@ export async function salir(): Promise<void> {
  * pública a la que se puede llamar sin pasar por la pantalla del panel, así
  * que no vale con que la página esté protegida.
  */
-export async function marcarEstado(codigo: string, estado: string): Promise<void> {
+export async function marcarEstado(
+  codigo: string,
+  estado: string,
+  numeroSeguimiento?: string,
+): Promise<void> {
   if (!(await haySesionAdmin())) throw new Error("Sin sesión de administrador");
   if (!esEstado(estado)) throw new Error(`Estado no válido: ${estado}`);
+  if (numeroSeguimiento !== undefined && typeof numeroSeguimiento !== "string") {
+    throw new Error("Número de seguimiento no válido");
+  }
 
-  await cambiarEstado(codigo, estado);
+  await cambiarEstado(codigo, estado, { numeroSeguimiento });
 
   revalidatePath("/admin");
   revalidatePath("/admin/pedidos");

@@ -1,10 +1,18 @@
 import { notFound } from "next/navigation";
+import { idiomaActual } from "@/lib/idioma/servidor";
 import styles from "./page.module.css";
 import { StepBar } from "@/components/StepBar";
 import { EsperandoPago } from "@/components/pago/EsperandoPago";
 import { db } from "@/lib/db";
 
-export const metadata = { title: "Confirmando tu pago — PliegoStickers" };
+export async function generateMetadata() {
+  return {
+    title:
+      (await idiomaActual()) === "ca"
+        ? "Confirmant el teu pagament — PliegoStickers"
+        : "Confirmando tu pago — PliegoStickers",
+  };
+}
 
 /**
  * La vuelta del proveedor de pago (FR-020, FR-021).

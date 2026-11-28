@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SheetPreview.module.css";
 import {
@@ -34,6 +36,7 @@ export function SheetPreview({
   etiqueta,
   compacta = false,
 }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   const hojaRef = useRef<HTMLDivElement>(null);
   const [anchoHojaPx, setAnchoHojaPx] = useState(320);
 
@@ -132,7 +135,7 @@ export function SheetPreview({
         />
 
         {colocadas.length === 0 && (
-          <p className={styles.vacio}>Tu pliego aparecerá aquí</p>
+          <p className={styles.vacio}>{t.pliegoVacio}</p>
         )}
       </div>
 
@@ -150,6 +153,7 @@ export function SheetPreview({
  * que el hueco que queda es sitio pagado: se le dice al cliente.
  */
 function Llenado({ fraccion }: { fraccion: number }) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   const porcentaje = Math.round(fraccion * 100);
   const casiLlena = porcentaje >= 85;
   return (
@@ -157,7 +161,7 @@ function Llenado({ fraccion }: { fraccion: number }) {
       <div
         className={styles.llenadoBarra}
         role="meter"
-        aria-label="Hoja aprovechada"
+        aria-label={t.hojaAprovechada}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={porcentaje}
@@ -168,8 +172,8 @@ function Llenado({ fraccion }: { fraccion: number }) {
         />
       </div>
       <p className={styles.llenadoTexto}>
-        <span className="dato">Hoja llena al {porcentaje} %</span>
-        {!casiLlena && <span> · se cobra entera: aún te cabe más</span>}
+        <span className="dato">{t.hojaLlena(porcentaje)}</span>
+        {!casiLlena && <span>{t.cabeMas}</span>}
       </p>
     </div>
   );

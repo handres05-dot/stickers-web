@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./EsperandoPago.module.css";
@@ -32,6 +33,7 @@ export function EsperandoPago({
   diasMin: number;
   diasMax: number;
 }) {
+  const ca = useIdioma() === "ca";
   const [pagado, setPagado] = useState(false);
   const [cobrado, setCobrado] = useState<number | null>(importeCents);
   const [seDemora, setSeDemora] = useState(false);
@@ -77,32 +79,38 @@ export function EsperandoPago({
   if (pagado) {
     return (
       <section className={`tarjeta ${styles.caja}`}>
-        <p className={styles.marca}>Pago confirmado</p>
-        <h1 className={styles.titulo}>Ya es tuyo</h1>
+        <p className={styles.marca}>{ca ? "Pagament confirmat" : "Pago confirmado"}</p>
+        <h1 className={styles.titulo}>{ca ? "Ja és teu" : "Ya es tuyo"}</h1>
 
         <p className={styles.texto}>
-          Hemos cobrado{" "}
-          <strong className="dato">{cobrado !== null ? formatearEuros(cobrado) : ""}</strong> y
-          tu pliego entra en la cola de impresión.
+          {ca ? "Hem cobrat" : "Hemos cobrado"}{" "}
+          <strong className="dato">{cobrado !== null ? formatearEuros(cobrado) : ""}</strong>{" "}
+          {ca ? "i el teu full entra a la cua d'impressió." : "y tu pliego entra en la cola de impresión."}
         </p>
 
         <p className={styles.codigoCaja}>
-          Guarda este código
+          {ca ? "Guarda aquest codi" : "Guarda este código"}
           <span className={`dato ${styles.codigo}`}>{codigo}</span>
         </p>
 
         <p className={styles.texto}>
-          Lo imprimimos y lo cortamos en{" "}
+          {ca ? "L'imprimim i el retallem en" : "Lo imprimimos y lo cortamos en"}{" "}
           <strong>
             {diasMin === diasMax
-              ? `${diasMin} día laborable`
-              : `${diasMin}-${diasMax} días laborables`}
+              ? ca
+                ? `${diasMin} dia feiner`
+                : `${diasMin} día laborable`
+              : ca
+                ? `${diasMin}-${diasMax} dies feiners`
+                : `${diasMin}-${diasMax} días laborables`}
           </strong>
-          , y después sale hacia tu dirección. Te escribimos al correo cuando salga.
+          {ca
+            ? ", i després surt cap a tu. T'escrivim al correu quan surti."
+            : ", y después sale hacia ti. Te escribimos al correo cuando salga."}
         </p>
 
         <Link href="/" className="boton">
-          Volver a la tienda
+          {ca ? "Tornar a la botiga" : "Volver a la tienda"}
         </Link>
       </section>
     );
@@ -111,17 +119,22 @@ export function EsperandoPago({
   if (seDemora) {
     return (
       <section className={`tarjeta ${styles.caja}`}>
-        <h1 className={styles.titulo}>Estamos confirmando tu pago</h1>
+        <h1 className={styles.titulo}>{ca ? "Estem confirmant el teu pagament" : "Estamos confirmando tu pago"}</h1>
         <p className={styles.texto}>
-          Está tardando más de lo normal. <strong>No vuelvas a pagar</strong>: si el cobro ha
-          salido bien, tu pedido se confirmará solo en unos minutos.
+          {ca ? "Està trigant més del normal." : "Está tardando más de lo normal."}{" "}
+          <strong>{ca ? "No tornis a pagar" : "No vuelvas a pagar"}</strong>
+          {ca
+            ? ": si el cobrament ha anat bé, la teva comanda es confirmarà sola en uns minuts."
+            : ": si el cobro ha salido bien, tu pedido se confirmará solo en unos minutos."}
         </p>
         <p className={styles.codigoCaja}>
-          Tu código
+          {ca ? "El teu codi" : "Tu código"}
           <span className={`dato ${styles.codigo}`}>{codigo}</span>
         </p>
         <p className={styles.texto}>
-          Si en un rato sigue igual, escríbenos con ese código y lo miramos.
+          {ca
+            ? "Si d'aquí a una estona continua igual, escriu-nos amb aquest codi i ho mirem."
+            : "Si en un rato sigue igual, escríbenos con ese código y lo miramos."}
         </p>
       </section>
     );
@@ -129,9 +142,11 @@ export function EsperandoPago({
 
   return (
     <section className={`tarjeta ${styles.caja}`}>
-      <h1 className={styles.titulo}>Confirmando tu pago…</h1>
+      <h1 className={styles.titulo}>{ca ? "Confirmant el teu pagament…" : "Confirmando tu pago…"}</h1>
       <p className={styles.texto}>
-        Un momento, que lo estamos comprobando con el banco. No cierres esta página.
+        {ca
+          ? "Un moment, que ho estem comprovant amb el banc. No tanquis aquesta pàgina."
+          : "Un momento, que lo estamos comprobando con el banco. No cierres esta página."}
       </p>
       <span className={styles.barra} aria-hidden="true" />
     </section>

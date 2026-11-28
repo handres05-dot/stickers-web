@@ -586,3 +586,14 @@ function esCodigoRepetido(error: unknown): boolean {
     (error as { code?: string }).code === "P2002"
   );
 }
+
+/**
+ * Apunta en el pedido el idioma en que está comprando el cliente. Se llama
+ * justo antes de pagar: es el idioma de sus correos (SDD §8).
+ */
+export async function guardarIdioma(sessionToken: string, idioma: "es" | "ca"): Promise<void> {
+  await db.pedido.updateMany({
+    where: { sessionToken, estado: ESTADO_BORRADOR, borradoEn: null },
+    data: { idioma },
+  });
+}

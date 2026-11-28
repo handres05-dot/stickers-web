@@ -155,6 +155,7 @@ export function FichaPedido({ detalle }: { detalle: DetallePedido }) {
                 codigo={resumen.codigo}
                 estado={siguiente.estado}
                 accion={siguiente.accion}
+                pideSeguimiento={siguiente.estado === "enviado" && !resumen.envio?.puntoId}
               />
             )}
             {materialesDePedido(resumen.pliegos).map((material) => (

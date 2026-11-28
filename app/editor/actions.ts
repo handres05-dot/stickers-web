@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { mensajeParaCliente } from "@/lib/errores";
+import { enSuIdioma } from "@/lib/idioma/respuesta";
 import { guardarPliego, type EntradaPliego } from "@/lib/orders";
 import { asegurarTokenDeSesion } from "@/lib/orders/sesion";
 
@@ -18,7 +19,7 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
   const archivo = formulario.get("archivo");
 
   if (!(archivo instanceof File)) {
-    return { ok: false, error: "No se recibió ninguna imagen." };
+    return { ok: false, error: await enSuIdioma("No se recibió ninguna imagen.") };
   }
 
   try {
@@ -43,10 +44,10 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
     console.error("[subida] fallo al subir un diseño:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "No hemos podido subir tu imagen. Inténtalo otra vez en un momento.",
-      ),
+      )),
     };
   }
 }
@@ -64,7 +65,7 @@ export async function subirRetoque(formulario: FormData): Promise<RespuestaSubid
   const archivo = formulario.get("archivo");
 
   if (!(archivo instanceof File)) {
-    return { ok: false, error: "No se recibió la imagen retocada." };
+    return { ok: false, error: await enSuIdioma("No se recibió la imagen retocada.") };
   }
 
   try {
@@ -85,10 +86,10 @@ export async function subirRetoque(formulario: FormData): Promise<RespuestaSubid
     console.error("[retoque] fallo al subir la imagen retocada:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "No hemos podido guardar tu retoque. Inténtalo otra vez en un momento.",
-      ),
+      )),
     };
   }
 }
@@ -104,7 +105,7 @@ export async function subirRecorte(formulario: FormData): Promise<RespuestaSubid
   const archivo = formulario.get("archivo");
 
   if (!(archivo instanceof File)) {
-    return { ok: false, error: "No se recibió el recorte." };
+    return { ok: false, error: await enSuIdioma("No se recibió el recorte.") };
   }
 
   try {
@@ -122,10 +123,10 @@ export async function subirRecorte(formulario: FormData): Promise<RespuestaSubid
     console.error("[recorte] fallo al subir el recorte del navegador:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "No hemos podido guardar el recorte. Inténtalo otra vez en un momento.",
-      ),
+      )),
     };
   }
 }
@@ -165,7 +166,7 @@ export async function generarVista(
     console.error(`[vista] publicId=${publicId}`, opciones, error);
     return {
       ok: false,
-      error: "No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está.",
+      error: await enSuIdioma("No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está."),
     };
   }
 }
@@ -192,10 +193,10 @@ export async function anadirAlPedido(entrada: EntradaPliego): Promise<RespuestaP
     console.error("[pedido] no se pudo guardar el pliego:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(
+      error: await enSuIdioma(mensajeParaCliente(
         error,
         "No hemos podido guardar tu pliego. Inténtalo otra vez en un momento.",
-      ),
+      )),
     };
   }
 

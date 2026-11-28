@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import styles from "./DesignList.module.css";
 import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
 import { formatearEuros } from "@/lib/money";
@@ -29,6 +31,7 @@ export function DesignList({
   acabado,
   onEditar,
 }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   if (disenos.length === 0) return null;
 
   // El precio va por hoja, no por sticker, así que un diseño suelto no tiene
@@ -44,7 +47,7 @@ export function DesignList({
       : Math.round((precioJuegoCents * colocadas) / stickersEnElJuego);
 
   return (
-    <ul className={styles.lista} aria-label="Diseños en el pliego">
+    <ul className={styles.lista} aria-label={t.disenosEnPliego}>
       {disenos.map((diseno) => {
         const colocadas = colocadasPorDiseno.get(diseno.id) ?? 0;
         const faltan = diseno.copias - colocadas;
@@ -70,7 +73,7 @@ export function DesignList({
 
               <p className={styles.cuentas}>
                 <span className="dato">{colocadas}</span>{" "}
-                {colocadas === 1 ? "copia" : "copias"}
+                {t.copia(colocadas)}
                 <span className={styles.separador}>·</span>
                 <span className="dato">{formatearEuros(parteDelPrecio(colocadas))}</span>
               </p>
@@ -79,23 +82,22 @@ export function DesignList({
                   número, y no solo en un aviso general. */}
               {faltan > 0 && (
                 <p className={styles.noCaben}>
-                  No caben las <span className="dato">{faltan}</span> restantes de las{" "}
-                  <span className="dato">{diseno.copias}</span> que pediste
+                  {t.noCaben(faltan, diseno.copias)}
                 </p>
               )}
 
               <p className={styles.etiquetas}>
                 {acabado && <span className={`${styles.etiqueta} ${styles.material}`}>{acabado}</span>}
-                {diseno.sinFondo && <span className={styles.etiqueta}>sin fondo</span>}
-                {diseno.sinMargenes && <span className={styles.etiqueta}>sin márgenes</span>}
+                {diseno.sinFondo && <span className={styles.etiqueta}>{t.etiquetaSinFondo}</span>}
+                {diseno.sinMargenes && <span className={styles.etiqueta}>{t.etiquetaSinMargenes}</span>}
                 {diseno.bordeMm > 0 && (
-                  <span className={styles.etiqueta}>borde {diseno.bordeMm} mm</span>
+                  <span className={styles.etiqueta}>{t.etiquetaBorde(diseno.bordeMm)}</span>
                 )}
               </p>
             </div>
 
             <button type="button" className={styles.editar} onClick={() => onEditar(diseno.id)}>
-              Editar
+              {t.editar}
             </button>
           </li>
         );
