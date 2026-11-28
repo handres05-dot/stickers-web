@@ -18,12 +18,12 @@ export const dynamic = "force-dynamic";
 
 // Qué swatch y qué insignia lleva cada acabado. Por nombre porque el
 // catálogo vive en el panel (lib/catalog), no hay un id fijo para esto.
-function estiloAcabado(nombre: string) {
-  const n = nombre.toLowerCase();
-  if (n.includes("holo")) return { tipo: "holograma", nuevo: true };
-  if (n.includes("mate")) return { tipo: "mate", nuevo: false };
-  if (n.includes("brillante")) return { tipo: "brillante", nuevo: false };
-  return { tipo: "otro", nuevo: false };
+// La muestra la elige el dueño en el panel para cada material.
+const MUESTRAS_CONOCIDAS = ["brillante", "mate", "holograma", "transparente", "papel"];
+
+function estiloAcabado(muestra: string) {
+  const tipo = MUESTRAS_CONOCIDAS.includes(muestra) ? muestra : "otro";
+  return { tipo, nuevo: tipo === "holograma" };
 }
 
 // Compra por impulso desde el móvil: la llamada a la acción aparece antes
@@ -92,7 +92,7 @@ export default async function Home() {
           <h2 className={styles.acabadosTitulo}>Elige tu acabado</h2>
           <ul className={styles.listaAcabados}>
             {acabados.map((acabado) => {
-              const { tipo, nuevo } = estiloAcabado(acabado.nombre);
+              const { tipo, nuevo } = estiloAcabado(acabado.muestra);
               return (
                 <li key={acabado.id}>
                   <Link
@@ -108,8 +108,8 @@ export default async function Home() {
                     />
                     <span className={styles.acabadoNombre}>{acabado.nombre}</span>
                     <span className={`dato ${styles.acabadoPrecio}`}>
-                      {formatearEuros(acabado.precioMinimoHojaCents)}
-                      <small> / hoja mínimo</small>
+                      {formatearEuros(acabado.precioHojaCents)}
+                      <small> / hoja</small>
                     </span>
                     <span className={styles.acabadoBoton}>
                       Elegir este acabado →

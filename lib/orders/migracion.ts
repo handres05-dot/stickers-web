@@ -15,7 +15,12 @@
  */
 
 import { db } from "@/lib/db";
-import { AREA_UTIL, SEPARACION_MM, empaquetarEnHojas } from "@/lib/packing";
+import { empaquetarEnHojas } from "@/lib/packing";
+
+/** La separación con la que se cobraron esos pedidos, antes de los stickers sueltos. */
+const SEPARACION_ANTIGUA_MM = 3;
+/** El área de stickers con la que se cobraron, antes de medir las marcas de Silhouette. */
+const AREA_ANTIGUA = { anchoMm: 277, altoMm: 390 } as const;
 
 export async function migrarPrecioCongelado(): Promise<{ convertidos: number }> {
   const pendientes = await db.pliego.findMany({
@@ -34,9 +39,9 @@ export async function migrarPrecioCongelado(): Promise<{ convertidos: number }> 
         copias: d.copias,
       })),
       {
-        anchoHojaMm: AREA_UTIL.anchoMm,
-        altoHojaMm: AREA_UTIL.altoMm,
-        separacionMm: SEPARACION_MM,
+        anchoHojaMm: AREA_ANTIGUA.anchoMm,
+        altoHojaMm: AREA_ANTIGUA.altoMm,
+        separacionMm: SEPARACION_ANTIGUA_MM,
       },
     );
 

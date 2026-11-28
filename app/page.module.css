@@ -196,6 +196,15 @@
   background: linear-gradient(135deg, #f0abfc, #60a5fa, #34d399, #fbbf24, #f472b6);
 }
 
+.swatch_transparente {
+  background:
+    repeating-conic-gradient(#e5e7eb 0% 25%, #fff 0% 50%) 0 0 / 12px 12px;
+}
+
+.swatch_papel {
+  background: #f5efe3;
+}
+
 .swatch_otro {
   background: var(--rosa);
 }

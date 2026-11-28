@@ -60,8 +60,7 @@ beforeEach(async () => {
     data: {
       nombre: "Brillante",
       materialCents: 1000,
-      multiplicadorPorMil: 3000,
-      precioMinimoHojaCents: 0,
+      precioHojaCents: 3000,
     },
   });
   acabadoId = acabado.id;
@@ -101,7 +100,7 @@ describe("preparar el pago (HU-7)", () => {
     const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo } });
     expect(pedido.cobradoCents).toBe(3000 + 495);
 
-    await db.acabado.updateMany({ data: { multiplicadorPorMil: 9900 } });
+    await db.acabado.updateMany({ data: { precioHojaCents: 9900 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalConEnvioCents).toBe(3000 + 495);

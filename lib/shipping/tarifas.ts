@@ -1,12 +1,10 @@
-import { HOJA_SRA3 } from "@/lib/packing";
-
 /**
  * Lo que cuesta mandar un pedido (FR-018).
  *
- * Función pura y en céntimos enteros, como todo lo que es dinero. El precio
- * va en dos tramos: tarifa plana hasta cierto número de hojas —que es lo
- * que cabe en un sobre rígido— y a partir de ahí un suplemento por cada
- * hoja de más, porque ya hay que meterlo en caja.
+ * Función pura y en céntimos enteros, como todo lo que es dinero. Hay dos
+ * formas de poner la tarifa: por peso, en tramos, que es como cobra Correos
+ * (lo normal), o por hojas, con una tarifa plana hasta cierto número y un
+ * suplemento por cada hoja de más.
  *
  * Lo que se cuenta son **hojas físicas**, no pliegos distintos: un pliego
  * pedido tres veces son tres hojas dentro del sobre, y es el sobre el que
@@ -38,12 +36,60 @@ export type MetodoDeEnvio = {
   pliegosIncluidos: number;
   /** Suplemento por cada hoja por encima del corte. */
   precioPorPliegoExtraCents: number;
+  /** Tarifa por peso, "gramos:céntimos" separados por comas. Vacío: por hojas. */
+  tramosPeso?: string;
   diasMin: number;
   diasMax: number;
 };
 
-export function precioEnvioCents(metodo: MetodoDeEnvio, hojas: number): number {
+/** Lo que hace falta saber del paquete para ponerle precio. */
+export type Paquete = {
+  /** Hojas impresas: para las tarifas por hojas. */
+  hojas: number;
+  /** Peso con el embalaje: para las tarifas por peso. */
+  gramos: number;
+};
+
+export type TramoPeso = { hastaGramos: number; precioCents: number };
+
+/** "100:653,500:848" → tramos ordenados de menos a más peso. */
+export function leerTramosPeso(texto: string): TramoPeso[] {
+  if (!texto.trim()) return [];
+  return texto
+    .split(",")
+    .map((parte) => {
+      const [gramos, cents] = parte.split(":").map((x) => Number(x.trim()));
+      enteroPositivo(gramos, "hastaGramos");
+      enteroNoNegativo(cents, "precioCents");
+      return { hastaGramos: gramos, precioCents: cents };
+    })
+    .sort((a, b) => a.hastaGramos - b.hastaGramos);
+}
+
+/**
+ * Si esta forma de envío lleva un paquete así. Una tarifa por peso no se
+ * ofrece por encima de su último tramo: una carta de más de 2 kg ya no es
+ * una carta.
+ */
+export function admitePaquete(
+  metodo: Pick<MetodoDeEnvio, "tramosPeso">,
+  paquete: Paquete,
+): boolean {
+  const tramos = leerTramosPeso(metodo.tramosPeso ?? "");
+  return tramos.length === 0 || paquete.gramos <= tramos[tramos.length - 1].hastaGramos;
+}
+
+export function precioEnvioCents(metodo: MetodoDeEnvio, paquete: Paquete): number {
+  const { hojas, gramos } = paquete;
   enteroPositivo(hojas, "hojas");
+
+  const tramos = leerTramosPeso(metodo.tramosPeso ?? "");
+  if (tramos.length > 0) {
+    const tramo = tramos.find((t) => gramos <= t.hastaGramos);
+    if (!tramo) throw new Error(`${metodo.nombre} no admite ${gramos} g`);
+    return tramo.precioCents;
+  }
+
   enteroNoNegativo(metodo.precioBaseCents, "precioBaseCents");
   enteroNoNegativo(metodo.precioPorPliegoExtraCents, "precioPorPliegoExtraCents");
   enteroPositivo(metodo.pliegosIncluidos, "pliegosIncluidos");
@@ -55,22 +101,24 @@ export function precioEnvioCents(metodo: MetodoDeEnvio, hojas: number): number {
 /**
  * Peso aproximado del paquete, en gramos.
  *
- * Hace falta para pedirle precio a un transportista cuando se conecte su
- * API: casi todos cobran por peso. Es una estimación honesta, no una
- * báscula — el valor exacto depende del material, y conviene contrastarlo
- * pesando un envío real.
+ * Los stickers se entregan **siempre sueltos**: el sobrante de la hoja se
+ * queda en el taller y lo que viaja es solo lo que ocupan los stickers.
+ * Por eso el peso sale de su superficie, no de las hojas impresas.
+ *
+ * Es una estimación honesta, no una báscula: conviene contrastarla pesando
+ * un envío real y ajustar estas dos constantes.
  */
 
-/** Vinilo adhesivo con su soporte, en gramos por metro cuadrado. */
-const GRAMOS_POR_M2 = 200;
-/** Sobre rígido con su refuerzo de cartón. */
-const PESO_EMBALAJE_G = 120;
+/** Vinilo adhesivo con su papel de soporte, en gramos por metro cuadrado. */
+export const GRAMOS_POR_M2 = 250;
+/** Sobre acolchado o de kraft con un cartón para que no se doblen. */
+export const PESO_EMBALAJE_G = 50;
 
-export function pesoDelEnvioGramos(hojas: number): number {
-  enteroPositivo(hojas, "hojas");
-
-  const m2PorHoja = (HOJA_SRA3.anchoMm / 1000) * (HOJA_SRA3.altoMm / 1000);
-  return Math.ceil(PESO_EMBALAJE_G + hojas * m2PorHoja * GRAMOS_POR_M2);
+export function pesoDelEnvioGramos(areaStickersMm2: number): number {
+  if (!Number.isFinite(areaStickersMm2) || areaStickersMm2 < 0) {
+    throw new Error(`areaStickersMm2 debe ser un número no negativo, recibido: ${areaStickersMm2}`);
+  }
+  return Math.ceil(PESO_EMBALAJE_G + (areaStickersMm2 / 1_000_000) * GRAMOS_POR_M2);
 }
 
 function enteroNoNegativo(valor: number, campo: string): void {

@@ -21,17 +21,19 @@ export const HOJA_SRA3 = { anchoMm: 320, altoMm: 450 } as const;
  *
  * Se mide desde los bordes del SRA3:
  *   - lados: (320 − 297) / 2 = 11,5 de SRA3 a A3 + 10 de margen de impresión
- *   - arriba: (450 − 420) / 2 = 15 + 10
- *   - abajo: 15 + 10 + 10 más para la línea de datos
+ *   - arriba y abajo: 37, para no pisar los cuadrados que Silhouette Studio
+ *     reserva alrededor de sus marcas (de 0 a 36,88 mm desde cada borde,
+ *     ver lib/production/marcas). Con 25 arriba, las esquinas del área se
+ *     metían en esos cuadrados.
+ *   - la línea de datos del pedido va abajo, entre las dos marcas de abajo.
  *
- * [PENDIENTE: confirmar con la primera prueba de corte. El SDD deja el
- * margen ampliado "por definir"; se cambia aquí y todo lo demás se ajusta.]
+ * [PENDIENTE: confirmar con la primera prueba de corte.]
  */
 export const MARGENES_MM = {
   izquierda: 21.5,
   derecha: 21.5,
-  arriba: 25,
-  abajo: 35,
+  arriba: 37,
+  abajo: 37,
 } as const;
 
 /** Lo que de verdad queda para stickers dentro de la hoja. */
@@ -40,7 +42,13 @@ export const AREA_UTIL = {
   altoMm: HOJA_SRA3.altoMm - MARGENES_MM.arriba - MARGENES_MM.abajo,
 } as const;
 
-export const SEPARACION_MM = 3;
+/**
+ * Hueco entre stickers vecinos. Los stickers se entregan sueltos y llevan
+ * dos cortes: el medio corte por la silueta y, 1,5 mm por fuera, el
+ * perforado que atraviesa el papel de atrás (ver lib/production). Con 5 mm,
+ * entre los perforados de dos vecinos quedan 2 mm y no se pisan.
+ */
+export const SEPARACION_MM = 5;
 
 export type Pieza = {
   id: string;

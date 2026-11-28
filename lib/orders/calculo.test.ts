@@ -4,7 +4,7 @@ import { avisoDeResolucion, calcularPliego, type DisenoCalculable } from "./calc
 import { PPP_PRODUCCION } from "@/lib/images/urls";
 
 
-/** Costes de taller de ejemplo, con el mínimo bajo para ver el multiplicador. */
+/** Costes de taller de ejemplo y el precio del SDD: 18 € la hoja y los tres tramos de corte. */
 const CONFIG = {
   consumibles: { materialCents: 31, tintaCents: 12, laminadoCents: 5 },
   taller: {
@@ -17,7 +17,14 @@ const CONFIG = {
     mermaCents: 2,
     gastosGeneralesCents: 23,
   },
-  venta: { multiplicadorPorMil: 3000, precioMinimoHojaCents: 100 },
+  venta: {
+    precioHojaCents: 1800,
+    suplementosCorte: [
+      { desdePiezas: 11, suplementoCents: 300 },
+      { desdePiezas: 26, suplementoCents: 600 },
+      { desdePiezas: 51, suplementoCents: 900 },
+    ],
+  },
 };
 
 function diseno(parcial: Partial<DisenoCalculable> = {}): DisenoCalculable {
@@ -39,8 +46,8 @@ describe("cálculo de un pliego", () => {
   //   corte 10 × 1,5 + retirar 10 × 0,42                 =  19,200
   //                                                         -------
   //   total                                               = 209,150 → 2,09 €
-  //   por el multiplicador ×3                              = 6,27 €
-  it("cobra la hoja por lo que cuesta hacerla", () => {
+  // Se vende al precio de la hoja: 10 piezas no llegan al primer tramo.
+  it("cobra la hoja a su precio y calcula aparte lo que cuesta", () => {
     const calculo = calcularPliego([diseno({ copias: 10 })], {
       ...CONFIG,
       copiasCompletas: 1,
@@ -48,8 +55,8 @@ describe("cálculo de un pliego", () => {
 
     expect(calculo.stickersPorJuego).toBe(10);
     expect(calculo.costeCents).toBe(209);
-    expect(calculo.preciosPorHojaCents).toEqual([627]);
-    expect(calculo.precioCents).toBe(627);
+    expect(calculo.preciosPorHojaCents).toEqual([1800]);
+    expect(calculo.precioCents).toBe(1800);
   });
 
   it("multiplica por las copias completas del pliego (FR-011)", () => {
@@ -94,20 +101,18 @@ describe("cálculo de un pliego", () => {
     expect(grande.costeCents).toBe(pequena.costeCents);
   });
 
-  // El cambio de fondo frente al modelo anterior, donde todo el pliego iba al
-  // precio de la hoja más llena: 54 piezas de 40 mm llenan una hoja y las 46
-  // que sobran pasan a otra, que se cobra por lo que lleva, no por lo que
-  // lleva su hermana.
+  // Cada hoja se cobra por lo que lleva, no por lo que lleva su hermana.
   it("un pliego de varias hojas se cobra hoja a hoja (FR-015)", () => {
     const calculo = calcularPliego([diseno({ copias: 100 })], {
       ...CONFIG,
       copiasCompletas: 1,
     });
 
-    expect(calculo.hojas.map((h) => h.colocadas.length)).toEqual([54, 46]);
-    // La segunda hoja va medio vacía: menos piezas que pelar, menos dinero.
-    expect(calculo.preciosPorHojaCents).toEqual([881, 835]);
-    expect(calculo.precioCents).toBe(1716);
+    // Con 5 mm de separación caben 48 piezas de 40 mm por hoja.
+    expect(calculo.hojas.map((h) => h.colocadas.length)).toEqual([48, 48, 4]);
+    // 48 piezas caen en el tramo de 26 (+6 €); 4 no llegan a ninguno.
+    expect(calculo.preciosPorHojaCents).toEqual([2400, 2400, 1800]);
+    expect(calculo.precioCents).toBe(6600);
   });
 
   it("solo cobra lo que de verdad cabe, y dice qué se quedó fuera (FR-038)", () => {

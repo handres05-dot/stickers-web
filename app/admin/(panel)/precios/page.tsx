@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { TRAMOS_CORTE_INICIALES } from "@/lib/pricing";
 import { VentanaCostes } from "./VentanaCostes";
 
 export const metadata = { title: "Costes — Panel" };
@@ -9,8 +10,8 @@ export const metadata = { title: "Costes — Panel" };
  * Once partidas, cada una independiente: el dueño escribe lo que de verdad
  * cuesta cada cosa y el panel enseña, al lado de cada una, lo que representa
  * sobre una hoja llena. Lo que se cobra lo sigue calculando el servidor
- * (principio IV): de aquí solo salen costes y el multiplicador, nunca un
- * precio ya hecho.
+ * (principio IV): de aquí salen costes, el precio de la hoja de cada
+ * material y los tramos del suplemento de corte.
  */
 export default async function Precios() {
   const [materiales, ajustes] = await Promise.all([
@@ -30,8 +31,7 @@ export default async function Precios() {
         materialCents: material.materialCents,
         tintaCents: material.tintaCents,
         laminadoCents: material.laminadoCents,
-        multiplicadorPorMil: material.multiplicadorPorMil,
-        precioMinimoHojaCents: material.precioMinimoHojaCents,
+        precioHojaCents: material.precioHojaCents,
       }))}
       taller={{
         manoDeObraCents: ajustes?.manoDeObraCents ?? 100,
@@ -43,6 +43,15 @@ export default async function Precios() {
         mermaCents: ajustes?.mermaCents ?? 2,
         gastosGeneralesCents: ajustes?.gastosGeneralesCents ?? 23,
       }}
+      tramos={{
+        corteTramo1Desde: ajustes?.corteTramo1Desde ?? TRAMOS_CORTE_INICIALES.corteTramo1Desde,
+        corteTramo1Cents: ajustes?.corteTramo1Cents ?? TRAMOS_CORTE_INICIALES.corteTramo1Cents,
+        corteTramo2Desde: ajustes?.corteTramo2Desde ?? TRAMOS_CORTE_INICIALES.corteTramo2Desde,
+        corteTramo2Cents: ajustes?.corteTramo2Cents ?? TRAMOS_CORTE_INICIALES.corteTramo2Cents,
+        corteTramo3Desde: ajustes?.corteTramo3Desde ?? TRAMOS_CORTE_INICIALES.corteTramo3Desde,
+        corteTramo3Cents: ajustes?.corteTramo3Cents ?? TRAMOS_CORTE_INICIALES.corteTramo3Cents,
+      }}
+      ivaPorMil={ajustes?.ivaPorMil ?? 210}
     />
   );
 }

@@ -47,8 +47,7 @@ beforeEach(async () => {
     data: {
       nombre: "Brillante",
       materialCents: 1000,
-      multiplicadorPorMil: 3000,
-      precioMinimoHojaCents: 0,
+      precioHojaCents: 3000,
     },
   });
   acabadoId = acabado.id;

@@ -47,8 +47,7 @@ beforeEach(async () => {
     data: {
       nombre: "Brillante",
       materialCents: 1000,
-      multiplicadorPorMil: 3000,
-      precioMinimoHojaCents: 0,
+      precioHojaCents: 3000,
     },
   });
   acabadoId = acabado.id;
@@ -102,7 +101,7 @@ describe("migrarPrecioCongelado (FR-015a)", () => {
     await congelarALaAntigua(pedidoId, 500);
     await migrarPrecioCongelado();
 
-    await db.acabado.update({ where: { id: acabadoId }, data: { multiplicadorPorMil: 9900 } });
+    await db.acabado.update({ where: { id: acabadoId }, data: { precioHojaCents: 9900 } });
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.totalCents).toBe(3000);
@@ -116,7 +115,7 @@ describe("migrarPrecioCongelado (FR-015a)", () => {
 
     const resumen = await resumenDePedido(SESION);
     expect(resumen!.pliegos[0].precioCongelado).toBe(false);
-    // Una hoja de 10,00 € de papel por el multiplicador ×3.
+    // Una hoja a 30,00 €.
     expect(resumen!.totalCents).toBe(3000);
   });
 

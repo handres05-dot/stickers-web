@@ -61,8 +61,8 @@ describe("posición de una pieza en la página", () => {
     expect(abajo.yMm).toBeCloseTo(m.abajo, 9);
   });
 
-  it("el margen de abajo es el más ancho: ahí van los datos (SDD §5)", () => {
-    expect(m.abajo).toBeGreaterThan(m.arriba);
+  it("el margen de abajo es de los más anchos: ahí van los datos (SDD §5)", () => {
+    expect(m.abajo).toBeGreaterThanOrEqual(m.arriba);
     expect(m.abajo).toBeGreaterThan(m.izquierda);
   });
 

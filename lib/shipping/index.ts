@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { pesoDelEnvioGramos, precioEnvioCents } from "./tarifas";
+import { admitePaquete, pesoDelEnvioGramos, precioEnvioCents } from "./tarifas";
 import { zonaDeCodigoPostal, type ZonaDeEnvio } from "./espana";
 import { formaDeEntrega, puntosDeRecogidaActivos, type PuntoDeRecogida } from "./recogida";
 import type { PeticionDeTarifa, TarifaOfrecida, Transportista } from "./transportista";
@@ -28,12 +28,17 @@ export class TarifasConfiguradas implements Transportista {
       orderBy: [{ orden: "asc" }, { precioBaseCents: "asc" }],
     });
 
-    return metodos.map((metodo) => ({
+    // No se filtra por zona aquí: el formulario elige antes la forma de envío
+    // que el código postal, así que filtra él, y el servidor lo vuelve a
+    // comprobar al guardar (ver `llegaA`).
+    const paquete = { hojas: peticion.hojas, gramos: peticion.pesoGramos };
+    return metodos.filter((metodo) => admitePaquete(metodo, paquete)).map((metodo) => ({
       metodoId: metodo.id,
       nombre: metodo.nombre,
       descripcion: metodo.descripcion,
       entrega: formaDeEntrega(metodo.entrega),
-      precioCents: precioEnvioCents(metodo, peticion.hojas),
+      zonas: metodo.zonas,
+      precioCents: precioEnvioCents(metodo, paquete),
       diasMin: metodo.diasMin,
       diasMax: metodo.diasMax,
       transportista: metodo.transportista ?? undefined,
@@ -70,11 +75,12 @@ export function tarifasOfrecibles(
  * cuánto cuesta aproximadamente, en vez de encontrarse el envío al final.
  */
 export async function opcionesDeEnvio(
-  hojas: number,
+  pedido: { hojas: number; areaStickersMm2: number },
   codigoPostal?: string | null,
 ): Promise<OpcionesDeEnvio> {
+  const hojas = pedido.hojas;
   const zona = codigoPostal ? zonaDeCodigoPostal(codigoPostal) : null;
-  const pesoGramos = pesoDelEnvioGramos(Math.max(1, hojas));
+  const pesoGramos = pesoDelEnvioGramos(pedido.areaStickersMm2);
 
   const [tarifas, puntos] = await Promise.all([
     new TarifasConfiguradas().cotizar({

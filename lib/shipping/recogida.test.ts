@@ -23,6 +23,7 @@ function tarifa(parcial: Partial<TarifaOfrecida> = {}): TarifaOfrecida {
     nombre: "Estándar",
     descripcion: "A tu casa",
     entrega: "domicilio",
+    zonas: "peninsula",
     precioCents: 495,
     diasMin: 2,
     diasMax: 3,
@@ -154,13 +155,13 @@ describe("las opciones que se pintan en el paso 3", () => {
       orden: 2,
     });
 
-    const sinPuntos = await opcionesDeEnvio(3);
+    const sinPuntos = await opcionesDeEnvio({ hojas: 3, areaStickersMm2: 30_000 });
     expect(sinPuntos.tarifas.map((t) => t.nombre)).toEqual(["Estándar"]);
     expect(sinPuntos.puntos).toEqual([]);
 
     await sembrarPunto();
 
-    const conPunto = await opcionesDeEnvio(3);
+    const conPunto = await opcionesDeEnvio({ hojas: 3, areaStickersMm2: 30_000 });
     expect(conPunto.tarifas.map((t) => t.nombre)).toEqual(["Estándar", "Recogida en punto"]);
     expect(conPunto.puntos).toHaveLength(1);
   });
