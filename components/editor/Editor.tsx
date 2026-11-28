@@ -33,13 +33,22 @@ import { IconoCotas, IconoCuadros } from "./iconos";
 
 const TAMANO_INICIAL_MM = 40;
 
+export type AcabadoEditor = { id: string; nombre: string; precio: ConfiguracionDePrecio };
+
 type Props = {
-  acabado: { id: string; nombre: string; precio: ConfiguracionDePrecio };
+  /** Materiales activos, en el orden del catálogo (SDD §4, paso 3). */
+  acabados: AcabadoEditor[];
+  /** Material ya elegido al entrar, si lo hay. Si no, se elige después. */
+  acabadoInicialId: string | null;
   /** Pliego que ya estaba en el pedido y se está editando (FR-013). */
   pliego?: { id: string; copiasCompletas: number; disenos: DisenoEditor[] } | null;
 };
 
-export function Editor({ acabado, pliego }: Props) {
+export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
+  // Imagen primero, material después (SDD §4). Mientras no haya material
+  // no hay precio ni se puede añadir al pedido.
+  const [acabadoId, setAcabadoId] = useState<string | null>(acabadoInicialId);
+  const acabado = acabados.find((a) => a.id === acabadoId) ?? null;
   const [disenos, setDisenos] = useState<DisenoEditor[]>(pliego?.disenos ?? []);
   // FR-034: qué diseño está abierto en la mesa de trabajo.
   const [editandoId, setEditandoId] = useState<string | null>(null);
@@ -116,15 +125,17 @@ export function Editor({ acabado, pliego }: Props) {
   // El importe que se cobra lo recalcula siempre el servidor (principio IV).
   // FR-015: cada hoja se cobra por lo que de verdad lleva. Lo que la encarece
   // es el trabajo de retirar los sobrantes, que sube con cada pieza.
-  const preciosPorHojaCents = acomodo.hojas.map(
-    (hoja) =>
-      precioDeHoja(
-        hoja.colocadas.length,
-        acabado.precio.consumibles,
-        acabado.precio.taller,
-        acabado.precio.venta,
-      ).precioCents,
-  );
+  const preciosPorHojaCents = acabado
+    ? acomodo.hojas.map(
+        (hoja) =>
+          precioDeHoja(
+            hoja.colocadas.length,
+            acabado.precio.consumibles,
+            acabado.precio.taller,
+            acabado.precio.venta,
+          ).precioCents,
+      )
+    : [];
 
   const precioJuegoCents = preciosPorHojaCents.reduce((total, p) => total + p, 0);
   const precioCents = precioPliegoCents({ preciosPorHojaCents, copiasCompletas });
@@ -480,6 +491,10 @@ export function Editor({ acabado, pliego }: Props) {
    * el acomodo y la cuenta: de aquí solo salen medidas y cantidades.
    */
   function anadir() {
+    if (!acabado) {
+      setErrorGeneral("Elige el material de tus stickers para seguir.");
+      return;
+    }
     if (!listoParaGuardar) {
       setErrorGeneral("Espera un momento: todavía se está subiendo una imagen.");
       return;
@@ -584,12 +599,12 @@ export function Editor({ acabado, pliego }: Props) {
                 {todasLasPiezas.length === 1 ? "sticker" : "stickers"}
                 {acomodo.hojas.length > 1 ? ` en ${acomodo.hojas.length} hojas` : " en la hoja"}
               </span>
-              <span className={styles.acabadoChip}>{acabado.nombre}</span>
+              {acabado && <span className={styles.acabadoChip}>{acabado.nombre}</span>}
             </p>
 
             {/* FR-038: en vez de decirle que no cabe, se le dice qué se ha
                 hecho — y que sigue siendo el mismo material. */}
-            {acomodo.hojas.length > 1 && (
+            {acomodo.hojas.length > 1 && acabado && (
               <p className={styles.avisoHojas} role="status">
                 No cabía todo en una hoja, así que hemos añadido{" "}
                 <span className="dato">{acomodo.hojas.length - 1}</span>{" "}
@@ -650,9 +665,38 @@ export function Editor({ acabado, pliego }: Props) {
               colocadasPorDiseno={colocadasPorDiseno}
               precioJuegoCents={precioJuegoCents}
               stickersEnElJuego={todasLasPiezas.length}
-              acabado={acabado.nombre}
+              acabado={acabado?.nombre ?? null}
               onEditar={setEditandoId}
             />
+
+            {hayPliego && (
+              <fieldset className={styles.materiales}>
+                <legend className={styles.materialesTitulo}>
+                  {acabado ? "Material" : "Ahora elige el material"}
+                </legend>
+                <div className={styles.materialesOpciones}>
+                  {acabados.map((a) => (
+                    <label
+                      key={a.id}
+                      className={`herramienta ${a.id === acabadoId ? "herramienta--activa" : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="material"
+                        value={a.id}
+                        checked={a.id === acabadoId}
+                        onChange={() => {
+                          setAcabadoId(a.id);
+                          setErrorGeneral(null);
+                        }}
+                        className={styles.inputOculto}
+                      />
+                      <span>{a.nombre}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
             {hayPliego && (
               <label className={styles.copiasHoja}>
@@ -676,12 +720,14 @@ export function Editor({ acabado, pliego }: Props) {
           <div className={styles.barraCompra}>
             <p className={styles.total}>
               <span className={styles.totalEtiqueta}>Total</span>
-              <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+              <span className={`dato ${styles.totalImporte}`}>
+                {acabado ? formatearEuros(precioCents) : "Elige material"}
+              </span>
             </p>
             <button
               type="button"
               className={`boton ${styles.botonCompra}`}
-              disabled={!listoParaGuardar || subiendo || guardando}
+              disabled={!listoParaGuardar || !acabado || subiendo || guardando}
               onClick={anadir}
             >
               {guardando ? "Guardando…" : pliego ? "Guardar cambios" : "Añadir al pedido"}

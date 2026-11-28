@@ -16,7 +16,8 @@ type Props = {
   precioJuegoCents: number;
   /** Stickers de ese juego: sirve para repartir el precio entre los diseños. */
   stickersEnElJuego: number;
-  acabado: string;
+  /** Material elegido; null mientras el cliente no lo ha escogido. */
+  acabado: string | null;
   onEditar: (id: string) => void;
 };
 
@@ -84,7 +85,7 @@ export function DesignList({
               )}
 
               <p className={styles.etiquetas}>
-                <span className={`${styles.etiqueta} ${styles.material}`}>{acabado}</span>
+                {acabado && <span className={`${styles.etiqueta} ${styles.material}`}>{acabado}</span>}
                 {diseno.sinFondo && <span className={styles.etiqueta}>sin fondo</span>}
                 {diseno.sinMargenes && <span className={styles.etiqueta}>sin márgenes</span>}
                 {diseno.bordeMm > 0 && (

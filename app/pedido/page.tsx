@@ -35,7 +35,7 @@ export default async function PedidoPage() {
               Cuando termines un pliego y lo añadas al pedido, aparecerá en esta página
               para que lo revises antes de pagar.
             </p>
-            <Link href="/acabados" className="boton">
+            <Link href="/editor" className="boton">
               Crear mis stickers
             </Link>
           </section>
@@ -62,7 +62,7 @@ export default async function PedidoPage() {
               <FichaPliego key={pliego.id} pliego={pliego} numero={indice + 1} />
             ))}
 
-            <Link href="/acabados" className={`boton boton--secundario ${styles.otroPliego}`}>
+            <Link href="/editor" className={`boton boton--secundario ${styles.otroPliego}`}>
               Añadir otro pliego
             </Link>
           </section>

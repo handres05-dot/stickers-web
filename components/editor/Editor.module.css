@@ -149,6 +149,33 @@
   color: var(--gris);
 }
 
+/* Material: se elige después de la imagen (SDD §4). */
+.materiales {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.materialesTitulo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.materialesOpciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.materialesOpciones label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .copiasHoja {
   display: grid;
   gap: 0.35rem;

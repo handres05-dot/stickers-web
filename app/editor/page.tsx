@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-import { acabadoPorId } from "@/lib/catalog";
+import { acabadosActivos } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { configuracionDePrecio } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
@@ -9,17 +8,16 @@ import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido } from "@/lib/orders";
 import styles from "./page.module.css";
 
-// FR-005: no se entra al editor sin haber elegido acabado.
+// SDD §4: el cliente empieza por su imagen y elige el material después,
+// dentro del propio editor. El material puede venir ya elegido en la
+// dirección (desde la home o al editar un pliego del pedido).
 export default async function EditorPage({
   searchParams,
 }: {
   searchParams: Promise<{ acabado?: string; pliego?: string }>;
 }) {
   const { acabado: acabadoId, pliego: pliegoId } = await searchParams;
-  if (!acabadoId) redirect("/acabados");
-
-  const acabado = await acabadoPorId(acabadoId);
-  if (!acabado) redirect("/acabados");
+  const acabados = await acabadosActivos();
 
   // Los costes de cortar y manipular son del taller, no del material.
   const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
@@ -34,11 +32,14 @@ export default async function EditorPage({
       <StepBar pasoActual={1} />
       <div className={`contenedor ${styles.pagina}`}>
         <Editor
-          acabado={{
+          acabados={acabados.map((acabado) => ({
             id: acabado.id,
             nombre: acabado.nombre,
             precio: configuracionDePrecio(acabado, ajustes),
-          }}
+          }))}
+          acabadoInicialId={
+            acabados.find((a) => a.id === (acabadoId ?? pliego?.acabadoId))?.id ?? null
+          }
           pliego={pliego}
         />
       </div>
@@ -56,6 +57,7 @@ async function pliegoDeLaSesion(pliegoId: string) {
 
   return {
     id: pliego.id,
+    acabadoId: pliego.acabado.id,
     copiasCompletas: pliego.copiasCompletas,
     disenos: pliego.disenos.map(disenoEditorDesde),
   };

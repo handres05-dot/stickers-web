@@ -51,7 +51,7 @@ export default async function Home() {
               te ocurra.
             </p>
             <div className={styles.acciones}>
-              <Link href="/acabados" className="boton">
+              <Link href="/editor" className="boton">
                 Crear mis stickers
               </Link>
               {desde !== null && (
