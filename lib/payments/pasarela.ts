@@ -38,6 +38,19 @@ export type PagoConfirmado = {
   importeCents: number;
 };
 
+export type PeticionDeReembolso = {
+  /** La referencia que dio el proveedor al cobrar (Pedido.referenciaPago). */
+  referenciaPago: string;
+  importeCents: number;
+  /** Si la llamada se repite, el proveedor no devuelve dos veces. */
+  idempotencia: string;
+};
+
+export type ReembolsoHecho = {
+  /** Identificador del reembolso en el proveedor. */
+  referencia: string;
+};
+
 export interface PasarelaDePago {
   readonly nombre: string;
   /** true cuando está configurada y se puede cobrar de verdad. */
@@ -54,4 +67,11 @@ export interface PasarelaDePago {
    * vuelta del navegador se puede falsificar, la firma no.
    */
   verificarAviso(cuerpo: string, firma: string | null): Promise<PagoConfirmado | null>;
+
+  /**
+   * Devuelve dinero de un pago ya cobrado, todo o una parte. El dinero
+   * vuelve a la tarjeta con la que se pagó: aquí no entra ningún dato de
+   * ella. Lanza si el proveedor lo rechaza.
+   */
+  reembolsar(peticion: PeticionDeReembolso): Promise<ReembolsoHecho>;
 }

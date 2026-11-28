@@ -311,14 +311,42 @@ model Pedido {
   correoPagadoEn     DateTime?
   correoProduccionEn DateTime?
   correoEnviadoEn    DateTime?
+
+  // --- Devoluciones ---
+  // Suma de todo lo devuelto al cliente. Nunca pasa de cobradoCents.
+  reembolsadoCents Int @default(0)
+  // Cuando se cancelo. Un pedido cancelado tiene estado "cancelado" y ya
+  // no se imprime ni se envia.
+  canceladoEn   DateTime?
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
 
   usuario Usuario? @relation(fields: [usuarioId], references: [id])
   pliegos Pliego[]
   envio   Envio?
+  reembolsos Reembolso[]
 
   @@index([sessionToken])
+}
+
+// Cada devolucion de dinero, total o parcial. Es el historial que se
+// ensena en el panel y lo que pide el gestor para la factura rectificativa.
+model Reembolso {
+  id           String   @id @default(cuid())
+  pedidoId     String
+  importeCents Int
+  // Por que se devolvio. Es interno: no sale en el correo al cliente.
+  motivo       String
+  // Si con esta devolucion se cancelo el pedido.
+  cancela      Boolean  @default(false)
+  // Referencia del reembolso en el proveedor de pago.
+  referencia   String   @unique
+  correoEn     DateTime?
+  creadoEn     DateTime @default(now())
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
 }
 
 model Pliego {

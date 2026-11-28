@@ -4,6 +4,8 @@ import type {
   PagoConfirmado,
   PasarelaDePago,
   PeticionDeCobro,
+  PeticionDeReembolso,
+  ReembolsoHecho,
 } from "./pasarela";
 
 /**
@@ -68,6 +70,12 @@ export class PasarelaSimulada implements PasarelaDePago {
       codigo: datos.codigo,
       importeCents: datos.importeCents ?? 0,
     };
+  }
+
+  /** No mueve dinero: solo devuelve una referencia, igual que haría Stripe. */
+  async reembolsar(peticion: PeticionDeReembolso): Promise<ReembolsoHecho> {
+    if (peticion.importeCents <= 0) throw new Error("Importe de devolución no válido");
+    return { referencia: `simre_${randomBytes(8).toString("hex")}` };
   }
 }
 

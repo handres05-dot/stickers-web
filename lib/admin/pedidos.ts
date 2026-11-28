@@ -11,7 +11,7 @@ import { avisarAlCliente, correoDelEstado } from "@/lib/correo/avisos";
  * cliente.
  */
 
-export const ESTADOS = ["borrador", "pagado", "en_produccion", "enviado"] as const;
+export const ESTADOS = ["borrador", "pagado", "en_produccion", "enviado", "cancelado"] as const;
 export type Estado = (typeof ESTADOS)[number];
 
 /**
@@ -24,6 +24,7 @@ export const NOMBRE_ESTADO: Record<Estado, string> = {
   pagado: "Por imprimir",
   en_produccion: "Imprimiendo",
   enviado: "Enviado",
+  cancelado: "Cancelado",
 };
 
 /** El paso siguiente de cada estado, y cómo se llama el botón que lo da. */
@@ -32,6 +33,7 @@ export const SIGUIENTE_PASO: Record<Estado, { estado: Estado; accion: string } |
   pagado: { estado: "en_produccion", accion: "Empezar a imprimir" },
   en_produccion: { estado: "enviado", accion: "Marcar como enviado" },
   enviado: null,
+  cancelado: null,
 };
 
 export function esEstado(valor: string): valor is Estado {
@@ -288,6 +290,11 @@ export async function cambiarEstado(
 
   const pedido = await db.pedido.findUnique({ where: { codigo: normalizado } });
   if (!pedido) throw new Error(`No existe el pedido ${normalizado}`);
+
+  // Cancelar va siempre junto con devolver el dinero (lib/admin/reembolsos):
+  // un botón de estado no puede dejar a un cliente sin pedido y sin dinero.
+  if (estado === "cancelado") throw new Error("Para cancelar, usa «Devolver dinero» con «Cancelar el pedido»");
+  if (pedido.estado === "cancelado") throw new Error("Un pedido cancelado no cambia de estado");
 
   const seguimiento = limpiarSeguimiento(opciones.numeroSeguimiento);
   if (seguimiento) {

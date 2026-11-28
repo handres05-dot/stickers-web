@@ -6,6 +6,8 @@ import { disenoEditorDesde } from "@/components/editor/desdeResumen";
 import { BotonSiguiente } from "@/components/admin/BotonSiguiente";
 import { AccionPapelera } from "@/components/admin/AccionPapelera";
 import { CambiarEstado } from "./CambiarEstado";
+import { DevolverDinero } from "./DevolverDinero";
+import { devolucionesDe } from "@/lib/admin/reembolsos";
 import { formatearEuros } from "@/lib/money";
 import { fechaLarga, haceCuanto } from "@/lib/fechas";
 import { enlaceWhatsApp, mensajeParaPedido } from "@/lib/whatsapp";
@@ -28,6 +30,7 @@ export default async function PedidoDetalle({
   if (!detalle) notFound();
 
   const { resumen, desglose } = detalle;
+  const devoluciones = await devolucionesDe(codigo);
   const siguiente = SIGUIENTE_PASO[detalle.estado];
   const materiales = materialesDePedido(resumen.pliegos);
   const whatsapp = resumen.envio
@@ -319,15 +322,53 @@ export default async function PedidoDetalle({
         </p>
       </section>
 
+      {/* Devolver dinero tampoco es lo normal: abierto solo a propósito, y
+          abierto de entrada si ya hubo devoluciones, para verlas. */}
+      {devoluciones && devoluciones.cobradoCents !== null && (
+        <details className={styles.avanzado} open={devoluciones.lista.length > 0}>
+          <summary>
+            Devolver dinero
+            {devoluciones.reembolsadoCents > 0 &&
+              ` (devuelto ${formatearEuros(devoluciones.reembolsadoCents)} de ${formatearEuros(devoluciones.cobradoCents)})`}
+          </summary>
+          <p className={styles.avanzadoNota}>
+            El dinero vuelve a la tarjeta con la que pagó el cliente, y le llega un correo en su idioma.
+            Si cancelas, el pedido deja de estar en la cola de trabajo.
+          </p>
+          {devoluciones.lista.length > 0 && (
+            <ul className={styles.historial}>
+              {devoluciones.lista.map((r) => (
+                <li key={r.referencia}>
+                  {fechaLarga(r.creadoEn)}: {formatearEuros(r.importeCents)}
+                  {r.cancela ? ", con cancelación" : ""}. {r.motivo}
+                  {r.correoEnviado ? "" : " (sin correo al cliente)"}
+                </li>
+              ))}
+            </ul>
+          )}
+          <DevolverDinero
+            codigo={resumen.codigo}
+            devolvibleCents={devoluciones.devolvibleCents}
+            sePuedeCancelar={detalle.estado === "pagado" || detalle.estado === "en_produccion"}
+          />
+        </details>
+      )}
+
       {/* Retroceder no es lo normal, así que no compite con el botón de
           arriba: está, pero hay que abrirlo a propósito. */}
       <details className={styles.avanzado}>
         <summary>Cambiar el estado a mano</summary>
-        <p className={styles.avanzadoNota}>
-          Para cuando algo se sale de lo normal: un pedido que hay que volver atrás, o uno que
-          se marcó sin querer.
-        </p>
-        <CambiarEstado codigo={resumen.codigo} estadoActual={detalle.estado} />
+        {detalle.estado === "cancelado" ? (
+          <p className={styles.avanzadoNota}>Este pedido está cancelado: ya no cambia de estado.</p>
+        ) : (
+          <>
+            <p className={styles.avanzadoNota}>
+              Para cuando algo se sale de lo normal: un pedido que hay que volver atrás, o uno que
+              se marcó sin querer.
+            </p>
+            <CambiarEstado codigo={resumen.codigo} estadoActual={detalle.estado} />
+          </>
+        )}
 
         <div className={styles.papelera}>
           <p className={styles.avanzadoNota}>
