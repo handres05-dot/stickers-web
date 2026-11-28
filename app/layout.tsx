@@ -19,12 +19,12 @@ const principal = Space_Grotesk({
 
 const METADATOS = {
   es: {
-    title: "PliegoStickers — pliegos de stickers personalizados",
+    title: "Visual — stickers personalizados con tus diseños",
     description:
       "Sube tus diseños, quítales el fondo y llena un pliego A3 de stickers con el acabado que elijas.",
   },
   ca: {
-    title: "PliegoStickers — fulls d'adhesius personalitzats",
+    title: "Visual — adhesius personalitzats amb els teus dissenys",
     description:
       "Puja els teus dissenys, treu-los el fons i omple un full A3 d'adhesius amb l'acabat que triïs.",
   },

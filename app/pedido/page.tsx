@@ -87,7 +87,7 @@ import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido, type PliegoResumen } from "@/lib/orders";
 
 export async function generateMetadata() {
-  return { title: (await idiomaActual()) === "ca" ? "La teva comanda — PliegoStickers" : "Tu pedido — PliegoStickers" };
+  return { title: (await idiomaActual()) === "ca" ? "La teva comanda — Visual" : "Tu pedido — Visual" };
 }
 
 /**

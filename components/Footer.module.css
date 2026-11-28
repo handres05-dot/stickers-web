@@ -24,16 +24,11 @@
   color: var(--rosa);
 }
 
-.nota,
-.pendiente {
+.nota {
   color: var(--gris);
   font-size: 0.88rem;
   margin: 0;
   max-width: 34ch;
-}
-
-.pendiente {
-  color: var(--gris-claro);
 }
 
 .titulo {

@@ -4,7 +4,7 @@ import { haySesionAdmin, panelSinClave } from "@/lib/admin/acceso";
 import { salir } from "../acciones";
 import styles from "./layout.module.css";
 
-export const metadata = { title: "Panel — PliegoStickers" };
+export const metadata = { title: "Panel — Visual" };
 
 /**
  * Nada del panel se guarda en caché ni se prepara de antemano: la sesión se

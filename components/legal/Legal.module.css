@@ -1,0 +1,31 @@
+/* Un texto legal a medio hacer tiene que verse a medio hacer: fingir que
+   está listo es peor que no tenerlo. */
+.aviso {
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--rosa);
+  border-radius: var(--radio);
+  background: #fff5f7;
+}
+
+.falta {
+  padding: 0 0.25em;
+  border-radius: 4px;
+  background: #ffe4ea;
+  color: var(--rosa-oscuro);
+  font-weight: 500;
+}
+
+.fecha {
+  color: var(--gris);
+  font-size: 0.92rem;
+}
+
+.indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}

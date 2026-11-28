@@ -1,4 +1,6 @@
+import Link from "next/link";
 import styles from "./Footer.module.css";
+import { PAGINAS_LEGALES } from "./legal/IndiceLegal";
 import { enlacesDeContacto } from "@/lib/contacto";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
@@ -11,7 +13,7 @@ export async function Footer() {
       <div className={styles.interior}>
         <div>
           <p className={styles.marca}>
-            Pliego<span className={styles.marcaAcento}>Stickers</span>
+            Visual<span className={styles.marcaAcento}>.</span>
           </p>
           <p className={styles.nota}>
             {ca
@@ -41,13 +43,13 @@ export async function Footer() {
 
         <div>
           <p className={styles.titulo}>Legal</p>
-          {/* S-06: datos legales pendientes. Obligatorios (LSSI-CE) antes de
-              operar de verdad; no bloquean el desarrollo. */}
-          <p className={styles.pendiente}>
-            {ca
-              ? "Avís legal, privacitat i condicions de venda: pendents de les dades fiscals de l'empresa."
-              : "Aviso legal, privacidad y condiciones de venta: pendientes de los datos fiscales de la empresa."}
-          </p>
+          <ul className={styles.lista}>
+            {PAGINAS_LEGALES.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href}>{ca ? p.ca : p.es}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
