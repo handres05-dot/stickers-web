@@ -20,7 +20,7 @@
 .codigo {
   margin: 0;
   padding: 0.25rem 0.6rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   font-size: 0.85rem;
   color: var(--gris);
@@ -67,7 +67,7 @@
   display: inline-block;
   margin-right: 0.45rem;
   padding: 0.1rem 0.5rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 999px;
   background: var(--hueso);
   color: var(--tinta);
@@ -128,7 +128,7 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 9px;
   overflow: hidden;
   background-color: #fff;
@@ -168,7 +168,7 @@
 .avisoResolucion {
   margin-top: 0.3rem;
   padding: 0.5rem 0.6rem;
-  border: 2px solid var(--rosa);
+  border: 1.5px solid var(--rosa);
   border-radius: 10px;
   background: #fff5f7;
   font-size: 0.83rem;
@@ -244,7 +244,7 @@
   gap: 0.1rem;
   margin: 0.3rem 0 0;
   padding-top: 0.7rem;
-  border-top: 2px solid var(--tinta);
+  border-top: 1px solid var(--linea);
 }
 
 .importeEtiqueta {

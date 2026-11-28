@@ -1,36 +1,44 @@
+/* ES / CA en mono, sin caja: el idioma puesto se subraya con la luz. */
 .selector {
   display: inline-flex;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
-  overflow: hidden;
+  gap: 2px;
 }
 
 .opcion {
-  min-width: 40px;
+  position: relative;
+  min-width: 36px;
   min-height: 40px;
-  padding: 0 0.6rem;
+  padding: 0 0.4rem;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.75);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
+  color: var(--gris-claro);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   cursor: pointer;
 }
 
 .opcion:hover:not(.actual) {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--tinta);
 }
 
 .actual {
-  background: #fff;
   color: var(--tinta);
   cursor: default;
 }
 
+.actual::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 9px;
+  height: 1px;
+  background: var(--ia);
+}
+
 .opcion:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--azul);
   outline-offset: -4px;
 }

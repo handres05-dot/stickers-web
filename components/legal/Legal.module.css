@@ -2,7 +2,7 @@
    está listo es peor que no tenerlo. */
 .aviso {
   padding: 0.9rem 1rem;
-  border: 2px solid var(--rosa);
+  border: 1.5px solid var(--rosa);
   border-radius: var(--radio);
   background: #fff5f7;
 }

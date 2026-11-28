@@ -35,12 +35,12 @@
 
 .tarjeta:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--tinta);
+  box-shadow: var(--sombra);
 }
 
 .tarjeta:active {
   transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--tinta);
+  box-shadow: var(--sombra-chica);
 }
 
 .muestra {

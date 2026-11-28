@@ -18,7 +18,7 @@
 .codigo {
   margin: 0;
   padding: 0.25rem 0.6rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   font-size: 0.85rem;
   color: var(--gris);
@@ -71,7 +71,7 @@
 
 .acabado {
   padding: 0.1rem 0.5rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 999px;
   background: var(--hueso);
   font-size: 0.76rem;
@@ -155,7 +155,7 @@
 .importe {
   margin: 0.3rem 0 0;
   padding-top: 0.7rem;
-  border-top: 2px solid var(--tinta);
+  border-top: 1px solid var(--linea);
 }
 
 .importeNumero {

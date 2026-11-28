@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-// Capa de aspecto. No toca el funcionamiento: quitando esta linea,
-// la tienda vuelve exactamente a como estaba.
-import "./piel-cuaderno.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProveedorIdioma } from "@/components/idioma/ProveedorIdioma";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
-// identidad-visual.md v2: una sola familia para todo. Menos peso en móvil,
-// que es desde donde compra el cliente.
-const principal = Space_Grotesk({
+// identidad-visual.md v3 (Filete): Geist para todo y Geist Mono solo para
+// medidas, precios y cantidades. Las dos son variables: un archivo por
+// familia, poco peso en móvil.
+const principal = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
   variable: "--font-principal",
+});
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 const METADATOS = {
@@ -37,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const idioma = await idiomaActual();
   return (
-    <html lang={idioma} className={principal.variable}>
+    <html lang={idioma} className={`${principal.variable} ${mono.variable}`}>
       <body>
         <ProveedorIdioma idioma={idioma}>
           <Header />

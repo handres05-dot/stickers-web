@@ -1,31 +1,26 @@
+/* Logo provisional: la palabra en Geist y un punto de luz. */
 .marca {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.08em;
-  padding: 0.12em 0.5em 0.18em;
+  align-items: center;
+  gap: 0.18em;
   font-weight: 700;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
   color: var(--tinta);
-  background: var(--papel);
-  border: 2px solid var(--tinta);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--rosa);
-  transform: rotate(-3deg);
   white-space: nowrap;
 }
 
 .punto {
   display: inline-block;
-  width: 0.26em;
-  height: 0.26em;
+  width: 0.3em;
+  height: 0.3em;
   border-radius: 50%;
-  background: var(--rosa);
+  background: var(--ia);
+  box-shadow: 0 0 0.45em rgba(255, 43, 214, 0.55);
+  transform: translateY(0.18em);
 }
 
 .grande {
   font-size: clamp(3rem, 12vw, 5.5rem);
-  border-width: 4px;
-  box-shadow: 8px 8px 0 var(--rosa);
 }
