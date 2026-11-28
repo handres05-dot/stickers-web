@@ -4,7 +4,7 @@
   display: grid;
   gap: 0.7rem;
   padding-top: 0.9rem;
-  border-top: 2px solid var(--linea);
+  border-top: 1px solid var(--linea);
 }
 
 .titulo {
@@ -30,7 +30,7 @@
   display: grid;
   gap: 0.6rem;
   padding: 0.85rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
   background: var(--papel);
 }
@@ -56,7 +56,7 @@
 .entrada {
   min-height: 44px;
   padding: 0.5rem 0.65rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 12px;
   background: var(--papel);
   color: var(--tinta);
@@ -65,7 +65,7 @@
 
 .entrada:focus-visible {
   outline: none;
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
 }
 
 .pareja {
@@ -91,7 +91,7 @@
   display: grid;
   min-height: 44px;
   padding: 0.45rem 1rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--papel);
   color: var(--tinta);
@@ -137,7 +137,7 @@
 .mensaje {
   margin: 0;
   padding: 0.6rem 0.8rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--hueso);
   font-size: 0.9rem;

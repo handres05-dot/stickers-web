@@ -13,7 +13,7 @@
   gap: 0.8rem;
   padding: 0.7rem 0.8rem;
   background: var(--papel);
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra-chica);
 }
@@ -23,7 +23,7 @@
   place-items: center;
   width: 60px;
   height: 60px;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 9px;
   overflow: hidden;
   background-color: #fff;
@@ -105,7 +105,7 @@
 /* El material va primero y marcado: es lo que define el precio y el
    tacto del sticker. */
 .material {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   color: var(--tinta);
 }
 
@@ -113,7 +113,7 @@
   align-self: center;
   min-height: 44px;
   padding: 0.4rem 0.9rem;
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 999px;
   background: var(--papel);
   color: var(--tinta);
@@ -125,7 +125,7 @@
 }
 
 .editar:hover {
-  border-color: var(--tinta);
+  border-color: var(--gris-claro);
   background: var(--hueso);
 }
 

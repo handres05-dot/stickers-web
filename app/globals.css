@@ -1,24 +1,70 @@
-/* Tokens de identidad-visual.md v2. Ningún componente define colores
+/* Tokens de identidad-visual.md v3 (estilo Filete). Ningún componente define colores
    propios: cambiar un valor aquí lo cambia en toda la tienda. */
 
 :root {
-  --tinta: #14121a;
+  /* Texto y superficies. Blanco puro: la página no compite con los
+     diseños del cliente, que son lo único que lleva color de verdad. */
+  --tinta: #0b0e1a;
   --papel: #ffffff;
-  --hueso: #f7f6f4;
-  --rosa: #e11d48;
-  --rosa-oscuro: #be123c;
-  --azul: #2563eb;
-  --azul-oscuro: #1d4ed8;
-  --gris: #5a5668;
-  --gris-claro: #8e8a9b;
-  --linea: #e3e0e6;
+  --hueso: #f6f7fb;
+  --gris: #5b6380;
+  --gris-claro: #8a92ad;
+  --linea: #e6e9f2;
+  --trazo: #d5dae8;
 
-  --borde: 2px solid var(--tinta);
-  --sombra: 4px 4px 0 var(--tinta);
-  --sombra-chica: 3px 3px 0 var(--tinta);
-  --radio: 14px;
+  /* Luz RGB. Los filetes son hilos de 1px con este degradado. */
+  --cian: #00b8f5;
+  --violeta: #7a5cff;
+  --magenta: #ff2bd6;
+  --verde: #12c98f;
+  --ia: linear-gradient(100deg, var(--cian), var(--violeta) 48%, var(--magenta));
+  --ia-giro: conic-gradient(
+    from var(--giro-luz),
+    var(--cian),
+    var(--violeta),
+    var(--magenta),
+    var(--verde),
+    var(--cian)
+  );
+
+  /* Nombres heredados que usan los módulos. --rosa queda para avisos,
+     errores y lo que no tiene vuelta atrás. --azul sigue reservado a
+     "dónde estás": paso actual y foco de teclado. */
+  --rosa: #e5194a;
+  --rosa-oscuro: #c0103b;
+  --azul: #5a3dff;
+  --azul-oscuro: #4426e6;
+
+  --borde: 1px solid var(--trazo);
+  --sombra: 0 1px 2px rgba(11, 14, 26, 0.04), 0 12px 32px -16px rgba(40, 44, 90, 0.22);
+  --sombra-chica: 0 1px 2px rgba(11, 14, 26, 0.05), 0 6px 16px -10px rgba(40, 44, 90, 0.25);
+  --halo: 0 0 0 4px rgba(122, 92, 255, 0.12);
+  /* Resplandor de luz bajo el botón principal: cian a un lado, magenta al
+     otro, violeta debajo. */
+  --brillo:
+    -10px 4px 22px -12px rgba(0, 184, 245, 0.55),
+    10px 4px 22px -12px rgba(255, 43, 214, 0.55),
+    0 8px 20px -12px rgba(122, 92, 255, 0.6);
+  --brillo-fuerte:
+    -12px 6px 28px -10px rgba(0, 184, 245, 0.6),
+    12px 6px 28px -10px rgba(255, 43, 214, 0.6),
+    0 10px 26px -10px rgba(122, 92, 255, 0.7);
+  --radio: 16px;
 
   --cabecera-h: 56px;
+}
+
+/* Ángulo del borde que gira en el botón principal. */
+@property --giro-luz {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes luz-gira {
+  to {
+    --giro-luz: 360deg;
+  }
 }
 
 @media (min-width: 768px) {
@@ -38,7 +84,7 @@ body {
 }
 
 body {
-  background: var(--hueso);
+  background: var(--papel);
   color: var(--tinta);
   font-family: var(--font-principal), system-ui, sans-serif;
   font-size: 16px;
@@ -50,8 +96,9 @@ h1,
 h2,
 h3 {
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  text-wrap: balance;
   margin: 0 0 0.5em;
 }
 
@@ -79,8 +126,8 @@ a {
 
 /* El azul está reservado a "dónde estás": paso actual y foco de teclado. */
 :focus-visible {
-  outline: 3px solid var(--azul);
-  outline-offset: 2px;
+  outline: 2px solid var(--azul);
+  outline-offset: 3px;
   border-radius: 4px;
 }
 
@@ -106,8 +153,8 @@ a {
   }
 }
 
-/* Botón: contorno negro y sombra dura, como una pegatina sobre el papel.
-   Mínimo 44px de alto para el pulgar. */
+/* Botón principal: fondo blanco y un filete de luz que gira despacio por el
+   borde, con un halo difuminado detrás. Mínimo 48px de alto para el pulgar. */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -115,55 +162,78 @@ a {
   gap: 0.5rem;
   min-height: 48px;
   padding: 0.8rem 1.5rem;
-  border: var(--borde);
-  border-radius: var(--radio);
-  background: var(--rosa);
-  color: #fff;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia-giro) border-box;
+  color: var(--tinta);
   font: inherit;
   font-weight: 500;
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--sombra);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  box-shadow: var(--brillo);
+  animation: luz-gira 6s linear infinite;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .boton:hover:not(:disabled) {
-  background: var(--rosa-oscuro);
+  box-shadow: var(--brillo-fuerte);
 }
 
-/* Al pulsar, la pegatina se asienta sobre el papel. */
 .boton:active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--tinta);
+  transform: scale(0.98);
 }
 
 .boton:disabled {
-  background: var(--linea);
+  background: var(--hueso);
+  border-color: var(--linea);
   color: var(--gris-claro);
-  box-shadow: var(--sombra-chica);
+  box-shadow: none;
+  animation: none;
   cursor: not-allowed;
 }
 
+/* Secundario: el mismo botón sin luz, solo con el trazo gris. */
 .boton--secundario {
   background: var(--papel);
-  color: var(--tinta);
+  border: var(--borde);
+  box-shadow: none;
+  animation: none;
 }
+
+
 
 .boton--secundario:hover:not(:disabled) {
   background: var(--hueso);
+  border-color: var(--gris-claro);
 }
 
-/* Tarjeta con troquel. */
+/* Tarjeta: blanca, con un hilo gris y sombra suave. La luz solo aparece
+   en la arista de arriba, como un reflejo. */
 .tarjeta {
+  position: relative;
   background: var(--papel);
   border: var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra);
 }
 
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: var(--ia);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
 /* Botón de herramienta: uno solo para toda la tienda, con el mismo aspecto
-   en todos los casos. Icono arriba y palabra debajo — un icono sin
+   en todos los casos. Icono arriba y palabra debajo; un icono sin
    etiqueta obliga a adivinar. 56px de alto, por encima del mínimo táctil.
    Lo que distingue a unas herramientas de otras es dónde están agrupadas,
    no cómo se ven. */
@@ -175,7 +245,7 @@ a {
   min-width: 66px;
   min-height: 56px;
   padding: 0.4rem 0.5rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--papel);
   color: var(--tinta);
@@ -185,25 +255,28 @@ a {
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .herramienta:hover:not(:disabled) {
   background: var(--hueso);
 }
 
-/* Puesta: se rellena, para ver de un vistazo qué está aplicado sin tener
-   que mirar la imagen. */
-.herramienta--activa {
-  background: var(--tinta);
-  color: #fff;
-}
-
+/* Puesta: fondo lila muy claro, filete de luz y halo. Se distingue de un
+   vistazo de una herramienta apagada (que es gris y sin borde de color). */
+.herramienta--activa,
 .herramienta--activa:hover:not(:disabled) {
-  background: var(--tinta);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
+    var(--ia) border-box;
+  color: var(--tinta);
+  font-weight: 600;
+  box-shadow: var(--halo);
 }
 
 .herramienta:disabled {
+  background: var(--hueso);
   border-color: var(--linea);
   color: var(--gris-claro);
   cursor: not-allowed;
@@ -214,4 +287,26 @@ a {
   background: var(--papel);
   border-color: var(--rosa);
   color: var(--rosa);
+}
+
+/* Texto con el degradado de luz. Para una palabra o dos, nunca párrafos. */
+.luz {
+  background: var(--ia);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Filete suelto: separador de 1px con la luz. */
+.filete {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--ia);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    animation: none;
+  }
 }

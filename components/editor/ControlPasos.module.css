@@ -16,7 +16,7 @@
 .fila {
   display: flex;
   align-items: stretch;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 12px;
   background: var(--papel);
   overflow: hidden;
@@ -36,8 +36,8 @@
 }
 
 .paso:hover:not(:disabled) {
-  background: var(--tinta);
-  color: #fff;
+  background: var(--hueso);
+  color: var(--azul);
 }
 
 .paso:disabled {

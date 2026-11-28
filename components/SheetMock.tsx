@@ -21,17 +21,39 @@ export async function SheetMock() {
   return (
     <div className={styles.envoltura} aria-hidden="true">
       <svg viewBox="0 0 297 200" className={styles.hoja} role="presentation">
-        <rect x="0" y="0" width="297" height="200" fill="var(--papel)" />
+        <defs>
+          <linearGradient id="luz-a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#00b8f5" />
+            <stop offset="1" stopColor="#7a5cff" />
+          </linearGradient>
+          <linearGradient id="luz-b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#7a5cff" />
+            <stop offset="1" stopColor="#ff2bd6" />
+          </linearGradient>
+          <linearGradient id="luz-c" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#ff2bd6" />
+            <stop offset="1" stopColor="#00b8f5" />
+          </linearGradient>
+        </defs>
         {PIEZAS.map((pieza, i) => (
-          <rect
-            key={i}
-            x={pieza.x}
-            y={pieza.y}
-            width={pieza.w}
-            height={pieza.h}
-            rx={pieza.r}
-            className={`${styles.pieza} ${styles[`tono_${pieza.tono}`]}`}
-          />
+          <g key={i}>
+            <rect
+              x={pieza.x - 2}
+              y={pieza.y - 2}
+              width={pieza.w + 4}
+              height={pieza.h + 4}
+              rx={pieza.r + 2}
+              className={styles.perforado}
+            />
+            <rect
+              x={pieza.x + 1}
+              y={pieza.y + 1}
+              width={pieza.w - 2}
+              height={pieza.h - 2}
+              rx={pieza.r}
+              className={`${styles.pieza} ${styles[`tono_${pieza.tono}`]}`}
+            />
+          </g>
         ))}
       </svg>
       <p className={`dato ${styles.pie}`}>

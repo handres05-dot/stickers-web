@@ -1,64 +1,83 @@
-/* Móvil primero: una columna. El escritorio es la ampliación. */
+/* Móvil primero: una columna. El escritorio es la ampliación.
+   Estilo Filete (identidad-visual.md v3): blanco, hilos de luz de 1px y
+   formas dibujadas en vector. El único color fuerte es la luz. */
 
-/* Banda a sangre completa: el color fuerte vive en la zona de marketing
-   (identidad-visual.md), así que el hero rompe el --hueso neutro del resto
-   de la página. Textura sutil de puntos para no dejar el negro plano. */
 .heroBanda {
   position: relative;
-  background: var(--tinta);
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.06) 1px,
-    transparent 1px
-  );
-  background-size: 16px 16px;
   overflow: hidden;
+  background: var(--papel);
+}
+
+/* Resplandor muy suave detrás del hero: tres manchas de luz RGB. */
+.heroBanda::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 50% at 90% 10%, rgba(255, 43, 214, 0.08), transparent 70%),
+    radial-gradient(45% 55% at 10% 40%, rgba(0, 184, 245, 0.08), transparent 70%),
+    radial-gradient(40% 40% at 70% 70%, rgba(122, 92, 255, 0.07), transparent 70%);
+  pointer-events: none;
+}
+
+/* Filete de luz que cierra la banda por abajo. */
+.heroBanda::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ia);
+  opacity: 0.6;
 }
 
 .hero {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 2rem;
-  padding-block: 3rem 3.5rem;
+  gap: 2.25rem;
+  padding-block: 2.5rem 3rem;
 }
 
 .etiqueta {
-  display: inline-block;
-  background: #fff;
-  color: var(--tinta);
-  border-radius: 999px;
-  padding: 0.3rem 0.85rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.1rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.etiqueta::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--ia);
 }
 
 .hero h1 {
-  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.05em;
 }
 
-/* La piel cuaderno convierte .resaltado en un subrayado flúor en
-   gradiente; sobre fondo oscuro, con un h1 en dos líneas, ese gradiente
-   pinta mucho más arriba de lo que parece (prueba: con un fondo sólido en
-   vez de gradiente, el mismo bloque queda perfectamente separado de la
-   línea de arriba). En vez de perseguir el porcentaje del gradiente, aquí
-   se vuelve al bloque sólido original: mismo lenguaje de pegatina, sin el
-   problema. Especificidad .heroBanda .resaltado > span[class*="resaltado"]
-   de piel-cuaderno.css, así que gana sin !important. */
-.heroBanda .resaltado {
-  background: var(--rosa);
-  color: #fff;
-  padding: 0 0.3em;
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+.resaltado {
+  background: var(--ia);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Evita que el recorte corte la cola de la "g" o la "p". */
+  padding-bottom: 0.06em;
 }
 
 .entradilla {
   font-size: 1.08rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--gris);
   max-width: 44ch;
-  margin-bottom: 1.6rem;
+  margin-bottom: 1.8rem;
 }
 
 .acciones {
@@ -69,21 +88,12 @@
 }
 
 .desde {
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.9rem;
+  color: var(--gris);
+  font-size: 0.85rem;
 }
 
-/* SheetMock trae su pie en --gris, pensado para el --hueso claro del resto
-   de la tienda. Aquí el fondo es oscuro, así que se sobreescribe solo en
-   este contexto (misma técnica de selector por atributo que ya usa
-   piel-cuaderno.css para no tocar el componente). */
-.heroBanda :global([class*="pie"]) {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.pasos,
-.acabados {
-  padding-block: 1.5rem 2rem;
+.pasos {
+  padding-block: 3rem 1rem;
 }
 
 .listaPasos,
@@ -96,12 +106,13 @@
 }
 
 .listaPasos li {
-  padding: 1.3rem;
+  padding: 1.4rem;
 }
 
 .listaPasos h3 {
   font-size: 1.15rem;
-  margin: 0.5rem 0 0.4rem;
+  letter-spacing: -0.03em;
+  margin: 0.9rem 0 0.4rem;
 }
 
 .listaPasos p {
@@ -110,31 +121,36 @@
   margin: 0;
 }
 
+/* Número de paso: círculo dibujado con el filete, sin relleno. */
 .numero {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  background: var(--azul);
-  color: #fff;
-  border: var(--borde);
+  border: 1px solid transparent;
   border-radius: 50%;
-  font-size: 0.95rem;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  color: var(--tinta);
+  font-size: 0.85rem;
 }
 
-/* Misma banda oscura del hero, para la sección de acabados: tarjeta
-   estilo etiqueta de producto (fondo oscuro, borde blanco grueso, sombra
-   dura de color) en vez de la tarjeta clara de papel del resto del sitio. */
+/* Acabados: misma tarjeta blanca; el color lo pone la muestra de cada
+   material, que es lo que el cliente quiere comparar. */
 .acabadosBanda {
-  padding-block: 3.5rem 4rem;
+  padding-block: 3rem 4rem;
+}
+
+.acabadosBanda::after {
+  top: 0;
+  bottom: auto;
 }
 
 .acabados {
+  position: relative;
+  z-index: 1;
   padding-block: 0;
-}
-
-.acabadosTitulo {
-  color: #fff;
 }
 
 .acabadoCard {
@@ -142,109 +158,101 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 1.5rem 1.4rem 1.6rem;
-  background: #1a1a1a;
-  border: 3px solid #fff;
+  gap: 0.55rem;
+  height: 100%;
+  padding: 1.4rem 1.4rem 1.5rem;
+  background: var(--papel);
+  border: var(--borde);
   border-radius: var(--radio);
-  box-shadow: 5px 5px 0 var(--rosa);
+  box-shadow: var(--sombra);
   text-decoration: none;
-  color: #fff;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  color: var(--tinta);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+/* Al acercarse, el hilo gris se enciende. */
 .acabadoCard:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 8px 8px 0 var(--rosa);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  box-shadow: var(--sombra), var(--halo);
+  transform: translateY(-2px);
 }
 
 .acabadoCard:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--rosa);
+  transform: translateY(0);
 }
 
 .acabadoBadge {
   position: absolute;
-  top: -12px;
-  left: 18px;
-  background: var(--rosa);
-  color: #fff;
-  border: 2px solid #fff;
+  top: 1.1rem;
+  right: 1.1rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  padding: 0.2rem 0.7rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  background: var(--ia);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .acabadoSwatch {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 1px solid var(--trazo);
+  margin-bottom: 0.3rem;
 }
 
 .swatch_brillante {
-  background: radial-gradient(circle at 35% 30%, #fff, #fbbf24 35%, #b45309 100%);
+  background: radial-gradient(circle at 32% 28%, #fff, #e9ecf5 30%, #a9b1c9 100%);
 }
 
 .swatch_mate {
-  background: #6b7280;
+  background: #eceef3;
 }
 
 .swatch_holograma {
-  background: linear-gradient(135deg, #f0abfc, #60a5fa, #34d399, #fbbf24, #f472b6);
+  background: conic-gradient(from 200deg, #00b8f5, #7a5cff, #ff2bd6, #ffd43b, #12c98f, #00b8f5);
 }
 
 .swatch_transparente {
   background:
-    repeating-conic-gradient(#e5e7eb 0% 25%, #fff 0% 50%) 0 0 / 12px 12px;
+    repeating-conic-gradient(#e6e9f2 0% 25%, #fff 0% 50%) 0 0 / 12px 12px;
 }
 
 .swatch_papel {
-  background: #f5efe3;
+  background: #f7f3ea;
 }
 
 .swatch_otro {
-  background: var(--rosa);
+  background: var(--ia);
 }
 
 .acabadoNombre {
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
 }
 
-/* Pisa el badge flúor que piel-cuaderno.css aplica por defecto a
-   [class*="acabadoPrecio"] — aquí el precio es texto plano bajo el
-   swatch, no una etiqueta rotada. */
-.acabadosBanda .acabadoPrecio {
+.acabadoPrecio {
   display: block;
-  background: none;
-  color: rgba(255, 255, 255, 0.7);
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  font-weight: 500;
-  rotate: 0deg;
+  color: var(--tinta);
 }
 
 .acabadoPrecio small {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--gris);
   font-size: 0.78rem;
 }
 
 .acabadoBoton {
-  margin-top: 0.5rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: #ffd400;
-  color: #1a1a1a;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  padding: 0.55rem 0.95rem;
-  font-weight: 700;
-  font-size: 0.85rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: var(--azul);
 }
 
 @media (min-width: 768px) {
@@ -252,7 +260,7 @@
     grid-template-columns: 1.05fr 0.95fr;
     align-items: center;
     gap: 3rem;
-    padding-block: 4rem 4.5rem;
+    padding-block: 4.5rem 5rem;
   }
 
   .acciones {

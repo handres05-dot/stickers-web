@@ -1,10 +1,8 @@
 import styles from "./HeroStickers.module.css";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
-// Notas sueltas sobre la banda oscura del hero, con el mismo lenguaje que
-// ya usa el resto de la tienda (piel-cuaderno.css): tarjeta con troquel y
-// sombra dura, cinta washi en la esquina, rótulo a mano. No inventan un
-// segundo sistema de "stickers" — reutilizan el que ya existe.
+// Notas sueltas alrededor del hero. Reutilizan .tarjeta (hilo gris y
+// reflejo de luz arriba) en vez de inventar un segundo sistema.
 export async function HeroStickers() {
   const ca = (await idiomaActual()) === "ca";
   return (

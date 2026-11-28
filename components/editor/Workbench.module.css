@@ -22,7 +22,7 @@
   aspect-ratio: 1;
   max-height: 46vh;
   padding: 2.2rem 2.2rem 1.6rem 1.6rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 10px;
   overflow: hidden;
   background: var(--papel);
@@ -166,14 +166,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.7rem;
   padding-top: 0.9rem;
-  border-top: 2px solid var(--linea);
+  border-top: 1px solid var(--linea);
 }
 
 .aviso {
   margin: 0;
   font-size: 0.85rem;
   color: var(--gris);
-  border: 2px solid var(--linea);
+  border: 1px solid var(--linea);
   border-radius: 10px;
   padding: 0.6rem 0.8rem;
 }

@@ -58,7 +58,7 @@
 
 .estado {
   padding: 0.15rem 0.6rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 999px;
   background: var(--hueso);
   font-size: 0.75rem;
@@ -96,7 +96,7 @@
   gap: 0.1rem;
   margin: 0;
   padding: 0.55rem 0.7rem;
-  border: 2px solid var(--azul);
+  border: 1.5px solid var(--azul);
   border-radius: 10px;
   background: #f2f6ff;
   font-size: 0.9rem;

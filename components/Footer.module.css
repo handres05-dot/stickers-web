@@ -1,7 +1,18 @@
 .footer {
   margin-top: 3.5rem;
-  border-top: 2px solid var(--tinta);
+  position: relative;
   background: var(--papel);
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ia);
+  opacity: 0.6;
 }
 
 .interior {
@@ -21,7 +32,10 @@
 }
 
 .marcaAcento {
-  color: var(--rosa);
+  background: var(--ia);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .nota {
@@ -58,7 +72,7 @@
 }
 
 .lista a:hover {
-  color: var(--rosa);
+  color: var(--azul);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

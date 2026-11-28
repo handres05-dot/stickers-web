@@ -23,7 +23,7 @@
   min-height: 32vh;
   max-height: 56vh;
   padding: 0.6rem;
-  border: 2px solid var(--tinta);
+  border: var(--borde);
   border-radius: 10px;
   overflow: hidden;
   background: var(--papel);
@@ -83,7 +83,7 @@
 
 .ajustes {
   padding-top: 0.9rem;
-  border-top: 2px solid var(--linea);
+  border-top: 1px solid var(--linea);
 }
 
 /* El aviso del troquel no es un error del cliente: es una consecuencia de
@@ -94,7 +94,7 @@
   font-size: 0.85rem;
   color: var(--tinta);
   background: #fffaf0;
-  border: 2px solid var(--azul);
+  border: 1.5px solid var(--azul);
   border-radius: 10px;
   padding: 0.6rem 0.8rem;
 }
@@ -104,7 +104,7 @@
   font-size: 0.85rem;
   color: var(--tinta);
   background: #fff5f7;
-  border: 2px solid var(--rosa);
+  border: 1.5px solid var(--rosa);
   border-radius: 10px;
   padding: 0.6rem 0.8rem;
 }
