@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import styles from "./ControlPasos.module.css";
 import { IconoMas, IconoMenos } from "./iconos";
 
@@ -37,6 +39,7 @@ export function ControlPasos({
   deshabilitado = false,
   onCambiar,
 }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   const acotar = (n: number) =>
     Number(Math.max(min, Math.min(max, n)).toFixed(decimales));
 
@@ -70,7 +73,7 @@ export function ControlPasos({
             max={max}
             step={paso}
             disabled={deshabilitado}
-            aria-label={`${titulo}, entre ${min} y ${max}`}
+            aria-label={t.entre(titulo, min, max)}
             onChange={(e) => {
               const n = Number(e.target.value);
               if (!Number.isNaN(n)) onCambiar(acotar(n));

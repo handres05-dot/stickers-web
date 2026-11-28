@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { useState, useTransition } from "react";
 import styles from "./NotaPliego.module.css";
 import { guardarNotaDelPliego } from "@/app/pedido/actions";
@@ -24,6 +25,7 @@ export function NotaPliego({
   nota: string | null;
   etiqueta: string;
 }) {
+  const ca = useIdioma() === "ca";
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState(nota ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function NotaPliego({
   if (!abierto) {
     return nota ? (
       <div className={styles.guardada}>
-        <p className={styles.titulo}>Tu aclaración</p>
+        <p className={styles.titulo}>{ca ? "El teu aclariment" : "Tu aclaración"}</p>
         <p className={styles.texto}>{nota}</p>
         <button
           type="button"
@@ -56,7 +58,7 @@ export function NotaPliego({
             setAbierto(true);
           }}
         >
-          Cambiarla o quitarla
+          {ca ? "Canviar-lo o treure'l" : "Cambiarla o quitarla"}
         </button>
       </div>
     ) : (
@@ -64,9 +66,9 @@ export function NotaPliego({
         type="button"
         className={styles.anadir}
         onClick={() => setAbierto(true)}
-        aria-label={`Añadir una aclaración para ${etiqueta}`}
+        aria-label={ca ? `Afegir un aclariment per a ${etiqueta}` : `Añadir una aclaración para ${etiqueta}`}
       >
-        + Añadir una aclaración
+        {ca ? "+ Afegir un aclariment" : "+ Añadir una aclaración"}
       </button>
     );
   }
@@ -74,10 +76,11 @@ export function NotaPliego({
   return (
     <div className={styles.editor}>
       <label className={styles.campo}>
-        <span className={styles.titulo}>¿Algo que debamos saber de este pliego?</span>
+        <span className={styles.titulo}>{ca ? "Hi ha res que hàgim de saber d'aquest full?" : "¿Algo que debamos saber de este pliego?"}</span>
         <span className={styles.ayuda}>
-          Por ejemplo, para qué lo vas a usar o algún detalle de un diseño. Lo lee quien lo
-          imprime.
+          {ca
+            ? "Per exemple, per a què el faràs servir o algun detall d'un disseny. Ho llegeix qui l'imprimeix."
+            : "Por ejemplo, para qué lo vas a usar o algún detalle de un diseño. Lo lee quien lo imprime."}
         </span>
         <textarea
           value={texto}
@@ -86,12 +89,12 @@ export function NotaPliego({
           maxLength={LARGO_MAXIMO_NOTA}
           autoFocus
           className={styles.area}
-          placeholder="Escríbelo aquí…"
+          placeholder={ca ? "Escriu-ho aquí…" : "Escríbelo aquí…"}
         />
       </label>
 
       <p className={styles.contador}>
-        <span className="dato">{restantes}</span> caracteres libres
+        <span className="dato">{restantes}</span> {ca ? "caràcters lliures" : "caracteres libres"}
       </p>
 
       {error && (
@@ -107,7 +110,7 @@ export function NotaPliego({
           onClick={guardar}
           disabled={guardando}
         >
-          {guardando ? "Guardando…" : "Guardar la nota"}
+          {guardando ? (ca ? "Desant…" : "Guardando…") : ca ? "Desar la nota" : "Guardar la nota"}
         </button>
         <button
           type="button"
@@ -119,7 +122,7 @@ export function NotaPliego({
           }}
           disabled={guardando}
         >
-          Cancelar
+          {ca ? "Cancel·lar" : "Cancelar"}
         </button>
       </div>
     </div>

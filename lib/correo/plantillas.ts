@@ -11,13 +11,10 @@
  */
 
 import { formatearEuros } from "@/lib/money";
+import { nombreDeMaterial } from "@/lib/idioma/catalogo";
+import { idiomaDe, type Idioma } from "@/lib/idioma";
 
-export type Idioma = "es" | "ca";
-export const IDIOMAS: readonly Idioma[] = ["es", "ca"];
-
-export function idiomaDe(valor: string | null | undefined): Idioma {
-  return valor === "ca" ? "ca" : "es";
-}
+export { idiomaDe, type Idioma };
 
 export type TipoDeCorreo = "pagado" | "produccion" | "enviado";
 
@@ -44,22 +41,6 @@ export type DatosDelCorreo = {
 };
 
 export type Correo = { asunto: string; html: string; texto: string };
-
-/**
- * Los nombres de los materiales salen del panel, en castellano. Los cinco
- * de la tienda se traducen; uno nuevo que no esté aquí sale tal cual.
- */
-const MATERIALES_CA: Record<string, string> = {
-  "Papel adhesivo": "Paper adhesiu",
-  "Vinilo blanco mate": "Vinil blanc mat",
-  "Vinilo blanco brillante": "Vinil blanc brillant",
-  "Vinilo transparente": "Vinil transparent",
-  "Vinilo holográfico": "Vinil hologràfic",
-};
-
-function nombreDeMaterial(nombre: string, idioma: Idioma): string {
-  return idioma === "ca" ? (MATERIALES_CA[nombre] ?? nombre) : nombre;
-}
 
 const TEXTOS = {
   es: {

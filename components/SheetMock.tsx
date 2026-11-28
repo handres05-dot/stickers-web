@@ -1,4 +1,6 @@
 import styles from "./SheetMock.module.css";
+import { idiomaActual } from "@/lib/idioma/servidor";
+import { SEPARACION_MM } from "@/lib/packing";
 
 // Ilustración de un pliego con piezas de tamaños distintos acomodadas,
 // que es exactamente lo que hace el editor.
@@ -14,7 +16,8 @@ const PIEZAS = [
   { x: 90, y: 122, w: 110, h: 46, r: 12, tono: "b" },
 ];
 
-export function SheetMock() {
+export async function SheetMock() {
+  const ca = (await idiomaActual()) === "ca";
   return (
     <div className={styles.envoltura} aria-hidden="true">
       <svg viewBox="0 0 297 200" className={styles.hoja} role="presentation">
@@ -31,7 +34,9 @@ export function SheetMock() {
           />
         ))}
       </svg>
-      <p className={`dato ${styles.pie}`}>Hoja grande · separación 3 mm</p>
+      <p className={`dato ${styles.pie}`}>
+        {ca ? `Full gran · separació ${SEPARACION_MM} mm` : `Hoja grande · separación ${SEPARACION_MM} mm`}
+      </p>
     </div>
   );
 }

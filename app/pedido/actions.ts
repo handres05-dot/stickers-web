@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eliminarPliego, guardarNota, LARGO_MAXIMO_NOTA } from "@/lib/orders";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
+import { enSuIdioma } from "@/lib/idioma/respuesta";
 
 export type RespuestaQuitar = { ok: true } | { ok: false; error: string };
 
@@ -11,7 +12,7 @@ export type RespuestaQuitar = { ok: true } | { ok: false; error: string };
 export async function quitarPliego(pliegoId: string): Promise<RespuestaQuitar> {
   const sesion = await leerTokenDeSesion();
   if (!sesion) {
-    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+    return { ok: false, error: await enSuIdioma("Tu pedido ya no está disponible en este navegador.") };
   }
 
   try {
@@ -20,7 +21,7 @@ export async function quitarPliego(pliegoId: string): Promise<RespuestaQuitar> {
     console.error("[pedido] no se pudo quitar el pliego:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(error, "No hemos podido quitar ese pliego. Prueba otra vez."),
+      error: await enSuIdioma(mensajeParaCliente(error, "No hemos podido quitar ese pliego. Prueba otra vez.")),
     };
   }
 
@@ -37,11 +38,11 @@ export async function guardarNotaDelPliego(
 ): Promise<RespuestaNota> {
   const sesion = await leerTokenDeSesion();
   if (!sesion) {
-    return { ok: false, error: "Tu pedido ya no está disponible en este navegador." };
+    return { ok: false, error: await enSuIdioma("Tu pedido ya no está disponible en este navegador.") };
   }
 
   if (typeof nota !== "string" || nota.length > LARGO_MAXIMO_NOTA * 2) {
-    return { ok: false, error: "Esa nota es demasiado larga." };
+    return { ok: false, error: await enSuIdioma("Esa nota es demasiado larga.") };
   }
 
   try {
@@ -50,7 +51,7 @@ export async function guardarNotaDelPliego(
     console.error("[pedido] no se pudo guardar la nota:", error);
     return {
       ok: false,
-      error: mensajeParaCliente(error, "No hemos podido guardar tu nota. Prueba otra vez."),
+      error: await enSuIdioma(mensajeParaCliente(error, "No hemos podido guardar tu nota. Prueba otra vez.")),
     };
   }
 

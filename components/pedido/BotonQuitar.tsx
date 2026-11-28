@@ -1,5 +1,6 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { useState, useTransition } from "react";
 import styles from "./BotonQuitar.module.css";
 import { quitarPliego } from "@/app/pedido/actions";
@@ -11,6 +12,7 @@ import { quitarPliego } from "@/app/pedido/actions";
  * no se puede leer con calma.
  */
 export function BotonQuitar({ pliegoId, etiqueta }: { pliegoId: string; etiqueta: string }) {
+  const ca = useIdioma() === "ca";
   const [confirmando, setConfirmando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quitando, iniciar] = useTransition();
@@ -33,10 +35,10 @@ export function BotonQuitar({ pliegoId, etiqueta }: { pliegoId: string; etiqueta
           type="button"
           className={`herramienta herramienta--destructiva ${styles.boton}`}
           onClick={() => setConfirmando(true)}
-          aria-label={`Quitar ${etiqueta} del pedido`}
+          aria-label={ca ? `Treure ${etiqueta} de la comanda` : `Quitar ${etiqueta} del pedido`}
         >
           <IconoPapelera />
-          <span>Quitar</span>
+          <span>{ca ? "Treure" : "Quitar"}</span>
         </button>
         {error && <p className={styles.error}>{error}</p>}
       </>
@@ -44,8 +46,8 @@ export function BotonQuitar({ pliegoId, etiqueta }: { pliegoId: string; etiqueta
   }
 
   return (
-    <div className={styles.confirmacion} role="group" aria-label={`Quitar ${etiqueta}`}>
-      <p className={styles.pregunta}>¿Quitar {etiqueta}?</p>
+    <div className={styles.confirmacion} role="group" aria-label={ca ? `Treure ${etiqueta}` : `Quitar ${etiqueta}`}>
+      <p className={styles.pregunta}>{ca ? `Vols treure ${etiqueta}?` : `¿Quitar ${etiqueta}?`}</p>
       <div className={styles.opciones}>
         <button
           type="button"
@@ -63,7 +65,7 @@ export function BotonQuitar({ pliegoId, etiqueta }: { pliegoId: string; etiqueta
           disabled={quitando}
         >
           <IconoPapelera />
-          <span>{quitando ? "Quitando…" : "Sí, quitar"}</span>
+          <span>{quitando ? (ca ? "Traient…" : "Quitando…") : ca ? "Sí, treure" : "Sí, quitar"}</span>
         </button>
       </div>
     </div>

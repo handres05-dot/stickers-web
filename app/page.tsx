@@ -5,6 +5,45 @@ import { formatearEuros } from "@/lib/money";
 import { SheetMock } from "@/components/SheetMock";
 import { HeroStickers } from "@/components/HeroStickers";
 import { IntroLogo } from "@/components/IntroLogo";
+import { idiomaActual } from "@/lib/idioma/servidor";
+import { nombreDeMaterial } from "@/lib/idioma/catalogo";
+
+const TEXTOS = {
+  es: {
+    etiqueta: "Pliego grande · impreso en España",
+    titulo1: "Tus dibujos,",
+    titulo2: "hechos stickers.",
+    entradilla:
+      "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
+    crear: "Crear mis stickers",
+    desde: (precio: string) => `desde ${precio} la hoja`,
+    pasos: "Tres pasos y ya",
+    paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
+    paso2: ["Quita el fondo", "Un toque y tu dibujo queda recortado, listo para pegar."],
+    paso3: ["Llenamos el pliego", "Eliges tamaño y cuántos quieres; nosotros aprovechamos la hoja entera."],
+    acabados: "Elige tu acabado",
+    nuevo: "Nuevo",
+    hoja: "hoja",
+    elegir: "Elegir este acabado →",
+  },
+  ca: {
+    etiqueta: "Full gran · imprès a Espanya",
+    titulo1: "Els teus dibuixos,",
+    titulo2: "fets adhesius.",
+    entradilla:
+      "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
+    crear: "Crear els meus adhesius",
+    desde: (precio: string) => `des de ${precio} el full`,
+    pasos: "Tres passos i llestos",
+    paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
+    paso2: ["Treu el fons", "Un toc i el teu dibuix queda retallat, a punt per enganxar."],
+    paso3: ["Omplim el full", "Tries la mida i quants en vols; nosaltres aprofitem el full sencer."],
+    acabados: "Tria el teu acabat",
+    nuevo: "Nou",
+    hoja: "full",
+    elegir: "Triar aquest acabat →",
+  },
+};
 
 /**
  * Los precios salen del panel, así que esta página no se puede hornear.
@@ -31,6 +70,8 @@ function estiloAcabado(muestra: string) {
 export default async function Home() {
   const acabados = await acabadosActivos();
   const desde = await precioDesdeCents();
+  const idioma = await idiomaActual();
+  const t = TEXTOS[idioma];
 
   return (
     <>
@@ -39,24 +80,20 @@ export default async function Home() {
         <HeroStickers />
         <div className={`contenedor ${styles.hero}`}>
           <div className={styles.heroTexto}>
-            <p className={styles.etiqueta}>Pliego grande · impreso en España</p>
+            <p className={styles.etiqueta}>{t.etiqueta}</p>
             <h1>
-              Tus dibujos,
+              {t.titulo1}
               <br />
-              <span className={styles.resaltado}>hechos stickers.</span>
+              <span className={styles.resaltado}>{t.titulo2}</span>
             </h1>
-            <p className={styles.entradilla}>
-              Sube tus imágenes, quítales el fondo de un toque y llena una
-              hoja entera. Para el portátil, el móvil, la botella o lo que se
-              te ocurra.
-            </p>
+            <p className={styles.entradilla}>{t.entradilla}</p>
             <div className={styles.acciones}>
               <Link href="/editor" className="boton">
-                Crear mis stickers
+                {t.crear}
               </Link>
               {desde !== null && (
                 <span className={`dato ${styles.desde}`}>
-                  desde {formatearEuros(desde)} la hoja
+                  {t.desde(formatearEuros(desde))}
                 </span>
               )}
             </div>
@@ -67,29 +104,29 @@ export default async function Home() {
       </section>
 
       <section className={`contenedor ${styles.pasos}`}>
-        <h2>Tres pasos y ya</h2>
+        <h2>{t.pasos}</h2>
         <ol className={styles.listaPasos}>
           <li className="tarjeta">
             <span className={`dato ${styles.numero}`}>1</span>
-            <h3>Sube lo que quieras</h3>
-            <p>Una foto, un dibujo, varios distintos. Todos caben en la misma hoja.</p>
+            <h3>{t.paso1[0]}</h3>
+            <p>{t.paso1[1]}</p>
           </li>
           <li className="tarjeta">
             <span className={`dato ${styles.numero}`}>2</span>
-            <h3>Quita el fondo</h3>
-            <p>Un toque y tu dibujo queda recortado, listo para pegar.</p>
+            <h3>{t.paso2[0]}</h3>
+            <p>{t.paso2[1]}</p>
           </li>
           <li className="tarjeta">
             <span className={`dato ${styles.numero}`}>3</span>
-            <h3>Llenamos el pliego</h3>
-            <p>Eliges tamaño y cuántos quieres; nosotros aprovechamos la hoja entera.</p>
+            <h3>{t.paso3[0]}</h3>
+            <p>{t.paso3[1]}</p>
           </li>
         </ol>
       </section>
 
       <section className={`${styles.heroBanda} ${styles.acabadosBanda}`}>
         <div className={`contenedor ${styles.acabados}`}>
-          <h2 className={styles.acabadosTitulo}>Elige tu acabado</h2>
+          <h2 className={styles.acabadosTitulo}>{t.acabados}</h2>
           <ul className={styles.listaAcabados}>
             {acabados.map((acabado) => {
               const { tipo, nuevo } = estiloAcabado(acabado.muestra);
@@ -100,19 +137,19 @@ export default async function Home() {
                     className={styles.acabadoCard}
                   >
                     {nuevo && (
-                      <span className={styles.acabadoBadge}>Nuevo</span>
+                      <span className={styles.acabadoBadge}>{t.nuevo}</span>
                     )}
                     <span
                       className={`${styles.acabadoSwatch} ${styles[`swatch_${tipo}`]}`}
                       aria-hidden="true"
                     />
-                    <span className={styles.acabadoNombre}>{acabado.nombre}</span>
+                    <span className={styles.acabadoNombre}>{nombreDeMaterial(acabado.nombre, idioma)}</span>
                     <span className={`dato ${styles.acabadoPrecio}`}>
                       {formatearEuros(acabado.precioHojaCents)}
-                      <small> / hoja</small>
+                      <small> / {t.hoja}</small>
                     </span>
                     <span className={styles.acabadoBoton}>
-                      Elegir este acabado →
+                      {t.elegir}
                     </span>
                   </Link>
                 </li>

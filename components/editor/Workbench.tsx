@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
@@ -51,6 +53,7 @@ export function Workbench({
   onEliminar,
   onListo,
 }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   const lienzoRef = useRef<HTMLDivElement>(null);
   const [natural, setNatural] = useState<Medida | null>(null);
   const [caja, setCaja] = useState<Medida | null>(null);
@@ -98,7 +101,7 @@ export function Workbench({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
-          alt="Tu diseño"
+          alt={t.tuDiseno}
           className={styles.imagen}
           style={estiloDiseno(diseno, LADO_RENDER_PX)}
           // La proporción se mide de la imagen que se está viendo: quitar
@@ -128,13 +131,13 @@ export function Workbench({
 
         {ocupado && (
           <p className={styles.estado}>
-            {diseno.estado === "subiendo" ? "Subiendo tu imagen…" : "Aplicando el cambio…"}
+            {diseno.estado === "subiendo" ? t.subiendo : t.aplicando}
           </p>
         )}
       </div>
 
       {/* Todas del mismo ancho y repartidas por igual: sin huecos sueltos. */}
-      <div className={styles.herramientas} role="group" aria-label="Herramientas del diseño">
+      <div className={styles.herramientas} role="group" aria-label={t.herramientas}>
         <button
           type="button"
           className={`herramienta ${diseno.sinFondo ? "herramienta--activa" : ""}`}
@@ -146,7 +149,7 @@ export function Workbench({
           onClick={() => onHerramienta({ sinFondo: !diseno.sinFondo })}
         >
           <IconoQuitarFondo />
-          <span>Sin fondo</span>
+          <span>{t.sinFondo}</span>
         </button>
 
         {/* FR-037: quita el margen vacío para que el dibujo ocupe de
@@ -159,7 +162,7 @@ export function Workbench({
           onClick={() => onHerramienta({ sinMargenes: !diseno.sinMargenes })}
         >
           <IconoSinMargenes />
-          <span>Sin márgenes</span>
+          <span>{t.sinMargenes}</span>
         </button>
 
         <button
@@ -170,12 +173,12 @@ export function Workbench({
           onClick={() => onCambiar({ bordeMm: diseno.bordeMm > 0 ? 0 : 1.5 })}
         >
           <IconoBorde />
-          <span>Borde</span>
+          <span>{t.borde}</span>
         </button>
 
-        <button type="button" className="herramienta" disabled title="Próximamente">
+        <button type="button" className="herramienta" disabled title={t.proximamente}>
           <IconoRecortar />
-          <span>Recortar</span>
+          <span>{t.recortar}</span>
         </button>
 
         {/* FR-031: el recorte automático falla a veces y deja medio
@@ -189,7 +192,7 @@ export function Workbench({
           onClick={onRetocar}
         >
           <IconoRetocar />
-          <span>Retocar</span>
+          <span>{t.retocar}</span>
         </button>
 
         <button
@@ -198,7 +201,7 @@ export function Workbench({
           onClick={onEliminar}
         >
           <IconoPapelera />
-          <span>Quitar</span>
+          <span>{t.quitar}</span>
         </button>
       </div>
 
@@ -207,37 +210,37 @@ export function Workbench({
         {/* FR-007: los dos lados van enlazados por la proporción del
             dibujo. Se toca uno y el otro sigue solo. */}
         <ControlPasos
-          titulo="Ancho"
+          titulo={t.ancho}
           valor={diseno.anchoMm}
           unidad="mm"
           min={rangoAncho.min}
           max={rangoAncho.max}
           paso={1}
-          etiquetaMenos="Reducir el ancho"
-          etiquetaMas="Aumentar el ancho"
+          etiquetaMenos={t.menosAncho}
+          etiquetaMas={t.masAncho}
           onCambiar={(mm) => onCambiar(ladosDesde(mm, "ancho", diseno.proporcion))}
         />
 
         <ControlPasos
-          titulo="Alto"
+          titulo={t.alto}
           valor={diseno.altoMm}
           unidad="mm"
           min={rangoAlto.min}
           max={rangoAlto.max}
           paso={1}
-          etiquetaMenos="Reducir el alto"
-          etiquetaMas="Aumentar el alto"
+          etiquetaMenos={t.menosAlto}
+          etiquetaMas={t.masAlto}
           onCambiar={(mm) => onCambiar(ladosDesde(mm, "alto", diseno.proporcion))}
         />
 
         <ControlPasos
-          titulo="Copias"
+          titulo={t.copias}
           valor={diseno.copias}
           min={1}
           max={200}
           paso={1}
-          etiquetaMenos="Una copia menos"
-          etiquetaMas="Una copia más"
+          etiquetaMenos={t.menosCopias}
+          etiquetaMas={t.masCopias}
           onCambiar={(copias) => onCambiar({ copias })}
         />
 
@@ -245,15 +248,15 @@ export function Workbench({
             únicamente estorba. */}
         {diseno.bordeMm > 0 && (
           <ControlPasos
-            titulo="Grosor del borde"
+            titulo={t.grosorBorde}
             valor={diseno.bordeMm}
             unidad="mm"
             min={BORDE_MIN_MM}
             max={BORDE_MAX_MM}
             paso={0.5}
             decimales={1}
-            etiquetaMenos="Borde más fino"
-            etiquetaMas="Borde más grueso"
+            etiquetaMenos={t.bordeFino}
+            etiquetaMas={t.bordeGrueso}
             onCambiar={(bordeMm) => onCambiar({ bordeMm })}
           />
         )}
@@ -264,8 +267,7 @@ export function Workbench({
           en un botón que ya no le responde. */}
       {retocada && (
         <p className={styles.aviso}>
-          Esta imagen la has retocado a mano, y lo borrado ya va dentro de ella. Para
-          recuperar la foto de partida, entra en Retocar y pulsa Original.
+          {t.retocadaAviso}
         </p>
       )}
 
@@ -273,7 +275,7 @@ export function Workbench({
       {diseno.aviso && <p className={styles.aviso}>{diseno.aviso}</p>}
 
       <button type="button" className={`boton ${styles.listo}`} onClick={onListo} disabled={ocupado}>
-        {esNuevo ? "Añadir al pliego" : "Listo"}
+        {esNuevo ? t.anadirAlPliego : t.listo}
       </button>
     </section>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { TEXTOS_EDITOR } from "./textos";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import styles from "./Editor.module.css";
 import { DesignList } from "./DesignList";
@@ -45,6 +47,7 @@ type Props = {
 };
 
 export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
+  const t = TEXTOS_EDITOR[useIdioma()];
   // Imagen primero, material después (SDD §4). Mientras no haya material
   // no hay precio ni se puede añadir al pedido.
   const [acabadoId, setAcabadoId] = useState<string | null>(acabadoInicialId);
@@ -148,11 +151,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     const archivo = archivos[0];
 
     if (!FORMATOS_ACEPTADOS.includes(archivo.type as (typeof FORMATOS_ACEPTADOS)[number])) {
-      setErrorGeneral("Solo admitimos imágenes JPG, PNG o WEBP.");
+      setErrorGeneral(t.formatos);
       return;
     }
     if (archivo.size > TAMANO_MAXIMO_BYTES) {
-      setErrorGeneral(`"${archivo.name}" supera los 10 MB.`);
+      setErrorGeneral(t.pesaDemasiado(archivo.name));
       return;
     }
 
@@ -478,7 +481,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
       htmlFor="subir-diseno"
       className={`boton ${hayPliego ? "boton--secundario" : ""} ${styles.subir}`}
     >
-      {hayPliego ? "Añadir otra imagen" : "Subir mi imagen"}
+      {hayPliego ? t.subirOtra : t.subirPrimera}
     </label>
   );
   // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
@@ -492,11 +495,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
    */
   function anadir() {
     if (!acabado) {
-      setErrorGeneral("Elige el material de tus stickers para seguir.");
+      setErrorGeneral(t.eligeMaterialParaSeguir);
       return;
     }
     if (!listoParaGuardar) {
-      setErrorGeneral("Espera un momento: todavía se está subiendo una imagen.");
+      setErrorGeneral(t.esperaSubida);
       return;
     }
     setErrorGeneral(null);
@@ -558,7 +561,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
       {!editando && (
         <>
-          <section className={styles.panelPliego} aria-label="Vista previa del pliego">
+          <section className={styles.panelPliego} aria-label={t.vistaPrevia}>
             {/* Con la hoja vacía, subir va lo primero de todo.
                 Este panel se queda fijado en lo alto de la pantalla, así que
                 lo que caiga por debajo del borde no se alcanza ni bajando:
@@ -578,7 +581,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   cotas={cotas}
                   etiqueta={
                     acomodo.hojas.length > 1
-                      ? `Hoja ${i + 1} de ${acomodo.hojas.length}`
+                      ? t.hojaDe(i + 1, acomodo.hojas.length)
                       : undefined
                   }
                 />
@@ -596,8 +599,8 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             <p className={styles.contador}>
               <span className={`dato ${styles.contadorNumero}`}>{todasLasPiezas.length}</span>
               <span>
-                {todasLasPiezas.length === 1 ? "sticker" : "stickers"}
-                {acomodo.hojas.length > 1 ? ` en ${acomodo.hojas.length} hojas` : " en la hoja"}
+                {t.sticker(todasLasPiezas.length)}
+                {t.enHojas(acomodo.hojas.length)}
               </span>
               {acabado && <span className={styles.acabadoChip}>{acabado.nombre}</span>}
             </p>
@@ -606,10 +609,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 hecho — y que sigue siendo el mismo material. */}
             {acomodo.hojas.length > 1 && acabado && (
               <p className={styles.avisoHojas} role="status">
-                No cabía todo en una hoja, así que hemos añadido{" "}
+                {t.noCabia1}{" "}
                 <span className="dato">{acomodo.hojas.length - 1}</span>{" "}
-                {acomodo.hojas.length === 2 ? "hoja más" : "hojas más"} en{" "}
-                <strong>{acabado.nombre}</strong>, el mismo acabado.
+                {t.hojasMas(acomodo.hojas.length - 1)} {t.en}{" "}
+                <strong>{acabado.nombre}</strong>
+                {t.mismoAcabado}
               </p>
             )}
 
@@ -619,8 +623,8 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 transparencia o medidas mirar, y solo estorban delante de lo
                 único que hay que hacer. */}
             {hayPliego && (
-            <div className={styles.vistas} role="group" aria-label="Solo para ver">
-              <p className={styles.vistasTitulo}>Solo para ver · no se imprime</p>
+            <div className={styles.vistas} role="group" aria-label={t.soloParaVer}>
+              <p className={styles.vistasTitulo}>{t.soloParaVerTitulo}</p>
               <div className={styles.vistasBotones}>
                 <button
                   type="button"
@@ -629,7 +633,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   onClick={() => setFondoCuadros((v) => !v)}
                 >
                   <IconoCuadros />
-                  <span>Transparencia</span>
+                  <span>{t.transparencia}</span>
                 </button>
                 <button
                   type="button"
@@ -638,14 +642,14 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   onClick={() => setCotas((v) => !v)}
                 >
                   <IconoCotas />
-                  <span>Medidas</span>
+                  <span>{t.medidas}</span>
                 </button>
               </div>
             </div>
             )}
           </section>
 
-          <section className={styles.panelDisenos} aria-label="Tus diseños">
+          <section className={styles.panelDisenos} aria-label={t.tusDisenos}>
             <input
               ref={inputArchivo}
               type="file"
@@ -672,7 +676,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             {hayPliego && (
               <fieldset className={styles.materiales}>
                 <legend className={styles.materialesTitulo}>
-                  {acabado ? "Material" : "Ahora elige el material"}
+                  {acabado ? t.material : t.ahoraMaterial}
                 </legend>
                 <div className={styles.materialesOpciones}>
                   {acabados.map((a) => (
@@ -700,7 +704,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
             {hayPliego && (
               <label className={styles.copiasHoja}>
-                Copias de todo el pliego
+                {t.copiasPliego}
                 <input
                   type="number"
                   inputMode="numeric"
@@ -719,9 +723,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
           <div className={styles.barraCompra}>
             <p className={styles.total}>
-              <span className={styles.totalEtiqueta}>Total</span>
+              <span className={styles.totalEtiqueta}>{t.total}</span>
               <span className={`dato ${styles.totalImporte}`}>
-                {acabado ? formatearEuros(precioCents) : "Elige material"}
+                {acabado ? formatearEuros(precioCents) : t.eligeMaterial}
               </span>
             </p>
             <button
@@ -730,7 +734,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               disabled={!listoParaGuardar || !acabado || subiendo || guardando}
               onClick={anadir}
             >
-              {guardando ? "Guardando…" : pliego ? "Guardar cambios" : "Añadir al pedido"}
+              {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
             </button>
           </div>
         </>

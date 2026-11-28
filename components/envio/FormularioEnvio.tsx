@@ -1,5 +1,8 @@
 "use client";
 
+import { useIdioma } from "@/components/idioma/ProveedorIdioma";
+import { delCatalogo } from "@/lib/idioma/catalogo";
+import { TEXTOS_ENVIO } from "./textos";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import styles from "./FormularioEnvio.module.css";
 import { buscarMunicipios, guardarDireccion, type EstadoEnvio } from "@/app/envio/actions";
@@ -48,6 +51,8 @@ export function FormularioEnvio({
   puntos: PuntoDeRecogida[];
   envio: EnvioResumen | null;
 }) {
+  const idioma = useIdioma();
+  const t = TEXTOS_ENVIO[idioma];
   const [estado, accion, enviando] = useActionState<EstadoEnvio, FormData>(
     guardarDireccion,
     null,
@@ -142,10 +147,10 @@ export function FormularioEnvio({
   return (
     <form action={accion} className={styles.formulario}>
       <section className={`tarjeta ${styles.bloque}`}>
-        <h2 className={styles.titulo}>Quién lo recibe</h2>
+        <h2 className={styles.titulo}>{t.quien}</h2>
 
         <label className={styles.campo}>
-          <span className={styles.etiqueta}>Nombre y apellidos</span>
+          <span className={styles.etiqueta}>{t.nombre}</span>
           <input
             type="text"
             name="nombre"
@@ -157,10 +162,8 @@ export function FormularioEnvio({
         </label>
 
         <label className={styles.campo}>
-          <span className={styles.etiqueta}>Correo</span>
-          <span className={styles.ayuda}>
-            Ahí te mandamos el código del pedido y el aviso de cuándo sale.
-          </span>
+          <span className={styles.etiqueta}>{t.correo}</span>
+          <span className={styles.ayuda}>{t.correoAyuda}</span>
           <input
             type="email"
             name="email"
@@ -172,11 +175,9 @@ export function FormularioEnvio({
         </label>
 
         <label className={styles.campo}>
-          <span className={styles.etiqueta}>Teléfono</span>
+          <span className={styles.etiqueta}>{t.telefono}</span>
           <span className={styles.ayuda}>
-            {recoge
-              ? "Ahí llega el aviso de que ya está en el punto, con el código para abrirlo. No lo usamos para nada más."
-              : "Lo pide el transportista para avisarte antes de entregar. No lo usamos para nada más."}
+            {recoge ? t.telefonoRecogida : t.telefonoEnvio}
           </span>
           <input
             type="tel"
@@ -194,13 +195,13 @@ export function FormularioEnvio({
       {/* Primero cómo, y después dónde: si lo recoge él, su dirección no
           hace falta y no se le pide. */}
       <section className={`tarjeta ${styles.bloque}`}>
-        <h2 className={styles.titulo}>Cómo lo recibes</h2>
+        <h2 className={styles.titulo}>{t.como}</h2>
         <p className={styles.nota}>
-          Tus stickers van <strong>sueltos, ya cortados</strong>, en un sobre con un cartón
-          para que lleguen planos. El envío se cobra por lo que pesan.
+          {t.sueltos1} <strong>{t.sueltos2}</strong>
+          {t.sueltos3}
         </p>
 
-        <div className={styles.opciones} role="radiogroup" aria-label="Forma de envío">
+        <div className={styles.opciones} role="radiogroup" aria-label={t.formaDeEnvio}>
           {visibles.map((opcion) => {
             const ahorro =
               opcion.entrega === "recogida" && masBaratoACasa !== null
@@ -223,17 +224,17 @@ export function FormularioEnvio({
                   className={styles.radio}
                 />
                 <span className={styles.opcionDatos}>
-                  <span className={styles.opcionNombre}>{opcion.nombre}</span>
-                  <span className={styles.opcionDescripcion}>{opcion.descripcion}</span>
+                  <span className={styles.opcionNombre}>{delCatalogo(opcion.nombre, idioma)}</span>
+                  <span className={styles.opcionDescripcion}>{delCatalogo(opcion.descripcion, idioma)}</span>
                   {ahorro > 0 && (
                     <span className={styles.ahorro}>
-                      Te ahorras <span className="dato">{formatearEuros(ahorro)}</span> frente a
-                      llevarlo a casa
+                      {t.ahorras1} <span className="dato">{formatearEuros(ahorro)}</span>{" "}
+                      {t.ahorras2}
                     </span>
                   )}
                 </span>
                 <span className={`dato ${styles.opcionPrecio}`}>
-                  {opcion.precioCents === 0 ? "Sin coste" : formatearEuros(opcion.precioCents)}
+                  {opcion.precioCents === 0 ? t.sinCoste : formatearEuros(opcion.precioCents)}
                 </span>
               </label>
             );
@@ -243,13 +244,10 @@ export function FormularioEnvio({
 
       {recoge ? (
         <section className={`tarjeta ${styles.bloque}`}>
-          <h2 className={styles.titulo}>Dónde lo recoges</h2>
-          <p className={styles.nota}>
-            Te avisamos cuando esté dentro, con el código para abrirlo. No hace falta que
-            estés en casa esperando.
-          </p>
+          <h2 className={styles.titulo}>{t.dondeRecoges}</h2>
+          <p className={styles.nota}>{t.avisoRecogida}</p>
 
-          <div className={styles.opciones} role="radiogroup" aria-label="Punto de recogida">
+          <div className={styles.opciones} role="radiogroup" aria-label={t.puntoDeRecogida}>
             {puntos.map((punto) => (
               <label
                 key={punto.id}
@@ -273,7 +271,7 @@ export function FormularioEnvio({
                     <span className="dato">{punto.codigoPostal}</span> {punto.ciudad}
                   </span>
                   {punto.horario && (
-                    <span className={styles.opcionDescripcion}>Abierto: {punto.horario}</span>
+                    <span className={styles.opcionDescripcion}>{t.abierto(punto.horario)}</span>
                   )}
                 </span>
               </label>
@@ -282,10 +280,10 @@ export function FormularioEnvio({
         </section>
       ) : (
         <section className={`tarjeta ${styles.bloque}`}>
-          <h2 className={styles.titulo}>Dónde lo llevamos</h2>
+          <h2 className={styles.titulo}>{t.dondeLlevamos}</h2>
 
           <label className={styles.campo}>
-            <span className={styles.etiqueta}>Calle y número</span>
+            <span className={styles.etiqueta}>{t.calle}</span>
             <input
               type="text"
               name="calle"
@@ -298,7 +296,7 @@ export function FormularioEnvio({
 
           <label className={styles.campo}>
             <span className={styles.etiqueta}>
-              Piso, puerta, escalera… <span className={styles.opcional}>si hace falta</span>
+              {t.detalle} <span className={styles.opcional}>{t.siHaceFalta}</span>
             </span>
             <input
               type="text"
@@ -310,7 +308,7 @@ export function FormularioEnvio({
 
           <div className={styles.pareja}>
             <label className={styles.campo}>
-              <span className={styles.etiqueta}>Código postal</span>
+              <span className={styles.etiqueta}>{t.codigoPostal}</span>
               <input
                 type="text"
                 name="codigoPostal"
@@ -326,9 +324,9 @@ export function FormularioEnvio({
 
             <label className={styles.campo}>
               <span className={styles.etiqueta}>
-                {hayQueElegir ? "¿Cuál de estos?" : "Ciudad o pueblo"}
+                {hayQueElegir ? t.cualDeEstos : t.ciudad}
               </span>
-              {buscando && <span className={styles.ayuda}>Buscando…</span>}
+              {buscando && <span className={styles.ayuda}>{t.buscando}</span>}
 
               {hayQueElegir ? (
                 <select
@@ -345,13 +343,13 @@ export function FormularioEnvio({
                   }}
                   className={styles.entrada}
                 >
-                  <option value="">Elige el tuyo</option>
+                  <option value="">{t.eligeElTuyo}</option>
                   {municipios!.map((municipio) => (
                     <option key={municipio.nombre} value={municipio.nombre}>
                       {municipio.nombre}
                     </option>
                   ))}
-                  <option value="__otra__">No está en la lista…</option>
+                  <option value="__otra__">{t.noEstaEnLaLista}</option>
                 </select>
               ) : (
                 <input
@@ -371,14 +369,12 @@ export function FormularioEnvio({
               se pregunta. Pasa en el 18 % de los códigos de España. */}
           {hayQueElegir && (
             <p className={styles.ayudaMunicipios}>
-              Este código postal lo comparten{" "}
-              <span className="dato">{municipios!.length}</span> municipios.
+              {t.comparten(municipios!.length)}
             </p>
           )}
           {municipios !== null && municipios.length === 0 && codigoPostal.length === 5 && (
             <p className={styles.ayudaMunicipios}>
-              No tenemos ese código postal en la lista. Escribe la ciudad a mano y lo
-              comprobamos nosotros.
+              {t.noTenemos}
             </p>
           )}
 
@@ -386,22 +382,18 @@ export function FormularioEnvio({
               menos que rellenar y un error menos que cometer. */}
           {provincia && (
             <p className={styles.provincia}>
-              Provincia: <strong>{provincia}</strong>
+              {t.provincia} <strong>{provincia}</strong>
             </p>
           )}
           {codigoPostal.length === 5 && !provincia && (
-            <p className={styles.errorCampo}>Ese código postal no existe en España.</p>
+            <p className={styles.errorCampo}>{t.noExiste}</p>
           )}
 
           {/* Fuera de la península el envío cambia de precio, de plazo y de
               papeleo. Decirlo ahora evita una reclamación después. */}
           {zona && zona !== "peninsula" && (
             <p className={styles.avisoZona}>
-              {sinEnvioACasa
-                ? "De momento no enviamos a Canarias, Ceuta ni Melilla. Si puedes, elige la recogida en mano en Barcelona."
-                : zona === "baleares"
-                ? "Baleares: el transportista puede tardar un día más de lo indicado."
-                : "Fuera de la península: el paquete pasa por aduana, puede tardar más y llevar gastos aparte. Te escribiremos para confirmarlo antes de cobrarte."}
+              {sinEnvioACasa ? t.sinEnvio : zona === "baleares" ? t.baleares : t.fuera}
             </p>
           )}
         </section>
@@ -414,14 +406,12 @@ export function FormularioEnvio({
       )}
       {estado?.ok && (
         <p className={styles.guardado} role="status">
-          {recoge
-            ? "Guardado. El total de la derecha ya incluye la recogida."
-            : "Dirección guardada. El total de la derecha ya incluye el envío."}
+          {recoge ? t.guardadaRecogida : t.guardadaDireccion}
         </p>
       )}
 
       <button type="submit" className={`boton ${styles.guardar}`} disabled={enviando}>
-        {enviando ? "Guardando…" : recoge ? "Guardar la recogida" : "Guardar la dirección"}
+        {enviando ? t.guardando : recoge ? t.guardarRecogida : t.guardarDireccion}
       </button>
     </form>
   );

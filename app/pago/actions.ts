@@ -6,6 +6,9 @@ import { revalidatePath } from "next/cache";
 import { estadoDelPago, prepararPago, procesarAviso } from "@/lib/orders/pago";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { mensajeParaCliente } from "@/lib/errores";
+import { enSuIdioma } from "@/lib/idioma/respuesta";
+import { idiomaActual } from "@/lib/idioma/servidor";
+import { guardarIdioma } from "@/lib/orders";
 import { avisoSimulado, cobroConfigurado } from "@/lib/payments";
 
 export type EstadoPago = { error: string } | null;
@@ -19,13 +22,15 @@ export type EstadoPago = { error: string } | null;
 export async function irAPagar(_previo: EstadoPago, formulario: FormData): Promise<EstadoPago> {
   const sesion = await leerTokenDeSesion();
   if (!sesion) {
-    return { error: "Tu pedido ya no está disponible en este navegador." };
+    return { error: await enSuIdioma("Tu pedido ya no está disponible en este navegador.") };
   }
 
   let destino: string;
 
   try {
     const origen = await origenDeLaPeticion();
+    // Los correos del pedido salen en el idioma en que se compró.
+    await guardarIdioma(sesion, await idiomaActual());
     const pago = await prepararPago(
       sesion,
       {
@@ -41,7 +46,7 @@ export async function irAPagar(_previo: EstadoPago, formulario: FormData): Promi
   } catch (error) {
     console.error("[pago] no se pudo preparar el cobro:", error);
     return {
-      error: mensajeParaCliente(error, "No hemos podido abrir el pago. Inténtalo otra vez."),
+      error: await enSuIdioma(mensajeParaCliente(error, "No hemos podido abrir el pago. Inténtalo otra vez.")),
     };
   }
 

@@ -7,6 +7,8 @@ import { disenoEditorDesde } from "@/components/editor/desdeResumen";
 import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido } from "@/lib/orders";
 import styles from "./page.module.css";
+import { idiomaActual } from "@/lib/idioma/servidor";
+import { delCatalogo } from "@/lib/idioma/catalogo";
 
 // SDD §4: el cliente empieza por su imagen y elige el material después,
 // dentro del propio editor. El material puede venir ya elegido en la
@@ -18,6 +20,7 @@ export default async function EditorPage({
 }) {
   const { acabado: acabadoId, pliego: pliegoId } = await searchParams;
   const acabados = await acabadosActivos();
+  const idioma = await idiomaActual();
 
   // Los costes de cortar y manipular son del taller, no del material.
   const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
@@ -34,7 +37,7 @@ export default async function EditorPage({
         <Editor
           acabados={acabados.map((acabado) => ({
             id: acabado.id,
-            nombre: acabado.nombre,
+            nombre: delCatalogo(acabado.nombre, idioma),
             precio: configuracionDePrecio(acabado, ajustes),
           }))}
           acabadoInicialId={

@@ -1,25 +1,31 @@
+"use client";
+
 import Link from "next/link";
 import styles from "./StepBar.module.css";
+import { useIdioma } from "./idioma/ProveedorIdioma";
 
 // identidad-visual.md v2: en móvil, "Paso 1 de 4" con una barra fina — no
 // cuatro galones comiéndose la pantalla del teléfono. En escritorio sí
 // aparecen los cuatro con su rótulo.
 const PASOS = [
-  { numero: 1, titulo: "Diseña tu pliego", href: "/editor" },
-  { numero: 2, titulo: "Tu pedido", href: "/pedido" },
-  { numero: 3, titulo: "Envío", href: "/envio" },
-  { numero: 4, titulo: "Pago", href: "/pago" },
+  { numero: 1, titulo: { es: "Diseña tu pliego", ca: "Dissenya el teu full" }, href: "/editor" },
+  { numero: 2, titulo: { es: "Tu pedido", ca: "La teva comanda" }, href: "/pedido" },
+  { numero: 3, titulo: { es: "Envío", ca: "Enviament" }, href: "/envio" },
+  { numero: 4, titulo: { es: "Pago", ca: "Pagament" }, href: "/pago" },
 ] as const;
 
 export function StepBar({ pasoActual }: { pasoActual: 1 | 2 | 3 | 4 }) {
+  const idioma = useIdioma();
+  const ca = idioma === "ca";
   const actual = PASOS[pasoActual - 1];
+  const paso = (n: number) => (ca ? `Pas ${n} de ${PASOS.length}` : `Paso ${n} de ${PASOS.length}`);
 
   return (
-    <nav className={styles.barra} aria-label="Progreso de la compra">
+    <nav className={styles.barra} aria-label={ca ? "Progrés de la compra" : "Progreso de la compra"}>
       <div className={styles.movil}>
         <p className={styles.movilTexto}>
-          <span className="dato">Paso {pasoActual} de {PASOS.length}</span>
-          <span className={styles.movilTitulo}>{actual.titulo}</span>
+          <span className="dato">{paso(pasoActual)}</span>
+          <span className={styles.movilTitulo}>{actual.titulo[idioma]}</span>
         </p>
         <div
           className={styles.progreso}
@@ -27,7 +33,7 @@ export function StepBar({ pasoActual }: { pasoActual: 1 | 2 | 3 | 4 }) {
           aria-valuenow={pasoActual}
           aria-valuemin={1}
           aria-valuemax={PASOS.length}
-          aria-label={`Paso ${pasoActual} de ${PASOS.length}: ${actual.titulo}`}
+          aria-label={`${paso(pasoActual)}: ${actual.titulo[idioma]}`}
         >
           <span
             className={styles.progresoRelleno}
@@ -48,7 +54,7 @@ export function StepBar({ pasoActual }: { pasoActual: 1 | 2 | 3 | 4 }) {
           const contenido = (
             <>
               <span className={`dato ${styles.circulo}`}>{paso.numero}</span>
-              <span>{paso.titulo}</span>
+              <span>{paso.titulo[idioma]}</span>
             </>
           );
 
