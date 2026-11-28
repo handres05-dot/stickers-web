@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NOMBRE_ESTADO, pedidosEnPapelera } from "@/lib/admin/pedidos";
 import { AccionPapelera } from "@/components/admin/AccionPapelera";
+import { BotonLimpiar } from "@/components/admin/BotonLimpiar";
 import { haceCuanto } from "@/lib/fechas";
 import styles from "./page.module.css";
 
@@ -22,8 +23,13 @@ export default async function PapeleraPage() {
       <h1 className={styles.titulo}>Papelera</h1>
       <p className={styles.entradilla}>
         Estos pedidos no aparecen en la cola ni en la lista, pero siguen aquí enteros. Nada se
-        borra solo: se queda hasta que tú decidas.
+        borra solo, salvo que actives la limpieza diaria (ver DESPLIEGUE.md): se queda hasta que
+        tú decidas.
       </p>
+
+      <div className={`tarjeta ${styles.vacio}`}>
+        <BotonLimpiar />
+      </div>
 
       {pedidos.length === 0 ? (
         <p className={`tarjeta ${styles.vacio}`}>

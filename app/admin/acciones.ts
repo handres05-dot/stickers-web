@@ -16,6 +16,7 @@ import {
   restaurarDePapelera,
 } from "@/lib/admin/pedidos";
 import { devolverDinero } from "@/lib/admin/reembolsos";
+import { limpiar } from "@/lib/limpieza";
 import { formatearEuros, parsearEurosACents } from "@/lib/money";
 
 export type EstadoEntrada = { error: string } | null;
@@ -166,4 +167,24 @@ export async function devolverDineroDelPedido(
         ? "El correo al cliente no ha salido: avísale tú."
         : "Este pedido no tiene correo del cliente.";
   return { ok: true, mensaje: `${que} ${formatearEuros(resultado.importeCents)}. ${correo}` };
+}
+
+/** Limpieza a mano desde la papelera: la misma que la programada. */
+export async function limpiarAhora(): Promise<RespuestaDevolucion> {
+  if (!(await haySesionAdmin())) return { ok: false, error: "Tu sesión ha caducado. Vuelve a entrar." };
+  try {
+    const r = await limpiar();
+    revalidatePath("/admin/papelera");
+    const imagenes =
+      r.imagenesRevisadas === null
+        ? "Cloudinary no está configurado, así que no se han revisado las imágenes."
+        : `${r.imagenesBorradas} ${r.imagenesBorradas === 1 ? "imagen sin usar borrada" : "imágenes sin usar borradas"}.`;
+    return {
+      ok: true,
+      mensaje: `${r.pedidosBorrados} ${r.pedidosBorrados === 1 ? "carrito abandonado borrado" : "carritos abandonados borrados"}. ${imagenes}`,
+    };
+  } catch (error) {
+    console.error("[limpieza] ha fallado:", error);
+    return { ok: false, error: "La limpieza ha fallado a medias. Vuelve a probar; lo que ya se borró no vuelve." };
+  }
 }
