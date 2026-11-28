@@ -134,3 +134,40 @@
     font-size: 0.56rem;
   }
 }
+
+/* Indicador de llenado (SDD §5). */
+.llenado {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.llenadoBarra {
+  height: 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.llenadoRelleno {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.45;
+  transition: width 0.25s ease;
+}
+
+.llenadoCompleto {
+  opacity: 1;
+}
+
+.llenadoTexto {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .llenadoRelleno {
+    transition: none;
+  }
+}

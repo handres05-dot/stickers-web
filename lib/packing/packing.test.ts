@@ -3,6 +3,7 @@ import fc from "fast-check";
 import {
   empaquetar,
   empaquetarEnHojas,
+  llenadoDeHoja,
   AREA_UTIL,
   SEPARACION_MM,
   type Pieza,
@@ -188,5 +189,25 @@ describe("empaquetar", () => {
     );
     expect(colocadas.filter((c) => c.id === "grande").length).toBe(4);
     expect(colocadas.filter((c) => c.id === "pequeno").length).toBe(10);
+  });
+});
+
+describe("llenadoDeHoja", () => {
+  const hoja = { anchoHojaMm: 97, altoHojaMm: 97, separacionMm: 3 };
+
+  it("vale 0 con la hoja vacía", () => {
+    expect(llenadoDeHoja([], hoja)).toBe(0);
+  });
+
+  it("cuenta la separación de corte como sitio ocupado", () => {
+    // 100×100 con separación; una pieza de 47 ocupa 50×50 = un cuarto.
+    expect(llenadoDeHoja([{ anchoMm: 47, altoMm: 47 }], hoja)).toBeCloseTo(0.25);
+  });
+
+  it("llega a 1 con lo que de verdad llena la hoja y no pasa de ahí", () => {
+    const r = empaquetar([{ id: "a", anchoMm: 47, altoMm: 47, copias: 9 }], hoja);
+    expect(r.colocadas).toHaveLength(4);
+    expect(llenadoDeHoja(r.colocadas, hoja)).toBeCloseTo(1);
+    expect(llenadoDeHoja([...r.colocadas, ...r.colocadas], hoja)).toBe(1);
   });
 });

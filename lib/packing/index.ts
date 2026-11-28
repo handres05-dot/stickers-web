@@ -259,3 +259,27 @@ function contiene(exterior: Rect, interior: Rect): boolean {
     interior.y + interior.h <= exterior.y + exterior.h
   );
 }
+
+/**
+ * Cuánto de la hoja está ocupado, de 0 a 1 (SDD §5: indicador de llenado).
+ *
+ * Cuenta cada pieza con su separación de corte, que también es sitio
+ * gastado: con la hoja llena de verdad, el resultado se acerca a 1. Como
+ * la hoja se cobra entera, esto le dice al cliente cuánto le queda por
+ * aprovechar.
+ */
+export function llenadoDeHoja(
+  colocadas: Pick<Colocacion, "anchoMm" | "altoMm">[],
+  opciones: OpcionesEmpaquetado = {
+    anchoHojaMm: AREA_UTIL.anchoMm,
+    altoHojaMm: AREA_UTIL.altoMm,
+    separacionMm: SEPARACION_MM,
+  },
+): number {
+  const s = opciones.separacionMm;
+  const total = (opciones.anchoHojaMm + s) * (opciones.altoHojaMm + s);
+  if (total <= 0) return 0;
+  let ocupado = 0;
+  for (const p of colocadas) ocupado += (p.anchoMm + s) * (p.altoMm + s);
+  return Math.min(1, ocupado / total);
+}
