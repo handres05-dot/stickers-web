@@ -7,10 +7,24 @@
   --tinta: #0b0e1a;
   --papel: #ffffff;
   --hueso: #f6f7fb;
-  --gris: #5b6380;
-  --gris-claro: #8a92ad;
-  --linea: #e6e9f2;
-  --trazo: #d5dae8;
+  --gris: #525a78;
+  /* Subido de #8a92ad: no llegaba al contraste mínimo sobre blanco. */
+  --gris-claro: #6f7793;
+  --linea: #e1e6f2;
+  --trazo: #c9d0e4;
+
+  /* Fondos de zona: cada tipo de decisión tiene el suyo, para que los
+     bloques se distingan sin rayas ni marcos gruesos (Julio, 29-11-2026:
+     la página se veía blanca y vacía). El color es muy suave; el que
+     manda sigue siendo el diseño del cliente.
+       imagen   → violeta: lo que subes y montas
+       material → cian: lo que eliges para toda la hoja
+       resumen  → gris azulado: lo que ya está decidido */
+  --zona-imagen: #f4f1ff;
+  --zona-imagen-linea: #ddd4ff;
+  --zona-material: #ebf6ff;
+  --zona-material-linea: #c9e6f8;
+  --zona-resumen: #f6f7fb;
 
   /* Luz RGB. Los filetes son hilos de 1px con este degradado. */
   --cian: #00b8f5;
@@ -18,14 +32,6 @@
   --magenta: #ff2bd6;
   --verde: #12c98f;
   --ia: linear-gradient(100deg, var(--cian), var(--violeta) 48%, var(--magenta));
-  --ia-giro: conic-gradient(
-    from var(--giro-luz),
-    var(--cian),
-    var(--violeta),
-    var(--magenta),
-    var(--verde),
-    var(--cian)
-  );
 
   /* Nombres heredados que usan los módulos. --rosa queda para avisos,
      errores y lo que no tiene vuelta atrás. --azul sigue reservado a
@@ -69,19 +75,6 @@
      cualquier cosa que se toca (botón secundario, chip, paso numérico);
      48px queda solo para `.boton`, la acción principal de cada pantalla. */
   --alto-control: 44px;
-}
-
-/* Ángulo del borde que gira en el botón principal. */
-@property --giro-luz {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes luz-gira {
-  to {
-    --giro-luz: 360deg;
-  }
 }
 
 @media (min-width: 768px) {
@@ -170,8 +163,8 @@ a {
   }
 }
 
-/* Botón principal: fondo blanco y un filete de luz que gira despacio por el
-   borde, con un halo difuminado detrás. Mínimo 48px de alto para el pulgar. */
+/* Botón principal: relleno con la luz, letra blanca y resplandor debajo.
+   Mínimo 48px de alto para el pulgar. Uno por pantalla. */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -181,22 +174,23 @@ a {
   padding: 0.8rem 1.5rem;
   border: 1.5px solid transparent;
   border-radius: 999px;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia-giro) border-box;
-  color: var(--tinta);
+  /* Relleno con la luz y letra blanca: la acción principal tiene que
+     verse desde el otro lado de la pantalla (Julio, 29-11-2026). Antes
+     era blanco con el filete girando, y se perdía entre tanto blanco. */
+  background: var(--ia);
+  color: #fff;
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--brillo);
-  animation: luz-gira 6s linear infinite;
+  box-shadow: var(--brillo-fuerte);
   transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .boton:hover:not(:disabled) {
   box-shadow: var(--brillo-fuerte);
+  filter: saturate(1.1) brightness(1.04);
 }
 
 .boton:active:not(:disabled) {
@@ -212,12 +206,14 @@ a {
   cursor: not-allowed;
 }
 
-/* Secundario: el mismo botón sin luz, solo con el trazo gris. */
+/* Secundario: blanco con el trazo gris. Ahora que el principal va
+   relleno, la diferencia entre los dos se ve de un vistazo. */
 .boton--secundario {
   background: var(--papel);
-  border: var(--borde);
+  border: 1.5px solid var(--trazo);
+  color: var(--tinta);
+  font-weight: 500;
   box-shadow: none;
-  animation: none;
 }
 
 
@@ -322,8 +318,4 @@ a {
   background: var(--ia);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .boton {
-    animation: none;
-  }
-}
+

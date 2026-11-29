@@ -82,12 +82,17 @@
   font-size: 0.85rem;
 }
 
+/* El material elegido, marcado con el filete de luz: es la decisión que
+   define el precio y el tacto del sticker. */
 .acabadoChip {
-  border: var(--borde);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
+    var(--ia) border-box;
   border-radius: 999px;
   padding: 0.1rem var(--esp-2);
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--tinta);
   white-space: nowrap;
 }
@@ -128,11 +133,16 @@
 }
 
 /* El detalle de las imágenes y "Repetir el pliego entero", debajo de la
-   hoja: describen lo que hay en ella. */
+   hoja: describen lo que hay en ella. Zona gris azulada: lo ya decidido,
+   para leer, no para elegir. */
 .panelDetalle {
   display: grid;
   gap: var(--esp-3);
   align-content: start;
+  padding: var(--esp-2);
+  border-radius: var(--radio);
+  background: var(--zona-resumen);
+  border: 1px solid var(--linea);
 }
 
 /* La lista y "Añadir otra imagen" van juntas: son la misma cosa. */
@@ -177,13 +187,23 @@
   color: var(--gris);
 }
 
-/* Material: se elige después de la imagen (SDD §4). */
+/* Material: se elige después de la imagen (SDD §4).
+   Zona cian: todo lo que vale para la hoja entera. Que el bloque tenga
+   su propio fondo lo separa de "Añadir otra imagen", que es violeta
+   (Julio, 29-11-2026: agrupar las opciones por color). */
 .materiales {
-  border: 0;
+  border: 1px solid var(--zona-material-linea);
   margin: 0;
-  padding: 0;
+  padding: var(--esp-2);
+  border-radius: var(--radio);
+  background: var(--zona-material);
   display: grid;
   gap: var(--esp-2);
+}
+
+.materiales .materialesTitulo,
+.materiales .materialesAyuda {
+  padding-inline: var(--esp-1);
 }
 
 /* `float` saca la leyenda de su sitio especial (montada sobre el borde
@@ -210,7 +230,7 @@
   border: 1.5px solid transparent;
   border-radius: var(--radio);
   background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
+    linear-gradient(var(--zona-material), var(--zona-material)) padding-box,
     var(--ia) border-box;
   /* Sombra normal de tarjeta, no el resplandor: el resplandor es del botón
      principal, y solo hay uno por pantalla. */
@@ -306,13 +326,14 @@
 
 .materialOpcion:hover {
   background: var(--hueso);
+  border-color: var(--gris-claro);
 }
 
 .materialOpcionActiva,
 .materialOpcionActiva:hover {
   border: 1.5px solid transparent;
   background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
+    linear-gradient(var(--papel), var(--papel)) padding-box,
     var(--ia) border-box;
   font-weight: 600;
   box-shadow: var(--halo);
@@ -410,16 +431,17 @@
   gap: var(--esp-2);
   min-height: 64px;
   padding: var(--esp-2);
-  border: 1.5px dashed var(--azul);
+  border: 1.5px dashed var(--zona-imagen-linea);
   border-radius: var(--radio);
-  background: #f7f5ff;
+  background: var(--zona-imagen);
   color: var(--tinta);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .anadirOtra:hover {
-  background: #efebff;
+  background: #ece6ff;
+  border-color: var(--azul);
 }
 
 .anadirOtra:focus-visible {

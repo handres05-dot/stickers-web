@@ -8,6 +8,7 @@ import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { Retoque } from "./Retoque";
 import { SheetPreview } from "./SheetPreview";
+import { Cartel, type Elegido } from "./Cartel";
 import type { DisenoEditor } from "./diseno";
 import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
 import {
@@ -57,6 +58,10 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   const [acabadoId, setAcabadoId] = useState<string | null>(acabadoInicialId);
   const acabado = acabados.find((a) => a.id === acabadoId) ?? null;
   const [disenos, setDisenos] = useState<DisenoEditor[]>(pliego?.disenos ?? []);
+  // Lo último que ha elegido el cliente, para el cartel que lo confirma.
+  const [elegido, setElegido] = useState<Elegido>(null);
+  const avisar = (texto: string, destacado: string) =>
+    setElegido((antes) => ({ texto, destacado, clave: (antes?.clave ?? 0) + 1 }));
   // FR-034: qué diseño está abierto en la mesa de trabajo.
   const [editandoId, setEditandoId] = useState<string | null>(null);
   // FR-031: la goma ocupa la mesa entera mientras se usa. Borrar con
@@ -649,6 +654,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               onChange={() => {
                 setAcabadoId(a.id);
                 setErrorGeneral(null);
+                avisar(t.carteles.material, a.nombre);
               }}
               className={styles.inputOculto}
             />
@@ -660,7 +666,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   );
 
   return (
-    <div
+    <>
+      <Cartel elegido={elegido} />
+      <div
       className={`${styles.editor} ${editando ? styles.editando : ""} ${
         !editando && !hayPliego ? styles.vacio : ""
       }`}
@@ -685,10 +693,15 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           onCambiar={(cambios) => actualizar(editando.id, cambios)}
           onProporcion={(p) => ajustarProporcion(editando.id, p)}
           onHerramienta={(cambio) => cambiarHerramienta(editando.id, cambio)}
+          onElegir={avisar}
           onRetocar={() => setRetocando(true)}
           onEliminar={() => eliminar(editando.id)}
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
+            avisar(
+              t.carteles.enPliego,
+              `${editando.copias} ${t.copia(editando.copias)} de ${editando.anchoMm} × ${editando.altoMm} mm`,
+            );
             setEditandoId(null);
             // De vuelta arriba: la hoja con la imagen puesta y, encima,
             // "Añadir otra imagen". El material se elige al terminar.
@@ -881,7 +894,8 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

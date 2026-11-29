@@ -40,6 +40,8 @@ type Props = {
   onCambiar: (cambios: Partial<DisenoEditor>) => void;
   onProporcion: (proporcion: number) => void;
   onHerramienta: (cambio: { sinFondo?: boolean; sinMargenes?: boolean }) => void;
+  /** Saca el cartel que confirma lo que acaba de elegir el cliente. */
+  onElegir: (texto: string, destacado: string) => void;
   /** Abre la goma de borrar a mano (FR-031). */
   onRetocar: () => void;
   onEliminar: () => void;
@@ -52,6 +54,7 @@ export function Workbench({
   onCambiar,
   onProporcion,
   onHerramienta,
+  onElegir,
   onRetocar,
   onEliminar,
   onListo,
@@ -155,7 +158,13 @@ export function Workbench({
           // no cambiar nada.
           disabled={ocupado || !diseno.publicId || retocada}
           aria-pressed={diseno.sinFondo}
-          onClick={() => onHerramienta({ sinFondo: !diseno.sinFondo })}
+          onClick={() => {
+            onHerramienta({ sinFondo: !diseno.sinFondo });
+            onElegir(
+              diseno.sinFondo ? t.carteles.sinFondoQuitado : t.carteles.sinFondoPuesto,
+              t.carteles.elFondo,
+            );
+          }}
         >
           <IconoQuitarFondo />
           <span>{t.sinFondo}</span>
@@ -168,7 +177,13 @@ export function Workbench({
           className={`herramienta ${diseno.sinMargenes ? "herramienta--activa" : ""}`}
           disabled={ocupado || !diseno.publicId}
           aria-pressed={diseno.sinMargenes}
-          onClick={() => onHerramienta({ sinMargenes: !diseno.sinMargenes })}
+          onClick={() => {
+            onHerramienta({ sinMargenes: !diseno.sinMargenes });
+            onElegir(
+              diseno.sinMargenes ? t.carteles.sinMargenesQuitado : t.carteles.sinMargenesPuesto,
+              t.carteles.losMargenes,
+            );
+          }}
         >
           <IconoSinMargenes />
           <span>{t.sinMargenes}</span>
@@ -179,9 +194,14 @@ export function Workbench({
           className={`herramienta ${diseno.bordeMm > 0 ? "herramienta--activa" : ""}`}
           disabled={ocupado}
           aria-pressed={diseno.bordeMm > 0}
-          onClick={() =>
-            onCambiar({ bordeNivel: diseno.bordeNivel === null ? NIVEL_BORDE_INICIAL : null })
-          }
+          onClick={() => {
+            const poner = diseno.bordeNivel === null;
+            onCambiar({ bordeNivel: poner ? NIVEL_BORDE_INICIAL : null });
+            onElegir(
+              poner ? t.carteles.bordePuesto : t.carteles.bordeQuitado,
+              t.carteles.elBorde,
+            );
+          }}
         >
           <IconoBorde />
           <span>{t.borde}</span>
@@ -276,7 +296,13 @@ export function Workbench({
                   type="radio"
                   name="grosor-borde"
                   checked={diseno.bordeNivel === nivel}
-                  onChange={() => onCambiar({ bordeNivel: nivel })}
+                  onChange={() => {
+                    onCambiar({ bordeNivel: nivel });
+                    onElegir(
+                      t.carteles.borde,
+                      `${t.coloresBorde[diseno.bordeColor].toLowerCase()} ${nombre.toLowerCase()}`,
+                    );
+                  }}
                   className={styles.inputOculto}
                 />
                 {nombre}
@@ -301,7 +327,15 @@ export function Workbench({
                   type="radio"
                   name="color-borde"
                   checked={diseno.bordeColor === clave}
-                  onChange={() => onCambiar({ bordeColor: clave })}
+                  onChange={() => {
+                    onCambiar({ bordeColor: clave });
+                    onElegir(
+                      t.carteles.borde,
+                      `${t.coloresBorde[clave].toLowerCase()} ${
+                        t.nivelesBorde[diseno.bordeNivel ?? 0].toLowerCase()
+                      }`,
+                    );
+                  }}
                   className={styles.inputOculto}
                 />
                 <span className={styles.soloLectores}>{t.coloresBorde[clave]}</span>

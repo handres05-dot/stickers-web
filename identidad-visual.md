@@ -19,18 +19,21 @@ los diseños del cliente.
 | `--gris` / `--gris-claro` | `#5B6380` / `#8A92AD` | Texto secundario / notas |
 | `--linea` / `--trazo` | `#E6E9F2` / `#D5DAE8` | Separadores / bordes de 1 px |
 | `--cian` `--violeta` `--magenta` `--verde` | `#00B8F5` `#7A5CFF` `#FF2BD6` `#12C98F` | Los colores de luz |
-| `--ia` | degradado cian → violeta → magenta | Filetes, texto destacado, elemento elegido |
+| `--ia` | degradado cian → violeta → magenta | Filetes, texto destacado, elemento elegido, botón principal y cartel de confirmación |
+| `--zona-imagen` / `--zona-material` / `--zona-resumen` | `#F4F1FF` / `#EBF6FF` / `#F6F7FB` | Fondo de zona: lo que subes / lo que eliges para la hoja / lo ya decidido |
 | `--azul` | `#5A3DFF` (violeta) | Solo «dónde estás»: paso actual, foco, enlaces de acción |
 | `--rosa` | `#E5194A` | Solo avisos, errores y acciones sin vuelta atrás |
 
 **Reglas**
-1. Los filetes son de 1 px (1,5 px en lo elegido). Nunca rellenos grandes de degradado.
-2. Botón principal (`.boton`): blanco, borde de luz que gira despacio y resplandor RGB debajo. Uno por pantalla.
+1. Los filetes son de 1 px (1,5 px en lo elegido). El degradado se rellena solo en piezas pequeñas: el botón principal y el cartel de confirmación. Nunca en fondos grandes.
+2. Botón principal (`.boton`): relleno con la luz, letra blanca y resplandor RGB debajo. Uno por pantalla. El secundario es blanco con trazo gris. (Antes el principal era blanco con el borde girando; julio pidió el 29-11-2026 que destacara más.)
 3. Elegido (`.herramienta--activa`, opción de envío): fondo lila muy claro, borde de luz y halo. Debe verse encendido; lo apagado es gris sin borde de color.
 4. Tarjeta (`.tarjeta`): blanca, borde gris de 1 px, sombra suave y reflejo de luz en la arista de arriba.
 5. Nada torcido ni sombras duras.
 6. Letra: Geist para todo; Geist Mono solo en etiquetas pequeñas en mayúsculas y en el selector de idioma. Las cifras usan Geist con `tabular-nums`.
 7. El pliego, el lienzo del editor y las cotas siguen blancos y sin adornos.
+8. Las opciones se agrupan por color de zona, con un fondo muy suave y un borde de 1 px: violeta para la imagen, cian para lo que vale para toda la hoja (el material) y gris azulado para el resumen de lo ya decidido.
+9. Una elección importante del cliente (material, fondo, borde, imagen añadida) saca un cartel con el degradado que la confirma y se va solo a los 2,6 s (`components/editor/Cartel.tsx`).
 
 ---
 
