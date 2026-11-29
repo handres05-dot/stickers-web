@@ -14,8 +14,7 @@ import {
   ladosDesde,
   rangoLado,
   urlVisible,
-  BORDE_MAX_MM,
-  BORDE_MIN_MM,
+  NIVEL_BORDE_INICIAL,
   type DisenoEditor,
 } from "./diseno";
 import {
@@ -30,8 +29,6 @@ import {
 // FR-034: la zona donde el cliente ve su imagen en grande y la trabaja
 // antes de mandarla al pliego. Recortar o retocar sobre una miniatura es
 // imposible; aquí la imagen manda y las herramientas la rodean.
-
-const LADO_RENDER_PX = 420;
 
 type Props = {
   diseno: DisenoEditor;
@@ -109,7 +106,10 @@ export function Workbench({
           src={url}
           alt={t.tuDiseno}
           className={styles.imagen}
-          style={estiloDiseno(diseno, LADO_RENDER_PX)}
+          // El borde se dibuja en proporción al ancho con el que de verdad
+          // se ve la imagen. Con un ancho fijo de 420 px, en un móvil
+          // (unos 280 px) salía casi la mitad más grueso que en el papel.
+          style={estiloDiseno(diseno, encaje?.ancho ?? 0)}
           // La proporción se mide de la imagen que se está viendo: quitar
           // el fondo o los márgenes cambia la silueta y con ella la forma
           // de la pieza (FR-007).
@@ -176,7 +176,9 @@ export function Workbench({
           className={`herramienta ${diseno.bordeMm > 0 ? "herramienta--activa" : ""}`}
           disabled={ocupado}
           aria-pressed={diseno.bordeMm > 0}
-          onClick={() => onCambiar({ bordeMm: diseno.bordeMm > 0 ? 0 : 1.5 })}
+          onClick={() =>
+            onCambiar({ bordeNivel: diseno.bordeNivel === null ? NIVEL_BORDE_INICIAL : null })
+          }
         >
           <IconoBorde />
           <span>{t.borde}</span>
@@ -250,23 +252,36 @@ export function Workbench({
           onCambiar={(copias) => onCambiar({ copias })}
         />
 
-        {/* Solo cuando el borde está puesto: un control que no hace nada
-            únicamente estorba. */}
-        {diseno.bordeMm > 0 && (
-          <ControlPasos
-            titulo={t.grosorBorde}
-            valor={diseno.bordeMm}
-            unidad="mm"
-            min={BORDE_MIN_MM}
-            max={BORDE_MAX_MM}
-            paso={0.5}
-            decimales={1}
-            etiquetaMenos={t.bordeFino}
-            etiquetaMas={t.bordeGrueso}
-            onCambiar={(bordeMm) => onCambiar({ bordeMm })}
-          />
-        )}
       </div>
+
+      {/* Solo cuando el borde está puesto: un control que no hace nada
+          únicamente estorba. Tres niveles en vez de milímetros: el grosor
+          sale proporcional a la pieza y se ajusta solo al cambiar la
+          medida (FR-029). */}
+      {diseno.bordeNivel !== null && (
+        <fieldset className={styles.grosor}>
+          <legend className={styles.grosorTitulo}>{t.grosorBorde}</legend>
+          <div className={styles.grosorOpciones}>
+            {t.nivelesBorde.map((nombre, nivel) => (
+              <label
+                key={nombre}
+                className={`${styles.grosorOpcion} ${
+                  diseno.bordeNivel === nivel ? styles.grosorOpcionActiva : ""
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="grosor-borde"
+                  checked={diseno.bordeNivel === nivel}
+                  onChange={() => onCambiar({ bordeNivel: nivel })}
+                  className={styles.inputOculto}
+                />
+                {nombre}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {/* La goma es destructiva: lo borrado va cocido dentro de la imagen
           nueva. Decirlo aquí evita que el cliente busque el fondo quitado

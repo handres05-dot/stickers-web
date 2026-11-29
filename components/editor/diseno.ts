@@ -21,8 +21,11 @@ export type DisenoEditor = {
   sinFondo: boolean;
   /** Margen vacío alrededor del dibujo recortado (FR-037). */
   sinMargenes: boolean;
-  /** Grosor del borde blanco en mm (FR-029). 0 = sin borde. */
+  /** Grosor del borde blanco en mm (FR-029). 0 = sin borde. Sale de
+   *  `bordeNivel` y de las medidas: no se toca a mano. */
   bordeMm: number;
+  /** Fino (0), medio (1) o grueso (2); null = sin borde. */
+  bordeNivel: number | null;
   /**
    * Proporción ancho/alto del dibujo, medida de la imagen que se está
    * mostrando (FR-007). Cambia al quitar el fondo o los márgenes, porque
@@ -49,6 +52,9 @@ export type DisenoEditor = {
 export {
   BORDE_MIN_MM,
   BORDE_MAX_MM,
+  NIVEL_BORDE_INICIAL,
+  bordeParaNivel,
+  nivelDeBorde,
   encajarMedida,
   ladosDesde,
   rangoLado,
@@ -78,7 +84,7 @@ export function bordeComoFiltro(
   anchoMm: number,
   ladoRenderPx: number,
 ): CSSProperties {
-  if (bordeMm <= 0) return {};
+  if (bordeMm <= 0 || ladoRenderPx <= 0) return {};
 
   const px = Math.max(1, Math.round((bordeMm / anchoMm) * ladoRenderPx));
   const sombras = [

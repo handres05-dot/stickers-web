@@ -1,4 +1,4 @@
-import { claveVariante, type DisenoEditor } from "./diseno";
+import { claveVariante, nivelDeBorde, type DisenoEditor } from "./diseno";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import type { DisenoResumen } from "@/lib/orders";
 
@@ -30,6 +30,7 @@ export function disenoEditorDesde(diseno: DisenoResumen): DisenoEditor {
     sinFondo: diseno.sinFondo,
     sinMargenes: diseno.sinMargenes,
     bordeMm: diseno.bordeMm,
+    bordeNivel: nivelDeBorde(diseno.bordeMm, diseno.anchoMm, diseno.altoMm),
     // La pieza ya tiene la forma del dibujo (FR-007), así que la proporción
     // sale de las medidas con las que se guardó.
     proporcion: diseno.anchoMm / diseno.altoMm,
