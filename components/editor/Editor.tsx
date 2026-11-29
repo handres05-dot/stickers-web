@@ -69,12 +69,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   const [subiendo, iniciarSubida] = useTransition();
   const [guardando, iniciarGuardado] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
-  // Al salir de la mesa de trabajo sin material todavía elegido, se lleva
-  // la pantalla hasta donde se elige (ver el efecto más abajo). El aviso
-  // solo se da la primera vez que se cierra un diseño, no en cada
-  // renderizado en que falte material.
-  const materialesRef = useRef<HTMLFieldSetElement>(null);
-  const avisarMaterial = useRef(false);
   // Recortes que la IA del navegador empieza a hacer en cuanto se sube
   // cada imagen, por diseño. Cuando el cliente pulsa "Quitar fondo" el
   // trabajo casi siempre está hecho (SDD §4: menos de 3 s).
@@ -95,16 +89,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
   const editando = disenos.find((d) => d.id === editandoId) ?? null;
   const enPliego = useMemo(() => disenos.filter((d) => d.enPliego), [disenos]);
-
-  // Justo al cerrar la mesa de trabajo, si todavía no hay material elegido,
-  // se lleva la pantalla hasta donde se elige: es el paso que sigue, y
-  // quedaba por debajo de la lista de diseños y del contador de copias, sin
-  // nada que lo señalara (SDD §4: imagen → editar → material).
-  useEffect(() => {
-    if (editando || !avisarMaterial.current) return;
-    avisarMaterial.current = false;
-    if (!acabado) materialesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [editando, acabado]);
 
   // FR-009: el acomodo se recalcula en cuanto cambia cualquier diseño.
   // `empaquetar` es una función pura, así que corre aquí mismo sin ir al
@@ -483,6 +467,30 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   const hayPliego = enPliego.length > 0;
 
   /**
+   * Lleva al cliente hasta los materiales y los hace brillar un momento.
+   *
+   * Al volver de la mesa de trabajo, la página enseña la hoja arriba y los
+   * materiales quedan fuera de la pantalla: nada decía que el siguiente
+   * paso era elegir uno. Ahora la página baja sola hasta ellos.
+   */
+  const bloqueMaterial = useRef<HTMLFieldSetElement>(null);
+  const [llamarMaterial, setLlamarMaterial] = useState(0);
+
+  function irAlMaterial() {
+    setLlamarMaterial((n) => n + 1);
+  }
+
+  useEffect(() => {
+    if (!llamarMaterial) return;
+    const bloque = bloqueMaterial.current;
+    if (!bloque) return;
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bloque.scrollIntoView({ block: "center", behavior: sinMovimiento ? "auto" : "smooth" });
+    const fin = setTimeout(() => setLlamarMaterial(0), 1800);
+    return () => clearTimeout(fin);
+  }, [llamarMaterial]);
+
+  /**
    * El botón de subir, que cambia de sitio según haya algo o no.
    *
    * Con el pliego vacío va arriba, pegado a la hoja: es lo único que se
@@ -572,7 +580,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
             setEditandoId(null);
-            avisarMaterial.current = true;
+            // Si aún no hay material, lo siguiente es elegirlo: se lleva
+            // al cliente hasta él en vez de dejarle mirando la hoja.
+            if (!acabado) irAlMaterial();
           }}
         />
       )}
@@ -678,20 +688,25 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             />
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            {/* El material va primero (SDD §4: imagen → editar → material):
-                es el único paso que falta nada más cerrar la mesa de
-                trabajo, y antes quedaba por debajo de la lista de diseños y
-                del contador de copias, sin nada que lo señalara. Mientras
-                no se ha elegido, lleva el borde de aviso para que se note
-                que hace falta decidirlo, no solo que existe. */}
+            {/* El material va lo primero, justo debajo de la hoja: es de la
+                hoja entera, y es lo siguiente que hay que hacer. Al final de
+                la página, detrás de la lista, el cliente no sabía que le
+                tocaba elegirlo. Mientras falta, se presenta como "siguiente
+                paso" y con el borde de luz; elegido, queda como un ajuste
+                más. Siempre en el mismo sitio, para que no salte bajo el
+                dedo al tocarlo. */}
             {hayPliego && (
               <fieldset
-                ref={materialesRef}
-                className={`${styles.materiales} ${!acabado ? styles.materialesPendiente : ""}`}
+                ref={bloqueMaterial}
+                className={`${styles.materiales} ${acabado ? "" : styles.materialesPendiente} ${
+                  llamarMaterial ? styles.materialesLlamada : ""
+                }`}
               >
                 <legend className={styles.materialesTitulo}>
+                  {!acabado && <span className={styles.materialesPaso}>{t.pasoMaterial}</span>}
                   {acabado ? t.material : t.ahoraMaterial}
                 </legend>
+                {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
                 <div className={styles.materialesOpciones}>
                   {acabados.map((a) => (
                     <label
@@ -753,36 +768,35 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
           {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
           <div className={styles.barraCompra}>
-            <p className={styles.total}>
-              <span className={styles.totalEtiqueta}>{t.total}</span>
-              {acabado ? (
-                <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
-              ) : (
-                <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
-              )}
-            </p>
-            {/* Sin material, el botón no se apaga sin más: lleva hasta donde
-                se elige. Un botón apagado no dice qué hace falta hacer. */}
-            <button
-              type="button"
-              className={`boton ${styles.botonCompra}`}
-              disabled={hayPliego && !acabado ? false : !listoParaGuardar || subiendo || guardando}
-              onClick={() => {
-                if (hayPliego && !acabado) {
-                  materialesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  return;
-                }
-                anadir();
-              }}
-            >
-              {guardando
-                ? t.guardando
-                : hayPliego && !acabado
-                  ? t.eligeMaterial
-                  : pliego
-                    ? t.guardarCambios
-                    : t.anadirAlPedido}
-            </button>
+            {/* Sin material con imágenes ya puestas no hay total que
+                enseñar: el botón ocupa toda la barra y dice lo que falta. */}
+            {!(hayPliego && !acabado) && (
+              <p className={styles.total}>
+                <span className={styles.totalEtiqueta}>{t.total}</span>
+                {acabado ? (
+                  <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+                ) : (
+                  <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
+                )}
+              </p>
+            )}
+            {/* Sin material, el botón no se apaga: dice qué falta y lleva
+                hasta ello. Un botón gris sin explicación deja al cliente
+                sin saber qué hacer. */}
+            {hayPliego && !acabado ? (
+              <button type="button" className={`boton ${styles.botonCompra}`} onClick={irAlMaterial}>
+                {t.elegirMaterial}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`boton ${styles.botonCompra}`}
+                disabled={!listoParaGuardar || !acabado || subiendo || guardando}
+                onClick={anadir}
+              >
+                {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
+              </button>
+            )}
           </div>
         </>
       )}
