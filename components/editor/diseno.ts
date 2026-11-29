@@ -1,4 +1,9 @@
 import type { CSSProperties } from "react";
+import {
+  COLOR_BORDE_INICIAL,
+  hexDeColorBorde,
+  type ColorBorde,
+} from "@/lib/piezas/limites";
 
 export type DisenoEditor = {
   id: string;
@@ -26,6 +31,8 @@ export type DisenoEditor = {
   bordeMm: number;
   /** Fino (0), medio (1) o grueso (2); null = sin borde. */
   bordeNivel: number | null;
+  /** Clave de color del borde (COLORES_BORDE). */
+  bordeColor: ColorBorde;
   /**
    * Proporción ancho/alto del dibujo, medida de la imagen que se está
    * mostrando (FR-007). Cambia al quitar el fondo o los márgenes, porque
@@ -53,11 +60,13 @@ export {
   BORDE_MIN_MM,
   BORDE_MAX_MM,
   NIVEL_BORDE_INICIAL,
+  COLORES_BORDE,
   bordeParaNivel,
   nivelDeBorde,
   encajarMedida,
   ladosDesde,
   rangoLado,
+  type ColorBorde,
 } from "@/lib/piezas/limites";
 
 export function claveVariante(sinFondo: boolean, sinMargenes: boolean): string {
@@ -83,15 +92,17 @@ export function bordeComoFiltro(
   bordeMm: number,
   anchoMm: number,
   ladoRenderPx: number,
+  color: ColorBorde = COLOR_BORDE_INICIAL,
 ): CSSProperties {
   if (bordeMm <= 0 || ladoRenderPx <= 0) return {};
 
   const px = Math.max(1, Math.round((bordeMm / anchoMm) * ladoRenderPx));
+  const hex = `#${hexDeColorBorde(color)}`;
   const sombras = [
-    `drop-shadow(${px}px 0 0 #fff)`,
-    `drop-shadow(-${px}px 0 0 #fff)`,
-    `drop-shadow(0 ${px}px 0 #fff)`,
-    `drop-shadow(0 -${px}px 0 #fff)`,
+    `drop-shadow(${px}px 0 0 ${hex})`,
+    `drop-shadow(-${px}px 0 0 ${hex})`,
+    `drop-shadow(0 ${px}px 0 ${hex})`,
+    `drop-shadow(0 -${px}px 0 ${hex})`,
   ].join(" ");
 
   return { filter: sombras };
@@ -100,8 +111,8 @@ export function bordeComoFiltro(
 /** Estilo visual de la pieza. Punto único por donde pasan las herramientas
  *  que se dibujan en pantalla. */
 export function estiloDiseno(
-  diseno: Pick<DisenoEditor, "bordeMm" | "anchoMm">,
+  diseno: Pick<DisenoEditor, "bordeMm" | "anchoMm" | "bordeColor">,
   ladoRenderPx: number,
 ): CSSProperties {
-  return bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, ladoRenderPx);
+  return bordeComoFiltro(diseno.bordeMm, diseno.anchoMm, ladoRenderPx, diseno.bordeColor);
 }

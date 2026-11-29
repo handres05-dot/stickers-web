@@ -50,6 +50,8 @@ export type OpcionesPieza = {
   sinFondo: boolean;
   /** Grosor del borde blanco en milímetros (FR-029). 0 = sin borde. */
   bordeMm?: number;
+  /** Color del borde en hexadecimal, sin "#". Blanco si se omite. */
+  bordeHex?: string;
   /** Recorta el margen vacío alrededor del dibujo (FR-037). */
   sinMargenes?: boolean;
   /** Lado en píxeles del render. Si se omite, se calcula a PPP_PRODUCCION. */
@@ -89,7 +91,7 @@ export function urlPieza(
     // el dibujo ocupe de verdad los milímetros indicados.
     opciones.sinMargenes ? "e_trim" : "",
     `w_${anchoInterior},h_${altoInterior},c_limit`,
-    bordePx > 0 ? `e_outline:outer:${bordePx}:0,co_white` : "",
+    bordePx > 0 ? `e_outline:outer:${bordePx}:0,co_rgb:${opciones.bordeHex ?? "ffffff"}` : "",
     "q_auto",
   ].filter(Boolean);
 

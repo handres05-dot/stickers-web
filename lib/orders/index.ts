@@ -24,6 +24,8 @@ import {
   ALTO_MAX_MM,
   ANCHO_MAX_MM,
   BORDE_MAX_MM,
+  CLAVES_COLOR_BORDE,
+  COLOR_BORDE_INICIAL,
   LARGO_MAXIMO_NOTA,
   MAX_COPIAS_COMPLETAS,
   MAX_COPIAS_DISENO,
@@ -56,6 +58,7 @@ const disenoSchema = z.object({
   sinFondo: z.boolean(),
   sinMargenes: z.boolean(),
   bordeMm: z.number().min(0).max(BORDE_MAX_MM),
+  bordeColor: z.enum(CLAVES_COLOR_BORDE).default(COLOR_BORDE_INICIAL),
   anchoPx: z.number().int().min(0).max(30_000),
   altoPx: z.number().int().min(0).max(30_000),
   anchoMm: z.number().int().min(1).max(ANCHO_MAX_MM),
@@ -72,7 +75,9 @@ const pliegoSchema = z.object({
   disenos: z.array(disenoSchema).min(1).max(MAX_DISENOS_PLIEGO),
 });
 
-export type EntradaPliego = z.infer<typeof pliegoSchema>;
+// `input`, no `infer`: el color del borde tiene valor por defecto, así que
+// quien llama puede no mandarlo (pliegos guardados antes de que existiera).
+export type EntradaPliego = z.input<typeof pliegoSchema>;
 
 /**
  * Los datos de envío que escribe el cliente en el paso 3 (HU-6, FR-016).
@@ -393,6 +398,7 @@ export type DisenoResumen = {
   sinFondo: boolean;
   sinMargenes: boolean;
   bordeMm: number;
+  bordeColor: string;
   anchoPx: number;
   altoPx: number;
   anchoMm: number;
@@ -506,6 +512,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
         sinFondo: d.sinFondo,
         sinMargenes: d.sinMargenes,
         bordeMm: d.bordeMm,
+        bordeColor: d.bordeColor,
         anchoPx: d.anchoPx,
         altoPx: d.altoPx,
         anchoMm: d.anchoMm,

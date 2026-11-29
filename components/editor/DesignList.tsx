@@ -97,7 +97,7 @@ export function DesignList({
                 {diseno.sinFondo && <span className={styles.etiqueta}>{t.etiquetaSinFondo}</span>}
                 {diseno.sinMargenes && <span className={styles.etiqueta}>{t.etiquetaSinMargenes}</span>}
                 {diseno.bordeMm > 0 && (
-                  <span className={styles.etiqueta}>{t.etiquetaBorde(diseno.bordeMm)}</span>
+                  <span className={styles.etiqueta}>{t.etiquetaBorde(diseno.bordeMm, t.coloresBorde[diseno.bordeColor])}</span>
                 )}
               </p>
             </div>

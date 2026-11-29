@@ -388,6 +388,8 @@ model DisenoEnPliego {
   sinFondo     Boolean @default(false)
   sinMargenes  Boolean @default(false)
   bordeMm      Float   @default(0)
+  // Clave de COLORES_BORDE (lib/piezas/limites.ts).
+  bordeColor   String  @default("blanco")
 
   // La imagen de la que salió esta, cuando el cliente la retocó a mano
   // (FR-031). La goma es destructiva —sube una imagen nueva con lo

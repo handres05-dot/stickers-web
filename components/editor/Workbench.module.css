@@ -272,3 +272,52 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Colores del borde: botones redondos con la muestra dentro. */
+.colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+  margin-top: var(--esp-2);
+}
+
+.color {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.color::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--muestra);
+  border: 1px solid var(--linea);
+}
+
+/* Elegido: un anillo alrededor de la muestra, que se ve igual sobre el
+   blanco y sobre el negro. */
+.colorActivo::before {
+  box-shadow:
+    0 0 0 2px var(--papel),
+    0 0 0 4px var(--violeta);
+}
+
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.colores label:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

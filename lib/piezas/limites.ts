@@ -102,6 +102,33 @@ export const NIVEL_BORDE_INICIAL = 1;
 export const BORDE_MIN_MM = 0.3;
 export const BORDE_MAX_MM = 6;
 
+/**
+ * Colores del borde (FR-029). Pocos y de tinta plena: un color suelto
+ * elegido con un selector libre casi nunca sale igual impreso.
+ * La clave es lo que se guarda; el valor, el color en hexadecimal.
+ */
+export const COLORES_BORDE = {
+  blanco: "ffffff",
+  negro: "111111",
+  rojo: "e3242b",
+  amarillo: "ffd200",
+  azul: "2f5bff",
+  rosa: "ff4fa3",
+} as const;
+export type ColorBorde = keyof typeof COLORES_BORDE;
+export const COLOR_BORDE_INICIAL: ColorBorde = "blanco";
+export const CLAVES_COLOR_BORDE = Object.keys(COLORES_BORDE) as [ColorBorde, ...ColorBorde[]];
+
+/** El color guardado, o blanco si no es uno conocido (pedidos antiguos). */
+export function colorDeBorde(color: string | null | undefined): ColorBorde {
+  return color && color in COLORES_BORDE ? (color as ColorBorde) : COLOR_BORDE_INICIAL;
+}
+
+/** El color guardado en hexadecimal, sin "#". */
+export function hexDeColorBorde(color: string | null | undefined): string {
+  return COLORES_BORDE[colorDeBorde(color)];
+}
+
 /** Milímetros de borde para un nivel (0, 1, 2) y unas medidas. */
 export function bordeParaNivel(nivel: number, anchoMm: number, altoMm: number): number {
   const proporcion = PROPORCION_BORDE[nivel];

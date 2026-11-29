@@ -15,6 +15,7 @@ import {
   rangoLado,
   urlVisible,
   NIVEL_BORDE_INICIAL,
+  COLORES_BORDE,
   type DisenoEditor,
 } from "./diseno";
 import {
@@ -29,6 +30,8 @@ import {
 // FR-034: la zona donde el cliente ve su imagen en grande y la trabaja
 // antes de mandarla al pliego. Recortar o retocar sobre una miniatura es
 // imposible; aquí la imagen manda y las herramientas la rodean.
+
+const COLORES = Object.entries(COLORES_BORDE) as [keyof typeof COLORES_BORDE, string][];
 
 type Props = {
   diseno: DisenoEditor;
@@ -277,6 +280,31 @@ export function Workbench({
                   className={styles.inputOculto}
                 />
                 {nombre}
+              </label>
+            ))}
+          </div>
+
+          {/* El color va con el grosor: son las dos únicas cosas que el
+              cliente elige del borde. Pocos colores y de tinta plena: un
+              color suelto casi nunca sale igual impreso. */}
+          <div className={styles.colores} role="group" aria-label={t.colorBorde}>
+            {COLORES.map(([clave, hex]) => (
+              <label
+                key={clave}
+                className={`${styles.color} ${
+                  diseno.bordeColor === clave ? styles.colorActivo : ""
+                }`}
+                style={{ ["--muestra" as string]: `#${hex}` }}
+                title={t.coloresBorde[clave]}
+              >
+                <input
+                  type="radio"
+                  name="color-borde"
+                  checked={diseno.bordeColor === clave}
+                  onChange={() => onCambiar({ bordeColor: clave })}
+                  className={styles.inputOculto}
+                />
+                <span className={styles.soloLectores}>{t.coloresBorde[clave]}</span>
               </label>
             ))}
           </div>
