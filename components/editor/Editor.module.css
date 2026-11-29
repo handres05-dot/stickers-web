@@ -383,9 +383,51 @@
   padding-inline: var(--esp-2);
 }
 
+
+/* Lo que toca hacer tras editar, arriba del todo: el material (principal)
+   y, como alternativa, añadir otra imagen. La hoja a medias va debajo. */
+.siguiente {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.siguienteTitulo {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* Separador "o" entre las dos salidas: una línea con la palabra en medio. */
+.siguienteO {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gris-claro);
+}
+
+.siguienteO::before,
+.siguienteO::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--linea);
+}
+
+.siguiente .subir {
+  width: 100%;
+}
+
 @media (min-width: 900px) {
   .editor {
     grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row dense;
+    /* La hoja de la derecha ocupa dos filas; la altura que le sobra va a
+       la segunda, para que no quede un hueco entre "¿Y ahora?" y la lista. */
+    grid-template-rows: auto 1fr;
     align-items: start;
     gap: 2rem;
     padding-bottom: 0;
@@ -415,7 +457,18 @@
    * En móvil sí sigue clavado: allí es una sola columna, el pliego arriba
    * y el total abajo, y hay hueco reservado para que no se pisen.
    */
+  .siguiente {
+    order: 0;
+    grid-column: 1;
+  }
+
+  .panelDisenos {
+    grid-column: 1;
+  }
+
   .panelPliego {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     order: 2;
     padding-block: 0;
     border-bottom: 0;

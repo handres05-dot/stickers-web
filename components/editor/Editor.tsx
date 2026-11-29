@@ -485,7 +485,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     const bloque = bloqueMaterial.current;
     if (!bloque) return;
     const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    bloque.scrollIntoView({ block: "center", behavior: sinMovimiento ? "auto" : "smooth" });
+    // El bloque del material va arriba del todo, con su título encima:
+    // se sube al principio de la página para que se vea entero.
+    window.scrollTo({ top: 0, behavior: sinMovimiento ? "auto" : "smooth" });
     const fin = setTimeout(() => setLlamarMaterial(0), 1800);
     return () => clearTimeout(fin);
   }, [llamarMaterial]);
@@ -553,6 +555,48 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     });
   }
 
+  // Con imágenes en la hoja y sin material, lo que toca es una de dos
+  // cosas: elegir el material o añadir otra imagen. Esas dos van arriba del
+  // todo, por delante de la hoja a medias, que pasa a ser solo la vista de
+  // cómo va (Julio, 29-11-2026: «el cliente no sabe cómo seguir»).
+  const pendiente = hayPliego && !acabado;
+
+  const selectorMaterial = (
+    <fieldset
+      ref={bloqueMaterial}
+      className={`${styles.materiales} ${acabado ? "" : styles.materialesPendiente} ${
+        llamarMaterial ? styles.materialesLlamada : ""
+      }`}
+    >
+      <legend className={styles.materialesTitulo}>
+        {!acabado && <span className={styles.materialesPaso}>{t.pasoMaterial}</span>}
+        {acabado ? t.material : t.ahoraMaterial}
+      </legend>
+      {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
+      <div className={styles.materialesOpciones}>
+        {acabados.map((a) => (
+          <label
+            key={a.id}
+            className={`${styles.materialOpcion} ${a.id === acabadoId ? styles.materialOpcionActiva : ""}`}
+          >
+            <input
+              type="radio"
+              name="material"
+              value={a.id}
+              checked={a.id === acabadoId}
+              onChange={() => {
+                setAcabadoId(a.id);
+                setErrorGeneral(null);
+              }}
+              className={styles.inputOculto}
+            />
+            <span>{a.nombre}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   return (
     <div className={`${styles.editor} ${editando ? styles.editando : ""}`}>
       {/* Mesa de trabajo: cuando hay un diseño abierto, manda sobre todo lo
@@ -589,6 +633,20 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
       {!editando && (
         <>
+          {/* Con imágenes en la hoja, el material y "Añadir otra imagen"
+              van siempre aquí arriba, elegido o no el material: así no
+              saltan de sitio bajo el dedo al tocar uno. */}
+          {hayPliego && (
+            <section className={styles.siguiente} aria-label={pendiente ? t.queHacemos : t.material}>
+              {pendiente && <p className={styles.siguienteTitulo}>{t.queHacemos}</p>}
+              {selectorMaterial}
+              <p className={styles.siguienteO} aria-hidden="true">
+                <span>{t.o}</span>
+              </p>
+              {botonSubir}
+            </section>
+          )}
+
           <section className={styles.panelPliego} aria-label={t.vistaPrevia}>
             {/* Con la hoja vacía, subir va lo primero de todo.
                 Este panel se queda fijado en lo alto de la pantalla, así que
@@ -695,41 +753,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 paso" y con el borde de luz; elegido, queda como un ajuste
                 más. Siempre en el mismo sitio, para que no salte bajo el
                 dedo al tocarlo. */}
-            {hayPliego && (
-              <fieldset
-                ref={bloqueMaterial}
-                className={`${styles.materiales} ${acabado ? "" : styles.materialesPendiente} ${
-                  llamarMaterial ? styles.materialesLlamada : ""
-                }`}
-              >
-                <legend className={styles.materialesTitulo}>
-                  {!acabado && <span className={styles.materialesPaso}>{t.pasoMaterial}</span>}
-                  {acabado ? t.material : t.ahoraMaterial}
-                </legend>
-                {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
-                <div className={styles.materialesOpciones}>
-                  {acabados.map((a) => (
-                    <label
-                      key={a.id}
-                      className={`${styles.materialOpcion} ${a.id === acabadoId ? styles.materialOpcionActiva : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="material"
-                        value={a.id}
-                        checked={a.id === acabadoId}
-                        onChange={() => {
-                          setAcabadoId(a.id);
-                          setErrorGeneral(null);
-                        }}
-                        className={styles.inputOculto}
-                      />
-                      <span>{a.nombre}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
 
             {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
                 la lista: "añadir otra" sigue a las que ya hay, y es
@@ -744,7 +767,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 acabado={acabado?.nombre ?? null}
                 onEditar={setEditandoId}
               />
-              {hayPliego && botonSubir}
             </div>
 
             {hayPliego && (
