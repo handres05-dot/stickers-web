@@ -36,8 +36,8 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 2.25rem;
-  padding-block: 2.5rem 3rem;
+  gap: var(--esp-4);
+  padding-block: var(--esp-4);
 }
 
 .etiqueta {
@@ -121,7 +121,7 @@
 }
 
 .pasos {
-  padding-block: 3rem 1rem;
+  padding-block: var(--esp-4) var(--esp-2);
 }
 
 .listaPasos,
@@ -167,7 +167,7 @@
 /* Acabados: misma tarjeta blanca; el color lo pone la muestra de cada
    material, que es lo que el cliente quiere comparar. */
 .acabadosBanda {
-  padding-block: 3rem 4rem;
+  padding-block: var(--esp-4) var(--esp-5);
 }
 
 .acabadosBanda::after {
@@ -287,8 +287,8 @@
   .hero {
     grid-template-columns: 1.05fr 0.95fr;
     align-items: center;
-    gap: 3rem;
-    padding-block: 4.5rem 5rem;
+    gap: var(--esp-5);
+    padding-block: var(--esp-5);
   }
 
   .acciones {
