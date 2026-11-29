@@ -659,20 +659,23 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               id="subir-diseno"
               onChange={(e) => alElegirArchivos(e.target.files)}
             />
-            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo: pasa a ser
-                "añadir otra", que es secundario frente a seguir al pedido. */}
-            {hayPliego && botonSubir}
-
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            <DesignList
-              disenos={enPliego}
-              colocadasPorDiseno={colocadasPorDiseno}
-              precioJuegoCents={precioJuegoCents}
-              stickersEnElJuego={todasLasPiezas.length}
-              acabado={acabado?.nombre ?? null}
-              onEditar={setEditandoId}
-            />
+            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
+                la lista: "añadir otra" sigue a las que ya hay, y es
+                secundario frente a seguir al pedido. Lista y botón van en
+                un mismo bloque porque son la misma cosa. */}
+            <div className={styles.bloqueImagenes}>
+              <DesignList
+                disenos={enPliego}
+                colocadasPorDiseno={colocadasPorDiseno}
+                precioJuegoCents={precioJuegoCents}
+                stickersEnElJuego={todasLasPiezas.length}
+                acabado={acabado?.nombre ?? null}
+                onEditar={setEditandoId}
+              />
+              {hayPliego && botonSubir}
+            </div>
 
             {hayPliego && (
               <fieldset className={styles.materiales}>
@@ -726,9 +729,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           <div className={styles.barraCompra}>
             <p className={styles.total}>
               <span className={styles.totalEtiqueta}>{t.total}</span>
-              <span className={`dato ${styles.totalImporte}`}>
-                {acabado ? formatearEuros(precioCents) : t.eligeMaterial}
-              </span>
+              {acabado ? (
+                <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+              ) : (
+                <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
+              )}
             </p>
             <button
               type="button"

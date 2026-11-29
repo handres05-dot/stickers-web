@@ -2,9 +2,11 @@
    siempre esté a la vista. El pliego no va fijo — ocupa lo que puede
    para que se distingan las piezas, y eso no cabe clavado en pantalla. */
 
+/* Entre bloques, el paso grande de la escala áurea; dentro de cada bloque,
+   los pequeños. Así se lee qué va junto sin necesidad de rayas. */
 .editor {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--esp-3);
   /* Espacio para que la barra de compra fija no tape el último control. */
   padding-bottom: 5.5rem;
 }
@@ -19,10 +21,10 @@
   /* De aquí saca la hoja su ancho disponible (`cqw` en SheetPreview). */
   container-type: inline-size;
   display: grid;
-  gap: 0.45rem;
+  gap: var(--esp-2);
   justify-items: center;
   background: var(--hueso);
-  padding-block: 0.6rem;
+  padding-block: var(--esp-2) var(--esp-2);
   border-bottom: 1px solid var(--linea);
 }
 
@@ -52,34 +54,42 @@
   color: var(--tinta);
 }
 
+/* Cifra, texto y material: si no caben en una línea, el material baja a
+   la siguiente en vez de salirse por el borde. */
 .contador {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: var(--esp-1) var(--esp-2);
   margin: 0;
+  padding-inline: var(--esp-2);
   font-size: 0.9rem;
   color: var(--gris);
 }
 
+/* La cifra va en una píldora del alto de la línea de texto: más grande
+   competía con la hoja, que es lo que hay que mirar. */
 .contadorNumero {
   display: grid;
   place-items: center;
-  min-width: 34px;
-  height: 30px;
-  padding-inline: 0.4rem;
+  min-width: 1.618rem;
+  height: 1.618rem;
+  padding-inline: var(--esp-1);
   background: var(--ia);
   color: #fff;
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
 }
 
 .acabadoChip {
   border: var(--borde);
   border-radius: 999px;
-  padding: 0.1rem 0.7rem;
+  padding: 0.1rem var(--esp-2);
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--tinta);
+  white-space: nowrap;
 }
 
 /* Ayudas de vista: el botón es el mismo de siempre (.herramienta). Lo que
@@ -87,7 +97,7 @@
    distinto. */
 .vistas {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--esp-1);
   justify-items: center;
 }
 
@@ -100,17 +110,27 @@
   letter-spacing: 0.06em;
 }
 
+/* Los dos botones del mismo ancho: con el ancho de su palabra quedaban
+   uno grande y otro pequeño, sin motivo. */
 .vistasBotones {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 8rem);
+  gap: var(--esp-2);
   justify-content: center;
 }
 
+/* Dentro del panel, cada bloque (tus imágenes, material, repetir) se
+   separa con el paso grande; lo de dentro de cada uno, con los pequeños. */
 .panelDisenos {
   display: grid;
-  gap: 1rem;
+  gap: var(--esp-3);
   align-content: start;
+}
+
+/* La lista y "Añadir otra imagen" van juntas: son la misma cosa. */
+.bloqueImagenes {
+  display: grid;
+  gap: var(--esp-2);
 }
 
 .inputOculto {
@@ -155,30 +175,51 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: var(--esp-2);
 }
 
 .materialesTitulo {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   padding: 0;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--esp-2);
 }
 
+/* Rejilla de columnas iguales: cada material del mismo tamaño. Medidos
+   por su nombre quedaban unos anchos y otros estrechos, en filas
+   desiguales. Si el número es impar, el último ocupa la fila entera en
+   vez de quedarse cojo a la izquierda. */
 .materialesOpciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-2);
+}
+
+.materialesOpciones > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 520px) {
+  .materialesOpciones {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .materialesOpciones > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }
 
 /* El material es una palabra, no un icono: una píldora de una línea,
    igual de alta que cualquier otro control (44px), no la caja de 56px
-   que llevan las herramientas con icono. */
+   que llevan las herramientas con icono. Centrada, porque en la rejilla
+   todas miden lo mismo. */
 .materialOpcion {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   min-height: 44px;
-  padding: 0 1rem;
+  padding: 0 var(--esp-1);
   border: var(--borde);
   border-radius: 999px;
   background: var(--papel);
@@ -204,14 +245,16 @@
   box-shadow: var(--halo);
 }
 
-.materialesOpciones label:focus-within {
+/* Solo con teclado: con `:focus-within`, tocar un material con el dedo le
+   dejaba un marco negro grueso encima del borde de luz de "elegido". */
+.materialesOpciones label:has(:focus-visible) {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
 .copiasHoja {
   display: grid;
-  gap: 0.4rem;
+  gap: var(--esp-1);
   max-width: 20rem;
 }
 
@@ -230,32 +273,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.7rem 18px calc(0.7rem + env(safe-area-inset-bottom));
+  gap: var(--esp-2);
+  padding: var(--esp-2) 18px calc(var(--esp-2) + env(safe-area-inset-bottom));
   background: var(--papel);
   border-top: 1px solid var(--linea);
 }
 
+/* Total y botón se reparten la barra en proporción áurea: 1 para el
+   importe, 1,618 para el botón. Antes el botón tenía un tope de ancho y
+   el texto del total, sin material, empujaba hasta partir "Añadir al
+   pedido" en dos líneas. */
 .total {
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
   display: grid;
 }
 
 .totalEtiqueta {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--gris);
   font-weight: 500;
 }
 
 .totalImporte {
-  font-size: 1.45rem;
+  font-size: 1.618rem;
   font-weight: 700;
   line-height: 1.1;
 }
 
+/* Sin material no hay importe: lo que va en su sitio es una indicación,
+   y se escribe como tal — a tamaño de texto y en gris, no con la cifra
+   gorda que solo le corresponde a un precio. */
+.totalPendiente {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gris);
+}
+
 .botonCompra {
-  flex: 1;
-  max-width: 15rem;
+  flex: 1.618 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  padding-inline: var(--esp-2);
 }
 
 @media (min-width: 900px) {
