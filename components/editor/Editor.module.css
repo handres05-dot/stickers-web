@@ -176,23 +176,77 @@
   padding: 0;
   display: grid;
   gap: var(--esp-2);
-  scroll-margin-top: var(--esp-2);
 }
 
-/* Mientras no se ha elegido, el bloque entero lleva el borde de aviso:
-   es el único paso que falta, y tiene que notarse sin leer el rótulo. */
-.materialesPendiente {
-  padding: var(--esp-2);
-  border: 1.5px solid var(--azul);
-  border-radius: var(--radio);
-  background: #f2f6ff;
-}
-
+/* `float` saca la leyenda de su sitio especial (montada sobre el borde
+   del fieldset) y la deja como un elemento más de la rejilla: así puede
+   ir dentro de la tarjeta cuando el bloque está pendiente. */
 .materialesTitulo {
+  float: left;
+  width: 100%;
+  display: grid;
+  gap: 0.15rem;
   font-size: 0.95rem;
   font-weight: 600;
   padding: 0;
-  margin-bottom: var(--esp-2);
+  margin: 0;
+}
+
+/* Mientras falta el material, el bloque es una tarjeta con el borde de luz
+   y se anuncia como el siguiente paso. Elegido el material, se queda sin
+   marco, como un ajuste más. */
+.materialesPendiente {
+  /* Al bajar solo hasta aquí, que no quede debajo de la cabecera. */
+  scroll-margin-block: calc(var(--cabecera-h) + var(--esp-3)) 6rem;
+  padding: var(--esp-3) var(--esp-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radio);
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  /* Sombra normal de tarjeta, no el resplandor: el resplandor es del botón
+     principal, y solo hay uno por pantalla. */
+  box-shadow: var(--sombra);
+}
+
+.materialesPendiente .materialesTitulo,
+.materialesPendiente .materialesAyuda {
+  padding-inline: var(--esp-1);
+}
+
+.materialesPendiente .materialesTitulo {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+/* Rótulo pequeño encima del título: dice que esto es lo que toca ahora. */
+.materialesPaso {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--azul);
+}
+
+.materialesAyuda {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
+/* Destello corto al llegar: llama la atención una vez y se apaga. */
+.materialesLlamada {
+  animation: llamada-material 0.9s ease-out 2;
+}
+
+@keyframes llamada-material {
+  0% {
+    box-shadow: var(--sombra), 0 0 0 0 rgba(122, 92, 255, 0.45);
+  }
+  100% {
+    box-shadow: var(--sombra), 0 0 0 14px rgba(122, 92, 255, 0);
+  }
 }
 
 /* Rejilla de columnas iguales: cada material del mismo tamaño. Medidos
