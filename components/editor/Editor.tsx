@@ -21,6 +21,7 @@ import {
   generarVista,
   subirDiseno,
   subirRecorte,
+  quitarFondoLimpio,
   subirRetoque,
 } from "@/app/editor/actions";
 import {
@@ -329,6 +330,54 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     sinMargenes: boolean,
     clave: string,
   ) {
+    // Quitar el fondo pasa además por la limpieza de restos sueltos: si la
+    // IA dejó manchas, se borran y la imagen limpia pasa a ser la del
+    // diseño (con la original guardada para volver).
+    if (sinFondo && !yaSinFondo(publicId)) {
+      const limpio = await quitarFondoLimpio(publicId, sinMargenes);
+      if (!limpio.ok) {
+        actualizar(id, { estado: "listo", aviso: limpio.error });
+        return;
+      }
+      if (limpio.nuevo) {
+        const nuevo = limpio.nuevo;
+        setDisenos((previos) =>
+          previos.map((d) =>
+            d.id === id
+              ? {
+                  ...d,
+                  publicId: nuevo.publicId,
+                  publicIdOriginal: publicId,
+                  sinFondo: true,
+                  sinMargenes,
+                  anchoPx: nuevo.anchoPx,
+                  altoPx: nuevo.altoPx,
+                  variantes: { [clave]: limpio.url },
+                  estado: "listo" as const,
+                  aviso: null,
+                }
+              : d,
+          ),
+        );
+        return;
+      }
+      setDisenos((previos) =>
+        previos.map((d) =>
+          d.id === id
+            ? {
+                ...d,
+                sinFondo,
+                sinMargenes,
+                estado: "listo" as const,
+                aviso: null,
+                variantes: { ...d.variantes, [clave]: limpio.url },
+              }
+            : d,
+        ),
+      );
+      return;
+    }
+
     const respuesta = await generarVista(publicId, { sinFondo, sinMargenes });
 
     // FR-003: si falla, se sigue con lo que ya había y se avisa.
@@ -503,12 +552,16 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
    * El `input` vive siempre en el panel de abajo; `htmlFor` los une aunque
    * estén en sitios distintos de la página.
    */
-  const botonSubir = (
-    <label
-      htmlFor="subir-diseno"
-      className={`boton ${hayPliego ? "boton--secundario" : ""} ${styles.subir}`}
-    >
-      {hayPliego ? t.subirOtra : t.subirPrimera}
+  const botonSubir = hayPliego ? (
+    // Con imágenes en la hoja, subir otra es la alternativa, no lo
+    // principal: un enlace discreto bajo el material, no un segundo botón
+    // del mismo tamaño que compita con él.
+    <label htmlFor="subir-diseno" className={styles.subirOtra}>
+      <span aria-hidden="true">+</span> {t.subirOtra}
+    </label>
+  ) : (
+    <label htmlFor="subir-diseno" className={`boton ${styles.subir}`}>
+      {t.subirPrimera}
     </label>
   );
   // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
@@ -569,7 +622,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
       }`}
     >
       <legend className={styles.materialesTitulo}>
-        {!acabado && <span className={styles.materialesPaso}>{t.pasoMaterial}</span>}
         {acabado ? t.material : t.ahoraMaterial}
       </legend>
       {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
@@ -637,12 +689,8 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               van siempre aquí arriba, elegido o no el material: así no
               saltan de sitio bajo el dedo al tocar uno. */}
           {hayPliego && (
-            <section className={styles.siguiente} aria-label={pendiente ? t.queHacemos : t.material}>
-              {pendiente && <p className={styles.siguienteTitulo}>{t.queHacemos}</p>}
+            <section className={styles.siguiente} aria-label={t.material}>
               {selectorMaterial}
-              <p className={styles.siguienteO} aria-hidden="true">
-                <span>{t.o}</span>
-              </p>
               {botonSubir}
             </section>
           )}
