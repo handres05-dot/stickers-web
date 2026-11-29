@@ -69,6 +69,12 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   const [subiendo, iniciarSubida] = useTransition();
   const [guardando, iniciarGuardado] = useTransition();
   const inputArchivo = useRef<HTMLInputElement>(null);
+  // Al salir de la mesa de trabajo sin material todavía elegido, se lleva
+  // la pantalla hasta donde se elige (ver el efecto más abajo). El aviso
+  // solo se da la primera vez que se cierra un diseño, no en cada
+  // renderizado en que falte material.
+  const materialesRef = useRef<HTMLFieldSetElement>(null);
+  const avisarMaterial = useRef(false);
   // Recortes que la IA del navegador empieza a hacer en cuanto se sube
   // cada imagen, por diseño. Cuando el cliente pulsa "Quitar fondo" el
   // trabajo casi siempre está hecho (SDD §4: menos de 3 s).
@@ -89,6 +95,16 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
   const editando = disenos.find((d) => d.id === editandoId) ?? null;
   const enPliego = useMemo(() => disenos.filter((d) => d.enPliego), [disenos]);
+
+  // Justo al cerrar la mesa de trabajo, si todavía no hay material elegido,
+  // se lleva la pantalla hasta donde se elige: es el paso que sigue, y
+  // quedaba por debajo de la lista de diseños y del contador de copias, sin
+  // nada que lo señalara (SDD §4: imagen → editar → material).
+  useEffect(() => {
+    if (editando || !avisarMaterial.current) return;
+    avisarMaterial.current = false;
+    if (!acabado) materialesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [editando, acabado]);
 
   // FR-009: el acomodo se recalcula en cuanto cambia cualquier diseño.
   // `empaquetar` es una función pura, así que corre aquí mismo sin ir al
@@ -556,6 +572,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
             setEditandoId(null);
+            avisarMaterial.current = true;
           }}
         />
       )}
@@ -661,24 +678,17 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             />
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
-                la lista: "añadir otra" sigue a las que ya hay, y es
-                secundario frente a seguir al pedido. Lista y botón van en
-                un mismo bloque porque son la misma cosa. */}
-            <div className={styles.bloqueImagenes}>
-              <DesignList
-                disenos={enPliego}
-                colocadasPorDiseno={colocadasPorDiseno}
-                precioJuegoCents={precioJuegoCents}
-                stickersEnElJuego={todasLasPiezas.length}
-                acabado={acabado?.nombre ?? null}
-                onEditar={setEditandoId}
-              />
-              {hayPliego && botonSubir}
-            </div>
-
+            {/* El material va primero (SDD §4: imagen → editar → material):
+                es el único paso que falta nada más cerrar la mesa de
+                trabajo, y antes quedaba por debajo de la lista de diseños y
+                del contador de copias, sin nada que lo señalara. Mientras
+                no se ha elegido, lleva el borde de aviso para que se note
+                que hace falta decidirlo, no solo que existe. */}
             {hayPliego && (
-              <fieldset className={styles.materiales}>
+              <fieldset
+                ref={materialesRef}
+                className={`${styles.materiales} ${!acabado ? styles.materialesPendiente : ""}`}
+              >
                 <legend className={styles.materialesTitulo}>
                   {acabado ? t.material : t.ahoraMaterial}
                 </legend>
@@ -705,6 +715,22 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 </div>
               </fieldset>
             )}
+
+            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
+                la lista: "añadir otra" sigue a las que ya hay, y es
+                secundario frente a seguir al pedido. Lista y botón van en
+                un mismo bloque porque son la misma cosa. */}
+            <div className={styles.bloqueImagenes}>
+              <DesignList
+                disenos={enPliego}
+                colocadasPorDiseno={colocadasPorDiseno}
+                precioJuegoCents={precioJuegoCents}
+                stickersEnElJuego={todasLasPiezas.length}
+                acabado={acabado?.nombre ?? null}
+                onEditar={setEditandoId}
+              />
+              {hayPliego && botonSubir}
+            </div>
 
             {hayPliego && (
               <div className={styles.copiasHoja}>
@@ -735,13 +761,27 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
               )}
             </p>
+            {/* Sin material, el botón no se apaga sin más: lleva hasta donde
+                se elige. Un botón apagado no dice qué hace falta hacer. */}
             <button
               type="button"
               className={`boton ${styles.botonCompra}`}
-              disabled={!listoParaGuardar || !acabado || subiendo || guardando}
-              onClick={anadir}
+              disabled={hayPliego && !acabado ? false : !listoParaGuardar || subiendo || guardando}
+              onClick={() => {
+                if (hayPliego && !acabado) {
+                  materialesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  return;
+                }
+                anadir();
+              }}
             >
-              {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
+              {guardando
+                ? t.guardando
+                : hayPliego && !acabado
+                  ? t.eligeMaterial
+                  : pliego
+                    ? t.guardarCambios
+                    : t.anadirAlPedido}
             </button>
           </div>
         </>

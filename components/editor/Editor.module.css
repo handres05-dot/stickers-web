@@ -176,6 +176,16 @@
   padding: 0;
   display: grid;
   gap: var(--esp-2);
+  scroll-margin-top: var(--esp-2);
+}
+
+/* Mientras no se ha elegido, el bloque entero lleva el borde de aviso:
+   es el único paso que falta, y tiene que notarse sin leer el rótulo. */
+.materialesPendiente {
+  padding: var(--esp-2);
+  border: 1.5px solid var(--azul);
+  border-radius: var(--radio);
+  background: #f2f6ff;
 }
 
 .materialesTitulo {
