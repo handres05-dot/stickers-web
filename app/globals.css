@@ -52,6 +52,23 @@
   --radio: 16px;
 
   --cabecera-h: 56px;
+
+  /* Escala de espacio: cada paso es el anterior por 1.618 (proporción
+     áurea), desde una base de 8px. Un hueco entre controles de un mismo
+     grupo usa un paso de los primeros; el hueco entre secciones enteras,
+     de los últimos. No todos los márgenes del sitio vienen de aquí —
+     donde ya encajaban no se tocaron—, pero es el criterio para lo nuevo
+     y para lo que se corrija. */
+  --esp-1: 0.5rem; /* 8px: entre un control y su etiqueta */
+  --esp-2: 0.8rem; /* 13px: entre botones de un mismo grupo */
+  --esp-3: 1.3rem; /* 21px: entre bloques de un mismo panel */
+  --esp-4: 2.1rem; /* 34px: entre secciones de una pantalla */
+  --esp-5: 3.4rem; /* 55px: entre secciones de página completa */
+
+  /* Dos alturas de control, no siete: 44px es el mínimo táctil para
+     cualquier cosa que se toca (botón secundario, chip, paso numérico);
+     48px queda solo para `.boton`, la acción principal de cada pantalla. */
+  --alto-control: 44px;
 }
 
 /* Ángulo del borde que gira en el botón principal. */

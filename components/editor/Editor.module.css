@@ -171,6 +171,39 @@
   gap: 0.5rem;
 }
 
+/* El material es una palabra, no un icono: una píldora de una línea,
+   igual de alta que cualquier otro control (44px), no la caja de 56px
+   que llevan las herramientas con icono. */
+.materialOpcion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: var(--borde);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.materialOpcion:hover {
+  background: var(--hueso);
+}
+
+.materialOpcionActiva,
+.materialOpcionActiva:hover {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
+    var(--ia) border-box;
+  font-weight: 600;
+  box-shadow: var(--halo);
+}
+
 .materialesOpciones label:focus-within {
   outline: 2px solid currentColor;
   outline-offset: 2px;

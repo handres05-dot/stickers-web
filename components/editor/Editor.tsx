@@ -683,7 +683,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   {acabados.map((a) => (
                     <label
                       key={a.id}
-                      className={`herramienta ${a.id === acabadoId ? "herramienta--activa" : ""}`}
+                      className={`${styles.materialOpcion} ${a.id === acabadoId ? styles.materialOpcionActiva : ""}`}
                     >
                       <input
                         type="radio"

@@ -65,7 +65,7 @@
 .accion {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.4rem 1.1rem;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -90,9 +90,5 @@
 
   .navLink {
     display: inline-flex;
-  }
-
-  .accion {
-    min-height: 44px;
   }
 }
