@@ -56,6 +56,17 @@ export function IconoRetocar(props: Props) {
   );
 }
 
+/** Varita mágica: la varita con sus chispas. */
+export function IconoVarita(props: Props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 21l11-11" />
+      <path d="M15.5 9.5l-1-1 3-3 1 1-3 3z" />
+      <path d="M18 3V1M22 7h2M19.5 4.5l1.5-1.5M19.5 9.5l1.5 1.5" />
+    </svg>
+  );
+}
+
 /** Fondo a cuadros: el tablero de transparencia. */
 export function IconoCuadros(props: Props) {
   return (

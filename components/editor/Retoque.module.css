@@ -82,8 +82,20 @@
 }
 
 .ajustes {
+  display: grid;
+  gap: 0.5rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--linea);
+}
+
+/* Cómo se usa la herramienta que está puesta, en una línea. La varita se
+   entiende al primer toque, pero solo si alguien dice que hay que tocar
+   el fondo. */
+.ayuda {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--gris);
 }
 
 /* El aviso del troquel no es un error del cliente: es una consecuencia de
