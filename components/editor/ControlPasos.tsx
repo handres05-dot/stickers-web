@@ -4,6 +4,8 @@ import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { TEXTOS_EDITOR } from "./textos";
 import styles from "./ControlPasos.module.css";
 import { IconoMas, IconoMenos } from "./iconos";
+import { CampoNumero } from "./CampoNumero";
+import { acotarNumero } from "@/lib/numeros";
 
 // Un solo control para todos los ajustes numéricos del editor: ancho, alto
 // y cantidad. Se lee de un vistazo —menos, valor, más— y ocupa una línea.
@@ -40,8 +42,7 @@ export function ControlPasos({
   onCambiar,
 }: Props) {
   const t = TEXTOS_EDITOR[useIdioma()];
-  const acotar = (n: number) =>
-    Number(Math.max(min, Math.min(max, n)).toFixed(decimales));
+  const acotar = (n: number) => acotarNumero(n, min, max, decimales);
 
   return (
     <div className={styles.control}>
@@ -61,23 +62,18 @@ export function ControlPasos({
         </button>
 
         <span className={styles.medida}>
-          <input
-            type="number"
-            inputMode="numeric"
+          <CampoNumero
             className={`dato ${styles.valor}`}
             // La casilla se ajusta a las cifras que hay: con un ancho fijo
             // sobra hueco dentro y el número deja de verse centrado.
-            style={{ width: `${String(valor).length + 0.7}ch` }}
-            value={valor}
+            style={{ width: `${Math.max(String(valor).length, 3) + 0.7}ch` }}
+            valor={valor}
             min={min}
             max={max}
-            step={paso}
+            decimales={decimales}
             disabled={deshabilitado}
             aria-label={t.entre(titulo, min, max)}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (!Number.isNaN(n)) onCambiar(acotar(n));
-            }}
+            onCambiar={onCambiar}
           />
           {unidad && <span className={styles.unidad}>{unidad}</span>}
         </span>

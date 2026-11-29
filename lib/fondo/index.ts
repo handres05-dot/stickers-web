@@ -8,12 +8,34 @@
 
 import type { MensajeAlWorker, RespuestaDelWorker } from "./protocolo";
 
-/** Dónde está el modelo ISNet en media precisión (ver scripts/modelo-fondo). */
-const URL_MODELO = process.env.NEXT_PUBLIC_URL_MODELO_FONDO ?? "";
 /** Archivos del motor, de la misma versión que el paquete instalado. */
-const URL_MOTOR =
-  process.env.NEXT_PUBLIC_URL_MOTOR_FONDO ??
-  "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
+const MOTOR_POR_DEFECTO = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
+
+/**
+ * Dónde está el modelo ISNet en media precisión (ver scripts/modelo-fondo)
+ * y de dónde se baja el motor.
+ *
+ * Antes salían solo de NEXT_PUBLIC_URL_MODELO_FONDO, que Next escribe
+ * dentro del código **al construir**. El Dockerfile no la recibe, así que
+ * en Cloud Run llegaba vacía y el quitafondos del navegador no se encendía
+ * nunca, ni en ordenador (revisión del 29-11-2026). Ahora el servidor la
+ * lee al servir la página (URL_MODELO_FONDO, que se pone en Cloud Run sin
+ * reconstruir) y se la pasa al navegador con `configurarQuitafondos`.
+ */
+let URL_MODELO = process.env.NEXT_PUBLIC_URL_MODELO_FONDO ?? "";
+let URL_MOTOR = process.env.NEXT_PUBLIC_URL_MOTOR_FONDO || MOTOR_POR_DEFECTO;
+
+/** Lo llama la página del editor con lo que dice el servidor. */
+export function configurarQuitafondos(config: { urlModelo?: string; urlMotor?: string }) {
+  const modelo = config.urlModelo?.trim() ?? "";
+  const motor = config.urlMotor?.trim() || MOTOR_POR_DEFECTO;
+  if (modelo === URL_MODELO && motor === URL_MOTOR) return;
+  URL_MODELO = modelo || URL_MODELO;
+  URL_MOTOR = motor;
+  // Lo que se decidió con la configuración anterior ya no vale.
+  soportado = null;
+  precarga = null;
+}
 
 /** Lado largo máximo del PNG recortado: por debajo del límite de subida. */
 export const LADO_MAX_RECORTE_PX = 2048;

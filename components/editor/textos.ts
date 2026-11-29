@@ -26,7 +26,13 @@ const es = {
   tusDisenos: "Tus diseños",
   material: "Material",
   ahoraMaterial: "Ahora elige el material",
-  copiasPliego: "Copias de todo el pliego",
+  copiasPliego: "Repetir el pliego entero",
+  menosCopiasPliego: "Repetir el pliego una vez menos",
+  masCopiasPliego: "Repetir el pliego una vez más",
+  ayudaCopiasPliego: (veces: number, stickers: number): string =>
+    veces === 1
+      ? `Se imprime una vez: ${stickers} stickers. Las copias de cada imagen se cambian en «Editar».`
+      : `Se imprime ${veces} veces todo lo de arriba: ${stickers} stickers en total.`,
   total: "Total",
   eligeMaterial: "Elige material",
   guardando: "Guardando…",
@@ -118,7 +124,13 @@ const ca: typeof es = {
   tusDisenos: "Els teus dissenys",
   material: "Material",
   ahoraMaterial: "Ara tria el material",
-  copiasPliego: "Còpies de tot el full",
+  copiasPliego: "Repetir el full sencer",
+  menosCopiasPliego: "Repetir el full una vegada menys",
+  masCopiasPliego: "Repetir el full una vegada més",
+  ayudaCopiasPliego: (veces, stickers) =>
+    veces === 1
+      ? `S'imprimeix una vegada: ${stickers} adhesius. Les còpies de cada imatge es canvien a «Editar».`
+      : `S'imprimeix ${veces} vegades tot el de dalt: ${stickers} adhesius en total.`,
   total: "Total",
   eligeMaterial: "Tria el material",
   guardando: "Desant…",
