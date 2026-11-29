@@ -84,7 +84,9 @@ export default async function Home() {
             <h1>
               {t.titulo1}
               <br />
-              <span className={styles.resaltado}>{t.titulo2}</span>
+              <span className={styles.resaltado} data-texto={t.titulo2}>
+                {t.titulo2}
+              </span>
             </h1>
             <p className={styles.entradilla}>{t.entradilla}</p>
             <div className={styles.acciones}>
