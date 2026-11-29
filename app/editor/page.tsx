@@ -1,3 +1,4 @@
+import { ConfigQuitafondos } from "@/components/editor/ConfigQuitafondos";
 import { acabadosActivos } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { configuracionDePrecio } from "@/lib/pricing";
@@ -34,6 +35,10 @@ export default async function EditorPage({
     <>
       <StepBar pasoActual={1} />
       <div className={`contenedor ${styles.pagina}`}>
+        <ConfigQuitafondos
+          urlModelo={process.env.URL_MODELO_FONDO ?? process.env.NEXT_PUBLIC_URL_MODELO_FONDO ?? ""}
+          urlMotor={process.env.URL_MOTOR_FONDO ?? process.env.NEXT_PUBLIC_URL_MOTOR_FONDO ?? ""}
+        />
         <Editor
           acabados={acabados.map((acabado) => ({
             id: acabado.id,

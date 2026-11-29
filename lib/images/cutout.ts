@@ -1,3 +1,4 @@
+import { pedirCuandoEsteLista } from "./esperar";
 import { configCloudinary, urlEntrega } from "./cloudinary";
 
 // FR-002: el fondo se quita solo cuando el cliente lo pide, nunca al subir.
@@ -31,10 +32,7 @@ export async function quitarFondo(
   const timeoutMs = opciones.timeoutMs ?? 20_000;
 
   try {
-    const respuesta = await fetch(url, {
-      method: "GET",
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    const respuesta = await pedirCuandoEsteLista(url, { plazoMs: timeoutMs });
 
     if (!respuesta.ok) {
       return { ok: false, motivo: `Cloudinary respondió ${respuesta.status}` };

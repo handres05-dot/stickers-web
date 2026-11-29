@@ -58,6 +58,13 @@ export function configuracionAdmin(): ConfigAdmin | null {
  * `TIENDA_ABIERTA`, sin que nadie tenga que acordarse.
  */
 export function panelSinClave(): boolean {
+  // En la tienda publicada el panel pide siempre la contraseña, digan lo
+  // que digan las variables. Detrás están el botón de devolver dinero y
+  // los datos de los clientes: un panel abierto en internet no es un
+  // atajo cómodo, es una puerta abierta (revisión del 29-11-2026, cuando
+  // producción tenía ADMIN_SIN_CLAVE=si). Lo de abajo solo vale en el
+  // ordenador de desarrollo.
+  if (process.env.NODE_ENV === "production") return false;
   if (dijoQueSi(process.env.ADMIN_SIN_CLAVE)) return true;
   return !tiendaAbierta();
 }

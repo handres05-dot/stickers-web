@@ -123,3 +123,34 @@ describe("el formulario viejo de entrada", () => {
     expect(resultado.ok).toBe(false);
   });
 });
+
+/**
+ * La tienda publicada (NODE_ENV=production) pide siempre la contraseña.
+ *
+ * Revisión del 29-11-2026: producción tenía ADMIN_SIN_CLAVE=si y el panel,
+ * con el botón de devolver dinero, estaba abierto a cualquiera.
+ */
+describe("en producción", () => {
+  it("ignora ADMIN_SIN_CLAVE", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ADMIN_SIN_CLAVE", "si");
+    expect(panelSinClave()).toBe(false);
+  });
+
+  it("y tampoco se abre por estar la tienda cerrada", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ADMIN_SIN_CLAVE", undefined);
+    vi.stubEnv("TIENDA_ABIERTA", undefined);
+    expect(panelSinClave()).toBe(false);
+  });
+
+  it("no deja entrar sin contraseña configurada", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ADMIN_SIN_CLAVE", "si");
+    vi.stubEnv("ADMIN_CLAVE_HUELLA", "");
+    vi.stubEnv("ADMIN_SESION_SECRETO", "");
+    await expect(haySesionAdmin()).resolves.toBe(false);
+    const resultado = await entrarComoAdmin("lo que sea");
+    expect(resultado.ok).toBe(false);
+  });
+});

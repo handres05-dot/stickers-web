@@ -68,27 +68,13 @@ así que sube con ella en cada despliegue.
 https://tienda-358865130609.europe-west3.run.app/admin
 ```
 
-**El panel entra sin contraseña, y seguirá así también cuando la tienda
-abra.** Es una decisión tomada a propósito el 2026-09-19, no un descuido.
-Está puesta en la variable `ADMIN_SIN_CLAVE=si` del servicio.
-
-Lo que eso significa, dicho sin rodeos: el día que la tienda venda de
-verdad, cualquiera que escriba `/admin` verá los pedidos, los correos y las
-direcciones de los clientes, y podrá cambiar estados y mandar a la papelera.
-Mientras la tienda esté cerrada no hay nada real detrás —solo los datos de
-relleno del `seed`—, así que hoy no expone nada.
-
-Para volver a cerrarlo, quitar la variable y redesplegar la configuración:
-
-```bash
-gcloud run services update tienda --project=pliegostickers-tienda   --region=europe-west3 --remove-env-vars=ADMIN_SIN_CLAVE
-```
-
-Sin esa variable queda la regla automática: el panel se abre solo mientras
-la tienda esté cerrada, y vuelve a pedir contraseña en cuanto se ponga
-`TIENDA_ABIERTA`. Ojo entonces con el orden: hay que tener la contraseña
-puesta **antes**, porque con la tienda abierta y sin `ADMIN_CLAVE_HUELLA`
-válida no entra nadie, ni tú.
+**En la tienda publicada el panel pide siempre contraseña.** Hasta el
+2026-11-29 entraba sin ella por `ADMIN_SIN_CLAVE=si` (decisión del
+2026-09-19), y desde la nube de pruebas cualquiera que escribiera `/admin`
+podía cambiar estados, ver clientes y pulsar «Devolver dinero». La revisión
+de esa fecha lo cambió: en producción ni `ADMIN_SIN_CLAVE` ni
+`TIENDA_ABIERTA` quitan la contraseña. En el ordenador de desarrollo todo
+sigue como antes. Ver «El panel en producción» al final.
 
 Todo esto vive en `panelSinClave()`, en `lib/admin/acceso.ts`, con sus
 pruebas al lado. Cuando hay contraseña, el panel además limita los intentos:
@@ -182,4 +168,45 @@ gcloud scheduler jobs create http limpieza-diaria --project=pliegostickers-tiend
   --schedule="0 4 * * *" --time-zone="Europe/Madrid" --http-method=POST \
   --uri="https://tienda-358865130609.europe-west3.run.app/api/limpieza" \
   --headers="Authorization=Bearer $(gcloud secrets versions access latest --secret=limpieza-secreto --project=pliegostickers-tienda)"
+```
+
+## Encender el quitafondos del navegador
+
+Sin esto, el fondo lo quita siempre Cloudinary (más lento, unos segundos
+por imagen, y gasta cuota). Con esto, en ordenador lo quita el navegador.
+
+1. Prepara el modelo con `scripts/modelo-fondo/preparar.py` (sale un
+   `isnet-fp16.onnx` de unos 90 MB).
+2. Súbelo a un sitio público con CORS abierto. Cloudinary no vale (el plan
+   gratis no admite archivos de 90 MB). Con un bucket de Cloud Storage del
+   mismo proyecto:
+
+   ```bash
+   gcloud storage buckets create gs://visual-modelo-fondo --project=pliegostickers-tienda --location=europe-west3
+   gcloud storage cp isnet-fp16.onnx gs://visual-modelo-fondo/
+   gcloud storage buckets add-iam-policy-binding gs://visual-modelo-fondo --member=allUsers --role=roles/storage.objectViewer
+   echo '[{"origin":["*"],"method":["GET"],"maxAgeSeconds":86400}]' > cors.json
+   gcloud storage buckets update gs://visual-modelo-fondo --cors-file=cors.json
+   ```
+
+3. Dile a la tienda dónde está, sin reconstruir:
+
+   ```bash
+   gcloud run services update tienda --project=pliegostickers-tienda --region=europe-west3 --update-env-vars=URL_MODELO_FONDO=https://storage.googleapis.com/visual-modelo-fondo/isnet-fp16.onnx
+   ```
+
+`NEXT_PUBLIC_URL_MODELO_FONDO` no sirve en Cloud Run: Next la copia dentro
+del código al construir, y el Dockerfile no la recibe.
+
+## El panel en producción
+
+Desde la revisión del 29-11-2026, la tienda publicada pide siempre la
+contraseña del panel: `ADMIN_SIN_CLAVE` y `TIENDA_ABIERTA` ya no la quitan
+en producción. Antes de publicar este cambio, comprueba que tienes la
+contraseña que corresponde a `admin-clave-huella`. Si no la recuerdas,
+genera otra con `npm run admin:clave` y sube la huella nueva a ese secreto.
+Después puedes borrar la variable sobrante:
+
+```bash
+gcloud run services update tienda --project=pliegostickers-tienda --region=europe-west3 --remove-env-vars=ADMIN_SIN_CLAVE
 ```

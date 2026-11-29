@@ -1,5 +1,6 @@
 "use server";
 
+import { pedirCuandoEsteLista } from "@/lib/images/esperar";
 import { redirect } from "next/navigation";
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
 import { urlVistaPrevia } from "@/lib/images/resolution";
@@ -151,11 +152,9 @@ export async function generarVista(
   const url = urlVistaPrevia(publicId, opciones);
 
   try {
-    const respuesta = await fetch(url, {
-      method: "GET",
-      // NFR-01: el 95 % debe responder en menos de 8 s; se corta a los 20.
-      signal: AbortSignal.timeout(20_000),
-    });
+    // NFR-01: el 95 % debe responder en menos de 8 s; se corta a los 20.
+    // Si el recorte con IA aún se está haciendo, se espera a que salga.
+    const respuesta = await pedirCuandoEsteLista(url, { plazoMs: 20_000 });
 
     if (!respuesta.ok) {
       throw new Error(`Cloudinary respondió ${respuesta.status}`);

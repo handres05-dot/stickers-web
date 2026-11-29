@@ -1,3 +1,4 @@
+import { pedirCuandoEsteLista } from "@/lib/images/esperar";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pdf-lib";
 import { PNG } from "pngjs";
 import { HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
@@ -496,7 +497,9 @@ function rectanguloDeCorte(
 async function descargar(url: string): Promise<ArrayBuffer> {
   // Generar la pieza a tamaño de impresión con el fondo recortado puede
   // tardar; se espera de más antes que devolver un archivo incompleto.
-  const respuesta = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  // La primera vez que se pide una pieza sin fondo a tamaño de impresión,
+  // Cloudinary contesta que la está preparando: se espera a que salga.
+  const respuesta = await pedirCuandoEsteLista(url, { plazoMs: 60_000, pausaMs: 2_000 });
 
   if (!respuesta.ok) {
     throw new Error(
