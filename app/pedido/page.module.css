@@ -84,6 +84,20 @@
   white-space: nowrap;
 }
 
+/* La hoja a un lado y el detalle al otro: la vista previa es estrecha y
+   alta, y sola dejaba media tarjeta en blanco (Julio, 29-11-2026). */
+.cuerpo {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.detalle {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: start;
+  min-width: 0;
+}
+
 .hojas {
   display: flex;
   gap: 0.8rem;
@@ -288,9 +302,17 @@
   font-size: clamp(1.7rem, 6vw, 2.4rem);
 }
 
+@media (min-width: 620px) {
+  .cuerpo {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--esp-3);
+  }
+}
+
 @media (min-width: 900px) {
   .columnas {
-    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-columns: minmax(0, 1fr) 19rem;
     gap: 1.5rem;
   }
 

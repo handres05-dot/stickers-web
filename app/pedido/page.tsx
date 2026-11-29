@@ -6,7 +6,8 @@ import type { Idioma } from "@/lib/idioma";
 const TEXTOS = {
   es: {
     vacioTitulo: "Aún no hay nada aquí",
-    vacio: "Cuando termines un pliego y lo añadas al pedido, aparecerá en esta página para que lo revises antes de pagar.",
+    vacio:
+      "Cuando termines un pliego y lo añadas al pedido, aparecerá en esta página para que lo revises antes de pagar.",
     crear: "Crear mis stickers",
     revisa: "Revisa tu pedido",
     pedido: "Pedido",
@@ -30,7 +31,8 @@ const TEXTOS = {
     sticker: (n: number) => (n === 1 ? "sticker" : "stickers"),
     copiasDelPliego: "copias del pliego",
     hojaDe: (i: number, n: number) => `Hoja ${i} de ${n}`,
-    noCabia: (n: number) => `No cabía todo en una hoja, así que tu pliego lleva ${n} hojas en`,
+    noCabia: (n: number) =>
+      `No cabía todo en una hoja, así que tu pliego lleva ${n} hojas en`,
     mismoAcabado: ", el mismo acabado.",
     copia: (n: number) => (n === 1 ? "copia" : "copias"),
     pediste: (n: number) => ` · pediste ${n} y hemos colocado las que caben`,
@@ -41,7 +43,8 @@ const TEXTOS = {
   },
   ca: {
     vacioTitulo: "Encara no hi ha res aquí",
-    vacio: "Quan acabis un full i l'afegeixis a la comanda, apareixerà en aquesta pàgina perquè el revisis abans de pagar.",
+    vacio:
+      "Quan acabis un full i l'afegeixis a la comanda, apareixerà en aquesta pàgina perquè el revisis abans de pagar.",
     crear: "Crear els meus adhesius",
     revisa: "Revisa la teva comanda",
     pedido: "Comanda",
@@ -65,10 +68,12 @@ const TEXTOS = {
     sticker: (n: number) => (n === 1 ? "adhesiu" : "adhesius"),
     copiasDelPliego: "còpies del full",
     hojaDe: (i: number, n: number) => `Full ${i} de ${n}`,
-    noCabia: (n: number) => `No hi cabia tot en un full, així que la teva comanda porta ${n} fulls de`,
+    noCabia: (n: number) =>
+      `No hi cabia tot en un full, així que la teva comanda porta ${n} fulls de`,
     mismoAcabado: ", el mateix acabat.",
     copia: (n: number) => (n === 1 ? "còpia" : "còpies"),
-    pediste: (n: number) => ` · n'has demanat ${n} i hem col·locat les que hi caben`,
+    pediste: (n: number) =>
+      ` · n'has demanat ${n} i hem col·locat les que hi caben`,
     pixelada: (actual: number, maximo: number) =>
       `A ${actual} mm aquesta imatge es veurà una mica pixelada. Amb els píxels que té, es veu nítida fins a ${maximo} mm. Pots continuar igual, o tornar enrere i fer-la més petita.`,
     editar: "Editar",
@@ -87,7 +92,12 @@ import { leerTokenDeSesion } from "@/lib/orders/sesion";
 import { resumenDePedido, type PliegoResumen } from "@/lib/orders";
 
 export async function generateMetadata() {
-  return { title: (await idiomaActual()) === "ca" ? "La teva comanda — Visual" : "Tu pedido — Visual" };
+  return {
+    title:
+      (await idiomaActual()) === "ca"
+        ? "La teva comanda — Visual"
+        : "Tu pedido — Visual",
+  };
 }
 
 /**
@@ -136,15 +146,26 @@ export default async function PedidoPage() {
         <div className={styles.columnas}>
           <section className={styles.pliegos} aria-label={t.pliegosDelPedido}>
             {pedido.pliegos.map((pliego, indice) => (
-              <FichaPliego key={pliego.id} pliego={pliego} numero={indice + 1} idioma={idioma} />
+              <FichaPliego
+                key={pliego.id}
+                pliego={pliego}
+                numero={indice + 1}
+                idioma={idioma}
+              />
             ))}
 
-            <Link href="/editor" className={`boton boton--secundario ${styles.otroPliego}`}>
+            <Link
+              href="/editor"
+              className={`boton boton--secundario ${styles.otroPliego}`}
+            >
               {t.otroPliego}
             </Link>
           </section>
 
-          <aside className={`tarjeta ${styles.resumen}`} aria-label={t.totalDelPedido}>
+          <aside
+            className={`tarjeta ${styles.resumen}`}
+            aria-label={t.totalDelPedido}
+          >
             <h2 className={styles.resumenTitulo}>{t.total}</h2>
 
             <dl className={styles.cuentas}>
@@ -172,16 +193,16 @@ export default async function PedidoPage() {
             {/* FR-019: el plazo se dice antes de pagar, no después. */}
             <p className={styles.plazo}>
               {t.plazo1}{" "}
-              <strong>{t.dias(pedido.produccion.diasMin, pedido.produccion.diasMax)}</strong>{" "}
+              <strong>
+                {t.dias(pedido.produccion.diasMin, pedido.produccion.diasMax)}
+              </strong>{" "}
               {t.plazo2}
             </p>
 
             <Link href="/envio" className={`boton ${styles.continuar}`}>
               {t.continuar}
             </Link>
-            <p className={styles.enObras}>
-              {t.despues}
-            </p>
+            <p className={styles.enObras}>{t.despues}</p>
           </aside>
         </div>
       </div>
@@ -216,80 +237,96 @@ function FichaPliego({
             {pliego.copiasCompletas > 1 && (
               <>
                 {" · "}
-                <span className="dato">×{pliego.copiasCompletas}</span> {t.copiasDelPliego}
+                <span className="dato">×{pliego.copiasCompletas}</span>{" "}
+                {t.copiasDelPliego}
               </>
             )}
           </p>
         </div>
-        <p className={`dato ${styles.fichaImporte}`}>{formatearEuros(calculo.precioCents)}</p>
+        <p className={`dato ${styles.fichaImporte}`}>
+          {formatearEuros(calculo.precioCents)}
+        </p>
       </header>
 
-      <div className={styles.hojas}>
-        {calculo.hojas.map((hoja, i) => (
-          <SheetPreview
-            key={i}
-            disenos={disenosParaHoja}
-            colocadas={hoja.colocadas}
-            fondoCuadros={false}
-            cotas={false}
-            compacta
-            etiqueta={
-              calculo.hojas.length > 1 ? t.hojaDe(i + 1, calculo.hojas.length) : undefined
-            }
-          />
-        ))}
-      </div>
+      <div className={styles.cuerpo}>
+        <div className={styles.hojas}>
+          {calculo.hojas.map((hoja, i) => (
+            <SheetPreview
+              key={i}
+              disenos={disenosParaHoja}
+              colocadas={hoja.colocadas}
+              fondoCuadros={false}
+              cotas={false}
+              compacta
+              etiqueta={
+                calculo.hojas.length > 1
+                  ? t.hojaDe(i + 1, calculo.hojas.length)
+                  : undefined
+              }
+            />
+          ))}
+        </div>
 
-      {/* FR-038: se explica lo que hemos hecho, no lo que no cabía. */}
-      {calculo.hojas.length > 1 && (
-        <p className={styles.avisoHojas}>
-          {t.noCabia(calculo.hojas.length)} <strong>{material}</strong>
-          {t.mismoAcabado}
-        </p>
-      )}
+        <div className={styles.detalle}>
+          {/* FR-038: se explica lo que hemos hecho, no lo que no cabía. */}
+          {calculo.hojas.length > 1 && (
+            <p className={styles.avisoHojas}>
+              {t.noCabia(calculo.hojas.length)} <strong>{material}</strong>
+              {t.mismoAcabado}
+            </p>
+          )}
 
-      <ul className={styles.disenos}>
-        {pliego.disenos.map((diseno) => (
-          <li key={diseno.id} className={styles.diseno}>
-            <span className={styles.disenoMiniatura}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={urlVistaPrevia(diseno.publicId, {
-                  sinFondo: diseno.sinFondo,
-                  sinMargenes: diseno.sinMargenes,
-                })}
-                alt=""
-                className={styles.disenoImagen}
-              />
-            </span>
-
-            <span className={styles.disenoDatos}>
-              <span className={`dato ${styles.disenoMedida}`}>
-                {diseno.anchoMm} × {diseno.altoMm} mm
-              </span>
-              <span className={styles.disenoCopias}>
-                <span className="dato">{diseno.colocadas}</span>{" "}
-                {t.copia(diseno.colocadas)}
-                {diseno.colocadas < diseno.copias && (
-                  <>{t.pediste(diseno.copias)}</>
-                )}
-              </span>
-
-              {/* FR-039: decirlo ahora, que después de pagar ya es una
-                  reclamación. */}
-              {diseno.aviso && (
-                <span className={styles.avisoResolucion}>
-                  {t.pixelada(diseno.aviso.ladoActualMm, diseno.aviso.ladoMaximoMm)}
+          <ul className={styles.disenos}>
+            {pliego.disenos.map((diseno) => (
+              <li key={diseno.id} className={styles.diseno}>
+                <span className={styles.disenoMiniatura}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={urlVistaPrevia(diseno.publicId, {
+                      sinFondo: diseno.sinFondo,
+                      sinMargenes: diseno.sinMargenes,
+                    })}
+                    alt=""
+                    className={styles.disenoImagen}
+                  />
                 </span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
 
-      {/* FR-044: la aclaración va pegada al pliego del que habla, no al
+                <span className={styles.disenoDatos}>
+                  <span className={`dato ${styles.disenoMedida}`}>
+                    {diseno.anchoMm} × {diseno.altoMm} mm
+                  </span>
+                  <span className={styles.disenoCopias}>
+                    <span className="dato">{diseno.colocadas}</span>{" "}
+                    {t.copia(diseno.colocadas)}
+                    {diseno.colocadas < diseno.copias && (
+                      <>{t.pediste(diseno.copias)}</>
+                    )}
+                  </span>
+
+                  {/* FR-039: decirlo ahora, que después de pagar ya es una
+                  reclamación. */}
+                  {diseno.aviso && (
+                    <span className={styles.avisoResolucion}>
+                      {t.pixelada(
+                        diseno.aviso.ladoActualMm,
+                        diseno.aviso.ladoMaximoMm,
+                      )}
+                    </span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {/* FR-044: la aclaración va pegada al pliego del que habla, no al
           final del pedido: así no hay que explicar a cuál se refiere. */}
-      <NotaPliego pliegoId={pliego.id} nota={pliego.nota} etiqueta={etiqueta} />
+          <NotaPliego
+            pliegoId={pliego.id}
+            nota={pliego.nota}
+            etiqueta={etiqueta}
+          />
+        </div>
+      </div>
 
       <footer className={styles.acciones}>
         <Link
@@ -308,7 +345,13 @@ function FichaPliego({
 
 function IconoLapiz() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      fill="none"
+    >
       <path
         d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"
         stroke="currentColor"
