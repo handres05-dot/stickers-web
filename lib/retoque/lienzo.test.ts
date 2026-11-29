@@ -14,23 +14,23 @@ import { LADO_MAX_MM } from "@/lib/piezas/limites";
 
 describe("el tamaño al que se trabaja", () => {
   // Es el mismo tamaño al que se sirve la vista previa, y de ahí sale que
-  // la goma abra al instante y que el recorte con IA se pague una sola
-  // vez. Lo que no puede pasar nunca es que se quede por debajo de lo que
-  // necesita la imprenta para el sticker más grande.
-  it("da de sobra para imprimir el sticker más grande a 250 ppp", () => {
-    expect(LADO_TRABAJO_PX).toBeGreaterThanOrEqual(pixelesParaMm(LADO_MAX_MM));
+  // la goma abra al instante y que el recorte con IA se pague una sola vez.
+  // Un retoque se imprime a este tamaño: tiene que dar 300 ppp al menos
+  // para un sticker de 10 cm, que es un tamaño corriente.
+  it("da para imprimir un sticker de 10 cm a 300 ppp", () => {
+    expect(LADO_TRABAJO_PX).toBeGreaterThanOrEqual(pixelesParaMm(100));
   });
 
-  // Y tampoco de más: cada píxel que sobra es peso que el cliente se
-  // descarga en el móvil para que la impresora lo tire.
-  it("no se pasa del doble de lo que hace falta", () => {
-    expect(LADO_TRABAJO_PX).toBeLessThanOrEqual(pixelesParaMm(LADO_MAX_MM) * 2);
+  // Y no de más: cada píxel que sobra es peso que el cliente se descarga
+  // en el móvil y trabajo para el quitafondos.
+  it("no llega al tamaño de un A4 a 300 ppp", () => {
+    expect(LADO_TRABAJO_PX).toBeLessThan(pixelesParaMm(LADO_MAX_MM));
   });
 });
 
 describe("medida del lienzo de trabajo", () => {
-  // Un sticker no pasa de 60 mm y a 250 ppp eso son 591 px. Ampliar una
-  // imagen pequeña no añade ni un detalle y multiplica la memoria.
+  // Ampliar una imagen pequeña no añade ni un detalle y multiplica la
+  // memoria.
   it("una imagen pequeña se queda como está", () => {
     expect(medidaDeTrabajo(300, 200)).toEqual({ ancho: 300, alto: 200 });
   });

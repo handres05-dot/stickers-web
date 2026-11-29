@@ -178,22 +178,14 @@
 
 .copiasHoja {
   display: grid;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--gris);
+  gap: 0.4rem;
+  max-width: 20rem;
 }
 
-.inputNumero {
-  width: 6rem;
-  min-height: 48px;
-  padding: 0.5rem 0.7rem;
-  border: var(--borde);
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 1rem;
-  background: var(--papel);
-  color: var(--tinta);
+.ayudaCopias {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--gris);
 }
 
 .barraCompra {

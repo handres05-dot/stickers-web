@@ -21,12 +21,14 @@ import {
   zonaDeCodigoPostal,
 } from "@/lib/shipping";
 import {
+  ALTO_MAX_MM,
+  ANCHO_MAX_MM,
   BORDE_MAX_MM,
-  LADO_MAX_MM,
   LARGO_MAXIMO_NOTA,
   MAX_COPIAS_COMPLETAS,
   MAX_COPIAS_DISENO,
   MAX_DISENOS_PLIEGO,
+  medidaPermitida,
 } from "@/lib/piezas/limites";
 
 /**
@@ -56,9 +58,11 @@ const disenoSchema = z.object({
   bordeMm: z.number().min(0).max(BORDE_MAX_MM),
   anchoPx: z.number().int().min(0).max(30_000),
   altoPx: z.number().int().min(0).max(30_000),
-  anchoMm: z.number().int().min(1).max(LADO_MAX_MM),
-  altoMm: z.number().int().min(1).max(LADO_MAX_MM),
+  anchoMm: z.number().int().min(1).max(ANCHO_MAX_MM),
+  altoMm: z.number().int().min(1).max(ALTO_MAX_MM),
   copias: z.number().int().min(1).max(MAX_COPIAS_DISENO),
+}).refine((d) => medidaPermitida(d.anchoMm, d.altoMm), {
+  message: "Cada sticker mide de 3 cm a un A4 (21 × 29,7 cm).",
 });
 
 const pliegoSchema = z.object({

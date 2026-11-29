@@ -3,8 +3,6 @@
 // imagen) y no leen variables de entorno, así que sirven igual en el
 // servidor y en el navegador.
 
-import { LADO_MAX_MM } from "@/lib/piezas/limites";
-
 // SDD §5: 300 ppp, lo habitual para impresión láser a tamaño real.
 export const PPP_PRODUCCION = 300;
 const MM_POR_PULGADA = 25.4;
@@ -13,14 +11,8 @@ export function pixelesParaMm(mm: number, ppp = PPP_PRODUCCION): number {
   return Math.max(1, Math.ceil((mm / MM_POR_PULGADA) * ppp));
 }
 
-/** Holgura sobre lo que exige la imprenta, para no ir al límite justo. */
-const MARGEN_SOBRE_IMPRENTA = 1.5;
-
 /**
  * El único tamaño al que se sirve una imagen para trabajarla en pantalla.
- *
- * Sale de lo que necesita la imprenta para el sticker más grande que se
- * vende —60 mm a 300 ppp son 709 px— con la mitad otra vez de holgura.
  *
  * Que sea **uno solo** es lo importante: la vista previa del editor y la
  * goma de borrar piden exactamente esta medida, así que Cloudinary genera
@@ -28,12 +20,15 @@ const MARGEN_SOBRE_IMPRENTA = 1.5;
  * distintos se pagaba dos veces y la goma tardaba varios segundos en
  * abrir, porque la máquina volvía a recortar lo que ya había recortado.
  *
- * Va calculado y no escrito a mano para que no se quede corto en silencio
- * el día que suba el tamaño máximo de una pieza.
+ * Antes salía del sticker más grande (6 cm). Desde que se puede llegar a un
+ * A4 ya no: a 300 ppp un A4 pide 3.508 px, y trabajar a ese tamaño haría
+ * lentos el quitafondos y la goma y gastaría más cuota. Con 1.500 px la
+ * pantalla va sobrada, y la imprenta no usa esta versión: el PDF pide la
+ * imagen original a su tamaño real. La única excepción es una imagen
+ * retocada con la goma, que se guarda a este tamaño; da 300 ppp hasta unos
+ * 12,7 cm, y por encima el paso 2 ya avisa de que le falta resolución.
  */
-export const LADO_TRABAJO_PX = Math.ceil(
-  pixelesParaMm(LADO_MAX_MM) * MARGEN_SOBRE_IMPRENTA,
-);
+export const LADO_TRABAJO_PX = 1500;
 
 /** Carpeta de Cloudinary donde se guardan los recortes hechos en el navegador. */
 export const CARPETA_RECORTES = "recortes";
