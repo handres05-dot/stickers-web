@@ -71,6 +71,8 @@ export type FilaPedido = {
   creadoEn: Date;
   pagadoEn: Date | null;
   pliegos: number;
+  /** Lo que se cobró, congelado al pagar. null si todavía es borrador. */
+  cobradoCents: number | null;
 };
 
 /**
@@ -122,6 +124,7 @@ export async function listaDePedidos(opciones: {
     creadoEn: pedido.creadoEn,
     pagadoEn: pedido.pagadoEn,
     pliegos: pedido._count.pliegos,
+    cobradoCents: pedido.cobradoCents,
   }));
 }
 
