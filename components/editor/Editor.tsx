@@ -537,9 +537,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     const bloque = bloqueMaterial.current;
     if (!bloque) return;
     const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // El bloque del material va arriba del todo, con su título encima:
-    // se sube al principio de la página para que se vea entero.
-    window.scrollTo({ top: 0, behavior: sinMovimiento ? "auto" : "smooth" });
+    // El material va al final, detrás de la hoja y la lista: se baja
+    // hasta él (su scroll-margin deja libre la cabecera y la barra).
+    bloque.scrollIntoView({ block: "start", behavior: sinMovimiento ? "auto" : "smooth" });
     const fin = setTimeout(() => setLlamarMaterial(0), 1800);
     return () => clearTimeout(fin);
   }, [llamarMaterial]);
@@ -556,11 +556,16 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
    * estén en sitios distintos de la página.
    */
   const botonSubir = hayPliego ? (
-    // Con imágenes en la hoja, subir otra es la alternativa, no lo
-    // principal: un enlace discreto bajo el material, no un segundo botón
-    // del mismo tamaño que compita con él.
-    <label htmlFor="subir-diseno" className={styles.subirOtra}>
-      <span aria-hidden="true">+</span> {t.subirOtra}
+    // Con imágenes en la hoja, lo normal es seguir montándola: un pliego
+    // se llena con varias imágenes. Por eso "añadir otra" va arriba y
+    // bien a la vista, con la ayuda que lo explica (Julio, 29-11-2026:
+    // «aparece desapercibido»). El material espera al final.
+    <label htmlFor="subir-diseno" className={styles.anadirOtra}>
+      <span className={styles.anadirOtraMas} aria-hidden="true">+</span>
+      <span className={styles.anadirOtraTexto}>
+        <strong>{t.subirOtra}</strong>
+        <span>{t.subirOtraAyuda}</span>
+      </span>
     </label>
   ) : (
     <label htmlFor="subir-diseno" className={`boton ${styles.subir}`}>
@@ -611,10 +616,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     });
   }
 
-  // Con imágenes en la hoja y sin material, lo que toca es una de dos
-  // cosas: elegir el material o añadir otra imagen. Esas dos van arriba del
-  // todo, por delante de la hoja a medias, que pasa a ser solo la vista de
-  // cómo va (Julio, 29-11-2026: «el cliente no sabe cómo seguir»).
+  // Con imágenes en la hoja y sin material, el pliego está a medio
+  // montar: arriba se ofrece añadir otra imagen y el material espera al
+  // final, detrás de la lista (Julio, 29-11-2026).
   const pendiente = hayPliego && !acabado;
 
   const selectorMaterial = (
@@ -679,21 +683,19 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
             setEditandoId(null);
-            // Si aún no hay material, lo siguiente es elegirlo: se lleva
-            // al cliente hasta él en vez de dejarle mirando la hoja.
-            if (!acabado) irAlMaterial();
+            // De vuelta arriba: la hoja con la imagen puesta y, encima,
+            // "Añadir otra imagen". El material se elige al terminar.
+            window.scrollTo({ top: 0 });
           }}
         />
       )}
 
       {!editando && (
         <>
-          {/* Con imágenes en la hoja, el material y "Añadir otra imagen"
-              van siempre aquí arriba, elegido o no el material: así no
-              saltan de sitio bajo el dedo al tocar uno. */}
+          {/* Con imágenes en la hoja, "Añadir otra imagen" va aquí arriba:
+              montar la hoja es lo primero; el material, lo último. */}
           {hayPliego && (
-            <section className={styles.siguiente} aria-label={t.material}>
-              {selectorMaterial}
+            <section className={styles.siguiente} aria-label={t.subirOtra}>
               {botonSubir}
             </section>
           )}
@@ -797,18 +799,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             />
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            {/* El material va lo primero, justo debajo de la hoja: es de la
-                hoja entera, y es lo siguiente que hay que hacer. Al final de
-                la página, detrás de la lista, el cliente no sabía que le
-                tocaba elegirlo. Mientras falta, se presenta como "siguiente
-                paso" y con el borde de luz; elegido, queda como un ajuste
-                más. Siempre en el mismo sitio, para que no salte bajo el
-                dedo al tocarlo. */}
-
-            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
-                la lista: "añadir otra" sigue a las que ya hay, y es
-                secundario frente a seguir al pedido. Lista y botón van en
-                un mismo bloque porque son la misma cosa. */}
             <div className={styles.bloqueImagenes}>
               <DesignList
                 disenos={enPliego}
@@ -837,6 +827,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                 </p>
               </div>
             )}
+
+            {/* El material, al final: es de la hoja entera, así que se
+                elige cuando ya está montada. Es lo último antes del pedido,
+                y el botón de abajo lleva hasta aquí. */}
+            {hayPliego && selectorMaterial}
           </section>
 
           {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
