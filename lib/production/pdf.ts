@@ -19,6 +19,7 @@ import {
   trozosSueltos,
   type Punto,
 } from "./silueta";
+import { hexDeColorBorde } from "@/lib/piezas/limites";
 import type { PliegoResumen, ResumenPedido } from "@/lib/orders";
 
 /**
@@ -166,6 +167,7 @@ async function planDeMaterial(
               sinFondo: diseno.sinFondo,
               sinMargenes: diseno.sinMargenes,
               bordeMm: diseno.bordeMm,
+              bordeHex: hexDeColorBorde(diseno.bordeColor),
             });
 
             const bytes = await descargar(url);

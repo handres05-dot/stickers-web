@@ -30,6 +30,7 @@ import {
   type RecorteLocal,
 } from "@/lib/fondo";
 import { yaSinFondo } from "@/lib/images/urls";
+import { COLOR_BORDE_INICIAL } from "@/lib/piezas/limites";
 import { bordeParaNivel, claveVariante, encajarMedida, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
@@ -175,6 +176,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
         sinMargenes: false,
         bordeMm: 0,
         bordeNivel: null,
+        bordeColor: COLOR_BORDE_INICIAL,
         proporcion: 1,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
@@ -603,6 +605,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           sinFondo: d.sinFondo,
           sinMargenes: d.sinMargenes,
           bordeMm: d.bordeMm,
+          bordeColor: d.bordeColor,
           anchoPx: d.anchoPx,
           altoPx: d.altoPx,
           anchoMm: d.anchoMm,

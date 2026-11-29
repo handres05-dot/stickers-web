@@ -1,4 +1,15 @@
 import Link from "next/link";
+import { colorDeBorde } from "@/lib/piezas/limites";
+
+/** Para el panel: el color del borde en palabras. */
+const NOMBRE_COLOR_BORDE = {
+  blanco: "blanco",
+  negro: "negro",
+  rojo: "rojo",
+  amarillo: "amarillo",
+  azul: "azul",
+  rosa: "rosa",
+} as const;
 import { notFound } from "next/navigation";
 import { detalleDePedido, NOMBRE_ESTADO, SIGUIENTE_PASO } from "@/lib/admin/pedidos";
 import { SheetPreview } from "@/components/editor/SheetPreview";
@@ -246,7 +257,8 @@ export default async function PedidoDetalle({
                   <span className={styles.herramientas}>
                     {diseno.sinFondo ? "fondo quitado" : "con su fondo"}
                     {diseno.sinMargenes && " · recortado al dibujo"}
-                    {diseno.bordeMm > 0 && ` · borde blanco de ${diseno.bordeMm} mm`}
+                    {diseno.bordeMm > 0 &&
+                      ` · borde ${NOMBRE_COLOR_BORDE[colorDeBorde(diseno.bordeColor)]} de ${diseno.bordeMm} mm`}
                   </span>
                   {diseno.aviso && (
                     <span className={styles.avisoResolucion}>
