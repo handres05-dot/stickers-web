@@ -121,6 +121,17 @@ que se usa en desarrollo. El `Dockerfile` lo cambia a `postgresql` al
 construir, con un `grep` delante que hace fallar la construcción si esa línea
 cambia de forma — así nunca se publica una imagen apuntando al SQLite local.
 
+Para tocar las tablas de producción usa **ese mismo** `prisma/schema.prisma`,
+con el `provider` cambiado a `postgresql` como hace el `Dockerfile`. Hubo un
+`prisma/schema.produccion.prisma` aparte y se quedó atrás sin que nadie lo
+notara: el 29-11-2026 iba a borrar seis columnas de costes del panel al
+aplicarlo. Se ha quitado. Dos copias del esquema se desincronizan siempre, y
+la que no se usa a diario es la que miente.
+
+Antes de aplicar nada, mira qué cambiaría sin aplicarlo. Si sale un `DROP` de
+algo que no esperabas, para: en producción hay datos que no están en ningún
+otro sitio.
+
 Para tocar las tablas de producción desde tu ordenador hace falta la conexión
 **directa** (la de `-pooler` no sirve para crear tablas). Las dos cadenas están
 en `.env.produccion`, que está ignorado por git.
