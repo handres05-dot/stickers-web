@@ -1,5 +1,5 @@
 .pagina {
-  padding-block: 1.5rem 3rem;
+  padding-block: var(--esp-3) var(--esp-4);
 }
 
 .cabecera {
@@ -32,8 +32,8 @@
 
 .resumen {
   display: grid;
-  gap: 0.7rem;
-  padding: 1rem;
+  gap: var(--esp-2);
+  padding: var(--esp-2);
 }
 
 .resumenTitulo {
