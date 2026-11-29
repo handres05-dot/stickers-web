@@ -150,7 +150,9 @@ export default async function PagoPage() {
 
             <FormularioPago
               importeCents={pedido.totalConEnvioCents}
-              cobroReal={cobroConfigurado()}
+              // En producción nunca se simula: sin claves, el botón falla en vez de
+              // fingir, así que el aviso de «simula el cobro» sería mentira.
+              cobroReal={cobroConfigurado() || process.env.NODE_ENV === "production"}
               simuladoAProposito={simulacionForzada()}
             />
           </div>
