@@ -88,9 +88,40 @@ export function medidaPermitida(anchoMm: number, altoMm: number): boolean {
   );
 }
 
-/** FR-029: grosor del borde blanco. */
-export const BORDE_MIN_MM = 0.5;
-export const BORDE_MAX_MM = 3;
+/**
+ * FR-029: grosor del borde blanco.
+ *
+ * El cliente no elige milímetros sino un nivel (fino, medio, grueso), y el
+ * grosor sale proporcional al lado largo de la pieza. Un borde fijo de
+ * 1,5 mm era fino en un sticker de A4 y exagerado en uno de 4 cm (Julio,
+ * 29-11-2026: «un borde proporcional a la figura siempre»).
+ */
+export const PROPORCION_BORDE = [0.0125, 0.02, 0.03] as const;
+/** Nivel que se pone al pulsar "Borde": el medio. */
+export const NIVEL_BORDE_INICIAL = 1;
+export const BORDE_MIN_MM = 0.3;
+export const BORDE_MAX_MM = 6;
+
+/** Milímetros de borde para un nivel (0, 1, 2) y unas medidas. */
+export function bordeParaNivel(nivel: number, anchoMm: number, altoMm: number): number {
+  const proporcion = PROPORCION_BORDE[nivel];
+  if (proporcion === undefined) return 0;
+  const mm = Math.round(proporcion * Math.max(anchoMm, altoMm) * 10) / 10;
+  return Math.min(BORDE_MAX_MM, Math.max(BORDE_MIN_MM, mm));
+}
+
+/** El nivel más parecido a un borde ya guardado (para reabrir un diseño). */
+export function nivelDeBorde(bordeMm: number, anchoMm: number, altoMm: number): number | null {
+  if (bordeMm <= 0) return null;
+  const proporcion = bordeMm / Math.max(anchoMm, altoMm);
+  let mejor = 0;
+  for (let n = 1; n < PROPORCION_BORDE.length; n++) {
+    if (Math.abs(PROPORCION_BORDE[n] - proporcion) < Math.abs(PROPORCION_BORDE[mejor] - proporcion)) {
+      mejor = n;
+    }
+  }
+  return mejor;
+}
 
 /**
  * Topes de cantidad. No son caprichos: una petición con cien mil copias

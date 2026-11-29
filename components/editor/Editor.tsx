@@ -30,7 +30,7 @@ import {
   type RecorteLocal,
 } from "@/lib/fondo";
 import { yaSinFondo } from "@/lib/images/urls";
-import { claveVariante, encajarMedida, urlVisible } from "./diseno";
+import { bordeParaNivel, claveVariante, encajarMedida, urlVisible } from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 import { ControlPasos } from "./ControlPasos";
@@ -174,6 +174,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
         sinFondo: false,
         sinMargenes: false,
         bordeMm: 0,
+        bordeNivel: null,
         proporcion: 1,
         anchoMm: TAMANO_INICIAL_MM,
         altoMm: TAMANO_INICIAL_MM,
@@ -403,7 +404,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   }
 
   function actualizar(id: string, cambios: Partial<DisenoEditor>) {
-    setDisenos((previos) => previos.map((d) => (d.id === id ? { ...d, ...cambios } : d)));
+    setDisenos((previos) =>
+      previos.map((d) => (d.id === id ? conBordeAlDia({ ...d, ...cambios }) : d)),
+    );
   }
 
   /**
@@ -503,7 +506,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
         // cercano que sí los cumple.
         const lados = encajarMedida(Math.max(d.anchoMm, d.altoMm), proporcion);
 
-        return { ...d, proporcion, ...lados };
+        return conBordeAlDia({ ...d, proporcion, ...lados });
       }),
     );
   }
@@ -872,4 +875,13 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
       )}
     </div>
   );
+}
+
+/**
+ * El borde va en proporción a la pieza (FR-029): cada vez que cambian las
+ * medidas o el nivel, los milímetros se vuelven a sacar de ahí.
+ */
+function conBordeAlDia(d: DisenoEditor): DisenoEditor {
+  const bordeMm = d.bordeNivel === null ? 0 : bordeParaNivel(d.bordeNivel, d.anchoMm, d.altoMm);
+  return bordeMm === d.bordeMm ? d : { ...d, bordeMm };
 }

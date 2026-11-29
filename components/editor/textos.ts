@@ -62,8 +62,7 @@ const es = {
   menosCopias: "Una copia menos",
   masCopias: "Una copia más",
   grosorBorde: "Grosor del borde",
-  bordeFino: "Borde más fino",
-  bordeGrueso: "Borde más grueso",
+  nivelesBorde: ["Fino", "Medio", "Grueso"],
   retocadaAviso:
     "Esta imagen la has retocado a mano, y lo borrado ya va dentro de ella. Para recuperar la foto de partida, entra en Retocar y pulsa Original.",
   anadirAlPliego: "Añadir al pliego",
@@ -161,8 +160,7 @@ const ca: typeof es = {
   menosCopias: "Una còpia menys",
   masCopias: "Una còpia més",
   grosorBorde: "Gruix de la vora",
-  bordeFino: "Vora més fina",
-  bordeGrueso: "Vora més gruixuda",
+  nivelesBorde: ["Fi", "Mitjà", "Gruixut"],
   retocadaAviso:
     "Aquesta imatge l'has retocada a mà, i el que has esborrat ja hi va a dins. Per recuperar la foto inicial, entra a Retocar i prem Original.",
   anadirAlPliego: "Afegir al full",

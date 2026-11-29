@@ -203,3 +203,72 @@
     max-height: none;
   }
 }
+
+/* Grosor del borde: tres niveles en una fila, como los materiales.
+   El rótulo copia el de los controles de medida para que se lean igual. */
+.grosor {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.grosorTitulo {
+  padding: 0;
+  margin-bottom: var(--esp-1);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gris);
+  text-transform: uppercase;
+}
+
+.grosorOpciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-1);
+}
+
+.grosorOpcion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: var(--borde);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.grosorOpcion:hover {
+  background: var(--hueso);
+}
+
+.grosorOpcionActiva,
+.grosorOpcionActiva:hover {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
+    var(--ia) border-box;
+  font-weight: 600;
+  box-shadow: var(--halo);
+}
+
+.grosorOpciones label:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.inputOculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
