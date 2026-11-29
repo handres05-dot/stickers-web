@@ -13,14 +13,18 @@ import { dilatar, mascaraDeAlfa, type Mascara } from "@/lib/production/silueta";
 // - Se queda también cualquier trozo pegado a ella (a menos de un 2 % del
 //   lado de la imagen): el punto de una «i», un ojo, una gota. Esos acaban
 //   unidos por el borde y por el corte.
-// - Se queda cualquier trozo grande (un 5 % o más de la figura principal),
-//   aunque esté lejos: puede ser parte del dibujo (dos palabras, dos
-//   personajes) y borrarlo sin preguntar sería peor que dejarlo.
-// - Todo lo demás se borra, y con ello la neblina casi transparente que
-//   queda lejos del dibujo.
+// - Un trozo lejano solo se queda si es de verdad otra parte del dibujo:
+//   grande (una cuarta parte de la figura principal o más) y macizo (casi
+//   opaco de media). Dos palabras, dos personajes.
+// - Todo lo demás se borra. Antes bastaba un 5 % para quedarse, y una
+//   mancha difuminada de la foto de un café se quedaba con su borde y su
+//   corte (Julio, 29-11-2026: «así no quiero que quede»). Esas manchas son
+//   semitransparentes: el quitafondos no estaba seguro de ellas.
 
-/** Un trozo más pequeño que esto (frente al principal) es un resto. */
-export const PROPORCION_RESTO = 0.05;
+/** Un trozo lejano más pequeño que esto (frente al principal) es un resto. */
+export const PROPORCION_RESTO = 0.25;
+/** Opacidad media (0-255) por debajo de la cual un trozo lejano es una mancha. */
+export const OPACIDAD_MACIZA = 200;
 /** A menos de esta distancia (frente al lado mayor) cuenta como pegado. */
 export const PROPORCION_CERCA = 0.02;
 /** Margen que se respeta alrededor de lo que se queda: el antialias. */
@@ -46,6 +50,10 @@ export function quitarRestos(
 ): ResultadoRestos {
   const mascara = mascaraDeAlfa(rgba, ancho, alto);
   const { etiquetas, areas } = etiquetar(mascara);
+  const sumaAlfa = new Float64Array(areas.length);
+  for (let i = 0; i < etiquetas.length; i++) {
+    if (etiquetas[i] > 0) sumaAlfa[etiquetas[i] - 1] += rgba[i * 4 + 3];
+  }
   const trozos = areas.length;
   if (trozos === 0) return { trozos: 0, borrados: 0, pixelesBorrados: 0 };
 
@@ -67,7 +75,9 @@ export function quitarRestos(
     if (k >= 0 && !seQueda[k] && cerca[i]) seQueda[k] = 1;
   }
   for (let k = 0; k < trozos; k++) {
-    if (areas[k] >= PROPORCION_RESTO * areas[principal]) seQueda[k] = 1;
+    const grande = areas[k] >= PROPORCION_RESTO * areas[principal];
+    const macizo = sumaAlfa[k] / areas[k] >= OPACIDAD_MACIZA;
+    if (grande && macizo) seQueda[k] = 1;
   }
 
   const borrados = trozos - seQueda.reduce((a, b) => a + b, 0);
