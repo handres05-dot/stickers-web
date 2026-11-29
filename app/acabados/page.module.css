@@ -30,17 +30,21 @@
   box-shadow: var(--sombra);
   padding: 1.1rem;
   text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  color: var(--tinta);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .tarjeta:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--sombra);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  box-shadow: var(--sombra), var(--halo);
+  transform: translateY(-2px);
 }
 
 .tarjeta:active {
-  transform: translate(4px, 4px);
-  box-shadow: var(--sombra-chica);
+  transform: translateY(0);
 }
 
 .muestra {

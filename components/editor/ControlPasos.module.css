@@ -63,7 +63,7 @@
   justify-content: center;
   gap: 0.15rem;
   padding-inline: 0.2rem;
-  border-inline: 2px solid var(--tinta);
+  border-inline: 1px solid var(--linea);
 }
 
 .valor {

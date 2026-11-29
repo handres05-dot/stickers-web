@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Unbounded } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -17,6 +17,14 @@ const principal = Geist({
 const mono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+});
+
+// Solo para el titular grande de la portada: una familia más geométrica y
+// marcada, que no se confunde con el resto de la tienda (Geist).
+const titular = Unbounded({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-titular",
 });
 
 const METADATOS = {
@@ -39,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const idioma = await idiomaActual();
   return (
-    <html lang={idioma} className={`${principal.variable} ${mono.variable}`}>
+    <html lang={idioma} className={`${principal.variable} ${mono.variable} ${titular.variable}`}>
       <body>
         <ProveedorIdioma idioma={idioma}>
           <Header />
