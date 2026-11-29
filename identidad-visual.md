@@ -33,8 +33,9 @@ los diseños del cliente.
 6. Letra: Geist para todo; Geist Mono solo en etiquetas pequeñas en mayúsculas y en el selector de idioma. Las cifras usan Geist con `tabular-nums`.
 7. El pliego, el lienzo del editor y las cotas siguen blancos y sin adornos.
 8. Las opciones se agrupan por color de zona, con un fondo muy suave y un borde de 1 px: violeta para la imagen, cian para lo que vale para toda la hoja (el material) y gris azulado para el resumen de lo ya decidido.
-9. **Sin franjas en blanco.** En pantalla ancha, nada estrecho y alto se queda solo en una fila: la vista previa de la hoja va a un lado y su detalle al otro, en columnas (`auto minmax(0, 1fr)`). Antes de dar por buena una pantalla, mirarla a 1300 px y comprobar que no queda media tarjeta vacía (julio, 29-11-2026, pedido varias veces).
-10. Una elección importante del cliente (material, fondo, borde, imagen añadida) saca un cartel con el degradado que la confirma y se va solo a los 2,6 s (`components/editor/Cartel.tsx`).
+9. **Sin franjas en blanco.** En pantalla ancha, nada estrecho y alto se queda solo en una fila: la vista previa de la hoja va a un lado y su detalle al otro, en columnas (una columna medida para la hoja, porque se dibuja contra el ancho de su contenedor, y `minmax(0, 1fr)` para el detalle). Antes de dar por buena una pantalla, mirarla a 1300 px y comprobar que no queda media tarjeta vacía (julio, 29-11-2026, pedido varias veces).
+10. **El panel es denso.** No es una pantalla para pasear, es una mesa de trabajo: lo que hace falta para despachar un pedido (quién es, en qué estado está, a dónde va, qué deja y de dónde se bajan los archivos) cabe arriba sin bajar la página, y la lista de pedidos es una tabla de líneas juntas, no una pila de tarjetas separadas (julio, 29-11-2026).
+11. Una elección importante del cliente (material, fondo, borde, imagen añadida) saca un cartel con el degradado que la confirma y se va solo a los 2,6 s (`components/editor/Cartel.tsx`).
 
 ---
 

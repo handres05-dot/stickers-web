@@ -8,7 +8,10 @@ export default defineConfig({
     alias: { "@": process.cwd() },
   },
   test: {
-    include: ["lib/**/*.test.ts"],
+    // Las de `lib` son casi todas, pero una ruta del panel también se
+    // puede probar: la descarga de los archivos de un pedido vive en
+    // `app/` y lleva la cerradura dentro.
+    include: ["lib/**/*.test.ts", "app/**/*.test.ts"],
     environment: "node",
     globalSetup: ["./test/preparar-db.ts"],
     /**
