@@ -392,38 +392,57 @@
   gap: var(--esp-2);
 }
 
-/* "Añadir otra imagen" con hijos en la hoja: la alternativa, en voz baja.
-   Un enlace con su "+" delante, centrado bajo la tarjeta; alto de 44px
-   para el dedo, pero sin marco que lo haga competir con el material. */
-.subirOtra {
-  justify-self: center;
-  display: inline-flex;
+/* "Añadir otra imagen" con la hoja ya empezada: lo que se hace casi
+   siempre a continuación. Una tarjeta ancha de borde discontinuo, el
+   gesto de "aquí cabe otra", con el "+" en su círculo y una línea que
+   explica para qué. */
+.anadirOtra {
+  display: flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-  margin-top: calc(-1 * var(--esp-1));
-  padding: 0 var(--esp-2);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--azul);
+  gap: var(--esp-2);
+  min-height: 64px;
+  padding: var(--esp-2);
+  border: 1.5px dashed var(--azul);
+  border-radius: var(--radio);
+  background: #f7f5ff;
+  color: var(--tinta);
   cursor: pointer;
-  border-radius: 999px;
+  transition: background 0.15s ease;
 }
 
-.subirOtra > span {
-  font-size: 1.15rem;
+.anadirOtra:hover {
+  background: #efebff;
+}
+
+.anadirOtra:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.anadirOtraMas {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #fff;
+  font-size: 1.5rem;
   line-height: 1;
 }
 
-.subirOtra:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.anadirOtraTexto {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.85rem;
+  color: var(--gris);
 }
 
-
-.subirOtra:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.anadirOtraTexto strong {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tinta);
 }
 
 @media (min-width: 900px) {
