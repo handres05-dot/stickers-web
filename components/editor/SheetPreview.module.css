@@ -20,7 +20,10 @@
  */
 .hoja {
   position: relative;
-  height: min(66vh, 700px, calc(100cqw * 450 / 320));
+  /* 61,8 % del alto de la pantalla: la proporción áurea entre la hoja y
+     lo que queda debajo (cuenta, ayudas y el comienzo de la lista), para
+     que al llegar se vea que la página sigue. */
+  height: min(61.8svh, 700px, calc(100cqw * 450 / 320));
   width: auto;
   background: var(--papel);
   border: var(--borde);

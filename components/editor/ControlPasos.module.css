@@ -1,6 +1,6 @@
 .control {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--esp-1);
 }
 
 .titulo {
@@ -22,10 +22,12 @@
   overflow: hidden;
 }
 
+/* 44 px: el mínimo táctil, ni uno más. Cada píxel que no se llevan los
+   botones es para la cifra del centro. */
 .paso {
   display: grid;
   place-items: center;
-  width: 48px;
+  width: 44px;
   min-height: 48px;
   flex-shrink: 0;
   border: 0;
@@ -92,11 +94,9 @@
   color: var(--gris-claro);
 }
 
+/* En el rótulo, en minúsculas como se escribe la unidad ("mm", no "MM"). */
 .unidad {
-  flex-shrink: 0;
-  /* La unidad si va centrada: estirada quedaria pegada arriba. */
-  align-self: center;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--gris);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--gris-claro);
 }
