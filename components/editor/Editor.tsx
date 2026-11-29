@@ -795,29 +795,23 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             )}
           </section>
 
-          <section className={styles.panelDisenos} aria-label={t.tusDisenos}>
-            <input
-              ref={inputArchivo}
-              type="file"
-              accept={FORMATOS_ACEPTADOS.join(",")}
-              className={styles.inputOculto}
-              id="subir-diseno"
-              onChange={(e) => alElegirArchivos(e.target.files)}
-            />
-            {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
+          {/* El detalle de cada imagen y "Repetir el pliego entero" van
+              debajo de la hoja: describen lo que hay en ella. En ordenador
+              así a la izquierda solo quedan los dos caminos para seguir,
+              añadir otra imagen o elegir el material (Julio, 29-11-2026). */}
+          {hayPliego && (
+            <section className={styles.panelDetalle} aria-label={t.tusDisenos}>
+              <div className={styles.bloqueImagenes}>
+                <DesignList
+                  disenos={enPliego}
+                  colocadasPorDiseno={colocadasPorDiseno}
+                  precioJuegoCents={precioJuegoCents}
+                  stickersEnElJuego={todasLasPiezas.length}
+                  acabado={acabado?.nombre ?? null}
+                  onEditar={setEditandoId}
+                />
+              </div>
 
-            <div className={styles.bloqueImagenes}>
-              <DesignList
-                disenos={enPliego}
-                colocadasPorDiseno={colocadasPorDiseno}
-                precioJuegoCents={precioJuegoCents}
-                stickersEnElJuego={todasLasPiezas.length}
-                acabado={acabado?.nombre ?? null}
-                onEditar={setEditandoId}
-              />
-            </div>
-
-            {hayPliego && (
               <div className={styles.copiasHoja}>
                 <ControlPasos
                   titulo={t.copiasPliego}
@@ -833,7 +827,19 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   {t.ayudaCopiasPliego(copiasCompletas, todasLasPiezas.length * copiasCompletas)}
                 </p>
               </div>
-            )}
+            </section>
+          )}
+
+          <section className={styles.panelDisenos} aria-label={t.material}>
+            <input
+              ref={inputArchivo}
+              type="file"
+              accept={FORMATOS_ACEPTADOS.join(",")}
+              className={styles.inputOculto}
+              id="subir-diseno"
+              onChange={(e) => alElegirArchivos(e.target.files)}
+            />
+            {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
             {/* El material, al final: es de la hoja entera, así que se
                 elige cuando ya está montada. Es lo último antes del pedido,
