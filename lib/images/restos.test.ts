@@ -55,4 +55,23 @@ describe("quitarRestos", () => {
     quitarRestos(rgba, 200, 200);
     expect(alfa(rgba, 200, 151, 100)).toBe(10);
   });
+
+  it("borra un trozo mediano lejano (un 10 % de la figura)", () => {
+    // 100×100 = 10 000 px de figura; la mancha, 30×30 = 900 px.
+    const rgba = imagen(300, 200, [[10, 50, 100, 100], [220, 10, 30, 30]]);
+    const r = quitarRestos(rgba, 300, 200);
+    expect(r.borrados).toBe(1);
+    expect(alfa(rgba, 300, 230, 20)).toBe(0);
+  });
+
+  it("borra una mancha grande pero difuminada (el caso del café)", () => {
+    const rgba = imagen(300, 200, [[10, 50, 100, 100]]);
+    for (let y = 10; y < 70; y++) {
+      for (let x = 200; x < 260; x++) rgba[(y * 300 + x) * 4 + 3] = 120;
+    }
+    const r = quitarRestos(rgba, 300, 200);
+    expect(r.borrados).toBe(1);
+    expect(alfa(rgba, 300, 230, 40)).toBe(0);
+    expect(alfa(rgba, 300, 60, 100)).toBe(255);
+  });
 });
