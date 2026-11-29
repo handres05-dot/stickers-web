@@ -515,4 +515,27 @@
   .subir {
     justify-self: start;
   }
+
+  /* Con la hoja vacía no hay lista de diseños que poner a la izquierda:
+     en dos columnas, la izquierda quedaba en blanco y la hoja se iba al
+     borde derecho. Una sola columna, centrada: el botón y la hoja que
+     vas a recibir, uno encima del otro. */
+  .vacio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    max-width: 560px;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .vacio .panelPliego,
+  .vacio .panelDisenos,
+  .vacio .barraCompra {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .vacio .subir {
+    justify-self: center;
+  }
 }

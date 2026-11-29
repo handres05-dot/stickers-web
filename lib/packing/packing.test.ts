@@ -3,6 +3,7 @@ import fc from "fast-check";
 import {
   empaquetar,
   empaquetarEnHojas,
+  empaquetarMaxRects,
   llenadoDeHoja,
   AREA_UTIL,
   SEPARACION_MM,
@@ -210,5 +211,61 @@ describe("llenadoDeHoja", () => {
     expect(r.colocadas).toHaveLength(4);
     expect(llenadoDeHoja(r.colocadas, hoja)).toBeCloseTo(1);
     expect(llenadoDeHoja([...r.colocadas, ...r.colocadas], hoja)).toBe(1);
+  });
+});
+
+describe("acomodo en filas agrupadas", () => {
+  // El caso de la captura de julio (29 nov 2026): muchas copias de una
+  // figura pequeña y unas pocas de un diseño algo más bajo.
+  const mezcla: Pieza[] = [
+    { id: "figura", anchoMm: 38, altoMm: 40, copias: 40 },
+    { id: "jugador", anchoMm: 38, altoMm: 34, copias: 6 },
+  ];
+
+  it("pone las copias de un diseño juntas, en filas desde arriba a la izquierda", () => {
+    const { colocadas } = empaquetar(mezcla, opciones);
+    const figuras = colocadas.filter((c) => c.id === "figura");
+    // 6 por fila: (277 + 5) / (38 + 5) = 6,5
+    expect(figuras.slice(0, 6).map((c) => c.x)).toEqual([0, 43, 86, 129, 172, 215]);
+    expect(new Set(figuras.map((c) => c.y)).size).toBe(7);
+    // Todas las figuras van antes que cualquier jugador, leyendo en orden.
+    const ultimaFigura = Math.max(...figuras.map((c) => c.y));
+    const jugadores = colocadas.filter((c) => c.id === "jugador");
+    for (const j of jugadores) expect(j.y).toBeGreaterThanOrEqual(ultimaFigura);
+  });
+
+  it("aprovecha el sitio a la derecha de una pieza alta con piezas bajas", () => {
+    const { colocadas, sinColocar } = empaquetar(
+      [
+        { id: "alta", anchoMm: 200, altoMm: 290, copias: 1 },
+        { id: "mini", anchoMm: 20, altoMm: 20, copias: 30 },
+      ],
+      opciones,
+    );
+    expect(sinColocar).toEqual([]);
+    // Las minis van a la derecha de la alta (x ≥ 205), no debajo.
+    for (const c of colocadas.filter((c) => c.id === "mini")) {
+      expect(c.x).toBeGreaterThanOrEqual(205);
+      expect(c.y + c.altoMm).toBeLessThanOrEqual(290);
+    }
+  });
+
+  it("nunca usa más hojas que MaxRects", () => {
+    fc.assert(
+      fc.property(piezasArb, (piezas) => {
+        const hojas = empaquetarEnHojas(piezas, opciones).hojas.length;
+        let pendientes = piezas;
+        let hojasMaxRects = 0;
+        while (pendientes.length > 0) {
+          const r = empaquetarMaxRects(pendientes, opciones);
+          hojasMaxRects++;
+          const faltan = new Map(r.sinColocar.map((s) => [s.id, s.copias]));
+          pendientes = pendientes
+            .filter((p) => faltan.has(p.id))
+            .map((p) => ({ ...p, copias: faltan.get(p.id)! }));
+        }
+        expect(hojas).toBeLessThanOrEqual(hojasMaxRects);
+      }),
+    );
   });
 });

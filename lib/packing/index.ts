@@ -3,9 +3,12 @@
 // Función pura: no conoce la base de datos, ni Cloudinary, ni React. Recibe
 // piezas y devuelve posiciones. Por eso se puede probar exhaustivamente.
 //
-// Algoritmo: MaxRects con heurística "best short side fit". Mantiene una
-// lista de rectángulos libres máximos y, para cada pieza, elige el hueco
-// donde deja menos sobrante en su lado corto.
+// Algoritmo principal: filas agrupadas (ver `empaquetarEnFilas`). Las copias
+// de un mismo diseño van juntas, en filas desde arriba a la izquierda, y lo
+// que sobra a la derecha de una fila se aprovecha con piezas más bajas,
+// también en filas. Como red de seguridad se calcula además un MaxRects
+// ("best short side fit"), que aprieta más pero desordena; solo se usa si
+// con él el pedido necesita menos hojas, para no cobrar nunca de más.
 
 /** Hoja física que sale de la impresora. */
 export const HOJA_SRA3 = { anchoMm: 320, altoMm: 450 } as const;
@@ -81,7 +84,140 @@ export type ResultadoEmpaquetado = {
 
 type Rect = { x: number; y: number; w: number; h: number };
 
+type Estrategia = (piezas: Pieza[], opciones: OpcionesEmpaquetado) => ResultadoEmpaquetado;
+
+/** Acomoda en una sola hoja lo que quepa. Es el acomodo en filas agrupadas. */
 export function empaquetar(
+  piezas: Pieza[],
+  opciones: OpcionesEmpaquetado,
+): ResultadoEmpaquetado {
+  return empaquetarEnFilas(piezas, opciones);
+}
+
+type Unidad = { pieza: Pieza; copia: number; w: number; h: number };
+
+/** Diferencia de medida que se considera "la misma altura". */
+const TOLERANCIA_MM = 1e-6;
+
+/**
+ * Acomodo en filas agrupadas por diseño.
+ *
+ * 1. Las copias se ordenan por altura (la más alta primero), luego por
+ *    anchura y luego por diseño. Así las copias de un mismo diseño quedan
+ *    seguidas y salen juntas, en filas.
+ * 2. Cada fila toma la altura de su primera pieza y se llena de izquierda a
+ *    derecha con piezas de esa misma altura.
+ * 3. Si a la derecha de la fila queda sitio, ese hueco (tan alto como la
+ *    fila) se llena igual, en filas, con piezas más bajas. Es lo que evita
+ *    la franja vacía junto a un diseño grande.
+ * 4. Se baja a la fila siguiente y se repite mientras quepa algo.
+ *
+ * Es determinista y fácil de prever: lo mismo da siempre el mismo pliego.
+ */
+export function empaquetarEnFilas(
+  piezas: Pieza[],
+  opciones: OpcionesEmpaquetado,
+): ResultadoEmpaquetado {
+  const sep = opciones.separacionMm;
+
+  // La separación se resuelve igual que en MaxRects: se infla cada pieza y
+  // la hoja en `sep` (ver la explicación en `empaquetarMaxRects`).
+  const hoja: Rect = {
+    x: 0,
+    y: 0,
+    w: opciones.anchoHojaMm + sep,
+    h: opciones.altoHojaMm + sep,
+  };
+
+  const unidades: Unidad[] = piezas
+    .flatMap((pieza) =>
+      Array.from({ length: Math.max(0, pieza.copias) }, (_, copia) => ({
+        pieza,
+        copia,
+        w: pieza.anchoMm + sep,
+        h: pieza.altoMm + sep,
+      })),
+    )
+    .sort((a, b) => {
+      if (a.h !== b.h) return b.h - a.h;
+      if (a.w !== b.w) return b.w - a.w;
+      if (a.pieza.id !== b.pieza.id) return a.pieza.id < b.pieza.id ? -1 : 1;
+      return a.copia - b.copia;
+    });
+
+  const puesta = new Array<boolean>(unidades.length).fill(false);
+  const colocadas: Colocacion[] = [];
+
+  const poner = (i: number, x: number, y: number) => {
+    const { pieza, copia } = unidades[i];
+    puesta[i] = true;
+    colocadas.push({
+      id: pieza.id,
+      copia,
+      x,
+      y,
+      anchoMm: pieza.anchoMm,
+      altoMm: pieza.altoMm,
+    });
+  };
+
+  const cabe = (i: number, w: number, h: number) =>
+    !puesta[i] &&
+    unidades[i].w <= w + TOLERANCIA_MM &&
+    unidades[i].h <= h + TOLERANCIA_MM;
+
+  /** Llena una zona rectangular en filas, de arriba abajo. */
+  const llenar = (zona: Rect) => {
+    let y = zona.y;
+    for (;;) {
+      const altoLibre = zona.y + zona.h - y;
+      const primera = unidades.findIndex((_, i) => cabe(i, zona.w, altoLibre));
+      if (primera === -1) return;
+
+      const altoFila = unidades[primera].h;
+      let x = zona.x;
+
+      // La fila: piezas de la misma altura, una detrás de otra.
+      for (let i = primera; i < unidades.length; i++) {
+        if (Math.abs(unidades[i].h - altoFila) > TOLERANCIA_MM) continue;
+        if (!cabe(i, zona.x + zona.w - x, altoFila)) continue;
+        poner(i, x, y);
+        x += unidades[i].w;
+      }
+
+      // Lo que queda a la derecha de la fila, con piezas más bajas.
+      const anchoResto = zona.x + zona.w - x;
+      if (anchoResto > TOLERANCIA_MM) {
+        llenar({ x, y, w: anchoResto, h: altoFila });
+      }
+
+      y += altoFila;
+    }
+  };
+
+  llenar(hoja);
+
+  // Orden de lectura: de arriba abajo y de izquierda a derecha.
+  colocadas.sort((a, b) => a.y - b.y || a.x - b.x);
+
+  return { colocadas, sinColocar: faltantesDe(piezas, colocadas) };
+}
+
+function faltantesDe(piezas: Pieza[], colocadas: Colocacion[]): SinColocar[] {
+  const puestas = new Map<string, number>();
+  for (const c of colocadas) puestas.set(c.id, (puestas.get(c.id) ?? 0) + 1);
+  return piezas
+    .map((pieza) => ({ id: pieza.id, copias: pieza.copias - (puestas.get(pieza.id) ?? 0) }))
+    .filter((s) => s.copias > 0);
+}
+
+/**
+ * MaxRects con heurística "best short side fit". Mantiene una lista de
+ * rectángulos libres máximos y, para cada pieza, elige el hueco donde deja
+ * menos sobrante en su lado corto. Aprieta mucho, pero mezcla los diseños
+ * sin orden; se queda como alternativa (ver `empaquetarEnHojas`).
+ */
+export function empaquetarMaxRects(
   piezas: Pieza[],
   opciones: OpcionesEmpaquetado,
 ): ResultadoEmpaquetado {
@@ -162,17 +298,41 @@ export type ResultadoEnHojas = {
  * Se llena una hoja, lo que no entra pasa a la siguiente, y así hasta
  * colocarlo todo. Al cliente no se le dice "no cabe": se le dice cuántas
  * hojas lleva su pedido.
+ *
+ * Se hace con las filas agrupadas. Solo si MaxRects consigue lo mismo con
+ * menos hojas (o coloca piezas que las filas no pueden) se usa MaxRects:
+ * el orden no puede costarle al cliente una hoja de más.
  */
 export function empaquetarEnHojas(
   piezas: Pieza[],
   opciones: OpcionesEmpaquetado,
   maxHojas = 100,
 ): ResultadoEnHojas {
+  const enFilas = repartir(empaquetarEnFilas, piezas, opciones, maxHojas);
+  const apretado = repartir(empaquetarMaxRects, piezas, opciones, maxHojas);
+
+  const pendientes = (r: ResultadoEnHojas) =>
+    r.sinColocar.reduce((total, s) => total + s.copias, 0);
+
+  const mejorApretado =
+    pendientes(apretado) < pendientes(enFilas) ||
+    (pendientes(apretado) === pendientes(enFilas) &&
+      apretado.hojas.length < enFilas.hojas.length);
+
+  return mejorApretado ? apretado : enFilas;
+}
+
+function repartir(
+  estrategia: Estrategia,
+  piezas: Pieza[],
+  opciones: OpcionesEmpaquetado,
+  maxHojas: number,
+): ResultadoEnHojas {
   const hojas: Hoja[] = [];
   let pendientes = piezas.filter((pieza) => pieza.copias > 0);
 
   while (pendientes.length > 0 && hojas.length < maxHojas) {
-    const { colocadas, sinColocar } = empaquetar(pendientes, opciones);
+    const { colocadas, sinColocar } = estrategia(pendientes, opciones);
 
     // Si en una hoja vacía no entra nada, ninguna hoja más lo arreglará:
     // la pieza es más grande que el pliego. Se para en vez de dar vueltas.

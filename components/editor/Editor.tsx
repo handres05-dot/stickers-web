@@ -660,7 +660,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   );
 
   return (
-    <div className={`${styles.editor} ${editando ? styles.editando : ""}`}>
+    <div
+      className={`${styles.editor} ${editando ? styles.editando : ""} ${
+        !editando && !hayPliego ? styles.vacio : ""
+      }`}
+    >
       {/* Mesa de trabajo: cuando hay un diseño abierto, manda sobre todo lo
           demás. En móvil ocupa la pantalla entera. */}
       {editando && retocando && (
