@@ -467,6 +467,30 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   const hayPliego = enPliego.length > 0;
 
   /**
+   * Lleva al cliente hasta los materiales y los hace brillar un momento.
+   *
+   * Al volver de la mesa de trabajo, la página enseña la hoja arriba y los
+   * materiales quedan fuera de la pantalla: nada decía que el siguiente
+   * paso era elegir uno. Ahora la página baja sola hasta ellos.
+   */
+  const bloqueMaterial = useRef<HTMLFieldSetElement>(null);
+  const [llamarMaterial, setLlamarMaterial] = useState(0);
+
+  function irAlMaterial() {
+    setLlamarMaterial((n) => n + 1);
+  }
+
+  useEffect(() => {
+    if (!llamarMaterial) return;
+    const bloque = bloqueMaterial.current;
+    if (!bloque) return;
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bloque.scrollIntoView({ block: "center", behavior: sinMovimiento ? "auto" : "smooth" });
+    const fin = setTimeout(() => setLlamarMaterial(0), 1800);
+    return () => clearTimeout(fin);
+  }, [llamarMaterial]);
+
+  /**
    * El botón de subir, que cambia de sitio según haya algo o no.
    *
    * Con el pliego vacío va arriba, pegado a la hoja: es lo único que se
@@ -556,6 +580,9 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           onListo={() => {
             actualizar(editando.id, { enPliego: true });
             setEditandoId(null);
+            // Si aún no hay material, lo siguiente es elegirlo: se lleva
+            // al cliente hasta él en vez de dejarle mirando la hoja.
+            if (!acabado) irAlMaterial();
           }}
         />
       )}
@@ -661,27 +688,25 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             />
             {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
 
-            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
-                la lista: "añadir otra" sigue a las que ya hay, y es
-                secundario frente a seguir al pedido. Lista y botón van en
-                un mismo bloque porque son la misma cosa. */}
-            <div className={styles.bloqueImagenes}>
-              <DesignList
-                disenos={enPliego}
-                colocadasPorDiseno={colocadasPorDiseno}
-                precioJuegoCents={precioJuegoCents}
-                stickersEnElJuego={todasLasPiezas.length}
-                acabado={acabado?.nombre ?? null}
-                onEditar={setEditandoId}
-              />
-              {hayPliego && botonSubir}
-            </div>
-
+            {/* El material va lo primero, justo debajo de la hoja: es de la
+                hoja entera, y es lo siguiente que hay que hacer. Al final de
+                la página, detrás de la lista, el cliente no sabía que le
+                tocaba elegirlo. Mientras falta, se presenta como "siguiente
+                paso" y con el borde de luz; elegido, queda como un ajuste
+                más. Siempre en el mismo sitio, para que no salte bajo el
+                dedo al tocarlo. */}
             {hayPliego && (
-              <fieldset className={styles.materiales}>
+              <fieldset
+                ref={bloqueMaterial}
+                className={`${styles.materiales} ${acabado ? "" : styles.materialesPendiente} ${
+                  llamarMaterial ? styles.materialesLlamada : ""
+                }`}
+              >
                 <legend className={styles.materialesTitulo}>
+                  {!acabado && <span className={styles.materialesPaso}>{t.pasoMaterial}</span>}
                   {acabado ? t.material : t.ahoraMaterial}
                 </legend>
+                {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
                 <div className={styles.materialesOpciones}>
                   {acabados.map((a) => (
                     <label
@@ -706,6 +731,22 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               </fieldset>
             )}
 
+            {/* Cuando ya hay imágenes, el botón vuelve aquí abajo, detrás de
+                la lista: "añadir otra" sigue a las que ya hay, y es
+                secundario frente a seguir al pedido. Lista y botón van en
+                un mismo bloque porque son la misma cosa. */}
+            <div className={styles.bloqueImagenes}>
+              <DesignList
+                disenos={enPliego}
+                colocadasPorDiseno={colocadasPorDiseno}
+                precioJuegoCents={precioJuegoCents}
+                stickersEnElJuego={todasLasPiezas.length}
+                acabado={acabado?.nombre ?? null}
+                onEditar={setEditandoId}
+              />
+              {hayPliego && botonSubir}
+            </div>
+
             {hayPliego && (
               <div className={styles.copiasHoja}>
                 <ControlPasos
@@ -727,22 +768,35 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
           {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
           <div className={styles.barraCompra}>
-            <p className={styles.total}>
-              <span className={styles.totalEtiqueta}>{t.total}</span>
-              {acabado ? (
-                <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
-              ) : (
-                <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
-              )}
-            </p>
-            <button
-              type="button"
-              className={`boton ${styles.botonCompra}`}
-              disabled={!listoParaGuardar || !acabado || subiendo || guardando}
-              onClick={anadir}
-            >
-              {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
-            </button>
+            {/* Sin material con imágenes ya puestas no hay total que
+                enseñar: el botón ocupa toda la barra y dice lo que falta. */}
+            {!(hayPliego && !acabado) && (
+              <p className={styles.total}>
+                <span className={styles.totalEtiqueta}>{t.total}</span>
+                {acabado ? (
+                  <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+                ) : (
+                  <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
+                )}
+              </p>
+            )}
+            {/* Sin material, el botón no se apaga: dice qué falta y lleva
+                hasta ello. Un botón gris sin explicación deja al cliente
+                sin saber qué hacer. */}
+            {hayPliego && !acabado ? (
+              <button type="button" className={`boton ${styles.botonCompra}`} onClick={irAlMaterial}>
+                {t.elegirMaterial}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`boton ${styles.botonCompra}`}
+                disabled={!listoParaGuardar || !acabado || subiendo || guardando}
+                onClick={anadir}
+              >
+                {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
+              </button>
+            )}
           </div>
         </>
       )}
