@@ -66,7 +66,7 @@ export function ControlPasos({
             className={`dato ${styles.valor}`}
             // La casilla se ajusta a las cifras que hay: con un ancho fijo
             // sobra hueco dentro y el número deja de verse centrado.
-            style={{ width: `${Math.max(String(valor).length, 3) + 0.7}ch` }}
+            style={{ width: `${Math.max(String(valor).length, 3) + 1.2}ch` }}
             valor={valor}
             min={min}
             max={max}

@@ -40,6 +40,7 @@ export function CampoNumero({ valor, min, max, decimales = 0, onCambiar, onBlur,
     <input
       {...resto}
       type="text"
+      autoComplete="off"
       inputMode={decimales > 0 ? "decimal" : "numeric"}
       value={borrador ?? String(valor)}
       onChange={(e) => {
