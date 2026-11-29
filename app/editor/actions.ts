@@ -2,6 +2,8 @@
 
 import { pedirCuandoEsteLista } from "@/lib/images/esperar";
 import { redirect } from "next/navigation";
+import { PNG } from "pngjs";
+import { quitarRestos } from "@/lib/images/restos";
 import { subirImagen, validarArchivo } from "@/lib/images/upload";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { mensajeParaCliente } from "@/lib/errores";
@@ -111,7 +113,9 @@ export async function subirRecorte(formulario: FormData): Promise<RespuestaSubid
 
   try {
     validarArchivo(archivo);
-    const subida = await subirImagen(archivo, "recortes");
+    // Lo que sobra del recorte (manchas sueltas) se quita antes de guardar.
+    const limpio = await sinRestos(archivo);
+    const subida = await subirImagen(limpio ?? archivo, "recortes");
 
     return {
       ok: true,
@@ -210,4 +214,78 @@ function esRedireccion(error: unknown): boolean {
     typeof (error as { digest?: unknown }).digest === "string" &&
     (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
   );
+}
+
+
+/**
+ * Le quita a un PNG los restos sueltos que deja el quitafondos (ver
+ * lib/images/restos). Devuelve el archivo limpio, o null si no sobraba nada
+ * (o no se pudo leer: entonces se sigue con el que había).
+ */
+async function sinRestos(archivo: Blob): Promise<File | null> {
+  try {
+    const png = PNG.sync.read(Buffer.from(await archivo.arrayBuffer()));
+    const resultado = quitarRestos(png.data, png.width, png.height);
+    if (resultado.pixelesBorrados === 0) return null;
+    console.info(
+      `[restos] ${resultado.borrados} de ${resultado.trozos} trozos borrados, ${resultado.pixelesBorrados} px`,
+    );
+    return new File([new Uint8Array(PNG.sync.write(png))], "recorte.png", { type: "image/png" });
+  } catch (error) {
+    console.warn("[restos] no se pudo limpiar el recorte:", error);
+    return null;
+  }
+}
+
+export type RespuestaFondoLimpio =
+  | { ok: true; url: string; nuevo: null }
+  | {
+      ok: true;
+      url: string;
+      nuevo: { publicId: string; anchoPx: number; altoPx: number };
+    }
+  | { ok: false; error: string };
+
+/**
+ * Quita el fondo en Cloudinary y, si deja restos sueltos, los borra.
+ *
+ * Si no sobra nada, es lo mismo que `generarVista`. Si sobra, la imagen
+ * limpia se guarda en "recortes" (ya sin fondo, como las del navegador) y
+ * quien llama pasa a usarla, guardando la original para poder volver.
+ */
+export async function quitarFondoLimpio(
+  publicId: string,
+  sinMargenes: boolean,
+): Promise<RespuestaFondoLimpio> {
+  const urlSinFondo = urlVistaPrevia(publicId, { sinFondo: true, sinMargenes: false });
+
+  try {
+    const respuesta = await pedirCuandoEsteLista(urlSinFondo, { plazoMs: 20_000 });
+    if (!respuesta.ok) throw new Error(`Cloudinary respondió ${respuesta.status}`);
+
+    const limpio = await sinRestos(new Blob([await respuesta.arrayBuffer()]));
+    if (!limpio) {
+      if (!sinMargenes) return { ok: true, url: urlSinFondo, nuevo: null };
+      const vista = await generarVista(publicId, { sinFondo: true, sinMargenes: true });
+      return vista.ok ? { ok: true, url: vista.url, nuevo: null } : vista;
+    }
+
+    const subida = await subirImagen(limpio, "recortes");
+    let url = urlVistaPrevia(subida.publicId, { sinFondo: true, sinMargenes: false });
+    if (sinMargenes) {
+      const vista = await generarVista(subida.publicId, { sinFondo: true, sinMargenes: true });
+      if (vista.ok) url = vista.url;
+    }
+    return {
+      ok: true,
+      url,
+      nuevo: { publicId: subida.publicId, anchoPx: subida.anchoPx, altoPx: subida.altoPx },
+    };
+  } catch (error) {
+    console.error(`[fondo limpio] publicId=${publicId}`, error);
+    return {
+      ok: false,
+      error: await enSuIdioma("No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está."),
+    };
+  }
 }

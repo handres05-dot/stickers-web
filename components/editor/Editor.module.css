@@ -198,7 +198,7 @@
 .materialesPendiente {
   /* Al bajar solo hasta aquí, que no quede debajo de la cabecera. */
   scroll-margin-block: calc(var(--cabecera-h) + var(--esp-3)) 6rem;
-  padding: var(--esp-3) var(--esp-2);
+  padding: var(--esp-2);
   border: 1.5px solid transparent;
   border-radius: var(--radio);
   background:
@@ -214,19 +214,15 @@
   padding-inline: var(--esp-1);
 }
 
+/* Título y ayuda van juntos, como una sola pieza: la ayuda se pega al
+   título en vez de quedar a la distancia de un bloque aparte. */
+.materialesPendiente .materialesAyuda {
+  margin-top: calc(var(--esp-1) - var(--esp-2));
+}
+
 .materialesPendiente .materialesTitulo {
   font-size: 1.15rem;
   letter-spacing: -0.02em;
-}
-
-/* Rótulo pequeño encima del título: dice que esto es lo que toca ahora. */
-.materialesPaso {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--azul);
 }
 
 .materialesAyuda {
@@ -256,7 +252,7 @@
 .materialesOpciones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--esp-2);
+  gap: var(--esp-1);
 }
 
 .materialesOpciones > :last-child:nth-child(odd) {
@@ -283,14 +279,19 @@
   justify-content: center;
   text-align: center;
   min-height: 44px;
-  padding: 0 var(--esp-1);
+  min-width: 0;
+  padding: 0 0.4rem;
   border: var(--borde);
   border-radius: 999px;
   background: var(--papel);
   color: var(--tinta);
-  font-size: 0.88rem;
+  /* Siempre en una línea: "Vinilo blanco brillante" partido en dos hacía
+     esa píldora más alta que las otras. */
+  font-size: 0.8rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -391,34 +392,38 @@
   gap: var(--esp-2);
 }
 
-.siguienteTitulo {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-/* Separador "o" entre las dos salidas: una línea con la palabra en medio. */
-.siguienteO {
-  display: flex;
+/* "Añadir otra imagen" con hijos en la hoja: la alternativa, en voz baja.
+   Un enlace con su "+" delante, centrado bajo la tarjeta; alto de 44px
+   para el dedo, pero sin marco que lo haga competir con el material. */
+.subirOtra {
+  justify-self: center;
+  display: inline-flex;
   align-items: center;
-  gap: var(--esp-2);
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--gris-claro);
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-top: calc(-1 * var(--esp-1));
+  padding: 0 var(--esp-2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--azul);
+  cursor: pointer;
+  border-radius: 999px;
 }
 
-.siguienteO::before,
-.siguienteO::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--linea);
+.subirOtra > span {
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
-.siguiente .subir {
-  width: 100%;
+.subirOtra:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+.subirOtra:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @media (min-width: 900px) {

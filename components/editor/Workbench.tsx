@@ -1,5 +1,7 @@
 "use client";
 
+import { yaSinFondo } from "@/lib/images/urls";
+
 import { MAX_COPIAS_DISENO } from "@/lib/piezas/limites";
 import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { TEXTOS_EDITOR } from "./textos";
@@ -86,7 +88,10 @@ export function Workbench({
     : null;
   const url = urlVisible(diseno);
   const ocupado = diseno.estado !== "listo";
-  const retocada = diseno.publicIdOriginal !== null;
+  // Retocada con la goma. Un recorte (de la IA del navegador o la limpieza
+  // de restos) también guarda la original, pero no es un retoque: con él,
+  // "Sin fondo" tiene que poder quitarse para volver a la imagen subida.
+  const retocada = diseno.publicIdOriginal !== null && !yaSinFondo(diseno.publicId);
   const rangoAncho = rangoLado(diseno.proporcion, "ancho");
   const rangoAlto = rangoLado(diseno.proporcion, "alto");
 
