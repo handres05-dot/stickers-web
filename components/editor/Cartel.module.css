@@ -1,0 +1,53 @@
+/* El cartel va clavado bajo la cabecera y por encima de todo, para que se
+   vea igual se esté donde se esté de la página. `pointer-events: none`:
+   confirma, no se pulsa, y nunca tapa un botón. */
+.zona {
+  position: fixed;
+  /* Por debajo de la barra de pasos, para no taparla. */
+  top: calc(var(--cabecera-h) + 3.8rem);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+
+/* El único relleno de degradado de la tienda, y por eso es pequeño: una
+   línea, el tiempo justo de leerla (identidad-visual.md, regla 1). */
+.cartel {
+  margin: 0;
+  max-width: min(92vw, 30rem);
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--ia);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: var(--brillo-fuerte);
+  animation: cartel-entra 0.28s ease-out;
+}
+
+.cartel strong {
+  font-weight: 700;
+}
+
+@keyframes cartel-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartel {
+    animation: none;
+  }
+}
