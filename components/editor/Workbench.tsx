@@ -24,6 +24,7 @@ import {
   IconoQuitarFondo,
   IconoRecortar,
   IconoRetocar,
+  IconoVarita,
   IconoSinMargenes,
 } from "./iconos";
 
@@ -205,6 +206,19 @@ export function Workbench({
         >
           <IconoBorde />
           <span>{t.borde}</span>
+        </button>
+
+        {/* FR-031a: la varita vive dentro de Retocar, pero tiene que
+            verse desde fuera. Julio la buscó aquí el 29-11-2026 y no la
+            encontró: una herramienta que hay que adivinar no existe. */}
+        <button
+          type="button"
+          className="herramienta"
+          disabled={ocupado || !diseno.publicId}
+          onClick={onRetocar}
+        >
+          <IconoVarita />
+          <span>{t.varita}</span>
         </button>
 
         <button type="button" className="herramienta" disabled title={t.proximamente}>
