@@ -1,0 +1,104 @@
+/* Los colores salen todos de los tokens de globals.css: aquí no se
+   inventa ninguno (constitución XII). */
+.sticker {
+  display: block;
+}
+
+.papel {
+  stroke: var(--trazo);
+}
+
+/* El trazo del sticker es `currentColor`, como el resto de los iconos:
+   así va a juego con el texto del aviso que tiene al lado. */
+.recorte {
+  fill: var(--papel);
+  stroke: currentColor;
+}
+
+/* El dibujo del sticker es lo único con color, y va pasando por la luz
+   RGB de la identidad: cian, violeta, magenta. */
+.dibujo {
+  fill: var(--violeta);
+  animation: sticker-luz 2s ease-in-out infinite;
+}
+
+.sombra {
+  fill: rgba(40, 44, 90, 0.16);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sticker-sombra 2s ease-in-out infinite;
+}
+
+/* `fill-box`: el giro se mide del propio sticker, así que "esquina de
+   arriba a la izquierda" es la suya y no la del dibujo entero. */
+.pieza {
+  transform-box: fill-box;
+  transform-origin: left top;
+  animation: sticker-despega 2s ease-in-out infinite;
+}
+
+@keyframes sticker-despega {
+  0%,
+  8% {
+    transform: none;
+  }
+  38% {
+    transform: rotate(-16deg) translate(1px, -1.5px) scale(1.05);
+  }
+  62% {
+    transform: rotate(-14deg) translate(1px, -1.5px) scale(1.05);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes sticker-sombra {
+  0%,
+  8% {
+    opacity: 0.25;
+    transform: scaleX(0.9);
+  }
+  38%,
+  62% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  92%,
+  100% {
+    opacity: 0.25;
+    transform: scaleX(0.9);
+  }
+}
+
+@keyframes sticker-luz {
+  0%,
+  100% {
+    fill: var(--cian);
+  }
+  35% {
+    fill: var(--violeta);
+  }
+  70% {
+    fill: var(--magenta);
+  }
+}
+
+/* globals.css ya corta todas las animaciones del sitio con "menos
+   movimiento"; esto lo deja explícito y en su postura de reposo. */
+@media (prefers-reduced-motion: reduce) {
+  .pieza,
+  .sombra,
+  .dibujo {
+    animation: none;
+  }
+
+  .dibujo {
+    fill: var(--violeta);
+  }
+
+  .sombra {
+    opacity: 0.25;
+  }
+}
