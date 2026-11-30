@@ -30,6 +30,20 @@ export function configStripe(): ConfigStripe | null {
   return { claveSecreta, secretoWebhook };
 }
 
+/**
+ * Si estas claves son de la cuenta de pruebas de Stripe.
+ *
+ * Stripe lo dice en el propio prefijo: `sk_test_` (o `rk_test_` si es una
+ * clave restringida) es la cuenta de pruebas, donde se cobra de mentira y
+ * no se mueve un euro. El dinero de verdad solo entra con `sk_live_`.
+ *
+ * Una clave que no se reconoce se da por real a proposito: equivocarse
+ * hacia "esto cobra de verdad" es inofensivo, y al contrario no.
+ */
+export function esClaveDePruebas(claveSecreta: string): boolean {
+  return /^[a-z]+_test_/.test(claveSecreta.trim());
+}
+
 export class PasarelaStripe implements PasarelaDePago {
   readonly nombre = "Stripe";
   readonly esReal = true;

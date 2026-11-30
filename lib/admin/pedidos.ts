@@ -4,6 +4,7 @@ import { costePedidoCents, margenCents } from "@/lib/orders/costes";
 import { normalizarCodigo } from "@/lib/orders/codigo";
 import { diasHabilesDesde } from "@/lib/fechas";
 import { avisarAlCliente, correoDelEstado } from "@/lib/correo/avisos";
+import { cobroEnModoReal } from "@/lib/payments";
 
 /**
  * Lo que ve el administrador (FR-026, FR-040, FR-041). Solo servidor: aquí
@@ -47,6 +48,45 @@ export function estadoDe(valor: string): Estado {
 /** Lo que está en la papelera no cuenta para nada del trabajo diario. */
 const FUERA_DE_LA_PAPELERA = { borradoEn: null };
 
+/**
+ * Un pedido que nadie ha pagado: el cliente guardó un pliego y se fue.
+ *
+ * Son las dos cosas a la vez, no una: un pedido pagado y luego cancelado
+ * sigue siendo dinero que entró, y tiene que seguir saliendo en el panel.
+ */
+const SIN_PAGAR = { estado: "borrador", pagadoEn: null };
+
+/**
+ * Si el panel esconde los carritos que nadie ha pagado (julio, 30-11-2026).
+ *
+ * «Cuando la página esté funcionando de verdad solo quiero que lleguen los
+ * pedidos que están pagados», y a la vez «ahora necesito que lleguen para
+ * ver su funcionamiento». Son la misma regla en dos momentos distintos, así
+ * que no se pregunta: se mira si la tienda está cobrando de verdad.
+ *
+ * Con las claves del sandbox de Stripe —hoy— el panel sigue enseñando
+ * todo, que es lo que hace falta para probar. El día que se pongan las
+ * claves de verdad, los carritos a medias dejan de aparecer sin que haya
+ * que acordarse de nada.
+ *
+ * Esconder no es borrar: siguen enteros, en la pestaña «Sin terminar», y
+ * buscar un código los encuentra igual.
+ */
+export function ocultarSinPagar(): boolean {
+  if (verSinPagarForzado()) return false;
+  return cobroEnModoReal();
+}
+
+/**
+ * La salida de emergencia: `PANEL_VER_SIN_PAGAR=si` devuelve los carritos a
+ * la lista aunque la tienda ya esté cobrando de verdad. Está para el día
+ * que haga falta mirar por qué la gente se va sin pagar.
+ */
+function verSinPagarForzado(): boolean {
+  const valor = process.env.PANEL_VER_SIN_PAGAR?.trim().toLowerCase();
+  return valor === "si" || valor === "sí" || valor === "1" || valor === "true";
+}
+
 export async function conteoPorEstado(): Promise<Record<Estado, number>> {
   const filas = await db.pedido.groupBy({
     by: ["estado"],
@@ -89,13 +129,27 @@ export async function listaDePedidos(opciones: {
    * orden en el que hay que trabajar.
    */
   orden?: "recientes" | "cola";
+  /**
+   * Si entran los carritos que nadie ha pagado. Por defecto manda
+   * `ocultarSinPagar()`, y quien quiera lo contrario lo pide aquí.
+   */
+  sinPagar?: "incluir" | "ocultar";
 }): Promise<FilaPedido[]> {
   const busqueda = opciones.busqueda?.trim() ?? "";
   const codigo = busqueda ? normalizarCodigo(busqueda) : null;
 
+  // Pedir «Sin terminar» o buscar un código son dos formas de preguntar por
+  // un carrito a propósito, y a una pregunta directa se contesta. Esconder
+  // ahí dejaría al panel diciendo que un pedido no existe.
+  const ocultar =
+    (opciones.sinPagar ?? (ocultarSinPagar() ? "ocultar" : "incluir")) === "ocultar" &&
+    opciones.estado !== "borrador" &&
+    !busqueda;
+
   const pedidos = await db.pedido.findMany({
     where: {
       ...FUERA_DE_LA_PAPELERA,
+      ...(ocultar ? { NOT: SIN_PAGAR } : {}),
       ...(opciones.estado && esEstado(opciones.estado) ? { estado: opciones.estado } : {}),
       ...(busqueda
         ? {

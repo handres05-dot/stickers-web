@@ -144,11 +144,32 @@ Nada de esto impide enseñarla. Todo esto impide cobrar.
 2. **Datos fiscales** en `/legal/condiciones` y `/legal/privacidad`. Ahora
    llevan datos de relleno.
 3. **Stripe en modo real**: pasar de `sk_test_` a `sk_live_`, que exige
-   verificar la cuenta con esos datos fiscales.
+   verificar la cuenta con esos datos fiscales. Ese cambio hace otra cosa, sin
+   que haya que acordarse: desde ese momento el panel deja de enseñar los
+   carritos que nadie pagó (ver «Los carritos sin pagar», más abajo).
 4. **El IVA**, que hoy no existe en el código. Sin él no hay factura correcta,
    y el margen que enseña el panel está inflado un 21 %.
 5. **La tabla de precios de verdad**. Hoy son 5,00 € por copia para todo, un
    número de relleno del `seed`.
+
+## Los carritos sin pagar
+
+El pedido se crea en cuanto el cliente guarda su primer pliego, así que los
+carritos a medias existen en la base como pedidos en estado `borrador`. Solo
+pasan a `pagado` cuando llega el aviso firmado de Stripe.
+
+El panel los esconde o no según el prefijo de `stripe-clave-secreta`
+(`ocultarSinPagar`, en `lib/admin/pedidos.ts`):
+
+- Con `sk_test_` —hoy— sale todo, que es lo que hace falta para probar el
+  circuito entero.
+- Con `sk_live_` la lista de **Pedidos** y la pantalla de **Hoy** enseñan solo
+  lo que se ha cobrado.
+
+Esconder no es borrar: los carritos siguen enteros, en la pestaña «Sin
+terminar», y buscar un código los encuentra igual. Para verlos en la lista
+estando en modo real, `PANEL_VER_SIN_PAGAR=si`. Los que llevan 30 días sin
+tocar los recoge la limpieza, que es otra cosa y está apagada por defecto.
 
 ## Pendientes de seguridad
 

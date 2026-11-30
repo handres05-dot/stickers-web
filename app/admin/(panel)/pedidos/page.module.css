@@ -49,6 +49,14 @@
   color: var(--papel);
 }
 
+/* Por qué esta lista no lo enseña todo. Va en gris y pequeño: es una
+   explicación que se lee una vez, no un aviso que haya que atender. */
+.nota {
+  margin: -0.2rem 0 0.7rem;
+  font-size: 0.85rem;
+  color: var(--gris);
+}
+
 /* Una sola tarjeta con todas las líneas dentro, separadas por una raya:
    así caben muchos pedidos en una pantalla y se leen en columna, que es
    para lo que se abre esta lista (Julio, 29-11-2026). */

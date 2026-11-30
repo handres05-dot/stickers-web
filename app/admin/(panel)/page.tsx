@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { colaDeTrabajo, conteoPorEstado, NOMBRE_ESTADO } from "@/lib/admin/pedidos";
+import {
+  colaDeTrabajo,
+  conteoPorEstado,
+  NOMBRE_ESTADO,
+  ocultarSinPagar,
+} from "@/lib/admin/pedidos";
 import { FichaPedido } from "@/components/admin/FichaPedido";
 import { formatearEuros } from "@/lib/money";
 import styles from "./page.module.css";
@@ -105,10 +110,18 @@ export default async function PanelHoy() {
         <Link href="/admin/pedidos?estado=enviado">
           {NOMBRE_ESTADO.enviado}: <span className="dato">{conteo.enviado}</span>
         </Link>
-        {" · "}
-        <Link href="/admin/pedidos?estado=borrador">
-          Carritos sin terminar: <span className="dato">{conteo.borrador}</span>
-        </Link>
+        {/* Los carritos que nadie pagó solo se cuentan aquí mientras la
+            tienda no cobra de verdad. Con la tienda en marcha son gente que
+            miró y se fue: no es trabajo pendiente, y en la pantalla de hoy
+            no pinta nada (julio, 30-11-2026). */}
+        {!ocultarSinPagar() && (
+          <>
+            {" · "}
+            <Link href="/admin/pedidos?estado=borrador">
+              Carritos sin terminar: <span className="dato">{conteo.borrador}</span>
+            </Link>
+          </>
+        )}
       </p>
     </>
   );
