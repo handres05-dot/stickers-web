@@ -8,6 +8,7 @@ import { TEXTOS_EDITOR } from "./textos";
 import { useEffect, useRef, useState } from "react";
 import styles from "./Workbench.module.css";
 import { ControlPasos } from "./ControlPasos";
+import { StickerTrabajando } from "./StickerTrabajando";
 import { recuadroContenido, type Medida } from "@/lib/retoque/lienzo";
 import {
   estiloDiseno,
@@ -144,7 +145,8 @@ export function Workbench({
 
         {ocupado && (
           <p className={styles.estado}>
-            {diseno.estado === "subiendo" ? t.subiendo : t.aplicando}
+            <StickerTrabajando />
+            <span>{diseno.estado === "subiendo" ? t.subiendo : t.aplicando}</span>
           </p>
         )}
       </div>
