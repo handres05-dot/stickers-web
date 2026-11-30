@@ -5,6 +5,7 @@ import { TEXTOS_EDITOR } from "./textos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./Retoque.module.css";
 import { ControlPasos } from "./ControlPasos";
+import { StickerTrabajando } from "./StickerTrabajando";
 import {
   IconoDeshacer,
   IconoGoma,
@@ -457,7 +458,12 @@ export function Retoque({
           onPointerCancel={alSoltar}
         />
 
-        {cargando && <p className={styles.estado}>{t.preparando}</p>}
+        {cargando && (
+          <p className={styles.estado}>
+            <StickerTrabajando />
+            <span>{t.preparando}</span>
+          </p>
+        )}
       </div>
 
       {/* FR-031: borrar lo que sobró y recuperar lo que se perdió. Las dos

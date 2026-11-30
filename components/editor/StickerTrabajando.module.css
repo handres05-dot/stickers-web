@@ -1,0 +1,99 @@
+/* Los colores salen todos de los tokens de globals.css: aquí no se
+   inventa ninguno (constitución XII). */
+.dibujo {
+  display: block;
+}
+
+/* La pieza: el relleno suave de "lo que sube el cliente". */
+.pieza {
+  fill: var(--zona-imagen);
+  stroke: var(--zona-imagen-linea);
+}
+
+/* La línea de corte se va dibujando por donde ya ha pasado la cuchilla. */
+.corte {
+  stroke: var(--violeta);
+  stroke-dasharray: 100;
+  animation: corte-traza 2.6s linear infinite;
+}
+
+.cuchilla {
+  fill: var(--cian);
+  /* El mismo contorno que el trazado de arriba. */
+  offset-path: path("M24.0 11.5 L27.64 20.48 L37.31 21.17 L29.9 27.42 L32.23 36.83 L24.0 31.7 L15.77 36.83 L18.1 27.42 L10.69 21.17 L20.36 20.48 Z");
+  offset-rotate: 0deg;
+  animation: corte-cuchilla 2.6s linear infinite;
+}
+
+.troquel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: corte-salta 2.6s ease-out infinite;
+}
+
+@keyframes corte-traza {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  62%,
+  84% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes corte-cuchilla {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  62% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  70%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* El saltito al cerrarse el corte: sin él, la vuelta de la cuchilla no
+   acaba en nada y el bucle no se entiende. */
+@keyframes corte-salta {
+  0%,
+  62% {
+    transform: none;
+  }
+  73% {
+    transform: scale(1.14) translateY(-1px);
+  }
+  86%,
+  100% {
+    transform: none;
+  }
+}
+
+/* globals.css ya corta todas las animaciones del sitio con "menos
+   movimiento"; esto lo deja explícito, con la pieza ya recortada. */
+@media (prefers-reduced-motion: reduce) {
+  .corte,
+  .cuchilla,
+  .troquel {
+    animation: none;
+  }
+
+  .corte {
+    stroke-dashoffset: 0;
+  }
+
+  .cuchilla {
+    opacity: 0;
+  }
+}

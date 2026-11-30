@@ -64,13 +64,18 @@
   position: absolute;
   inset: 0;
   z-index: 2;
+  /* Dibujo arriba y texto debajo, centrados: el dibujo acompaña, el
+     texto es el que informa. */
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: var(--esp-1);
   margin: 0;
   background: rgba(255, 255, 255, 0.9);
   color: var(--gris);
   font-weight: 500;
   font-size: 0.9rem;
+  text-align: center;
 }
 
 /* El botón de herramienta se define una sola vez en globals.css; aquí solo
