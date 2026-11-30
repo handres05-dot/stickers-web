@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ESTADOS, listaDePedidos, NOMBRE_ESTADO, esEstado } from "@/lib/admin/pedidos";
+import {
+  ESTADOS,
+  listaDePedidos,
+  NOMBRE_ESTADO,
+  esEstado,
+  ocultarSinPagar,
+} from "@/lib/admin/pedidos";
 import { fechaCorta, haceCuanto } from "@/lib/fechas";
 import { formatearEuros } from "@/lib/money";
 import styles from "./page.module.css";
@@ -28,6 +34,12 @@ export default async function PedidosPage({
 
   const pedidos = await listaDePedidos({ estado: filtro, busqueda });
 
+  // Mientras la tienda cobra de verdad, los carritos a medias no se cuelan
+  // en la lista: están en su pestaña y el buscador los sigue encontrando.
+  // Por eso la primera pastilla no puede decir "Todos" aquí: diría algo que
+  // no es.
+  const escondiendo = ocultarSinPagar();
+
   return (
     <>
       <h1 className={styles.titulo}>Pedidos</h1>
@@ -49,7 +61,7 @@ export default async function PedidosPage({
           href={busqueda ? `/admin/pedidos?q=${encodeURIComponent(busqueda)}` : "/admin/pedidos"}
           className={`${styles.pastilla} ${!filtro ? styles.pastillaActiva : ""}`}
         >
-          Todos
+          {escondiendo ? "Pagados" : "Todos"}
         </Link>
         {ESTADOS.map((valor) => (
           <Link
@@ -61,6 +73,14 @@ export default async function PedidosPage({
           </Link>
         ))}
       </nav>
+
+      {escondiendo && !filtro && !busqueda && (
+        <p className={styles.nota}>
+          Los carritos que nadie ha pagado no salen aquí. Están en{" "}
+          <Link href="/admin/pedidos?estado=borrador">«{NOMBRE_ESTADO.borrador}»</Link>, y
+          buscar su código los encuentra igual.
+        </p>
+      )}
 
       {pedidos.length === 0 ? (
         <p className={`tarjeta ${styles.vacio}`}>

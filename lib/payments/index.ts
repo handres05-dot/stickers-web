@@ -1,5 +1,5 @@
 import { PasarelaSimulada } from "./simulacion";
-import { PasarelaStripe, configStripe } from "./stripe";
+import { PasarelaStripe, configStripe, esClaveDePruebas } from "./stripe";
 import type { PasarelaDePago } from "./pasarela";
 
 export * from "./pasarela";
@@ -51,6 +51,26 @@ export function pasarela(): PasarelaDePago {
 export function cobroConfigurado(): boolean {
   if (simulacionForzada()) return false;
   return configStripe() !== null;
+}
+
+/**
+ * Si la tienda está cobrando dinero de verdad.
+ *
+ * No basta con que Stripe esté puesto: hasta ahora lo está con las claves
+ * del sandbox, y con esas se cobra de mentira. Lo que separa una cosa de la
+ * otra es el prefijo de la clave, así que es lo que se mira.
+ *
+ * Esto es lo que decide si el panel esconde los carritos sin pagar: el día
+ * que se cambien las claves por las de verdad, el panel se ajusta solo, sin
+ * tocar nada más (`ocultarSinPagar`, 30-11-2026).
+ */
+export function cobroEnModoReal(): boolean {
+  if (simulacionForzada()) return false;
+
+  const config = configStripe();
+  if (!config) return false;
+
+  return !esClaveDePruebas(config.claveSecreta);
 }
 
 /**
