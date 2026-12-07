@@ -1,6 +1,6 @@
 import Link from "next/link";
 import styles from "./page.module.css";
-import { acabadosActivos, precioDesdeCents } from "@/lib/catalog";
+import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
 import { IntroLogo } from "@/components/IntroLogo";
@@ -9,13 +9,11 @@ import { nombreDeMaterial } from "@/lib/idioma/catalogo";
 
 const TEXTOS = {
   es: {
-    etiqueta: "Pliego grande · impreso en España",
     titulo1: "Tus dibujos,",
     titulo2: "hechos stickers.",
     entradilla:
       "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
     crear: "Crear mis stickers",
-    desde: (precio: string) => `desde ${precio} la hoja`,
     pasos: "Tres pasos y ya",
     paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
     paso2: ["Quita el fondo", "Un toque y tu dibujo queda recortado, listo para pegar."],
@@ -26,13 +24,11 @@ const TEXTOS = {
     elegir: "Elegir este acabado →",
   },
   ca: {
-    etiqueta: "Full gran · imprès a Espanya",
     titulo1: "Els teus dibuixos,",
     titulo2: "fets adhesius.",
     entradilla:
       "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
     crear: "Crear els meus adhesius",
-    desde: (precio: string) => `des de ${precio} el full`,
     pasos: "Tres passos i llestos",
     paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
     paso2: ["Treu el fons", "Un toc i el teu dibuix queda retallat, a punt per enganxar."],
@@ -68,7 +64,6 @@ function estiloAcabado(muestra: string) {
 // de hacer scroll y se repite al final. Nada de página larga de marketing.
 export default async function Home() {
   const acabados = await acabadosActivos();
-  const desde = await precioDesdeCents();
   const idioma = await idiomaActual();
   const t = TEXTOS[idioma];
 
@@ -78,7 +73,6 @@ export default async function Home() {
         <IntroLogo />
         <div className={`contenedor ${styles.hero}`}>
           <div className={styles.heroTexto}>
-            <p className={styles.etiqueta}>{t.etiqueta}</p>
             <h1>
               {t.titulo1}
               <br />
@@ -91,11 +85,6 @@ export default async function Home() {
               <Link href="/editor" className="boton">
                 {t.crear}
               </Link>
-              {desde !== null && (
-                <span className={`dato ${styles.desde}`}>
-                  {t.desde(formatearEuros(desde))}
-                </span>
-              )}
             </div>
           </div>
 
