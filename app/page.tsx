@@ -3,11 +3,9 @@ import styles from "./page.module.css";
 import { acabadosActivos, precioDesdeCents } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
-import { HeroStickers } from "@/components/HeroStickers";
 import { IntroLogo } from "@/components/IntroLogo";
 import { idiomaActual } from "@/lib/idioma/servidor";
 import { nombreDeMaterial } from "@/lib/idioma/catalogo";
-import { SEPARACION_MM } from "@/lib/packing";
 
 const TEXTOS = {
   es: {
@@ -24,7 +22,6 @@ const TEXTOS = {
     paso3: ["Llenamos el pliego", "Eliges tamaño y cuántos quieres; nosotros aprovechamos la hoja entera."],
     acabados: "Elige tu acabado",
     nuevo: "Nuevo",
-    pieHoja: (mm: number) => `Hoja grande · separación ${mm} mm`,
     hoja: "hoja",
     elegir: "Elegir este acabado →",
   },
@@ -42,7 +39,6 @@ const TEXTOS = {
     paso3: ["Omplim el full", "Tries la mida i quants en vols; nosaltres aprofitem el full sencer."],
     acabados: "Tria el teu acabat",
     nuevo: "Nou",
-    pieHoja: (mm: number) => `Full gran · separació ${mm} mm`,
     hoja: "full",
     elegir: "Triar aquest acabat →",
   },
@@ -80,7 +76,6 @@ export default async function Home() {
     <>
       <section className={styles.heroBanda}>
         <IntroLogo />
-        <HeroStickers />
         <div className={`contenedor ${styles.hero}`}>
           <div className={styles.heroTexto}>
             <p className={styles.etiqueta}>{t.etiqueta}</p>
@@ -104,7 +99,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <HeroVideo pie={t.pieHoja(SEPARACION_MM)} />
+          <HeroVideo />
         </div>
       </section>
 
