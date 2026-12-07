@@ -20,10 +20,16 @@
  */
 .hoja {
   position: relative;
-  /* 61,8 % del alto de la pantalla: la proporción áurea entre la hoja y
-     lo que queda debajo (cuenta, ayudas y el comienzo de la lista), para
-     que al llegar se vea que la página sigue. */
-  height: min(61.8svh, 700px, calc(100cqw * 450 / 320));
+  /* En móvil la hoja tiene que caber ENTERA por encima de la pastilla de
+     compra, que va flotando abajo: si no, al bajar la pastilla se queda
+     encima de los stickers del cliente, que es justo lo que no puede
+     pasar (Julio, 7-12-2026). De ahí el 46 svh, en vez del 61,8 % de
+     antes: 46 svh de hoja + el indicador de llenado + el contador + la
+     pastilla y su margen caben en una pantalla de móvil normal.
+     `cqw` es el ancho real del panel que la contiene, medido por el
+     navegador, no un número escrito a mano que acierta en una pantalla y
+     falla en la siguiente. */
+  height: min(46svh, 700px, calc(100cqw * 450 / 320));
   width: auto;
   background: var(--papel);
   border: var(--borde);
@@ -129,6 +135,12 @@
 }
 
 @media (min-width: 900px) {
+  /* En ordenador no hay pastilla flotante (el total y el botón viven en
+     el recorrido), así que la hoja recupera su 61,8 % de alto. */
+  .hoja {
+    height: min(61.8svh, 700px, calc(100cqw * 450 / 320));
+  }
+
   .compacta {
     height: 230px;
   }

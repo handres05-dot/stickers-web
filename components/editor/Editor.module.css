@@ -7,8 +7,10 @@
 .editor {
   display: grid;
   gap: var(--esp-3);
-  /* Espacio para que la barra de compra fija no tape el último control. */
-  padding-bottom: 5.5rem;
+  /* Espacio para que la pastilla de compra flotante no tape el último
+     control. Lleva su propio margen al suelo, así que pide más que la
+     franja pegada al borde que había antes. */
+  padding-bottom: 6.5rem;
 }
 
 /* Con la mesa de trabajo abierta no hay barra de compra fija: el único
@@ -274,19 +276,27 @@
   color: var(--gris);
 }
 
+/* Pastilla flotante, no una franja pegada al borde (Julio, 7-12-2026).
+   Separada de los lados y del suelo, con su propio hilo y su sombra: se
+   lee como algo que va por encima de la página, y al no ocupar el ancho
+   entero deja ver lo que tiene debajo. Que no tape los stickers del
+   cliente lo garantiza la hoja, que cabe entera por encima (ver la
+   altura de .hoja en SheetPreview.module.css). */
 .barraCompra {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: calc(0.7rem + env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
   z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--esp-2);
-  padding: var(--esp-2) 18px calc(var(--esp-2) + env(safe-area-inset-bottom));
+  padding: 0.6rem 0.7rem 0.6rem 1.1rem;
   background: var(--papel);
-  border-top: 1px solid var(--linea);
+  border: var(--borde);
+  border-radius: 999px;
+  box-shadow: var(--sombra);
 }
 
 /* Total y botón se reparten la barra en proporción áurea: 1 para el
