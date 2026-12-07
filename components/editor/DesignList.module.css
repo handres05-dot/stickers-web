@@ -105,17 +105,6 @@
   padding: 0.05rem 0.5rem;
 }
 
-/* El material va primero y marcado: es lo que define el precio y el
-   tacto del sticker. */
-.material {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
-    var(--ia) border-box;
-  color: var(--tinta);
-  font-weight: 600;
-}
-
 /* Arriba, a la altura de la medida: el ojo lee la ficha de izquierda a
    derecha y se encuentra la acción al final de la primera línea. */
 .editar {

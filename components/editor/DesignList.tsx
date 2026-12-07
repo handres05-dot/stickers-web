@@ -93,7 +93,6 @@ export function DesignList({
               )}
 
               <p className={styles.etiquetas}>
-                {acabado && <span className={`${styles.etiqueta} ${styles.material}`}>{acabado}</span>}
                 {diseno.sinFondo && <span className={styles.etiqueta}>{t.etiquetaSinFondo}</span>}
                 {diseno.sinMargenes && <span className={styles.etiqueta}>{t.etiquetaSinMargenes}</span>}
                 {diseno.bordeMm > 0 && (
