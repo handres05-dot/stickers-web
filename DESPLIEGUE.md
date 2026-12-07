@@ -82,12 +82,38 @@ a partir de cinco fallos seguidos, cada tanda dobla la espera.
 
 ## Volver a subir un cambio
 
+No hay que hacer nada. **Desde el 07-12-2026, cada vez que algo entra en
+`main` la tienda se publica sola.** Un activador de Cloud Build construye la
+imagen con el `Dockerfile` de la raíz y saca una revisión nueva en Cloud Run.
+Tarda unos minutos.
+
+Dónde mirar mientras tanto:
+
+- En GitHub, en el propio commit de `main`, aparece una marca de Google Cloud
+  Build que se pone en verde si ha ido bien y en rojo si no.
+- En la consola: **Cloud Build › Historial**, proyecto `pliegostickers-tienda`.
+
+Los secretos y las variables del servicio no se tocan al publicar: la
+revisión nueva hereda las que ya tenía la anterior.
+
+El despliegue a mano sigue valiendo, por si alguna vez hace falta forzar uno:
+
 ```bash
 gcloud run deploy tienda --source . --project pliegostickers-tienda --region europe-west3
 ```
 
-Tarda unos minutos: construye la imagen en los servidores de Google con el
-`Dockerfile` de la raíz. No hace falta tener Docker instalado.
+### Las piezas del despliegue automático
+
+Por si algún día hay que rehacerlo o quitarlo:
+
+| Qué | Dónde |
+|---|---|
+| La app **Google Cloud Build** en GitHub, con acceso **solo** a `handres05-dot/stickers-web` | github.com/settings/installations |
+| El repositorio conectado | Cloud Build › Repositorios › 1ª gen. |
+| El activador `Build and deploy to Cloud Run service tienda on push to "^main$"` | Cloud Build › Activadores |
+
+Para apagarlo sin borrar nada, basta con desactivar el activador en esa
+última pantalla.
 
 ## Los secretos
 
