@@ -551,28 +551,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     return () => clearTimeout(fin);
   }, [llamarMaterial]);
 
-  /**
-   * "Añadir otra imagen", que solo aparece cuando ya hay algo en la hoja:
-   * un pliego se llena con varias imágenes, así que seguir montándolo es
-   * lo normal, y va arriba y bien a la vista, con la ayuda que lo explica
-   * (Julio, 29-11-2026: «aparece desapercibido»). El material, al final.
-   *
-   * Con la hoja vacía no hay botón aquí: el de subir vive dentro de la
-   * propia hoja, en la zona de soltar (Julio, 7-12-2026). Estaba flotando
-   * encima de la hoja y repetía lo que la hoja ya pedía.
-   *
-   * El `input` vive siempre en el panel de abajo; `htmlFor` los une aunque
-   * estén en sitios distintos de la página.
-   */
-  const botonSubir = (
-    <label htmlFor="subir-diseno" className={styles.anadirOtra}>
-      <span className={styles.anadirOtraMas} aria-hidden="true">+</span>
-      <span className={styles.anadirOtraTexto}>
-        <strong>{t.subirOtra}</strong>
-        <span>{t.subirOtraAyuda}</span>
-      </span>
-    </label>
-  );
   // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
   // dejaría el pedido con una imagen que no existe.
   const listoParaGuardar =
@@ -618,45 +596,115 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     });
   }
 
-  // Con imágenes en la hoja y sin material, el pliego está a medio
-  // montar: arriba se ofrece añadir otra imagen y el material espera al
-  // final, detrás de la lista (Julio, 29-11-2026).
-  const pendiente = hayPliego && !acabado;
+  /*
+   * Lo que el cliente puede hacer con la hoja empezada, en el orden en que
+   * se hace: añadir imágenes, elegir el material y terminar. Un solo
+   * recorrido con el estado de cada paso a la vista (hecho, ahora, después)
+   * en vez de tres bloques de colores sueltos y dos botones que decían
+   * casi lo mismo (Julio, 7-12-2026: «hazlo más intuitivo»).
+   */
+  const estadoMaterial = acabado ? "hecho" : "ahora";
+  const estadoTerminar = acabado ? "ahora" : "despues";
 
-  const selectorMaterial = (
-    <fieldset
-      ref={bloqueMaterial}
-      className={`${styles.materiales} ${acabado ? "" : styles.materialesPendiente} ${
-        llamarMaterial ? styles.materialesLlamada : ""
-      }`}
+  const botonPedido = (
+    <button
+      type="button"
+      className={`boton ${styles.botonCompra}`}
+      disabled={!listoParaGuardar || !acabado || subiendo || guardando}
+      onClick={anadir}
     >
-      <legend className={styles.materialesTitulo}>
-        {acabado ? t.material : t.ahoraMaterial}
-      </legend>
-      {!acabado && <p className={styles.materialesAyuda}>{t.ayudaMaterial}</p>}
-      <div className={styles.materialesOpciones}>
-        {acabados.map((a) => (
-          <label
-            key={a.id}
-            className={`${styles.materialOpcion} ${a.id === acabadoId ? styles.materialOpcionActiva : ""}`}
+      {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
+    </button>
+  );
+
+  const recorrido = (
+    <section className={styles.recorrido} aria-label={t.tuHoja}>
+      <ol className={styles.pasos}>
+        <li className={`${styles.paso} ${styles.pasoHecho}`}>
+          <Marca estado="hecho" texto={t.hecho} />
+          <div className={styles.pasoCuerpo}>
+            <p className={styles.pasoCabeza}>
+              <span className={styles.pasoTitulo}>{t.pasoImagenes}</span>
+              <span className={`dato ${styles.pasoDato}`}>{t.imagenes(enPliego.length)}</span>
+            </p>
+            <label htmlFor="subir-diseno" className={`boton boton--secundario ${styles.anadir}`}>
+              <IconoMas />
+              {t.subirOtra}
+            </label>
+            <p className={styles.pasoAyuda}>{t.subirOtraAyuda}</p>
+          </div>
+        </li>
+
+        <li className={`${styles.paso} ${acabado ? styles.pasoHecho : styles.pasoAhora}`}>
+          <Marca estado={estadoMaterial} texto={acabado ? t.hecho : t.ahora} />
+          <fieldset
+            ref={bloqueMaterial}
+            className={`${styles.pasoCuerpo} ${styles.materiales} ${
+              llamarMaterial ? styles.materialesLlamada : ""
+            }`}
           >
-            <input
-              type="radio"
-              name="material"
-              value={a.id}
-              checked={a.id === acabadoId}
-              onChange={() => {
-                setAcabadoId(a.id);
-                setErrorGeneral(null);
-                avisar(t.carteles.material, a.nombre);
-              }}
-              className={styles.inputOculto}
-            />
-            <span>{a.nombre}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+            <legend className={`${styles.pasoCabeza} ${styles.materialesTitulo}`}>
+              <span className={styles.pasoTitulo}>{acabado ? t.material : t.ahoraMaterial}</span>
+            </legend>
+            <div className={styles.materialesOpciones}>
+              {acabados.map((a) => (
+                <label
+                  key={a.id}
+                  className={`${styles.materialOpcion} ${a.id === acabadoId ? styles.materialOpcionActiva : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="material"
+                    value={a.id}
+                    checked={a.id === acabadoId}
+                    onChange={() => {
+                      setAcabadoId(a.id);
+                      setErrorGeneral(null);
+                      avisar(t.carteles.material, a.nombre);
+                    }}
+                    className={styles.inputOculto}
+                  />
+                  <span>{a.nombre}</span>
+                </label>
+              ))}
+            </div>
+            <p className={styles.pasoAyuda}>{t.ayudaMaterial}</p>
+          </fieldset>
+        </li>
+
+        {/* En móvil este paso es la barra fija de abajo: aquí se esconde
+            para no repetir el total y el botón dos veces en la pantalla. */}
+        <li
+          className={`${styles.paso} ${styles.pasoFinal} ${
+            acabado ? styles.pasoAhora : styles.pasoDespues
+          }`}
+        >
+          <Marca estado={estadoTerminar} texto={acabado ? t.ahora : ""} />
+          <div className={styles.pasoCuerpo}>
+            <p className={styles.pasoCabeza}>
+              <span className={styles.pasoTitulo}>{t.pasoTerminar}</span>
+            </p>
+            {acabado ? (
+              <>
+                <p className={styles.total}>
+                  <span className={styles.totalEtiqueta}>{t.total}</span>
+                  <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
+                </p>
+                {botonPedido}
+              </>
+            ) : (
+              <p className={styles.pasoAyuda}>{t.terminarPendiente}</p>
+            )}
+          </div>
+        </li>
+      </ol>
+
+      {errorGeneral && (
+        <p className={styles.error} role="alert">
+          {errorGeneral}
+        </p>
+      )}
+    </section>
   );
 
   return (
@@ -706,14 +754,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 
       {!editando && (
         <>
-          {/* Con imágenes en la hoja, "Añadir otra imagen" va aquí arriba:
-              montar la hoja es lo primero; el material, lo último. */}
-          {hayPliego && (
-            <section className={styles.siguiente} aria-label={t.subirOtra}>
-              {botonSubir}
-            </section>
-          )}
-
           <section className={styles.panelPliego} aria-label={t.vistaPrevia}>
             <div className={styles.hojas}>
               {acomodo.hojas.map((hoja, i) => (
@@ -794,6 +834,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             )}
           </section>
 
+          {/* El recorrido va detrás de la hoja: en móvil se ve primero
+              cómo ha quedado y debajo qué queda por hacer. En ordenador la
+              rejilla lo pone a la izquierda, a la altura de la hoja. */}
+          {hayPliego && recorrido}
+
           {/* El detalle de cada imagen y "Repetir el pliego entero" van
               debajo de la hoja: describen lo que hay en ella. En ordenador
               así a la izquierda solo quedan los dos caminos para seguir,
@@ -829,55 +874,41 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
             </section>
           )}
 
-          <section className={styles.panelDisenos} aria-label={t.material}>
-            <input
-              ref={inputArchivo}
-              type="file"
-              accept={FORMATOS_ACEPTADOS.join(",")}
-              className={styles.inputOculto}
-              id="subir-diseno"
-              onChange={(e) => alElegirArchivos(e.target.files)}
-            />
-            {errorGeneral && <p className={styles.error}>{errorGeneral}</p>}
+          <input
+            ref={inputArchivo}
+            type="file"
+            accept={FORMATOS_ACEPTADOS.join(",")}
+            className={styles.inputOculto}
+            id="subir-diseno"
+            onChange={(e) => alElegirArchivos(e.target.files)}
+          />
+          {/* Con la hoja vacía, un error (formato, peso) sale bajo la hoja. */}
+          {!hayPliego && errorGeneral && (
+            <p className={styles.error} role="alert">
+              {errorGeneral}
+            </p>
+          )}
 
-            {/* El material, al final: es de la hoja entera, así que se
-                elige cuando ya está montada. Es lo último antes del pedido,
-                y el botón de abajo lleva hasta aquí. */}
-            {hayPliego && selectorMaterial}
-          </section>
-
-          {/* Barra de compra: fija abajo en móvil, siempre al alcance. */}
-          <div className={styles.barraCompra}>
-            {/* Sin material con imágenes ya puestas no hay total que
-                enseñar: el botón ocupa toda la barra y dice lo que falta. */}
-            {!(hayPliego && !acabado) && (
-              <p className={styles.total}>
-                <span className={styles.totalEtiqueta}>{t.total}</span>
-                {acabado ? (
+          {/* Barra fija de móvil: el último paso siempre al alcance del
+              pulgar. En ordenador no se pinta: vive dentro del recorrido.
+              Sin material no se apaga: dice qué falta y lleva hasta ello. */}
+          {hayPliego && (
+            <div className={styles.barraCompra}>
+              {acabado && (
+                <p className={styles.total}>
+                  <span className={styles.totalEtiqueta}>{t.total}</span>
                   <span className={`dato ${styles.totalImporte}`}>{formatearEuros(precioCents)}</span>
-                ) : (
-                  <span className={styles.totalPendiente}>{t.eligeMaterial}</span>
-                )}
-              </p>
-            )}
-            {/* Sin material, el botón no se apaga: dice qué falta y lleva
-                hasta ello. Un botón gris sin explicación deja al cliente
-                sin saber qué hacer. */}
-            {hayPliego && !acabado ? (
-              <button type="button" className={`boton ${styles.botonCompra}`} onClick={irAlMaterial}>
-                {t.elegirMaterial}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={`boton ${styles.botonCompra}`}
-                disabled={!listoParaGuardar || !acabado || subiendo || guardando}
-                onClick={anadir}
-              >
-                {guardando ? t.guardando : pliego ? t.guardarCambios : t.anadirAlPedido}
-              </button>
-            )}
-          </div>
+                </p>
+              )}
+              {acabado ? (
+                botonPedido
+              ) : (
+                <button type="button" className={`boton ${styles.botonCompra}`} onClick={irAlMaterial}>
+                  {t.elegirMaterial}
+                </button>
+              )}
+            </div>
+          )}
         </>
       )}
       </div>
@@ -892,4 +923,29 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
 function conBordeAlDia(d: DisenoEditor): DisenoEditor {
   const bordeMm = d.bordeNivel === null ? 0 : bordeParaNivel(d.bordeNivel, d.anchoMm, d.altoMm);
   return bordeMm === d.bordeMm ? d : { ...d, bordeMm };
+}
+
+/**
+ * La marca de cada paso: un círculo relleno con un visto si está hecho,
+ * un aro con la luz si es el de ahora y un aro gris si viene después.
+ */
+function Marca({ estado, texto }: { estado: "hecho" | "ahora" | "despues"; texto: string }) {
+  return (
+    <span className={`${styles.marca} ${styles[`marca_${estado}`]}`}>
+      {estado === "hecho" && (
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      {texto && <span className={styles.soloLector}>{texto}</span>}
+    </span>
+  );
+}
+
+function IconoMas() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
 }

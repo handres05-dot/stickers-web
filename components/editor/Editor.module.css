@@ -124,14 +124,6 @@
   justify-content: center;
 }
 
-/* Dentro del panel, cada bloque (tus imágenes, material, repetir) se
-   separa con el paso grande; lo de dentro de cada uno, con los pequeños. */
-.panelDisenos {
-  display: grid;
-  gap: var(--esp-3);
-  align-content: start;
-}
-
 /* El detalle de las imágenes y "Repetir el pliego entero", debajo de la
    hoja: describen lo que hay en ella. Zona gris azulada: lo ya decidido,
    para leer, no para elegir. */
@@ -182,89 +174,18 @@
   color: var(--gris);
 }
 
-/* Material: se elige después de la imagen (SDD §4).
-   Zona cian: todo lo que vale para la hoja entera. Que el bloque tenga
-   su propio fondo lo separa de "Añadir otra imagen", que es violeta
-   (Julio, 29-11-2026: agrupar las opciones por color). */
-.materiales {
-  border: 1px solid var(--zona-material-linea);
-  margin: 0;
-  padding: var(--esp-2);
-  border-radius: var(--radio);
-  background: var(--zona-material);
-  display: grid;
-  gap: var(--esp-2);
-}
-
-.materiales .materialesTitulo,
-.materiales .materialesAyuda {
-  padding-inline: var(--esp-1);
-}
-
-/* `float` saca la leyenda de su sitio especial (montada sobre el borde
-   del fieldset) y la deja como un elemento más de la rejilla: así puede
-   ir dentro de la tarjeta cuando el bloque está pendiente. */
-.materialesTitulo {
-  float: left;
-  width: 100%;
-  display: grid;
-  gap: 0.15rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 0;
-  margin: 0;
-}
-
-/* Mientras falta el material, el bloque es una tarjeta con el borde de luz
-   y se anuncia como el siguiente paso. Elegido el material, se queda sin
-   marco, como un ajuste más. */
-.materialesPendiente {
-  /* Al bajar solo hasta aquí, que no quede debajo de la cabecera. */
-  scroll-margin-block: calc(var(--cabecera-h) + var(--esp-3)) 6rem;
-  padding: var(--esp-2);
-  border: 1.5px solid transparent;
-  border-radius: var(--radio);
-  background:
-    linear-gradient(var(--zona-material), var(--zona-material)) padding-box,
-    var(--ia) border-box;
-  /* Sombra normal de tarjeta, no el resplandor: el resplandor es del botón
-     principal, y solo hay uno por pantalla. */
-  box-shadow: var(--sombra);
-}
-
-.materialesPendiente .materialesTitulo,
-.materialesPendiente .materialesAyuda {
-  padding-inline: var(--esp-1);
-}
-
-/* Título y ayuda van juntos, como una sola pieza: la ayuda se pega al
-   título en vez de quedar a la distancia de un bloque aparte. */
-.materialesPendiente .materialesAyuda {
-  margin-top: calc(var(--esp-1) - var(--esp-2));
-}
-
-.materialesPendiente .materialesTitulo {
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-}
-
-.materialesAyuda {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--gris);
-}
-
 /* Destello corto al llegar: llama la atención una vez y se apaga. */
 .materialesLlamada {
   animation: llamada-material 0.9s ease-out 2;
+  border-radius: 12px;
 }
 
 @keyframes llamada-material {
   0% {
-    box-shadow: var(--sombra), 0 0 0 0 rgba(122, 92, 255, 0.45);
+    box-shadow: 0 0 0 0 rgba(122, 92, 255, 0.4);
   }
   100% {
-    box-shadow: var(--sombra), 0 0 0 14px rgba(122, 92, 255, 0);
+    box-shadow: 0 0 0 12px rgba(122, 92, 255, 0);
   }
 }
 
@@ -408,88 +329,250 @@
   padding-inline: var(--esp-2);
 }
 
+/* ---------- El recorrido: imágenes, material, terminar ----------
 
-/* Lo que toca hacer tras editar, arriba del todo: el material (principal)
-   y, como alternativa, añadir otra imagen. La hoja a medias va debajo. */
-.siguiente {
+   Una sola tarjeta blanca con los tres pasos en columna, unidos por un
+   hilo. Cada paso dice en qué estado está —hecho, ahora o después— con
+   su marca, y solo el de ahora lleva la luz. Sustituye a los tres bloques
+   de colores (violeta, cian, blanco) que competían entre sí. */
+.recorrido {
   display: grid;
   gap: var(--esp-2);
-}
-
-/* "Añadir otra imagen" con la hoja ya empezada: lo que se hace casi
-   siempre a continuación. Una tarjeta ancha de borde discontinuo, el
-   gesto de "aquí cabe otra", con el "+" en su círculo y una línea que
-   explica para qué. */
-.anadirOtra {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  min-height: 64px;
-  padding: var(--esp-2);
-  border: 1.5px dashed var(--zona-imagen-linea);
+  padding: var(--esp-3) var(--esp-2) var(--esp-2);
+  background: var(--papel);
+  border: var(--borde);
   border-radius: var(--radio);
-  background: var(--zona-imagen);
+  box-shadow: var(--sombra-chica);
+}
+
+.pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+/* Marca a la izquierda, contenido a la derecha. El hilo que une las
+   marcas sale de debajo de cada una hasta la siguiente. */
+.paso {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--esp-2);
+  padding-bottom: var(--esp-3);
+}
+
+.paso:last-child {
+  padding-bottom: var(--esp-1);
+}
+
+.paso:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11.5px;
+  top: 30px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--linea);
+}
+
+.pasoHecho:not(:last-child)::before {
+  background: var(--tinta);
+  opacity: 0.25;
+}
+
+.marca {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+}
+
+.marca_hecho {
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* El paso de ahora: aro con la luz y un punto dentro. */
+.marca_ahora {
+  border: 2px solid transparent;
+  background:
+    radial-gradient(circle, var(--violeta) 0 4px, var(--papel) 4.5px) padding-box,
+    var(--ia) border-box;
+  box-shadow: var(--halo);
+}
+
+.marca_despues {
+  border: 1.5px solid var(--trazo);
+  background: var(--papel);
+}
+
+.pasoCuerpo {
+  display: grid;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Título del paso y, a la derecha, su dato (cuántas imágenes). */
+.pasoCabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  margin: 0;
+  min-height: 26px;
+}
+
+.pasoTitulo {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--tinta);
-  cursor: pointer;
-  transition: background 0.15s ease;
 }
 
-.anadirOtra:hover {
-  background: #ece6ff;
-  border-color: var(--azul);
+.pasoAhora .pasoTitulo {
+  font-size: 1.08rem;
 }
 
-.anadirOtra:focus-visible {
+.pasoDespues .pasoTitulo {
+  color: var(--gris);
+}
+
+.pasoDato {
+  font-size: 0.85rem;
+  color: var(--gris);
+  white-space: nowrap;
+}
+
+.pasoAyuda {
+  margin: calc(var(--esp-1) - var(--esp-2)) 0 0;
+  font-size: 0.82rem;
+  color: var(--gris);
+}
+
+/* "Añadir otra imagen": botón secundario a lo ancho. Es la acción de
+   seguir montando, no la principal, que es terminar. */
+.anadir {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0.55rem;
+  font-size: 0.95rem;
+}
+
+.anadir:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-.anadirOtraMas {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--azul);
-  color: #fff;
-  font-size: 1.5rem;
-  line-height: 1;
+/* `float` saca la leyenda de su sitio especial (montada sobre el borde
+   del fieldset) y la deja como un elemento más de la rejilla. */
+.materialesTitulo {
+  float: left;
+  width: 100%;
+  padding: 0;
 }
 
-.anadirOtraTexto {
-  display: grid;
-  gap: 0.1rem;
-  font-size: 0.85rem;
-  color: var(--gris);
+.materiales {
+  scroll-margin-block: calc(var(--cabecera-h) + var(--esp-3)) 6rem;
 }
 
-.anadirOtraTexto strong {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--tinta);
+/* En móvil el último paso es la barra fija: aquí no se repite. */
+.pasoFinal {
+  display: none;
+}
+
+.paso:nth-last-child(2) {
+  padding-bottom: var(--esp-1);
+}
+
+.paso:nth-last-child(2)::before {
+  display: none;
+}
+
+.pasoFinal .total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid var(--linea);
+  padding-top: var(--esp-2);
+}
+
+.pasoFinal .botonCompra {
+  width: 100%;
+}
+
+.recorrido .error {
+  max-width: none;
+}
+
+.soloLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hoja vacía: no hay barra fija, así que no hace falta el hueco. */
+.vacio {
+  padding-bottom: var(--esp-3);
 }
 
 @media (min-width: 900px) {
   /*
-   * Izquierda: solo los dos caminos para seguir, añadir otra imagen y
-   * elegir el material, con el total y el botón de pedir debajo.
-   * Derecha: la hoja y, centrado debajo, el detalle de lo que lleva.
-   * La fila `1fr` se lleva lo que la hoja mide de más, para que el
-   * material no se separe de "Añadir otra imagen".
+   * Izquierda: el recorrido, que acompaña al bajar (es lo único de esa
+   * columna, así que no puede pisar nada). Derecha: la hoja y, debajo,
+   * el detalle de lo que lleva.
    */
   .editor {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
     grid-template-areas:
-      "anadir   pliego"
-      "material pliego"
-      "compra   pliego"
-      ".        pliego"
-      ".        detalle";
-    grid-template-rows: auto auto auto 1fr auto;
+      "recorrido pliego"
+      "recorrido detalle";
+    grid-template-rows: auto 1fr;
     align-items: start;
-    gap: 2rem;
+    gap: 2rem 3rem;
     padding-bottom: 0;
+  }
+
+  .recorrido {
+    grid-area: recorrido;
+    padding: var(--esp-3) var(--esp-3) var(--esp-2);
+    position: sticky;
+    top: calc(var(--cabecera-h) + var(--esp-3));
+  }
+
+  /* En ordenador el último paso vive en la tarjeta y no hay barra fija. */
+  .pasoFinal {
+    display: grid;
+  }
+
+  .paso:nth-last-child(2) {
+    padding-bottom: var(--esp-3);
+  }
+
+  .paso:nth-last-child(2)::before {
+    display: block;
+  }
+
+  .barraCompra {
+    display: none;
+  }
+
+  .materialesOpciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .materialesOpciones > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   /* Con la mesa abierta, la imagen se lleva todo el ancho disponible. */
@@ -499,31 +582,6 @@
     grid-template-rows: none;
     max-width: 640px;
     margin: 0 auto;
-  }
-
-  /*
-   * En escritorio: añadir y material a la izquierda, el pliego a la derecha.
-   *
-   * Y aquí **nada va clavado**. Estuvo clavado y daba un problema que no
-   * se arregla afinando medidas: el pliego quieto arriba y el total
-   * subiendo por debajo acaban cruzándose, y uno tapa al otro. Cuánto
-   * aguanta antes de cruzarse depende de lo alta que sea la ventana y de
-   * cuántas hojas y avisos haya — o sea, de algo que cambia. Cualquier
-   * número que se ponga aquí acierta hoy y falla mañana.
-   *
-   * Quietos los dos, no pueden cruzarse nunca. Se pierde que la hoja
-   * siga a la vista al bajar; se gana que no haya un botón escondido
-   * debajo de otro, que es peor.
-   *
-   * En móvil sí sigue clavado: allí es una sola columna, el pliego arriba
-   * y el total abajo, y hay hueco reservado para que no se pisen.
-   */
-  .siguiente {
-    grid-area: anadir;
-  }
-
-  .panelDisenos {
-    grid-area: material;
   }
 
   .panelPliego {
@@ -539,25 +597,12 @@
     max-width: 520px;
   }
 
-  /* "Repetir el pliego entero", centrado bajo la lista como el resto. */
   .panelDetalle .copiasHoja {
     justify-self: center;
     text-align: center;
   }
 
-  .barraCompra {
-    grid-area: compra;
-    position: static;
-    padding: 1rem 1.2rem;
-    border: var(--borde);
-    border-radius: var(--radio);
-    box-shadow: var(--sombra);
-  }
-
-  /* Con la hoja vacía no hay lista de diseños que poner a la izquierda:
-     en dos columnas, la izquierda quedaba en blanco y la hoja se iba al
-     borde derecho. Una sola columna, centrada, con la hoja —que es donde
-     se sube la imagen— en medio. */
+  /* Hoja vacía: una sola columna, centrada, con la hoja en medio. */
   .vacio {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
@@ -567,9 +612,7 @@
     width: 100%;
   }
 
-  .vacio .panelPliego,
-  .vacio .panelDisenos,
-  .vacio .barraCompra {
+  .vacio .panelPliego {
     grid-area: auto;
   }
 }
