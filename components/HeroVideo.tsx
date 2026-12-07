@@ -16,7 +16,7 @@ import styles from "./HeroVideo.module.css";
  * su sistema que nada se mueva le dejamos el primer fotograma quieto, que es
  * justo lo que ya hace el aviso de espera del editor.
  */
-export function HeroVideo({ pie }: { pie: string }) {
+export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -57,7 +57,6 @@ export function HeroVideo({ pie }: { pie: string }) {
           tabIndex={-1}
         />
       </div>
-      <p className={`dato ${styles.pie}`}>{pie}</p>
     </div>
   );
 }
