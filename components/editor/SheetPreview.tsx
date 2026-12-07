@@ -12,6 +12,7 @@ import {
   type Colocacion,
 } from "@/lib/packing";
 import { estiloDiseno, urlVisible, type DisenoEditor } from "./diseno";
+import { HojaVacia } from "./HojaVacia";
 
 type Props = {
   disenos: DisenoEditor[];
@@ -24,6 +25,8 @@ type Props = {
   etiqueta?: string;
   /** Miniatura: la misma hoja, más pequeña, para el resumen del pedido. */
   compacta?: boolean;
+  /** Suelta de archivos sobre la hoja vacía; sin esto, solo se puede pulsar. */
+  onArchivos?: (archivos: FileList) => void;
 };
 
 // FR-006: la hoja se dibuja a escala real. Cada pieza está donde el
@@ -35,6 +38,7 @@ export function SheetPreview({
   cotas,
   etiqueta,
   compacta = false,
+  onArchivos,
 }: Props) {
   const t = TEXTOS_EDITOR[useIdioma()];
   const hojaRef = useRef<HTMLDivElement>(null);
@@ -51,6 +55,8 @@ export function SheetPreview({
     observador.observe(hoja);
     return () => observador.disconnect();
   }, []);
+
+  const hojaVacia = colocadas.length === 0 && !compacta;
 
   const porId = new Map(disenos.map((d) => [d.id, d]));
   const pxPorMm = anchoHojaPx / HOJA_SRA3.anchoMm;
@@ -122,7 +128,9 @@ export function SheetPreview({
 
         {/* La franja que se reserva para las marcas de registro del plóter
             (ADR-009): ahí no van stickers. Se marca para que se vea qué
-            parte de la hoja es vendible. */}
+            parte de la hoja es vendible. Con la hoja vacía no hace falta:
+            la zona de soltar ocupa justo ese rectángulo y lo dibuja ella. */}
+        {!hojaVacia && (
         <span
           className={styles.areaUtil}
           aria-hidden="true"
@@ -133,8 +141,12 @@ export function SheetPreview({
             height: `${deHoja(AREA_UTIL.altoMm, "y")}%`,
           }}
         />
+        )}
 
-        {colocadas.length === 0 && (
+        {/* La miniatura del pedido es demasiado pequeña para la zona de
+            soltar: ahí basta con decir qué es. */}
+        {hojaVacia && <HojaVacia onArchivos={onArchivos} />}
+        {colocadas.length === 0 && compacta && (
           <p className={styles.vacio}>{t.pliegoVacio}</p>
         )}
       </div>

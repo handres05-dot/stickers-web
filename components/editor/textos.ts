@@ -104,6 +104,12 @@ const es = {
   entre: (titulo: string, min: number, max: number) => `${titulo}, entre ${min} y ${max}`,
   // Vista de la hoja
   pliegoVacio: "Tu pliego aparecerá aquí",
+  // Hoja vacía: lo primero que ve el cliente al entrar en el editor.
+  vacioTitulo: "Suelta tu imagen aquí",
+  vacioAyuda: (boton: string, megas: number) =>
+    `o pulsa «${boton}». JPG, PNG o WEBP, hasta ${megas} MB.`,
+  vacioPasos: ["Subes la imagen", "Le quitamos el fondo", "La colocamos en la hoja"],
+  vacioZona: (ancho: number, alto: number) => `Zona imprimible ${ancho} × ${alto} mm`,
   hojaAprovechada: "Hoja aprovechada",
   hojaLlena: (p: number) => `Hoja llena al ${p} %`,
   cabeMas: " · se cobra entera: aún te cabe más",
@@ -230,6 +236,10 @@ const ca: typeof es = {
   editar: "Editar",
   entre: (titulo, min, max) => `${titulo}, entre ${min} i ${max}`,
   pliegoVacio: "El teu full apareixerà aquí",
+  vacioTitulo: "Deixa anar la teva imatge aquí",
+  vacioAyuda: (boton, megas) => `o prem «${boton}». JPG, PNG o WEBP, fins a ${megas} MB.`,
+  vacioPasos: ["Puges la imatge", "Li traiem el fons", "La col·loquem al full"],
+  vacioZona: (ancho, alto) => `Zona imprimible ${ancho} × ${alto} mm`,
   hojaAprovechada: "Full aprofitat",
   hojaLlena: (p) => `Full ple al ${p} %`,
   cabeMas: " · es cobra sencer: encara t'hi cap més",
