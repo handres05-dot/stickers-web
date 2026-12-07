@@ -19,6 +19,9 @@ test/.tmp/
 
 # Media pesada y PDFs de pedidos reales: fuera del repositorio
 *.mp4
+# Excepción: el vídeo de la portada. Pesa 1,6 MB, no cambia nunca y lo sirve
+# el propio contenedor, así que viaja con el código en vez de en Cloudinary.
+!/public/video/portada-stickers.mp4
 /R9VZ-*.pdf
 /Gemini_Generated_*
 

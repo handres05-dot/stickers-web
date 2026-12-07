@@ -1,0 +1,34 @@
+.envoltura {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+}
+
+/* El mismo marco que llevaba el pliego dibujado: hoja blanca con hilo de
+   luz alrededor, para que el cambio sea el contenido y no el estilo. */
+.hoja {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  /* Un pelo menos que el marco, para que las esquinas vayan a la par. */
+  border-radius: calc(var(--radio) - 6px);
+  background: var(--papel);
+}
+
+.pie {
+  color: var(--gris);
+  font-size: 0.75rem;
+}
