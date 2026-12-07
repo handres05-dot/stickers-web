@@ -1,30 +1,27 @@
+/* El vídeo es el producto, así que ocupa de verdad su mitad del hero.
+   Antes iba dentro de un marco blanco con el borde de luz y sombra de
+   color, y a 420px de ancho parecía una miniatura decorativa (Julio,
+   7-12-2026). Ahora: el vídeo entero, hilo gris de 1px y sombra neutra. */
 .envoltura {
-  display: grid;
-  gap: 0.7rem;
-  justify-items: center;
-}
-
-/* El mismo marco que llevaba el pliego dibujado: hoja blanca con hilo de
-   luz alrededor, para que el cambio sea el contenido y no el estilo. */
-.hoja {
+  display: block;
   width: 100%;
-  max-width: 420px;
-  padding: 12px;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia) border-box;
-  border: 1px solid transparent;
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
 }
 
 .video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  /* Un pelo menos que el marco, para que las esquinas vayan a la par. */
-  border-radius: calc(var(--radio) - 6px);
-  background: var(--papel);
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  background: var(--hueso);
 }
 
+@media (min-width: 1024px) {
+  /* En ordenador se recorta un poco más alto para que la columna del
+     vídeo pese lo mismo que la del titular. */
+  .video {
+    aspect-ratio: 4 / 3;
+  }
+}

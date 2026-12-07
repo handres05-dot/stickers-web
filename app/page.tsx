@@ -12,7 +12,7 @@ const TEXTOS = {
     titulo1: "Tus dibujos,",
     titulo2: "hechos stickers.",
     entradilla:
-      "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
+      "Una hoja entera de stickers con tus propias imágenes. Para el portátil, el móvil, la botella o lo que se te ocurra.",
     crear: "Crear mis stickers",
     pasos: "Tres pasos y ya",
     paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
@@ -21,13 +21,12 @@ const TEXTOS = {
     acabados: "Elige tu acabado",
     nuevo: "Nuevo",
     hoja: "hoja",
-    elegir: "Elegir este acabado →",
   },
   ca: {
     titulo1: "Els teus dibuixos,",
     titulo2: "fets adhesius.",
     entradilla:
-      "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
+      "Un full sencer d'adhesius amb les teves pròpies imatges. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
     crear: "Crear els meus adhesius",
     pasos: "Tres passos i llestos",
     paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
@@ -36,7 +35,6 @@ const TEXTOS = {
     acabados: "Tria el teu acabat",
     nuevo: "Nou",
     hoja: "full",
-    elegir: "Triar aquest acabat →",
   },
 };
 
@@ -93,29 +91,23 @@ export default async function Home() {
       </section>
 
       <section className={`contenedor ${styles.pasos}`}>
-        <h2>{t.pasos}</h2>
+        <h2 className={styles.tituloSeccion}>{t.pasos}</h2>
         <ol className={styles.listaPasos}>
-          <li className="tarjeta">
-            <span className={`dato ${styles.numero}`}>1</span>
-            <h3>{t.paso1[0]}</h3>
-            <p>{t.paso1[1]}</p>
-          </li>
-          <li className="tarjeta">
-            <span className={`dato ${styles.numero}`}>2</span>
-            <h3>{t.paso2[0]}</h3>
-            <p>{t.paso2[1]}</p>
-          </li>
-          <li className="tarjeta">
-            <span className={`dato ${styles.numero}`}>3</span>
-            <h3>{t.paso3[0]}</h3>
-            <p>{t.paso3[1]}</p>
-          </li>
+          {[t.paso1, t.paso2, t.paso3].map(([titulo, texto], i) => (
+            <li key={titulo} className={styles.paso}>
+              <span className={`dato ${styles.numero}`}>{i + 1}</span>
+              <div>
+                <h3>{titulo}</h3>
+                <p>{texto}</p>
+              </div>
+            </li>
+          ))}
         </ol>
       </section>
 
       <section className={`${styles.heroBanda} ${styles.acabadosBanda}`}>
         <div className={`contenedor ${styles.acabados}`}>
-          <h2 className={styles.acabadosTitulo}>{t.acabados}</h2>
+          <h2 className={`${styles.tituloSeccion} ${styles.acabadosTitulo}`}>{t.acabados}</h2>
           <ul className={styles.listaAcabados}>
             {acabados.map((acabado) => {
               const { tipo, nuevo } = estiloAcabado(acabado.muestra);
@@ -125,20 +117,19 @@ export default async function Home() {
                     href={`/editor?acabado=${acabado.id}`}
                     className={styles.acabadoCard}
                   >
-                    {nuevo && (
-                      <span className={styles.acabadoBadge}>{t.nuevo}</span>
-                    )}
                     <span
                       className={`${styles.acabadoSwatch} ${styles[`swatch_${tipo}`]}`}
                       aria-hidden="true"
                     />
-                    <span className={styles.acabadoNombre}>{nombreDeMaterial(acabado.nombre, idioma)}</span>
+                    <span className={styles.acabadoTexto}>
+                      <span className={styles.acabadoNombre}>{nombreDeMaterial(acabado.nombre, idioma)}</span>
+                      {nuevo && (
+                        <span className={styles.acabadoBadge}>{t.nuevo}</span>
+                      )}
+                    </span>
                     <span className={`dato ${styles.acabadoPrecio}`}>
                       {formatearEuros(acabado.precioHojaCents)}
                       <small> / {t.hoja}</small>
-                    </span>
-                    <span className={styles.acabadoBoton}>
-                      {t.elegir}
                     </span>
                   </Link>
                 </li>

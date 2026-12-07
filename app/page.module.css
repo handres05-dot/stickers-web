@@ -1,6 +1,13 @@
 /* Móvil primero: una columna. El escritorio es la ampliación.
    Estilo Filete (identidad-visual.md v3): blanco, hilos de luz de 1px y
-   formas dibujadas en vector. El único color fuerte es la luz. */
+   formas dibujadas en vector.
+
+   La luz (--ia) solo aparece DOS veces en esta página: en las palabras
+   "hechos stickers." y en el botón principal. Antes la llevaban también
+   el resplandor del titular, el fondo de la banda, el marco del vídeo,
+   los círculos de los pasos, el filete de cada tarjeta y la insignia de
+   "nuevo": con todo encendido a la vez no destacaba nada (Julio,
+   7-12-2026). Lo demás se dibuja con el hilo gris. */
 
 .heroBanda {
   position: relative;
@@ -8,19 +15,8 @@
   background: var(--papel);
 }
 
-/* Resplandor muy suave detrás del hero: tres manchas de luz RGB. */
-.heroBanda::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(40% 50% at 90% 10%, rgba(255, 43, 214, 0.08), transparent 70%),
-    radial-gradient(45% 55% at 10% 40%, rgba(0, 184, 245, 0.08), transparent 70%),
-    radial-gradient(40% 40% at 70% 70%, rgba(122, 92, 255, 0.07), transparent 70%);
-  pointer-events: none;
-}
-
-/* Filete de luz que cierra la banda por abajo. */
+/* Filete de luz que cierra la banda por abajo: el único acento de color
+   de la página aparte del titular y el botón. */
 .heroBanda::after {
   content: "";
   position: absolute;
@@ -50,7 +46,6 @@
 }
 
 .resaltado {
-  position: relative;
   display: inline-block;
   background: var(--ia);
   -webkit-background-clip: text;
@@ -60,32 +55,10 @@
   padding-bottom: 0.06em;
 }
 
-/* Brillo con los mismos tonos detrás de las mismas palabras: una copia
-   del texto, desenfocada, en el mismo degradado. */
-.resaltado::before {
-  content: attr(data-texto);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--ia);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: blur(18px);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .resaltado::before {
-    opacity: 0.4;
-  }
-}
-
 .entradilla {
   font-size: 1.08rem;
   color: var(--gris);
-  max-width: 44ch;
+  max-width: 42ch;
   margin-bottom: 1.8rem;
 }
 
@@ -96,59 +69,73 @@
   gap: 0.9rem;
 }
 
-.pasos {
-  padding-block: var(--esp-4) var(--esp-2);
+/* Titulares de sección: más pequeños que el del hero. En una página de
+   compra por impulso, el que tiene que verse desde lejos es uno solo. */
+.tituloSeccion {
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  margin-bottom: 1.2rem;
 }
 
-.listaPasos,
-.listaAcabados {
+/* Los tres pasos: una franja con hilos grises, pegada al hero. Es lo que
+   contesta "¿y después qué?", así que va en cuanto termina el botón y no
+   como tres tarjetas flotantes a media página. */
+.pasos {
+  padding-block: var(--esp-4);
+}
+
+.listaPasos {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 0;
+  border-top: 1px solid var(--linea);
 }
 
-.listaPasos li {
-  padding: 1.4rem;
+.paso {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: 0.9rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--linea);
 }
 
-.listaPasos h3 {
-  font-size: 1.15rem;
+.paso h3 {
+  font-size: 1.05rem;
   letter-spacing: -0.03em;
-  margin: 0.9rem 0 0.4rem;
+  margin: 0 0 0.25rem;
 }
 
-.listaPasos p {
+.paso p {
   color: var(--gris);
   font-size: 0.95rem;
   margin: 0;
 }
 
-/* Número de paso: círculo dibujado con el filete, sin relleno. */
+/* Número de paso: círculo con el hilo gris, sin relleno de color. */
 .numero {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid transparent;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--trazo);
   border-radius: 50%;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia) border-box;
-  color: var(--tinta);
-  font-size: 0.85rem;
+  color: var(--gris);
+  font-size: 0.82rem;
+  line-height: 1;
 }
 
-/* Acabados: misma tarjeta blanca; el color lo pone la muestra de cada
-   material, que es lo que el cliente quiere comparar. */
+/* Acabados: el cliente viene a comparar material y precio, así que en
+   móvil es una lista de filas (se ven los cinco de una vez) y en
+   ordenador la rejilla de tarjetas. */
 .acabadosBanda {
   padding-block: var(--esp-4) var(--esp-5);
+  border-top: 1px solid var(--linea);
 }
 
 .acabadosBanda::after {
-  top: 0;
-  bottom: auto;
+  content: none;
 }
 
 .acabados {
@@ -157,57 +144,57 @@
   padding-block: 0;
 }
 
+.listaAcabados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--linea);
+}
+
 .acabadoCard {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.55rem;
-  height: 100%;
-  padding: 1.4rem 1.4rem 1.5rem;
-  background: var(--papel);
-  border: var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 0.9rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--linea);
   text-decoration: none;
   color: var(--tinta);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: background 0.15s ease;
 }
 
-/* Al acercarse, el hilo gris se enciende. */
 .acabadoCard:hover {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia) border-box;
-  box-shadow: var(--sombra), var(--halo);
-  transform: translateY(-2px);
+  background: var(--hueso);
 }
 
-.acabadoCard:active {
-  transform: translateY(0);
+.acabadoTexto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
+/* "Nuevo" en tinta, no en degradado: es un dato, no un reclamo. */
 .acabadoBadge {
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  padding: 0.2rem 0.6rem;
+  padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  background: var(--ia);
+  background: var(--tinta);
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .acabadoSwatch {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid var(--trazo);
-  margin-bottom: 0.3rem;
 }
 
 .swatch_brillante {
@@ -236,14 +223,14 @@
 }
 
 .acabadoNombre {
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-weight: 500;
+  font-size: 1rem;
   letter-spacing: -0.02em;
 }
 
 .acabadoPrecio {
-  display: block;
   color: var(--tinta);
+  white-space: nowrap;
 }
 
 .acabadoPrecio small {
@@ -251,17 +238,9 @@
   font-size: 0.78rem;
 }
 
-.acabadoBoton {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  font-weight: 500;
-  font-size: 0.88rem;
-  color: var(--azul);
-}
-
 @media (min-width: 768px) {
   .hero {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 0.95fr 1.05fr;
     align-items: center;
     gap: var(--esp-5);
     padding-block: var(--esp-5);
@@ -273,9 +252,87 @@
     gap: 1.2rem;
   }
 
-  .listaPasos,
+  /* Los tres pasos, en columnas separadas por el hilo gris. */
+  .listaPasos {
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--linea);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .paso {
+    padding: 1.3rem 1.5rem 1.4rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--linea);
+  }
+
+  .paso:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .paso:last-child {
+    padding-right: 0;
+  }
+
+  /* Acabados: vuelven a ser tarjetas, que en ancho se comparan mejor
+     unas al lado de otras. */
   .listaAcabados {
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+    gap: 1rem;
+    border-top: 0;
+  }
+
+  .acabadoCard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.3rem 1.3rem 1.4rem;
+    border: var(--borde);
+    border-radius: var(--radio);
+    background: var(--papel);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .acabadoCard:hover {
+    background: var(--papel);
+    border-color: var(--gris-claro);
+    box-shadow: var(--sombra-chica);
+  }
+
+  .acabadoTexto {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .acabadoSwatch {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.2rem;
+  }
+
+  .acabadoNombre {
+    font-size: 1.08rem;
+    font-weight: 600;
+  }
+
+  .acabadoPrecio {
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+}
+
+/* Cinco materiales, cinco columnas: así se comparan de una sola mirada y
+   no queda media fila vacía como con tres. */
+@media (min-width: 1100px) {
+  .listaAcabados {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.9rem;
+  }
+
+  .acabadoCard {
+    padding: 1.2rem 1.1rem 1.3rem;
   }
 }

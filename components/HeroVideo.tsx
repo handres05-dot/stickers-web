@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import styles from "./HeroVideo.module.css";
 
 /**
- * El vídeo de la portada: una pared de stickers de colores dentro del mismo
- * marco de hoja que antes llevaba el pliego dibujado.
+ * El vídeo de la portada: una pared de stickers de colores, a tamaño
+ * grande en su mitad del hero. Sin marco ni borde de color: lo que tiene
+ * que llevar el color es el vídeo, no lo que lo rodea.
  *
  * Va en el contenedor (`public/video`) y no en Cloudinary a propósito: son
  * 1,6 MB que no cambian nunca, así se sirven desde el mismo sitio que la
@@ -42,21 +43,19 @@ export function HeroVideo() {
 
   return (
     <div className={styles.envoltura}>
-      <div className={styles.hoja}>
-        <video
-          ref={video}
-          className={styles.video}
-          src="/video/portada-stickers.mp4"
-          poster="/video/portada-stickers.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-      </div>
+      <video
+        ref={video}
+        className={styles.video}
+        src="/video/portada-stickers.mp4"
+        poster="/video/portada-stickers.jpg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
     </div>
   );
 }
