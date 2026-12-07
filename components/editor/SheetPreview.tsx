@@ -153,9 +153,11 @@ export function SheetPreview({
 
       {!compacta && colocadas.length > 0 && <Llenado fraccion={llenadoDeHoja(colocadas)} />}
 
-      <p className={`dato ${styles.pie}`}>
-        {etiqueta ?? `SRA3 · ${HOJA_SRA3.anchoMm} × ${HOJA_SRA3.altoMm} mm`}
-      </p>
+      {/* Solo "Hoja 2 de 3", y solo cuando hay más de una. El tamaño del
+          papel ya no se enseña aquí (Julio, 7-12-2026): al cliente le dice
+          poco y la hoja vacía ya cuenta lo que de verdad le importa, que
+          es cuánto puede imprimir. */}
+      {etiqueta && <p className={`dato ${styles.pie}`}>{etiqueta}</p>}
     </div>
   );
 }

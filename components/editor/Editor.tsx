@@ -552,31 +552,25 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   }, [llamarMaterial]);
 
   /**
-   * El botón de subir, que cambia de sitio según haya algo o no.
+   * "Añadir otra imagen", que solo aparece cuando ya hay algo en la hoja:
+   * un pliego se llena con varias imágenes, así que seguir montándolo es
+   * lo normal, y va arriba y bien a la vista, con la ayuda que lo explica
+   * (Julio, 29-11-2026: «aparece desapercibido»). El material, al final.
    *
-   * Con el pliego vacío va arriba, pegado a la hoja: es lo único que se
-   * puede hacer, y estaba quedando por debajo de la hoja en blanco y de
-   * dos botones que no sirven de nada hasta que hay una imagen. En un
-   * móvil eso lo dejaba justo en el filo de la pantalla.
+   * Con la hoja vacía no hay botón aquí: el de subir vive dentro de la
+   * propia hoja, en la zona de soltar (Julio, 7-12-2026). Estaba flotando
+   * encima de la hoja y repetía lo que la hoja ya pedía.
    *
    * El `input` vive siempre en el panel de abajo; `htmlFor` los une aunque
    * estén en sitios distintos de la página.
    */
-  const botonSubir = hayPliego ? (
-    // Con imágenes en la hoja, lo normal es seguir montándola: un pliego
-    // se llena con varias imágenes. Por eso "añadir otra" va arriba y
-    // bien a la vista, con la ayuda que lo explica (Julio, 29-11-2026:
-    // «aparece desapercibido»). El material espera al final.
+  const botonSubir = (
     <label htmlFor="subir-diseno" className={styles.anadirOtra}>
       <span className={styles.anadirOtraMas} aria-hidden="true">+</span>
       <span className={styles.anadirOtraTexto}>
         <strong>{t.subirOtra}</strong>
         <span>{t.subirOtraAyuda}</span>
       </span>
-    </label>
-  ) : (
-    <label htmlFor="subir-diseno" className={`boton ${styles.subir}`}>
-      {t.subirPrimera}
     </label>
   );
   // Un diseño sin publicId es uno que todavía está subiendo: guardar ahora
@@ -721,15 +715,6 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           )}
 
           <section className={styles.panelPliego} aria-label={t.vistaPrevia}>
-            {/* Con la hoja vacía, subir va lo primero de todo.
-                Este panel se queda fijado en lo alto de la pantalla, así que
-                lo que caiga por debajo del borde no se alcanza ni bajando:
-                en una ventana no muy alta, el botón quedaba fuera y no había
-                forma de llegar a él. Arriba del todo siempre se ve, mida lo
-                que mida la pantalla. Y además es el orden lógico: la hoja
-                vacía solo enseña lo que vas a recibir; primero se sube. */}
-            {!hayPliego && botonSubir}
-
             <div className={styles.hojas}>
               {acomodo.hojas.map((hoja, i) => (
                 <SheetPreview

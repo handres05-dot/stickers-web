@@ -79,6 +79,16 @@
   letter-spacing: -0.015em;
 }
 
+/* El botón de subir, dentro de la tarjeta. Es la acción principal de la
+   pantalla, así que se queda con el relleno de luz de `.boton`. */
+.boton {
+  margin: 0.55rem 0 0.1rem;
+  width: 100%;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  font-size: 0.92rem;
+}
+
 .ayuda {
   font-size: 0.76rem;
   line-height: 1.45;
