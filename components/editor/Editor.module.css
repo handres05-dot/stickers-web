@@ -159,11 +159,6 @@
   pointer-events: none;
 }
 
-.subir {
-  justify-self: stretch;
-  cursor: pointer;
-}
-
 .error,
 .aviso {
   margin: 0;
@@ -559,14 +554,10 @@
     box-shadow: var(--sombra);
   }
 
-  .subir {
-    justify-self: start;
-  }
-
   /* Con la hoja vacía no hay lista de diseños que poner a la izquierda:
      en dos columnas, la izquierda quedaba en blanco y la hoja se iba al
-     borde derecho. Una sola columna, centrada: el botón y la hoja que
-     vas a recibir, uno encima del otro. */
+     borde derecho. Una sola columna, centrada, con la hoja —que es donde
+     se sube la imagen— en medio. */
   .vacio {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
@@ -580,9 +571,5 @@
   .vacio .panelDisenos,
   .vacio .barraCompra {
     grid-area: auto;
-  }
-
-  .vacio .subir {
-    justify-self: center;
   }
 }

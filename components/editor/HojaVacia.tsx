@@ -30,11 +30,11 @@ export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) =>
     <div className={styles.todo}>
       <Marcas enX={enX} enY={enY} />
 
-      {/* Toda la zona imprimible es el sitio donde se suelta la imagen.
-          Es un `label` del mismo input que el botón de arriba, así que
-          funciona con el ratón y con el teclado sin JavaScript. */}
-      <label
-        htmlFor="subir-diseno"
+      {/* Toda la zona imprimible es el sitio donde se suelta la imagen, y
+          pulsar en cualquier parte de ella también abre el selector. Quien
+          va con el teclado usa el botón de dentro, que es el `label` del
+          input de siempre. */}
+      <div
         className={`${styles.zona} ${arrastrando ? styles.soltando : ""}`}
         style={{
           left: enX(MARGENES_MM.izquierda),
@@ -54,11 +54,22 @@ export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) =>
           setArrastrando(false);
           onArchivos(e.dataTransfer.files);
         }}
+        onClick={(e) => {
+          // El botón de dentro ya abre el selector por su cuenta: sin esto
+          // se abriría dos veces al pulsarlo.
+          if ((e.target as Element).closest("label")) return;
+          document.getElementById("subir-diseno")?.click();
+        }}
       >
         <span className={styles.tarjeta}>
           <IconoSubir />
           <span className={styles.titulo}>{t.vacioTitulo}</span>
-          <span className={styles.ayuda}>{t.vacioAyuda(t.subirPrimera, megas)}</span>
+          {/* El botón vive aquí dentro, no flotando encima de la hoja
+              (Julio, 7-12-2026). Es el `label` del input de siempre. */}
+          <label htmlFor="subir-diseno" className={`boton ${styles.boton}`}>
+            {t.subirPrimera}
+          </label>
+          <span className={styles.ayuda}>{t.vacioFormatos(megas)}</span>
           <span className={styles.pasos}>
             {t.vacioPasos.map((paso, i) => (
               <span key={paso} className={styles.paso}>
@@ -68,7 +79,7 @@ export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) =>
             ))}
           </span>
         </span>
-      </label>
+      </div>
 
       <span className={`dato ${styles.medida}`} aria-hidden="true">
         {t.vacioZona(AREA_UTIL.anchoMm, AREA_UTIL.altoMm)}
