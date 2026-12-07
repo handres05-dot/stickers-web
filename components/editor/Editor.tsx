@@ -751,6 +751,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   colocadas={[]}
                   fondoCuadros={fondoCuadros}
                   cotas={cotas}
+                  onArchivos={alElegirArchivos}
                 />
               )}
             </div>

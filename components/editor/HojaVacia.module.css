@@ -1,0 +1,136 @@
+/*
+ * El estado vacío del editor: la hoja todavía no tiene nada, así que la
+ * zona imprimible entera es donde se suelta la imagen.
+ *
+ * Sin color propio: blancos, grises y un solo filete del degradado arriba
+ * de la tarjeta. El color de esta pantalla llega cuando el cliente sube su
+ * diseño, no antes.
+ */
+.todo {
+  position: absolute;
+  inset: 0;
+}
+
+/* Las marcas de registro del plóter, a escala y en el gris más claro:
+   dicen que esto es una hoja de imprenta de verdad. No se imprimen desde
+   aquí — las pone Studio (lib/production/marcas.ts). */
+.marca {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* La zona imprimible entera, que es donde se suelta la imagen. */
+.zona {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: var(--hueso);
+  border: 1.5px dashed var(--trazo);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Mientras se arrastra un archivo encima: el borde se enciende para que se
+   vea que se puede soltar ahí. */
+.soltando {
+  background: var(--zona-imagen);
+  border-color: var(--violeta);
+  border-style: solid;
+}
+
+.tarjeta {
+  position: relative;
+  width: min(84%, 19rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  padding: 1.2rem 1.1rem 1rem;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-chica);
+  overflow: hidden;
+}
+
+/* El único rastro de color de la pantalla. */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ia);
+}
+
+.icono {
+  width: 1.8rem;
+  height: 1.8rem;
+  display: block;
+  color: var(--gris);
+  margin-bottom: 0.25rem;
+}
+
+.titulo {
+  font-weight: 600;
+  font-size: 0.96rem;
+  letter-spacing: -0.015em;
+}
+
+.ayuda {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--gris);
+}
+
+/* Los tres pasos: lo que va a pasar con la imagen, en orden. */
+.pasos {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--linea);
+  width: 100%;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pasoNumero {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--trazo);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  color: var(--gris-claro);
+}
+
+/* Cuánto mide de verdad lo que se puede imprimir, bajo la zona. */
+.medida {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4%;
+  transform: translateX(-50%);
+  color: var(--gris-claro);
+  font-size: 0.56rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zona {
+    transition: none;
+  }
+}
