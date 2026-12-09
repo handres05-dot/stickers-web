@@ -781,36 +781,25 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               )}
             </div>
 
-            <p className={styles.contador}>
-              <span className={`dato ${styles.contadorNumero}`}>{todasLasPiezas.length}</span>
-              <span>
-                {t.sticker(todasLasPiezas.length)}
-                {t.enHojas(acomodo.hojas.length)}
-              </span>
-              {acabado && <span className={styles.acabadoChip}>{acabado.nombre}</span>}
-            </p>
-
-            {/* FR-038: en vez de decirle que no cabe, se le dice qué se ha
-                hecho — y que sigue siendo el mismo material. */}
-            {acomodo.hojas.length > 1 && acabado && (
-              <p className={styles.avisoHojas} role="status">
-                {t.noCabia1}{" "}
-                <span className="dato">{acomodo.hojas.length - 1}</span>{" "}
-                {t.hojasMas(acomodo.hojas.length - 1)} {t.en}{" "}
-                <strong>{acabado.nombre}</strong>
-                {t.mismoAcabado}
-              </p>
-            )}
-
-            {/* Mismo botón que las herramientas del diseño; lo que las
-                distingue es estar agrupadas aparte y bajo su rótulo.
-                Con la hoja vacía no se enseñan: no hay nada cuya
-                transparencia o medidas mirar, y solo estorban delante de lo
-                único que hay que hacer. */}
+            {/* Bajo la hoja, en una franja: lo que lleva puesto y las dos
+                ayudas de vista. El material elegido ya no se repite aquí:
+                lo dice el paso "Material", que es donde se cambia. Con la
+                hoja vacía no se enseña nada: un "0 stickers" debajo de una
+                hoja que se ve vacía no dice nada que no esté ya ahí. */}
             {hayPliego && (
-            <div className={styles.vistas} role="group" aria-label={t.soloParaVer}>
-              <p className={styles.vistasTitulo}>{t.soloParaVerTitulo}</p>
-              <div className={styles.vistasBotones}>
+            <div className={styles.bajoHoja}>
+              <p className={styles.contador}>
+                <span className={`dato ${styles.contadorNumero}`}>{todasLasPiezas.length}</span>
+                <span>
+                  {t.sticker(todasLasPiezas.length)}
+                  {/* "en la hoja" sobra cuando solo hay una y se está
+                      mirando: solo se dice cuando hay varias. */}
+                  {acomodo.hojas.length > 1 && t.enHojas(acomodo.hojas.length)}
+                </span>
+              </p>
+
+              {/* Mismo botón que las herramientas del diseño, en píldora. */}
+              <div className={styles.vistas} role="group" aria-label={t.soloParaVer}>
                 <button
                   type="button"
                   className={`herramienta ${fondoCuadros ? "herramienta--activa" : ""}`}
@@ -832,6 +821,19 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
               </div>
             </div>
             )}
+
+            {/* FR-038: en vez de decirle que no cabe, se le dice qué se ha
+                hecho — y que sigue siendo el mismo material. */}
+            {acomodo.hojas.length > 1 && acabado && (
+              <p className={styles.avisoHojas} role="status">
+                {t.noCabia1}{" "}
+                <span className="dato">{acomodo.hojas.length - 1}</span>{" "}
+                {t.hojasMas(acomodo.hojas.length - 1)} {t.en}{" "}
+                <strong>{acabado.nombre}</strong>
+                {t.mismoAcabado}
+              </p>
+            )}
+
           </section>
 
           {/* El recorrido va detrás de la hoja: en móvil se ve primero

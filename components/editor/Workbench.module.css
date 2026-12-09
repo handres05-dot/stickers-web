@@ -20,7 +20,11 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  max-height: 46vh;
+  /* El alto lo pone el editor (`--lienzo-alto`) con lo que de verdad queda
+     de pantalla: así la mesa entera —imagen, herramientas, medidas y
+     "Listo"— cabe de una vez. Antes, en ordenador, la imagen se dibujaba
+     cuadrada a todo el ancho y empujaba el botón fuera de la pantalla. */
+  max-height: var(--lienzo-alto, 46svh);
   padding: 2.2rem 2.2rem 1.6rem 1.6rem;
   border: var(--borde);
   border-radius: 10px;
@@ -204,8 +208,12 @@
 }
 
 @media (min-width: 900px) {
+  /* En ordenador el lienzo se queda cuadrado del alto que le toca, en vez
+     de estirarse a todo el ancho: con el cuadriculado a los lados parecía
+     que faltaba imagen. */
   .lienzo {
-    max-height: none;
+    max-width: var(--lienzo-alto, 46svh);
+    margin-inline: auto;
   }
 }
 
