@@ -1,87 +1,100 @@
-/* Tokens de identidad-visual.md v4 (estilo «Atelier Suizo de Imprenta»).
-   Ningún componente define colores propios: cambiar un valor aquí lo cambia
-   en toda la tienda.
+/* Tokens de identidad-visual.md v5 (estilo «Taller Cálido»). Ningún
+   componente define colores propios: cambiar un valor aquí lo cambia en
+   toda la tienda.
 
-   La idea: la tienda se ve como la mesa de un taller de preimpresión. Papel
-   de algodón crudo, tinta negra, retícula continua de 1 px, rótulos
-   monoespaciados en mayúsculas y dos tintas planas — bermellón para actuar
-   y azul de plano técnico para medir. Ni degradados, ni sombras, ni brillos:
-   el único color vivo de la pantalla es el diseño del cliente. */
+   La idea: una tienda de stickers que apetece. Papel crema cálido, naranja
+   de marca, esquinas redondeadas y sombras muy suaves, con pasteles para
+   etiquetar materiales. El taller sigue viéndose donde importa —el pliego,
+   las reglas en milímetros y las cotas—, pero la tienda que lo rodea es
+   amable, no un plano industrial. */
 
 :root {
   /* --- Superficies --- */
-  /* Papel de algodón crudo: el fondo de toda la tienda. */
-  --papel: #f7f5f0;
-  /* Hueso: agrupación, hover y fondos de sub-bloque. */
-  --hueso: #efece6;
-  /* Blanco puro de mesa de luz. SOLO el pliego y el lienzo de retoque: es
-     el papel de verdad, y nada más en la pantalla puede ser igual de
-     blanco, o el pliego deja de leerse como una hoja. */
+  /* Crema cálido: el fondo de toda la tienda. */
+  --papel: #fdf9f4;
+  /* Crema tostado: bandas, hover y agrupación. */
+  --hueso: #fdf1e5;
+  /* Blanco de tarjeta y de pliego. El pliego es el único que además lleva
+     su marco de taller. */
   --lienzo-blanco: #ffffff;
+  --tarjeta: #ffffff;
 
   /* --- Tinta --- */
-  --tinta: #111111;
-  --gris: #4a4a46;
-  --gris-claro: #787772;
+  /* Marrón muy oscuro, no negro puro: sobre crema, el negro corta. */
+  --tinta: #2b2320;
+  --gris: #6b625c;
+  --gris-claro: #9a918b;
 
-  /* --- Retícula --- */
-  /* Divisiones principales: negras, de 1 px, continuas de borde a borde. */
-  --linea: #111111;
-  /* Sub-bloques internos: el mismo hilo, en gris piedra. */
-  --trazo: #c8c4ba;
+  /* --- Líneas --- */
+  --linea: #f0e5d8;
+  --trazo: #e2d5c5;
+  /* Gris cálido de lo apagado: un control que no se puede tocar no puede
+     ir en crema tostado, que es el color de lo que sí. */
+  --apagado: #f2efea;
 
-  /* --- Acento principal: Rojo Bermellón Internacional --- */
-  /* Botón principal, paso activo y llamadas a la acción. Nada más. */
-  --bermellon: #ff3b1d;
-  --bermellon-hover: #e02e12;
+  /* --- Acento de marca: naranja sticker --- */
+  --naranja: #ff6b2c;
+  --naranja-hover: #e8551a;
+  --naranja-suave: #ffece0;
+  --naranja-oscuro: #c2410c;
 
-  /* --- Acento técnico: Azul Plano Técnico --- */
-  /* Cotas en mm, herramienta puesta, interruptores, foco y botón
-     secundario con intención. */
-  --azul: #0044ff;
-  --azul-oscuro: #0033cc;
+  /* --- Acento técnico: azul de plano --- */
+  /* Cotas en mm, herramienta puesta, interruptores y foco de teclado. */
+  --azul: #2563eb;
+  --azul-oscuro: #1d4ed8;
+  --azul-suave: #e6efff;
+
+  /* --- Pasteles de etiqueta --- */
+  /* Un par por material, para que cada acabado se reconozca de un vistazo
+     sin tener que leer la palabra. */
+  --lila: #efe7ff;
+  --lila-tinta: #6b4fd8;
+  --menta: #e2f6ec;
+  --menta-tinta: #1b7f58;
+  --cielo: #e4f0ff;
+  --cielo-tinta: #2563eb;
+  --melocoton: #ffece0;
+  --melocoton-tinta: #c2410c;
+  --amarillo: #fff2cf;
+  --amarillo-tinta: #a16207;
 
   /* Tintas de las tiras de control del pliego. Decorativas: no salen en el
      archivo que se imprime. */
   --cmyk-c: #00a0d2;
   --cmyk-m: #e5007e;
   --cmyk-y: #f5d400;
-  --cmyk-k: #111111;
+  --cmyk-k: #2b2320;
 
-  /* Nombres heredados que siguen usando los módulos. Se mantienen para no
-     tocar hoja por hoja lo que ya está bien resuelto, y apuntan al sistema
-     nuevo: no queda ni un degradado ni un color de luz en la tienda.
-       --ia      → tinta plana bermellón (antes el degradado RGB)
-       --rosa    → avisos, errores y lo que no tiene vuelta atrás
-       --violeta
-       --cian    → todo lo que antes era «luz» mide o señala: azul técnico
-       --magenta → lo que llamaba a actuar: bermellón
-       --verde   → confirmación */
-  --ia: var(--bermellon);
-  --rosa: #c81e14;
-  --rosa-oscuro: #a11710;
-  --violeta: var(--azul);
+  /* Nombres heredados que siguen usando los módulos; apuntan al sistema
+     nuevo para no tocar hoja por hoja lo que ya está bien resuelto.
+       --bermellon → el naranja de marca
+       --ia        → el naranja, plano (antes el degradado RGB)
+       --rosa      → avisos, errores y lo que no tiene vuelta atrás */
+  --bermellon: var(--naranja);
+  --bermellon-hover: var(--naranja-hover);
+  --ia: var(--naranja);
+  --rosa: #d9342b;
+  --rosa-oscuro: #ad2219;
+  --rosa-suave: #ffeceb;
+  --violeta: var(--lila-tinta);
   --cian: var(--azul);
-  --magenta: var(--bermellon);
-  --verde: #0f7a52;
+  --magenta: var(--naranja);
+  --verde: var(--menta-tinta);
 
   /* --- Geometría --- */
-  /* Borde de sub-bloque: hilo gris piedra. Las divisiones principales usan
-     `1px solid var(--linea)` escrito a la vista, para que se lea que son
-     la retícula. */
-  --borde: 1px solid var(--trazo);
-  /* Esquinas rectas con micro-radio técnico. La jerarquía la da la
-     retícula, no la curva ni la elevación. */
-  --radio: 2px;
-  /* Nada de sombras difusas ni resplandores: en una mesa de taller todo
-     está apoyado. Se conservan los nombres para no romper los módulos. */
-  --sombra: none;
-  --sombra-chica: none;
-  --brillo: none;
-  --brillo-fuerte: none;
-  /* Lo que está puesto se marca con un aro de 2 px de azul técnico, como
-     el contacto de un interruptor. */
-  --halo: 0 0 0 2px var(--azul);
+  --borde: 1px solid var(--linea);
+  /* Esquinas redondeadas: una pegatina no tiene esquinas en pico. */
+  --radio: 14px;
+  --radio-chico: 10px;
+  /* Sombras muy suaves, de cosa apoyada en la mesa, no flotando. */
+  --sombra: 0 1px 2px rgba(43, 35, 32, 0.04), 0 10px 28px -14px rgba(43, 35, 32, 0.22);
+  --sombra-chica: 0 1px 2px rgba(43, 35, 32, 0.05), 0 5px 14px -8px rgba(43, 35, 32, 0.18);
+  --sombra-naranja: 0 6px 18px -8px rgba(255, 107, 44, 0.55);
+  --brillo: var(--sombra-naranja);
+  --brillo-fuerte: 0 8px 22px -8px rgba(255, 107, 44, 0.6);
+  /* Lo que está puesto se marca con un aro suave del color del acento. */
+  --halo: 0 0 0 3px rgba(255, 107, 44, 0.22);
+  --halo-azul: 0 0 0 3px rgba(37, 99, 235, 0.2);
 
   /* Marcas de corte: cuatro escuadras de 10 px en las esquinas, del grosor
      de un pelo. Se ponen con `background` sobre un pseudo-elemento mayor
@@ -96,19 +109,18 @@
     linear-gradient(var(--trazo), var(--trazo)) 100% 100% / 10px 1px no-repeat,
     linear-gradient(var(--trazo), var(--trazo)) 100% 100% / 1px 10px no-repeat;
 
-  /* Rejilla de preimpresión: cuadrícula de 8 mm sobre el papel, del grosor
-     de un pelo. Es lo que hay debajo del pliego en una mesa de montaje. */
-  --rejilla-linea: #e4e0d6;
+  /* Rejilla de preimpresión: la cuadrícula del tablero de montaje, debajo
+     del pliego. Del grosor de un pelo y en crema. */
+  --rejilla-linea: #f2e7da;
   --rejilla:
     repeating-linear-gradient(to right, var(--rejilla-linea) 0 1px, transparent 1px 32px),
     repeating-linear-gradient(to bottom, var(--rejilla-linea) 0 1px, transparent 1px 32px);
 
   --cabecera-h: 60px;
+  --aviso-h: 34px;
 
   /* Escala de espacio: cada paso es el anterior por 1.618 (proporción
-     áurea), desde una base de 8px. Un hueco entre controles de un mismo
-     grupo usa un paso de los primeros; el hueco entre secciones enteras,
-     de los últimos. */
+     áurea), desde una base de 8px. */
   --esp-1: 0.5rem; /* 8px: entre un control y su etiqueta */
   --esp-2: 0.8rem; /* 13px: entre botones de un mismo grupo */
   --esp-3: 1.3rem; /* 21px: entre bloques de un mismo panel */
@@ -139,35 +151,35 @@ body {
 body {
   background: var(--papel);
   color: var(--tinta);
-  font-family: var(--font-principal), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-principal), system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Titulares: neogrotesca rotunda, mayúsculas y tracking cerrado. Es la voz
-   del taller — rótulo de caja, no titular de revista. */
 h1,
 h2,
 h3 {
-  line-height: 1.02;
+  line-height: 1.08;
   letter-spacing: -0.03em;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 800;
   text-wrap: balance;
   margin: 0 0 0.5em;
 }
 
+/* Las mayúsculas quedan para el titular del escaparate, que las pide la
+   portada por su cuenta. Un «Revisa tu pedido» en mayúsculas grita. */
 h1 {
-  font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+  font-size: clamp(1.9rem, 6vw, 3rem);
 }
 
 h2 {
-  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
 }
 
 h3 {
-  font-size: 1.02rem;
+  font-size: 1.08rem;
+  font-weight: 700;
 }
 
 p {
@@ -178,32 +190,28 @@ a {
   color: inherit;
 }
 
-/* Rótulos técnicos: medidas en milímetros, precios, contadores, estados y
-   etiquetas de sección. Monoespaciada en mayúsculas, con las cifras del
-   mismo ancho para que alineen en columna. */
+/* Cifras que se comparan: milímetros, precios, cantidades. Monoespaciada
+   tabular, para que alineen en columna y no bailen al cambiarlas. */
 .dato {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
-/* Etiqueta de sección del taller: «01 //». Se dibuja con un contador, así
-   que no hay un número escrito a mano que se quede viejo al reordenar. */
+/* Rótulo pequeño de grupo o de sección. */
 .etiqueta {
-  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gris-claro);
 }
 
-/* El azul técnico marca el foco de teclado, como marca una cota. */
 :focus-visible {
   outline: 2px solid var(--azul);
-  outline-offset: 2px;
-  border-radius: 0;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -217,7 +225,7 @@ a {
 
 .contenedor {
   width: 100%;
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
   padding-inline: 18px;
 }
@@ -228,84 +236,81 @@ a {
   }
 }
 
-/* Botón principal: rectángulo de tinta bermellón, rótulo monoespaciado en
-   mayúsculas. Uno por pantalla. Sin sombra: está apoyado en la mesa. */
+/* Botón principal: pastilla naranja con su sombra de color. Uno por
+   pantalla. Se levanta un pelo al acercarse, como una pegatina que se
+   despega. */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0.75rem 1.5rem;
-  border: 1px solid var(--bermellon);
-  border-radius: var(--radio);
-  background: var(--bermellon);
+  padding: 0.8rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--naranja);
   color: #fff;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-weight: 500;
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: none;
-  transition: background-color 0.12s linear, border-color 0.12s linear;
+  box-shadow: var(--sombra-naranja);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.15s ease;
 }
 
 .boton:hover:not(:disabled) {
-  background: var(--bermellon-hover);
-  border-color: var(--bermellon-hover);
-  filter: none;
+  background: var(--naranja-hover);
+  box-shadow: var(--brillo-fuerte);
+  transform: translateY(-1px);
 }
 
 .boton:active:not(:disabled) {
-  transform: none;
-  background: var(--tinta);
-  border-color: var(--tinta);
+  transform: translateY(0);
 }
 
 .boton:disabled {
-  background: var(--hueso);
-  border-color: var(--trazo);
+  background: var(--apagado);
+  border-color: var(--apagado);
   color: var(--gris-claro);
   box-shadow: none;
   animation: none;
   cursor: not-allowed;
 }
 
-/* Secundario: papel con el filete negro de la retícula. */
+/* Secundario: pastilla de tinta. En la referencia de Julio los dos botones
+   del hero van rellenos, uno de color y otro oscuro. */
 .boton--secundario {
-  background: var(--papel);
-  border: 1px solid var(--linea);
-  color: var(--tinta);
-  font-weight: 500;
-  box-shadow: none;
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--sombra-chica);
 }
 
 .boton--secundario:hover:not(:disabled) {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--papel);
+  background: #3b302c;
+  border-color: #3b302c;
+  color: #fff;
+  box-shadow: var(--sombra);
 }
 
-/* Ficha del taller: papel, filete negro de 1 px y esquinas rectas. Sin
-   sombra ni reflejo: la jerarquía la da la retícula. */
+/* Tarjeta: blanca, esquinas redondeadas y sombra muy suave. */
 .tarjeta {
   position: relative;
-  background: var(--papel);
-  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+  border: var(--borde);
   border-radius: var(--radio);
-  box-shadow: none;
+  box-shadow: var(--sombra-chica);
 }
 
-/* La arista de luz de la v3 desaparece: un filete de color encima de cada
-   tarjeta era, multiplicado por cinco, el adorno que más ruido hacía. */
 .tarjeta::before {
   content: none;
 }
 
-/* Botón de herramienta: caja recta con el icono arriba y la palabra
-   debajo, en monoespaciada. Un icono sin etiqueta obliga a adivinar. */
+/* Botón de herramienta: icono arriba y palabra debajo. Un icono sin
+   etiqueta obliga a adivinar. */
 .herramienta {
   display: grid;
   justify-items: center;
@@ -314,60 +319,57 @@ a {
   min-width: 66px;
   min-height: 56px;
   padding: 0.4rem 0.5rem;
-  border: 1px solid var(--trazo);
-  border-radius: var(--radio);
-  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--tarjeta);
   color: var(--tinta);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .herramienta:hover:not(:disabled) {
   background: var(--hueso);
-  border-color: var(--linea);
+  border-color: var(--trazo);
 }
 
-/* Puesta: azul técnico pleno, como el contacto de un interruptor dado.
-   Lo apagado es papel con hilo gris; no hay duda de cuál está en uso. */
+/* Puesta: naranja plena. Lo apagado es blanco con su hilo; no hay duda de
+   cuál está en uso. */
 .herramienta--activa,
 .herramienta--activa:hover:not(:disabled) {
-  border: 1px solid var(--azul);
-  background: var(--azul);
+  border-color: var(--naranja);
+  background: var(--naranja);
   color: #fff;
-  font-weight: 500;
-  box-shadow: none;
+  font-weight: 700;
+  box-shadow: var(--halo);
 }
 
 .herramienta:disabled {
-  background: var(--hueso);
-  border-color: var(--trazo);
+  background: var(--apagado);
+  border-color: var(--apagado);
   color: var(--gris-claro);
   cursor: not-allowed;
 }
 
 /* Quitar es irreversible: idéntico en reposo, solo avisa al acercarse. */
 .herramienta--destructiva:hover:not(:disabled) {
-  background: var(--papel);
+  background: var(--rosa-suave);
   border-color: var(--rosa);
-  color: var(--rosa);
+  color: var(--rosa-oscuro);
 }
 
-/* Palabra destacada: tinta bermellón plana. Para una palabra o dos. */
+/* Palabra destacada del titular: naranja plano. */
 .luz {
   background: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;
-  color: var(--bermellon);
+  color: var(--naranja);
 }
 
-/* División principal de la retícula. */
 .filete {
   height: 0;
   border: 0;

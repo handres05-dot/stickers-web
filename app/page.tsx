@@ -4,6 +4,7 @@ import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
 import { IntroLogo } from "@/components/IntroLogo";
+import { ColeccionStickers } from "@/components/marca/ColeccionStickers";
 import { idiomaActual } from "@/lib/idioma/servidor";
 import { nombreDeMaterial } from "@/lib/idioma/catalogo";
 
@@ -14,14 +15,27 @@ const TEXTOS = {
     entradilla:
       "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
     crear: "Crear mis stickers",
+    verAcabados: "Ver los acabados",
+    ventajas: [
+      "Cortados uno a uno por su silueta",
+      "Todos tus dibujos en la misma hoja",
+      "Cinco acabados: vinilo o papel",
+    ],
     pasos: "Tres pasos y ya",
     paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
     paso2: ["Quita el fondo", "Un toque y tu dibujo queda recortado, listo para pegar."],
     paso3: ["Llenamos el pliego", "Eliges tamaño y cuántos quieres; nosotros aprovechamos la hoja entera."],
+    muestra: "Así quedan",
     acabados: "Elige tu acabado",
     nuevo: "Nuevo",
     hoja: "hoja",
-    elegir: "Elegir este acabado →",
+    elegir: "Elegir",
+    confianza: [
+      "Impreso y cortado en Barcelona",
+      "Tarjeta, Apple Pay o Google Pay",
+      "Envío a la península",
+      "Dudas por WhatsApp",
+    ],
   },
   ca: {
     titulo1: "Els teus dibuixos,",
@@ -29,14 +43,27 @@ const TEXTOS = {
     entradilla:
       "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
     crear: "Crear els meus adhesius",
+    verAcabados: "Veure els acabats",
+    ventajas: [
+      "Tallats un a un per la seva silueta",
+      "Tots els teus dibuixos al mateix full",
+      "Cinc acabats: vinil o paper",
+    ],
     pasos: "Tres passos i llestos",
     paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
     paso2: ["Treu el fons", "Un toc i el teu dibuix queda retallat, a punt per enganxar."],
     paso3: ["Omplim el full", "Tries la mida i quants en vols; nosaltres aprofitem el full sencer."],
+    muestra: "Així queden",
     acabados: "Tria el teu acabat",
     nuevo: "Nou",
     hoja: "full",
-    elegir: "Triar aquest acabat →",
+    elegir: "Triar",
+    confianza: [
+      "Imprès i tallat a Barcelona",
+      "Targeta, Apple Pay o Google Pay",
+      "Enviament a la península",
+      "Dubtes per WhatsApp",
+    ],
   },
 };
 
@@ -85,10 +112,20 @@ export default async function Home() {
               <Link href="/editor" className="boton">
                 {t.crear}
               </Link>
+              <Link href="/acabados" className="boton boton--secundario">
+                {t.verAcabados}
+              </Link>
             </div>
+            <ul className={styles.ventajas}>
+              {t.ventajas.map((ventaja) => (
+                <li key={ventaja}>{ventaja}</li>
+              ))}
+            </ul>
           </div>
 
-          <HeroVideo />
+          <div className={styles.heroDibujos}>
+            <ColeccionStickers />
+          </div>
         </div>
       </section>
 
@@ -113,6 +150,11 @@ export default async function Home() {
         </ol>
       </section>
 
+      <section className={`contenedor ${styles.muestra}`}>
+        <h2>{t.muestra}</h2>
+        <HeroVideo />
+      </section>
+
       <section className={`${styles.heroBanda} ${styles.acabadosBanda}`}>
         <div className={`contenedor ${styles.acabados}`}>
           <h2 className={styles.acabadosTitulo}>{t.acabados}</h2>
@@ -125,25 +167,35 @@ export default async function Home() {
                     href={`/editor?acabado=${acabado.id}`}
                     className={styles.acabadoCard}
                   >
-                    {nuevo && (
-                      <span className={styles.acabadoBadge}>{t.nuevo}</span>
-                    )}
-                    <span
-                      className={`${styles.acabadoSwatch} ${styles[`swatch_${tipo}`]}`}
-                      aria-hidden="true"
-                    />
-                    <span className={styles.acabadoNombre}>{nombreDeMaterial(acabado.nombre, idioma)}</span>
-                    <span className={`dato ${styles.acabadoPrecio}`}>
-                      {formatearEuros(acabado.precioHojaCents)}
-                      <small> / {t.hoja}</small>
+                    <span className={`${styles.acabadoLienzo} ${styles[`fondo_${tipo}`]}`}>
+                      {nuevo && (
+                        <span className={styles.acabadoBadge}>{t.nuevo}</span>
+                      )}
+                      <span
+                        className={`${styles.acabadoSwatch} ${styles[`swatch_${tipo}`]}`}
+                        aria-hidden="true"
+                      />
                     </span>
-                    <span className={styles.acabadoBoton}>
-                      {t.elegir}
+                    <span className={styles.acabadoNombre}>{nombreDeMaterial(acabado.nombre, idioma)}</span>
+                    <span className={styles.acabadoPie}>
+                      <span className={`dato ${styles.acabadoPrecio}`}>
+                        {formatearEuros(acabado.precioHojaCents)}
+                        <small> / {t.hoja}</small>
+                      </span>
+                      <span className={styles.acabadoBoton}>
+                        {t.elegir}
+                      </span>
                     </span>
                   </Link>
                 </li>
               );
             })}
+          </ul>
+
+          <ul className={styles.confianza}>
+            {t.confianza.map((dato) => (
+              <li key={dato}>{dato}</li>
+            ))}
           </ul>
         </div>
       </section>

@@ -21,7 +21,7 @@
   text-transform: uppercase;
 }
 
-/* El ® va arriba, pequeño y en bermellón: el único punto de color de la
+/* El ® va arriba, pequeño y en naranja: el único punto de color de la
    cabecera. */
 .registro {
   margin-left: 0.12em;
@@ -29,15 +29,13 @@
   line-height: 1.1;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--bermellon);
+  color: var(--naranja);
 }
 
 .subtitulo {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.56rem;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--gris-claro);
 }
 
@@ -48,6 +46,6 @@
 }
 
 .grande .subtitulo {
-  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
-  letter-spacing: 0.24em;
+  font-size: clamp(0.72rem, 1.8vw, 0.95rem);
+  letter-spacing: 0;
 }

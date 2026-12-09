@@ -32,10 +32,7 @@
   padding: 0.3rem 0.75rem;
   border: 1px solid var(--trazo);
   border-radius: var(--radio);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   text-decoration: none;
   color: var(--gris);
   white-space: nowrap;
@@ -107,11 +104,8 @@
   border: 1px solid var(--trazo);
   border-radius: var(--radio);
   background: var(--hueso);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.62rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 

@@ -39,8 +39,7 @@
 .resumenTitulo {
   margin: 0;
   font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
 }
 
 .cuentas {

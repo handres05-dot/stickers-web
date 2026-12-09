@@ -1,7 +1,8 @@
 /* Portada. Móvil primero: una columna; el escritorio es la ampliación.
-   Estilo Atelier Suizo (identidad-visual.md v4): papel de algodón, retícula
-   continua de 1 px, rótulos monoespaciados y dos tintas planas. La página se
-   divide por líneas, no por tarjetas flotantes. */
+   Estilo «Taller Cálido» (identidad-visual.md v5): crema, naranja de marca,
+   esquinas redondeadas y sombras muy suaves. La página se divide por bandas
+   de color y tarjetas, no por hilos de retícula: esto es la tienda, y la
+   mesa técnica se queda dentro del editor. */
 
 .heroBanda {
   position: relative;
@@ -9,52 +10,34 @@
   background: var(--papel);
 }
 
-/* Fuera el resplandor RGB: el fondo es papel, sin más. */
-.heroBanda::before {
-  content: none;
-}
-
-/* División principal que cierra la banda. */
+.heroBanda::before,
 .heroBanda::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-  border-top: 1px solid var(--linea);
-  background: none;
-  opacity: 1;
+  content: none;
 }
 
 .hero {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: var(--esp-4);
-  padding-block: var(--esp-4);
+  gap: var(--esp-3);
+  padding-block: var(--esp-4) var(--esp-3);
 }
 
-/* Titular: la neogrotesca del taller en mayúsculas, con el tracking
-   cerrado. Una sola letra en toda la tienda. */
 .hero h1 {
-  font-family: var(--font-principal), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 700;
+  font-size: clamp(2.2rem, 7.5vw, 3.8rem);
   line-height: 0.98;
-  letter-spacing: -0.035em;
+  text-transform: uppercase;
   margin-bottom: 0.6rem;
 }
 
-/* La palabra que remata el titular, en bermellón plano. Sin resplandor:
-   el acento es el color, no la luz. */
+/* La frase que remata el titular, en naranja de marca. */
 .resaltado {
   position: relative;
   display: inline-block;
   background: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;
-  color: var(--bermellon);
-  padding-bottom: 0.02em;
+  color: var(--naranja);
 }
 
 .resaltado::before {
@@ -65,11 +48,9 @@
   font-size: 1.02rem;
   color: var(--gris);
   max-width: 44ch;
-  margin-bottom: 1.6rem;
+  margin-bottom: 1.4rem;
 }
 
-/* Ficha técnica del hero: lo que define el producto, en monoespaciada y
-   atada a la retícula. Son los datos del taller, no un reclamo. */
 .heroTexto {
   display: grid;
   align-content: start;
@@ -77,9 +58,52 @@
 
 .acciones {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.acciones > * {
+  flex: 1 1 auto;
+}
+
+/* Tres hechos del producto, con su marca de visto. Lo que define la hoja,
+   no un reclamo: ni plazos, ni portes, ni descuentos. */
+.ventajas {
+  list-style: none;
+  margin: var(--esp-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ventajas li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  color: var(--gris);
+}
+
+.ventajas li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.08rem;
+  border-radius: 50%;
+  background: var(--naranja-suave);
+  color: var(--naranja-oscuro);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* El montón de stickers: ocupa su mitad del hero y se sale un poco por los
+   lados en móvil, para que se lea como una lámina más grande que la
+   pantalla y no como una ilustración encajonada. */
+.heroDibujos {
+  margin-inline: -8px;
 }
 
 /* --- Secciones --- */
@@ -88,32 +112,17 @@
   padding-block: var(--esp-4) var(--esp-3);
 }
 
-/* Rótulo de sección del taller: «01 //» delante del titular. El número no
-   depende del idioma, así que va en la hoja de estilo. */
+.pasos h2,
+.muestra h2,
+.acabadosTitulo {
+  margin-bottom: var(--esp-3);
+  border: 0;
+  padding: 0;
+}
+
 .pasos h2::before,
 .acabadosTitulo::before {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-weight: 500;
-  font-size: 0.62em;
-  letter-spacing: 0.06em;
-  color: var(--gris-claro);
-  margin-right: 0.6em;
-  vertical-align: 0.1em;
-}
-
-.pasos h2::before {
-  content: "01 //";
-}
-
-.acabadosTitulo::before {
-  content: "02 //";
-}
-
-.pasos h2,
-.acabadosTitulo {
-  padding-bottom: var(--esp-2);
-  border-bottom: 1px solid var(--linea);
-  margin-bottom: var(--esp-3);
+  content: none;
 }
 
 .listaPasos,
@@ -122,29 +131,16 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0;
+  gap: var(--esp-2);
 }
 
-/* Los tres pasos, encadenados por la retícula: en móvil uno debajo de
-   otro con un hilo entre ellos; en ordenador, tres columnas separadas por
-   hilos verticales. Sin tarjetas sueltas ni sombras. */
+/* Los tres pasos, en tarjetas blancas de esquinas redondeadas. */
 .listaPasos li {
-  padding: var(--esp-3) 0;
-  border: 0;
-  border-top: 1px solid var(--trazo);
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.listaPasos li:first-child {
-  border-top: 0;
-  padding-top: 0;
+  padding: var(--esp-3);
 }
 
 .listaPasos h3 {
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  font-size: 1.02rem;
   margin: 0.7rem 0 0.3rem;
 }
 
@@ -155,127 +151,134 @@
   max-width: 38ch;
 }
 
-/* Número de paso: caja recta con la cifra en monoespaciada, como el sello
-   de una fase de producción. */
+/* Número de paso: disco naranja claro con la cifra. */
 .numero {
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
-  height: 22px;
-  padding-inline: 4px;
-  border: 1px solid var(--linea);
-  border-radius: 0;
-  background: var(--papel);
-  color: var(--tinta);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--naranja-suave);
+  color: var(--naranja-oscuro);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* --- Vídeo de muestra --- */
+
+.muestra {
+  padding-block: var(--esp-3) var(--esp-4);
 }
 
 /* --- Acabados --- */
 
 .acabadosBanda {
   padding-block: var(--esp-4) var(--esp-5);
-  border-top: 1px solid var(--linea);
-}
-
-.acabadosBanda::after {
-  content: none;
+  background: var(--hueso);
 }
 
 .acabados {
   position: relative;
   z-index: 1;
   padding-block: 0;
-  counter-reset: acabado;
 }
 
-/* Carta de tarifas: los materiales en filas, separadas por el hilo de la
-   retícula. Con cinco acabados, una rejilla de tarjetas deja siempre media
-   fila vacía; una lista llena el ancho y se lee de arriba abajo, que es
-   como se compara un precio con otro. */
+/* Rejilla de fichas de producto: dos columnas en móvil, como en cualquier
+   tienda; cinco cuando hay sitio, que es el número de acabados y llena la
+   fila justa. */
 .listaAcabados {
-  border-top: 1px solid var(--linea);
-}
-
-.listaAcabados li:last-child .acabadoCard {
-  border-bottom-color: var(--linea);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-2);
 }
 
 .acabadoCard {
-  position: relative;
-  counter-increment: acabado;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--esp-3);
-  row-gap: 0.1rem;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.4rem;
   height: 100%;
-  padding: var(--esp-2) 0;
-  background: var(--papel);
-  border: 0;
-  border-bottom: 1px solid var(--trazo);
-  border-radius: 0;
-  box-shadow: none;
+  padding: 0.6rem 0.6rem 0.7rem;
+  background: var(--tarjeta);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-chica);
   text-decoration: none;
   color: var(--tinta);
-  transition: background-color 0.12s linear;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-/* Al acercarse, la fila se apoya en hueso y asoma por los lados, como la
-   ficha que se saca un poco del archivador. */
 .acabadoCard:hover {
-  background: var(--hueso);
-  box-shadow: -10px 0 0 var(--hueso), 10px 0 0 var(--hueso);
-  transform: none;
+  transform: translateY(-3px);
+  box-shadow: var(--sombra);
 }
 
 .acabadoCard:active {
-  transform: none;
+  transform: translateY(0);
+}
+
+/* El escaparate de la ficha: un recuadro pastel con la muestra del material
+   en el centro. El pastel cambia con el material, así que cada acabado se
+   reconoce de un vistazo antes de leer la palabra. */
+.acabadoLienzo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 0.82;
+  border-radius: var(--radio-chico);
+  overflow: hidden;
+}
+
+.fondo_brillante {
+  background: var(--cielo);
+}
+
+.fondo_mate {
+  background: var(--menta);
+}
+
+.fondo_holograma {
+  background: var(--lila);
+}
+
+.fondo_transparente {
+  background: var(--amarillo);
+}
+
+.fondo_papel {
+  background: var(--melocoton);
+}
+
+.fondo_otro {
   background: var(--hueso);
 }
 
-/* La numeración técnica de cada material: 01 /, 02 /, … */
-.acabadoCard::before {
-  content: "0" counter(acabado) " /";
-  grid-column: 2;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--gris-claro);
-}
-
-/* Insignia: etiqueta rectangular de imprenta, no una píldora de color. */
+/* Insignia: píldora naranja en la esquina del escaparate. */
 .acabadoBadge {
   position: absolute;
-  top: var(--esp-2);
-  right: 0;
-  padding: 0.12rem 0.4rem;
-  border: 1px solid var(--bermellon);
-  border-radius: var(--radio);
-  background: var(--papel);
-  color: var(--bermellon);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 1;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-/* Muestra de vinilo: un disco troquelado con su filete de tinta y la
-   esquina de abajo a la derecha despegada, que deja ver el papel soporte.
-   Es lo que hace que se lea como material y no como un círculo de color.
-   Los degradados de esta pieza son la única excepción de la identidad:
-   imitan cómo se comporta el material con la luz. */
+/* Muestra de material: un disco troquelado con su filete y la esquina de
+   abajo a la derecha despegada, que deja ver el papel soporte. Es lo que
+   hace que se lea como material y no como un círculo de color. Los
+   degradados de esta pieza son la única excepción de la identidad: imitan
+   cómo se comporta el material con la luz. */
 .acabadoSwatch {
   position: relative;
-  grid-row: 1 / span 3;
-  grid-column: 1;
-  width: 58px;
-  height: 58px;
+  width: 58%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 1px solid var(--linea);
-  margin-bottom: 0;
+  border: 1px solid rgba(43, 35, 32, 0.12);
+  box-shadow: 0 4px 10px -4px rgba(43, 35, 32, 0.35);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -296,12 +299,12 @@
 .acabadoSwatch::after {
   content: "";
   position: absolute;
-  right: -16px;
-  bottom: -16px;
-  width: 34px;
-  height: 34px;
-  background: var(--hueso);
-  border-top: 1px solid var(--linea);
+  right: -28%;
+  bottom: -28%;
+  width: 58%;
+  height: 58%;
+  background: var(--lienzo-blanco);
+  border-top: 1px solid rgba(43, 35, 32, 0.12);
   transform: rotate(-38deg);
   transform-origin: center;
   pointer-events: none;
@@ -332,111 +335,149 @@
 }
 
 .acabadoNombre {
-  grid-column: 2;
+  padding-inline: 0.25rem;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.94rem;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 
-/* El precio, como en una lista de tarifas: monoespaciado y en tabular. */
+/* Precio a la izquierda y la acción a la derecha, pegados abajo: la misma
+   línea en las cinco fichas, lleven el nombre en una línea o en dos. */
+.acabadoPie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  align-self: end;
+  padding-inline: 0.25rem;
+}
+
 .acabadoPrecio {
-  grid-column: 2;
-  display: block;
   color: var(--tinta);
-  font-size: 0.86rem;
-  letter-spacing: 0.02em;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .acabadoPrecio small {
   color: var(--gris-claro);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
-/* El «Elegir este acabado →» desaparece: estaba cinco veces en la misma
-   pantalla y la ficha entera ya es el enlace. */
+/* La acción de la ficha: píldora naranja pequeña. La ficha entera es el
+   enlace; la píldora es solo donde se mira. */
 .acabadoBoton {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.acabadoCard:hover .acabadoBoton {
+  background: var(--naranja-hover);
+}
+
+/* --- Fila de confianza --- */
+
+/* Cuatro datos del servicio, en pastel. Solo hechos ya ciertos en la
+   tienda: dónde se hace, cómo se paga, a dónde se envía y por dónde se
+   pregunta. */
+.confianza {
+  list-style: none;
+  margin: var(--esp-4) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.confianza li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radio-chico);
+  background: var(--tarjeta);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.confianza li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.confianza li:nth-child(1)::before {
+  background: var(--naranja);
+}
+
+.confianza li:nth-child(2)::before {
+  background: var(--cielo-tinta);
+}
+
+.confianza li:nth-child(3)::before {
+  background: var(--menta-tinta);
+}
+
+.confianza li:nth-child(4)::before {
+  background: var(--lila-tinta);
+}
+
+@media (min-width: 700px) {
+  .listaPasos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .listaAcabados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .confianza {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 768px) {
   .hero {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: var(--esp-5);
-    padding-block: var(--esp-5);
+    gap: var(--esp-4);
+    padding-block: var(--esp-4) var(--esp-5);
   }
 
-  /* Hilo vertical entre el texto y el vídeo: la retícula también divide
-     el hero. */
-  .hero > :last-child {
-    border-left: 1px solid var(--trazo);
-    padding-left: var(--esp-4);
+  .acciones > * {
+    flex: 0 0 auto;
   }
 
-  .acciones {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.2rem;
+  .heroDibujos {
+    margin-inline: 0;
   }
 
-  .listaPasos {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
+  .ventajas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* En ordenador los pasos se separan por hilos verticales. */
-  .listaPasos li {
-    border: 0;
-    border-left: 1px solid var(--trazo);
-    padding: 0 var(--esp-3);
+  .ventajas li:first-child {
+    grid-column: 1 / -1;
   }
+}
 
-  .listaPasos li:first-child {
-    border-left: 0;
-    padding-left: 0;
-    padding-top: 0;
-  }
-
-  /* En ordenador la fila se abre en cuatro columnas: muestra, número,
-     nombre y tarifa alineada a la derecha. */
-  .acabadoCard {
-    grid-template-columns: auto 3rem minmax(0, 1fr) auto auto;
-    column-gap: var(--esp-2);
-    padding: var(--esp-3) 0;
-  }
-
-  .acabadoCard::before {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .acabadoSwatch {
-    grid-row: 1;
+@media (min-width: 1100px) {
+  .listaAcabados {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .acabadoNombre {
-    grid-column: 3;
-    grid-row: 1;
-    font-size: 1.08rem;
-  }
-
-  .acabadoPrecio {
-    grid-column: 5;
-    grid-row: 1;
-    text-align: right;
-    font-size: 0.95rem;
-  }
-
-  /* La insignia tiene columna propia: así los precios de todas las filas
-     siguen alineados, lleve insignia la fila o no. */
-  .acabadoBadge {
-    position: static;
-    grid-column: 4;
-    grid-row: 1;
-    justify-self: end;
-    align-self: center;
+    font-size: 1rem;
   }
 }

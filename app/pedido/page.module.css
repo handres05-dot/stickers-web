@@ -23,10 +23,7 @@
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--linea);
   border-radius: var(--radio);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--gris);
 }
 
@@ -112,9 +109,9 @@
 .avisoHojas {
   margin: 0;
   padding: 0.6rem 0.75rem;
-  border-left: 4px solid var(--azul);
-  background: var(--hueso);
-  border-radius: 0 var(--radio) var(--radio) 0;
+  border-left: 3px solid var(--cielo-tinta);
+  background: var(--cielo);
+  border-radius: var(--radio-chico);
   font-size: 0.88rem;
   color: var(--gris);
 }
@@ -191,7 +188,7 @@
   border: 1px solid var(--trazo);
   border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--rosa-suave);
   font-size: 0.83rem;
   line-height: 1.45;
   color: var(--tinta);
@@ -228,21 +225,27 @@
    idioma. */
 .resumenTitulo {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.05rem;
-  text-transform: uppercase;
   letter-spacing: -0.02em;
   padding-bottom: var(--esp-1);
   border-bottom: 1px solid var(--linea);
 }
 
+/* Un visto en su disco, no el «[✓]» de una hoja de verificación. */
 .resumenTitulo::before {
-  content: "[✓]";
-  margin-right: 0.5em;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.78em;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--azul);
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--menta);
+  color: var(--menta-tinta);
+  font-size: 0.7rem;
+  font-weight: 800;
 }
 
 .cuentas {

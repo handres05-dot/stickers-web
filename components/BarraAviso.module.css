@@ -1,0 +1,40 @@
+/* Tira oscura por encima de la cabecera. No es pegajosa: se va al bajar y
+   deja la cabecera sola arriba. */
+.barra {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.tira {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.1rem;
+  min-height: var(--aviso-h);
+  margin: 0;
+  padding: 0.35rem 16px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.paso {
+  display: inline-flex;
+  align-items: center;
+}
+
+.separador {
+  color: var(--naranja);
+  font-size: 0.7em;
+  margin-inline: 0.55rem;
+}
+
+/* En móvil solo caben dos: el tercer paso se cae antes de partir una frase
+   por la mitad. */
+@media (max-width: 560px) {
+  .paso:last-child {
+    display: none;
+  }
+}

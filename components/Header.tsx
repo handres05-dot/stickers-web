@@ -16,6 +16,9 @@ export async function Header() {
         </Link>
 
         <nav className={styles.nav} aria-label="Principal">
+          <Link href="/acabados" className={styles.navLink}>
+            {ca ? "Acabats" : "Acabados"}
+          </Link>
           <Link href="/pedido" className={styles.navLink}>
             {ca ? "La meva comanda" : "Mi pedido"}
           </Link>

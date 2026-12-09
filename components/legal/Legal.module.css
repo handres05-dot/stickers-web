@@ -5,7 +5,7 @@
   border: 1px solid var(--trazo);
   border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--rosa-suave);
 }
 
 /* Hueco por rellenar: una casilla con su filete rojo, como la que queda
@@ -23,10 +23,7 @@
 
 .fecha {
   color: var(--gris-claro);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
 }
 
 /* Índice de las páginas legales: rótulos de taller sobre la retícula. */
@@ -38,8 +35,5 @@
   padding-bottom: 0.7rem;
   border-bottom: 1px solid var(--trazo);
   list-style: none;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
 }

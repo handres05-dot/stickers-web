@@ -156,11 +156,8 @@
   margin: 0;
   background: rgba(255, 255, 255, 0.92);
   color: var(--gris);
-  font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 500;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   text-align: center;
 }
 
@@ -231,12 +228,9 @@
 .grosorTitulo {
   padding: 0;
   margin-bottom: var(--esp-1);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
   color: var(--gris-claro);
-  text-transform: uppercase;
 }
 
 .grosorOpciones {
@@ -255,11 +249,8 @@
   border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear;
 }
@@ -269,14 +260,14 @@
   border-color: var(--linea);
 }
 
-/* Elegido: azul técnico pleno, igual que la herramienta puesta. */
+/* Elegido: naranja pleno, igual que la herramienta puesta. */
 .grosorOpcionActiva,
 .grosorOpcionActiva:hover {
-  border: 1px solid var(--azul);
-  background: var(--azul);
+  border: 1px solid var(--naranja);
+  background: var(--naranja);
   color: #fff;
-  font-weight: 500;
-  box-shadow: none;
+  font-weight: 700;
+  box-shadow: var(--halo);
 }
 
 .grosorOpciones label:has(:focus-visible) {
@@ -321,12 +312,12 @@
   border: 1px solid var(--linea);
 }
 
-/* Elegido: un aro de azul técnico alrededor del cuadradillo, que se ve
-   igual sobre el blanco y sobre el negro. */
+/* Elegido: un aro naranja alrededor del cuadradillo, que se ve igual
+   sobre el blanco y sobre el negro. */
 .colorActivo::before {
   box-shadow:
     0 0 0 2px var(--papel),
-    0 0 0 4px var(--azul);
+    0 0 0 3px var(--naranja);
 }
 
 .soloLectores {

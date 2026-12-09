@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { BarraAviso } from "@/components/BarraAviso";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProveedorIdioma } from "@/components/idioma/ProveedorIdioma";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
-// identidad-visual.md v4 (Atelier Suizo): dos familias y ninguna más.
-// Geist es la neogrotesca del taller — titulares en mayúsculas con tracking
-// cerrado y texto corrido. Geist Mono es la letra de la mesa técnica:
-// etiquetas de sección, milímetros, precios, contadores y estados.
+// identidad-visual.md v5 (Taller Cálido): dos familias y ninguna más.
+// Geist lleva todo lo que se lee —titulares y texto corrido—. Geist Mono
+// queda para la mesa técnica del editor: milímetros, cotas y estados.
 //
 // Fuera Unbounded, que llevaba el titular de la portada: una display
-// geométrica se pelea con la neogrotesca en vez de acompañarla, y en esta
-// identidad el carácter lo pone la retícula, no una segunda letra.
+// geométrica se pelea con la neogrotesca en vez de acompañarla.
 const principal = Geist({
   subsets: ["latin"],
   variable: "--font-principal",
@@ -47,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={idioma} className={`${principal.variable} ${mono.variable}`}>
       <body>
         <ProveedorIdioma idioma={idioma}>
+          <BarraAviso />
           <Header />
           <main>{children}</main>
           <Footer />

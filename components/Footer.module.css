@@ -45,11 +45,8 @@
 /* Rótulo de columna del pie: monoespaciado en mayúsculas, con un filete
    debajo que lo ata a la retícula. */
 .titulo {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--gris-claro);
   margin: 0 0 0.5rem;
   padding-bottom: 0.4rem;

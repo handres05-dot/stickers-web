@@ -1,0 +1,92 @@
+/* El montón de stickers del escaparate. Caja cuadrada: los stickers van
+   colocados en porcentaje, así que el conjunto se encoge con su hueco sin
+   descolocarse. */
+.monton {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  display: block;
+  transform: rotate(var(--giro));
+  /* La sombra sigue la silueta, no la caja: es lo que hace que parezca una
+     pegatina apoyada y no un cuadrado. */
+  filter: drop-shadow(0 6px 10px rgba(43, 35, 32, 0.18));
+  animation: flotar 6s ease-in-out infinite;
+  animation-delay: var(--retardo);
+}
+
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* El troquel: trazo blanco gordo por debajo del dibujo. Es el borde que
+   deja la cuchilla al cortar por la silueta. */
+.troquel path {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.contorno path {
+  stroke: #2b2320;
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Flotan un pelo, cada uno a su aire: la lámina parece viva sin que nada se
+   mueva de sitio. */
+@keyframes flotar {
+  0%,
+  100% {
+    transform: rotate(var(--giro)) translateY(0);
+  }
+  50% {
+    transform: rotate(var(--giro)) translateY(-7px);
+  }
+}
+
+.chispa {
+  position: absolute;
+  color: var(--naranja);
+  font-size: clamp(0.9rem, 2.2vw, 1.4rem);
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.chispa1 {
+  left: 30%;
+  top: 20%;
+}
+
+.chispa2 {
+  left: 64%;
+  top: 34%;
+  color: var(--lila-tinta);
+}
+
+.chispa3 {
+  left: 6%;
+  top: 60%;
+  color: var(--amarillo-tinta);
+}
+
+.chispa4 {
+  left: 88%;
+  top: 22%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    animation: none;
+  }
+}

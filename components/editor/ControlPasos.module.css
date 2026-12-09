@@ -5,12 +5,9 @@
 
 .titulo {
   margin: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
-  font-weight: 500;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--gris-claro);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
 
 /* Menos · valor · más, en una sola línea. */
@@ -18,8 +15,8 @@
   display: flex;
   align-items: stretch;
   border: var(--borde);
-  border-radius: var(--radio);
-  background: var(--papel);
+  border-radius: 999px;
+  background: var(--tarjeta);
   overflow: hidden;
 }
 

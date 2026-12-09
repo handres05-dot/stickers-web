@@ -99,17 +99,15 @@
   gap: 0.3rem;
 }
 
-/* Lo que se le ha hecho a la imagen, en etiquetas de taller. */
+/* Lo que se le ha hecho a la imagen, en etiquetas pastel. */
 .etiqueta {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gris);
-  border: 1px solid var(--trazo);
-  border-radius: var(--radio);
-  padding: 0.1rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--cielo-tinta);
+  background: var(--cielo);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
 }
 
 /* Arriba, a la altura de la medida: el ojo lee la ficha de izquierda a
@@ -118,15 +116,12 @@
   align-self: start;
   min-height: 44px;
   padding: 0.4rem var(--esp-2);
-  border: 1px solid var(--linea);
-  border-radius: var(--radio);
-  background: var(--papel);
+  border: 1px solid var(--trazo);
+  border-radius: 999px;
+  background: var(--tarjeta);
   color: var(--tinta);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 0.12s linear, background-color 0.12s linear, color 0.12s linear;
 }
@@ -134,7 +129,7 @@
 .editar:hover {
   border-color: var(--tinta);
   background: var(--tinta);
-  color: var(--papel);
+  color: #fff;
 }
 
 /* En pantallas muy estrechas (por debajo de un iPhone SE) sí hace falta

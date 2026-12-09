@@ -1,15 +1,15 @@
-/* Carta de materiales: una ficha por acabado, con la muestra, el nombre en
-   mayúsculas y la tarifa en monoespaciada. Estilo Atelier Suizo
-   (identidad-visual.md v4): fichas rectas con filete de tinta y numeración
-   técnica, sin sombras. */
+/* Carta de materiales: una ficha por acabado, con su muestra sobre un fondo
+   pastel, el nombre, qué es y la tarifa. Estilo «Taller Cálido»
+   (identidad-visual.md v5): fichas blancas de esquinas redondeadas y sombra
+   muy suave, como las de la portada. */
 .pagina {
   padding-block: 2rem 2.5rem;
 }
 
 .titulo {
   font-size: clamp(1.8rem, 5.5vw, 2.6rem);
-  padding-bottom: var(--esp-2);
-  border-bottom: 1px solid var(--linea);
+  padding-bottom: 0;
+  border: 0;
 }
 
 .entradilla {
@@ -24,55 +24,41 @@
   padding: 0;
   display: grid;
   gap: var(--esp-2);
-  counter-reset: material;
 }
 
 .tarjeta {
-  counter-increment: material;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   height: 100%;
-  background: var(--papel);
-  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+  border: var(--borde);
   border-radius: var(--radio);
-  box-shadow: none;
-  padding: var(--esp-2);
+  box-shadow: var(--sombra-chica);
+  padding: 0.6rem 0.6rem 0.8rem;
   text-decoration: none;
   color: var(--tinta);
-  transition: background-color 0.12s linear;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .tarjeta:hover {
-  border-color: var(--linea);
-  background: var(--hueso);
-  box-shadow: none;
-  transform: none;
+  transform: translateY(-3px);
+  box-shadow: var(--sombra);
 }
 
 .tarjeta:active {
-  transform: none;
+  transform: translateY(0);
 }
 
-/* Numeración técnica del material. */
-.tarjeta::before {
-  content: "0" counter(material) " /";
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--gris-claro);
-}
-
-/* Muestra del material: un recorte de vinilo con el filete de tinta. Los
-   degradados de esta pieza son la única excepción de la identidad — imitan
-   cómo se comporta el material con la luz. */
+/* Muestra del material, a lo ancho de la ficha. Los degradados de esta
+   pieza son la única excepción de la identidad: imitan cómo se comporta el
+   material con la luz. */
 .muestra {
   display: block;
-  height: 112px;
-  border: 1px solid var(--linea);
-  border-radius: 0;
-  margin-bottom: 0.5rem;
+  height: 132px;
+  border: 1px solid rgba(43, 35, 32, 0.08);
+  border-radius: var(--radio-chico);
+  margin-bottom: 0.6rem;
 }
 
 .muestra[data-muestra="brillante"] {
@@ -104,33 +90,31 @@
 }
 
 .nombre {
+  padding-inline: 0.25rem;
   font-weight: 700;
   font-size: 1.08rem;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 
 .descripcion {
+  padding-inline: 0.25rem;
   color: var(--gris);
   font-size: 0.9rem;
 }
 
-/* La tarifa, al pie de la ficha y separada por un filete: es el dato con el
-   que se compara un material con otro. */
+/* La tarifa, al pie de la ficha: es el dato con el que se compara un
+   material con otro. */
 .precio {
   margin-top: auto;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--trazo);
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
+  padding: 0.7rem 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .precio small {
   color: var(--gris-claro);
-  font-size: 0.72rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
 @media (min-width: 768px) {
@@ -140,6 +124,6 @@
 
   .lista {
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--esp-2);
+    gap: var(--esp-3);
   }
 }

@@ -99,9 +99,9 @@
   margin: 0;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--trazo);
-  border-left: 3px solid var(--azul);
+  border-left: 3px solid var(--cielo-tinta);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--cielo);
   font-size: 0.9rem;
   line-height: 1.45;
   overflow-wrap: anywhere;

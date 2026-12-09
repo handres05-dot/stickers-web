@@ -1,29 +1,24 @@
 .envoltura {
   display: grid;
-  gap: 0.7rem;
   justify-items: center;
 }
 
-/* Plancha de mesa de luz: blanco puro con el filete de tinta y, por fuera,
-   las marcas de corte de un original de imprenta. Nada de marco de color
-   ni esquinas redondeadas. */
+/* La pared de stickers, a todo el ancho de su sección y con las esquinas
+   redondeadas de la identidad. Sin marco ni marcas de corte: aquí no se
+   está enseñando un original de imprenta, sino cómo quedan pegados. */
 .hoja {
   position: relative;
   width: 100%;
-  max-width: 460px;
   padding: 0;
+  overflow: hidden;
   background: var(--lienzo-blanco);
-  border: 1px solid var(--linea);
-  border-radius: 0;
-  box-shadow: none;
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-chica);
 }
 
 .hoja::before {
-  content: "";
-  position: absolute;
-  inset: -9px;
-  background: var(--marcas-corte);
-  pointer-events: none;
+  content: none;
 }
 
 .video {
@@ -35,8 +30,8 @@
   background: var(--lienzo-blanco);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .video {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 21 / 9;
   }
 }

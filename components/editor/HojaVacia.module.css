@@ -34,11 +34,11 @@
   transition: background-color 0.12s linear, border-color 0.12s linear;
 }
 
-/* Mientras se arrastra un archivo encima: el filete pasa a azul técnico y
-   se cierra, para que se vea que se puede soltar ahí. */
+/* Mientras se arrastra un archivo encima: el filete pasa a naranja y se
+   cierra, para que se vea que se puede soltar ahí. */
 .soltando {
-  background: var(--hueso);
-  border-color: var(--azul);
+  background: var(--naranja-suave);
+  border-color: var(--naranja);
   border-style: solid;
 }
 
@@ -50,10 +50,10 @@
   gap: 0.25rem;
   text-align: center;
   padding: 1.2rem 1.1rem 1rem;
-  background: var(--papel);
-  border: 1px solid var(--linea);
+  background: var(--tarjeta);
+  border: var(--borde);
   border-radius: var(--radio);
-  box-shadow: none;
+  box-shadow: var(--sombra);
   overflow: hidden;
 }
 
@@ -79,9 +79,8 @@
 
 .titulo {
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 
 /* El botón de subir, dentro de la tarjeta. Es la acción principal de la
@@ -91,14 +90,11 @@
   width: 100%;
   min-height: 44px;
   padding-block: 0.6rem;
-  font-size: 0.72rem;
+  font-size: 0.92rem;
 }
 
 .ayuda {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--gris-claro);
 }
@@ -112,7 +108,7 @@
   display: grid;
   gap: 0.3rem;
   justify-items: start;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   color: var(--gris);
   text-align: left;
 }
@@ -129,11 +125,12 @@
   width: 1.15rem;
   height: 1.15rem;
   flex: 0 0 auto;
-  border: 1px solid var(--trazo);
-  border-radius: 0;
-  font-size: 0.58rem;
-  letter-spacing: 0;
-  color: var(--gris-claro);
+  border: 0;
+  border-radius: 50%;
+  background: var(--naranja-suave);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--naranja-oscuro);
 }
 
 /* Cuánto mide de verdad lo que se puede imprimir, bajo la zona. */

@@ -44,7 +44,7 @@
   border: 1px solid var(--trazo);
   border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--rosa-suave);
   font-size: 0.87rem;
 }
 

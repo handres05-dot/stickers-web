@@ -1,7 +1,5 @@
-/* Barra de pasos: la secuencia técnica del encargo, como el cajetín de un
-   plano. Papel de algodón, división principal de 1 px arriba y abajo, y los
-   pasos separados por hilos verticales. El que está en marcha va en
-   bermellón; los demás, en tinta o en gris. */
+/* Barra de pasos: dónde está el encargo, en cuatro pastillas. La que está
+   en marcha va en naranja; las demás, en tinta o en gris. */
 .barra {
   background: var(--papel);
   border-bottom: 1px solid var(--linea);
@@ -20,26 +18,22 @@
   align-items: baseline;
   gap: 0.55rem;
   margin: 0 0 0.45rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
   color: var(--gris-claro);
 }
 
-/* El nombre del paso en el que está, en bermellón: es el único dato de la
+/* El nombre del paso en el que está, en naranja: es el único dato de la
    franja que el cliente necesita leer. */
 .movilTitulo {
-  color: var(--bermellon);
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  color: var(--naranja-oscuro);
+  font-weight: 700;
 }
 
 .progreso {
   height: 6px;
   background: var(--hueso);
-  border: 1px solid var(--linea);
-  border-radius: 0;
+  border: 0;
+  border-radius: 999px;
   overflow: hidden;
 }
 
@@ -63,15 +57,9 @@
   gap: 0;
 }
 
-/* Hilo vertical entre pasos: la retícula continúa, no hay huecos. */
 .paso {
   display: flex;
   position: relative;
-  border-left: 1px solid var(--trazo);
-}
-
-.paso:first-child {
-  border-left: 0;
 }
 
 .enlace {
@@ -81,58 +69,37 @@
   width: 100%;
   min-height: 46px;
   padding: 0.6rem 0.9rem;
+  border-radius: 999px;
   text-decoration: none;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
-/* El número del paso, en caja recta y con el cero delante: 01, 02, 03, 04.
-   El cero lo pone la hoja de estilo, así que no hay un número escrito a
-   mano que se quede viejo si cambia el orden. */
+/* El número del paso, en un disco. */
 .circulo {
   display: grid;
   place-items: center;
-  grid-auto-flow: column;
-  min-width: 22px;
-  height: 20px;
-  padding-inline: 3px;
+  width: 22px;
+  height: 22px;
   border: 1px solid currentColor;
-  border-radius: 0;
-  font-size: 0.66rem;
-  letter-spacing: 0.02em;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
-.circulo::before {
-  content: "0";
-}
-
-/* Paso en marcha: todo en bermellón y un filete de 2 px debajo, como el
-   rotulado de la carpeta que está sobre la mesa. */
+/* Paso en marcha: pastilla naranja clara con la palabra en naranja. */
 .actual .enlace {
   position: relative;
-  color: var(--bermellon);
-  font-weight: 500;
+  background: var(--naranja-suave);
+  color: var(--naranja-oscuro);
+  font-weight: 700;
 }
 
 .actual .circulo {
-  background: var(--bermellon);
-  border-color: var(--bermellon);
+  background: var(--naranja);
+  border-color: var(--naranja);
   color: #fff;
-}
-
-.actual .enlace::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 0;
-  background: var(--bermellon);
 }
 
 .recorrido .enlace {

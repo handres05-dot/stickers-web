@@ -14,33 +14,29 @@
   pointer-events: none;
 }
 
-/* Etiqueta de imprenta: rectángulo de tinta negra con filete, rótulo
-   monoespaciado en mayúsculas. Confirma lo que se acaba de elegir y se va
-   sola; no se pulsa (identidad-visual.md v4, regla 11). */
+/* Pastilla de tinta que confirma lo que se acaba de elegir y se va sola;
+   no se pulsa. */
 .cartel {
   margin: 0;
   max-width: min(92vw, 32rem);
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--tinta);
-  border-radius: var(--radio);
+  padding: 0.65rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
   background: var(--tinta);
-  color: var(--papel);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
-  box-shadow: none;
+  box-shadow: var(--sombra);
   animation: cartel-entra 0.2s linear;
 }
 
-/* Lo elegido, en bermellón sobre la tinta: es el dato de la etiqueta. */
+/* Lo elegido, en naranja sobre la tinta: es el dato de la etiqueta. */
 .cartel strong {
-  font-weight: 500;
-  color: var(--bermellon);
+  font-weight: 700;
+  color: var(--naranja);
 }
 
 @keyframes cartel-entra {

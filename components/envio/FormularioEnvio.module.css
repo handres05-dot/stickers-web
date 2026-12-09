@@ -84,9 +84,9 @@
   margin: 0;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--trazo);
-  border-left: 3px solid var(--azul);
+  border-left: 3px solid var(--cielo-tinta);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--cielo);
   font-size: 0.87rem;
   line-height: 1.45;
 }
@@ -120,20 +120,19 @@
   background: var(--hueso);
 }
 
-/* La elegida: filete de azul técnico y fondo hueso. Se ve cuál es sin
-   tener que buscar el punto, y sin inventar un color nuevo. */
+/* La elegida: aro naranja y fondo naranja claro. Se ve cuál es sin tener
+   que buscar el punto. */
 .opcionElegida,
 .opcionElegida:hover {
-  border: 1px solid var(--azul);
-  border-left-width: 3px;
-  background: var(--hueso);
-  box-shadow: none;
+  border: 1px solid var(--naranja);
+  background: var(--naranja-suave);
+  box-shadow: var(--halo);
 }
 
 .radio {
   width: 20px;
   height: 20px;
-  accent-color: var(--azul);
+  accent-color: var(--naranja);
 }
 
 .opcionDatos {
@@ -163,11 +162,8 @@
    que se resalta en vez de dejarlo en gris con el resto. */
 .ahorro {
   margin-top: 0.15rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--azul-oscuro);
 }
 
@@ -188,7 +184,7 @@
   border: 1px solid var(--trazo);
   border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: var(--papel);
+  background: var(--rosa-suave);
   font-size: 0.9rem;
 }
 

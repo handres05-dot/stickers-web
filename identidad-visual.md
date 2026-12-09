@@ -1,9 +1,96 @@
 # Identidad visual de Visual
 
-**Versión 4 · 2026-12-09 · estilo «Atelier Suizo de Imprenta».** Sustituye a
-la v3 («Filete»: blanco, degradado RGB y sombras suaves). Lo que sigue en
-«Versión 3» y «Versión 2» queda solo como historia: donde choque, manda
-esta sección.
+**Versión 5 · 2026-12-09 · estilo «Taller Cálido».** Sustituye a la v4
+(«Atelier Suizo de Imprenta»). Lo que sigue en «Versión 4», «Versión 3» y
+«Versión 2» queda solo como historia: donde choque, manda esta sección.
+
+**La idea:** una tienda de stickers que apetece. Papel crema cálido, naranja
+de marca, esquinas redondeadas, sombras muy suaves y pasteles para etiquetar.
+El taller sigue viéndose donde de verdad ayuda —el pliego blanco, las reglas
+en milímetros, las marcas de registro y las cotas en azul—, pero la tienda
+que lo rodea es amable, no un plano industrial.
+
+## Color
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--papel` | `#FDF9F4` | Crema cálido: fondo de toda la tienda |
+| `--hueso` | `#FDF1E5` | Crema tostado: bandas, hover, agrupación |
+| `--tarjeta` / `--lienzo-blanco` | `#FFFFFF` | Tarjetas; y el pliego y el lienzo de retoque |
+| `--tinta` | `#2B2320` | Marrón muy oscuro, no negro: sobre crema, el negro corta |
+| `--gris` / `--gris-claro` | `#6B625C` / `#9A918B` | Texto secundario / notas |
+| `--linea` / `--trazo` | `#F0E5D8` / `#E2D5C5` | Bordes de tarjeta / hilos internos |
+| `--apagado` | `#F2EFEA` | Fondo de lo que no se puede tocar |
+| `--naranja` / `--naranja-hover` | `#FF6B2C` / `#E8551A` | Acento de marca: botón principal, lo elegido, el paso en marcha |
+| `--naranja-suave` / `--naranja-oscuro` | `#FFECE0` / `#C2410C` | Fondo y letra de las marcas de acento |
+| `--azul` / `--azul-oscuro` | `#2563EB` / `#1D4ED8` | **Solo** cotas en mm y foco de teclado: medir, no actuar |
+| `--lila` · `--menta` · `--cielo` · `--melocoton` · `--amarillo` | pasteles con su `-tinta` | Etiquetas: un par por material o por estado |
+| `--rosa` | `#D9342B` | Avisos, errores y lo que no tiene vuelta atrás |
+| `--cmyk-c/m/y/k` | `#00A0D2` `#E5007E` `#F5D400` `#2B2320` | Tiras de control del pliego (decorativas) |
+| `--rejilla` / `--marcas-corte` | igual que en la v4 | Mesa de trabajo y marcas de registro |
+
+Los nombres heredados (`--bermellon`, `--ia`, `--violeta`, `--cian`,
+`--magenta`, `--verde`) siguen existiendo y apuntan al sistema nuevo:
+`--bermellon` y `--ia` son el naranja de marca. Así no hay que tocar hoja
+por hoja lo que ya estaba bien resuelto. Los únicos degradados de la tienda
+son las muestras de material, que imitan el vinilo de verdad.
+
+## Geometría
+
+- `--radio: 14px`, `--radio-chico: 10px`. Lo que se pulsa —botones,
+  casillas de material, etiquetas— va en píldora de 999 px.
+- `--sombra` y `--sombra-chica`: sombras muy suaves, de cosa apoyada en la
+  mesa. `--sombra-naranja` es la del botón principal.
+- `--halo`: aro naranja de 3 px, para lo que está puesto.
+
+## Tipografía
+
+Dos familias y ninguna más (`app/layout.tsx`).
+
+| Familia | Dónde |
+|---|---|
+| **Geist** | Todo lo que se lee: titulares (`h1`, `h2`, `h3`) y texto corrido. Solo el titular de la portada va en mayúsculas |
+| **Geist Mono** | Cifras que se comparan: milímetros, precios, contadores, cotas del editor. Con `font-variant-numeric: tabular-nums` |
+
+La clase `.dato` de `globals.css` es la que lleva la monoespaciada: cualquier
+cifra del sitio la usa, así que no hace falta repetir la familia en cada
+hoja. **La monoespaciada no se usa para frases**, solo para datos.
+
+**Reglas**
+
+1. **La tienda se divide por tarjetas y bandas de color**, no por hilos de
+   retícula. La retícula se queda dentro del editor, bajo el pliego.
+2. **Botón principal** (`.boton`): píldora naranja con su sombra de color,
+   que se levanta un pelo al acercarse. Uno por pantalla. El secundario es
+   la misma píldora en tinta.
+3. **Lo que está puesto** (`.herramienta--activa`, material elegido, grosor
+   del borde, forma de envío): naranja pleno con letra blanca y su aro.
+4. **El azul solo mide.** Cotas en milímetros del editor y foco de teclado.
+   Si algo se elige o se pulsa, es naranja.
+5. **Los pasteles etiquetan**, no decoran: el fondo de la muestra de cada
+   acabado, las etiquetas de lo que se le ha hecho a una imagen y la fila de
+   datos del servicio.
+6. **Los avisos son cajas pastel** con un filete de 3 px a la izquierda:
+   cielo para informar, rosa claro para lo que hay que mirar.
+7. **Los números van en disco**, no en casilla: pasos, contadores y vistos.
+8. **La barra oscura de arriba lleva hechos, no reclamos.** Ni plazos, ni
+   portes gratis, ni descuentos: Julio quitó todo eso de la portada el 7 de
+   diciembre y no vuelve por la puerta de atrás.
+9. **El pliego no se toca.** Blanco puro, esquinas rectas, reglas en
+   milímetros sacadas del tamaño real del SRA3, marcas de registro, tiras de
+   control CMYK y línea de troquelado alrededor de cada pieza. Es la pieza
+   que se va a imprimir y tiene que verse como tal.
+10. **El montón de stickers del escaparate** (`components/marca/
+    ColeccionStickers.tsx`) son SVG planos escritos a mano, dibujados dos
+    veces: un trazo blanco gordo por debajo (el troquel) y el dibujo encima.
+    Si se añade uno nuevo, se sigue ese patrón y se coloca en porcentaje.
+
+# Versión 4 (histórica)
+
+**Versión 4 · 2026-12-09 · estilo «Atelier Suizo de Imprenta» (histórica).**
+Duró un día: al verla, Julio pidió una tienda cálida y simpática. Se queda
+aquí porque de ella salen la mesa técnica del editor (reglas en mm, marcas
+de registro, tiras de control, cotas en azul) que la v5 conserva tal cual.
 
 **La idea:** la tienda se ve como la mesa de un taller de preimpresión.
 Papel de algodón crudo, tinta negra, retícula continua de 1 px, rótulos
