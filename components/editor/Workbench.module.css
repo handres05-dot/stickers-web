@@ -1,11 +1,12 @@
+/* Mesa de trabajo del taller: ficha recta con el filete de la retícula. */
 .mesa {
   display: grid;
   gap: var(--esp-2);
   padding: var(--esp-2);
   background: var(--papel);
-  border: var(--borde);
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 
 /* El lienzo manda: es lo más grande de la pantalla, porque es donde el
@@ -22,20 +23,22 @@
   aspect-ratio: 1;
   max-height: 46vh;
   padding: 2.2rem 2.2rem 1.6rem 1.6rem;
-  border: var(--borde);
-  border-radius: 10px;
+  border: 1px solid var(--trazo);
+  border-radius: 0;
   overflow: hidden;
-  background: var(--papel);
+  /* Blanco puro de mesa de luz: aquí se juzga el recorte, y cualquier
+     tinte del fondo falsearía lo que se ve. */
+  background: var(--lienzo-blanco);
 }
 
 /* FR-036: cuadriculado que distingue lo transparente de lo blanco. */
 .conCuadros {
-  background-color: #fff;
+  background-color: var(--lienzo-blanco);
   background-image:
-    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
-    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+    linear-gradient(45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e1d9 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e1d9 75%);
   background-size: 18px 18px;
   background-position: 0 0, 0 9px, 9px -9px, -9px 0;
 }
@@ -52,7 +55,7 @@
 .marco {
   position: absolute;
   pointer-events: none;
-  outline: 1.5px dashed var(--azul);
+  outline: 1px dashed var(--azul);
   outline-offset: 0;
 }
 
@@ -122,13 +125,16 @@
   bottom: 0;
 }
 
+/* La cifra de la cota: azul técnico sobre la mesa, con su filete. */
 .cotaTexto {
-  background: var(--azul);
-  color: #fff;
-  font-size: 0.62rem;
-  line-height: 1.5;
+  background: var(--lienzo-blanco);
+  border: 1px solid var(--azul);
+  color: var(--azul);
+  font-size: 0.6rem;
+  line-height: 1.4;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: 0;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -148,10 +154,13 @@
   justify-items: center;
   gap: var(--esp-1);
   margin: 0;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--gris);
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-align: center;
 }
 
@@ -180,8 +189,8 @@
   margin: 0;
   font-size: 0.85rem;
   color: var(--gris);
-  border: 1px solid var(--linea);
-  border-radius: 10px;
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
   padding: 0.6rem 0.8rem;
 }
 
@@ -222,10 +231,11 @@
 .grosorTitulo {
   padding: 0;
   margin-bottom: var(--esp-1);
-  font-size: 0.7rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--gris);
+  letter-spacing: 0.12em;
+  color: var(--gris-claro);
   text-transform: uppercase;
 }
 
@@ -241,28 +251,32 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  border: var(--borde);
-  border-radius: 999px;
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
-  font-size: 0.88rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
   font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear;
 }
 
 .grosorOpcion:hover {
   background: var(--hueso);
+  border-color: var(--linea);
 }
 
+/* Elegido: azul técnico pleno, igual que la herramienta puesta. */
 .grosorOpcionActiva,
 .grosorOpcionActiva:hover {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
-    var(--ia) border-box;
-  font-weight: 600;
-  box-shadow: var(--halo);
+  border: 1px solid var(--azul);
+  background: var(--azul);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
 }
 
 .grosorOpciones label:has(:focus-visible) {
@@ -296,21 +310,23 @@
   cursor: pointer;
 }
 
+/* Muestra de color del borde: un recorte cuadrado de tinta, como el
+   cuadradillo de una carta de color. */
 .color::before {
   content: "";
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
   background: var(--muestra);
   border: 1px solid var(--linea);
 }
 
-/* Elegido: un anillo alrededor de la muestra, que se ve igual sobre el
-   blanco y sobre el negro. */
+/* Elegido: un aro de azul técnico alrededor del cuadradillo, que se ve
+   igual sobre el blanco y sobre el negro. */
 .colorActivo::before {
   box-shadow:
     0 0 0 2px var(--papel),
-    0 0 0 4px var(--violeta);
+    0 0 0 4px var(--azul);
 }
 
 .soloLectores {

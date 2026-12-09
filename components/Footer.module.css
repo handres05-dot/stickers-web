@@ -1,18 +1,13 @@
+/* Colofón: la última división principal de la página. */
 .footer {
   margin-top: 3.5rem;
   position: relative;
   background: var(--papel);
+  border-top: 1px solid var(--linea);
 }
 
 .footer::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--ia);
-  opacity: 0.6;
+  content: none;
 }
 
 .interior {
@@ -27,15 +22,17 @@
 .marca {
   font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
-  margin: 0 0 0.35rem;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin: 0 0 0.45rem;
 }
 
+/* El punto de la marca, en bermellón plano. */
 .marcaAcento {
-  background: var(--ia);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--bermellon);
 }
 
 .nota {
@@ -45,11 +42,18 @@
   max-width: 34ch;
 }
 
+/* Rótulo de columna del pie: monoespaciado en mayúsculas, con un filete
+   debajo que lo ata a la retícula. */
 .titulo {
-  font-size: 0.78rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
   font-weight: 500;
-  color: var(--gris);
-  margin: 0 0 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--trazo);
 }
 
 .lista {
@@ -72,7 +76,7 @@
 }
 
 .lista a:hover {
-  color: var(--azul);
+  color: var(--bermellon);
   text-decoration: underline;
   text-underline-offset: 4px;
 }

@@ -25,11 +25,43 @@
      que al llegar se vea que la página sigue. */
   height: min(61.8svh, 700px, calc(100cqw * 450 / 320));
   width: auto;
-  background: var(--papel);
-  border: var(--borde);
-  border-radius: 8px;
-  box-shadow: var(--sombra);
+  /* Blanco puro de mesa de luz: es el papel de verdad, y es lo único de la
+     pantalla que puede ser así de blanco (identidad-visual.md v4). */
+  background: var(--lienzo-blanco);
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
+}
+
+/*
+ * Reglas graduadas en milímetros por el borde de arriba y por el de la
+ * izquierda del pliego, dentro del margen que no se imprime.
+ *
+ * Las divisiones salen de la medida real del papel: el SRA3 mide 320 × 450
+ * mm, así que una marca cada 100 %/32 del ancho es una marca cada 10 mm, y
+ * cada 100 %/6,4 es una cada 50 mm. Así la regla sigue siendo exacta a
+ * cualquier tamaño de pantalla, sin un número de píxeles escrito a mano.
+ */
+.hoja::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, var(--trazo) 0 1px, transparent 1px calc(100% / 32))
+      left top / 100% 4px no-repeat,
+    repeating-linear-gradient(to right, var(--trazo) 0 1px, transparent 1px calc(100% / 6.4))
+      left top / 100% 8px no-repeat,
+    repeating-linear-gradient(to bottom, var(--trazo) 0 1px, transparent 1px calc(100% / 45))
+      left top / 4px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--trazo) 0 1px, transparent 1px calc(100% / 9))
+      left top / 8px 100% no-repeat;
+}
+
+/* En la miniatura del pedido la regla no se leería: solo haría ruido. */
+.compacta::before {
+  content: none;
 }
 
 /* Miniatura del resumen: la hoja entera, más pequeña. La proporción no se
@@ -41,12 +73,12 @@
 /* FR-032: cuadriculado de transparencia. Es una ayuda de vista — nunca
    sale en el archivo que se imprime. */
 .cuadros {
-  background-color: #fff;
+  background-color: var(--lienzo-blanco);
   background-image:
-    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
-    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+    linear-gradient(45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e1d9 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e1d9 75%);
   background-size: 14px 14px;
   background-position: 0 0, 0 7px, 7px -7px, -7px 0;
 }
@@ -55,13 +87,52 @@
   position: absolute;
   object-fit: contain;
   z-index: 1;
+  /* Línea fina de troquelado: sigue la silueta de verdad del sticker (la
+     transparencia del PNG), no una caja alrededor. Es una ayuda de vista;
+     el corte lo marca el DXF, no esto. */
+  filter:
+    drop-shadow(0.5px 0 0 var(--trazo))
+    drop-shadow(-0.5px 0 0 var(--trazo))
+    drop-shadow(0 0.5px 0 var(--trazo))
+    drop-shadow(0 -0.5px 0 var(--trazo));
 }
 
 /* Contorno del área vendible: lo de fuera se reserva para las marcas de
-   registro del plóter. */
+   registro del plóter. Las medidas las pone el componente desde las
+   constantes de producción, así que las marcas de registro y la tira de
+   control caen exactamente donde caen de verdad. */
 .areaUtil {
   position: absolute;
-  border: 1px dashed var(--linea);
+  border: 1px dashed var(--trazo);
+  pointer-events: none;
+}
+
+/* Marcas de registro óptico en las cuatro esquinas del área de trabajo. */
+.areaUtil::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  background: var(--marcas-corte);
+  pointer-events: none;
+}
+
+/* Tira de control de color CMYK en el margen de abajo del pliego. Es
+   decorativa: no sale en el PDF ni en el archivo de corte. */
+.areaUtil::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(100% + 5px);
+  width: 56px;
+  max-width: 40%;
+  height: 5px;
+  background: linear-gradient(
+    to right,
+    var(--cmyk-c) 0 25%,
+    var(--cmyk-m) 25% 50%,
+    var(--cmyk-y) 50% 75%,
+    var(--cmyk-k) 75% 100%
+  );
   pointer-events: none;
 }
 
@@ -101,13 +172,17 @@
   right: 0;
 }
 
+/* La cifra de la cota: azul técnico sobre el papel, con su filete, como
+   en un plano. */
 .cotaTexto {
-  background: var(--azul);
-  color: #fff;
+  background: var(--lienzo-blanco);
+  border: 1px solid var(--azul);
+  color: var(--azul);
   font-size: 0.5rem;
-  line-height: 1.5;
+  line-height: 1.4;
   padding: 0 3px;
-  border-radius: 3px;
+  border-radius: 0;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -120,12 +195,17 @@
   padding: 1rem;
   text-align: center;
   color: var(--gris-claro);
-  font-size: 0.85rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .pie {
   color: var(--gris-claro);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 @media (min-width: 900px) {
@@ -145,10 +225,12 @@
   margin-top: 0.6rem;
 }
 
+/* Indicador de llenado: un rectángulo con su filete, como el nivel de un
+   depósito en un panel de máquina. */
 .llenadoBarra {
-  height: 0.55rem;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -156,17 +238,23 @@
   display: block;
   height: 100%;
   background: currentColor;
-  opacity: 0.45;
-  transition: width 0.25s ease;
+  opacity: 0.5;
+  transition: width 0.25s linear;
 }
 
 .llenadoCompleto {
   opacity: 1;
 }
 
+/* El tope de ancho es lo que hace que la frase parta en dos líneas en vez
+   de estirar la columna de la hoja y salirse por el borde del móvil. */
 .llenadoTexto {
   margin: 0;
-  font-size: 0.8rem;
+  max-width: 34ch;
+  margin-inline: auto;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  color: var(--gris);
 }
 
 @media (prefers-reduced-motion: reduce) {

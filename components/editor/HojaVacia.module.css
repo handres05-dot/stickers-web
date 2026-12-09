@@ -2,9 +2,8 @@
  * El estado vacío del editor: la hoja todavía no tiene nada, así que la
  * zona imprimible entera es donde se suelta la imagen.
  *
- * Sin color propio: blancos, grises y un solo filete del degradado arriba
- * de la tarjeta. El color de esta pantalla llega cuando el cliente sube su
- * diseño, no antes.
+ * Sin color propio: papel, tinta y la retícula. El color de esta pantalla
+ * llega cuando el cliente sube su diseño, no antes.
  */
 .todo {
   position: absolute;
@@ -19,23 +18,27 @@
   pointer-events: none;
 }
 
-/* La zona imprimible entera, que es donde se suelta la imagen. */
+/* La zona imprimible entera, que es donde se suelta la imagen. Marcada con
+   el troquel de puntos, como el área vendible de un pliego. */
 .zona {
   position: absolute;
   display: grid;
   place-items: center;
-  background: var(--hueso);
-  border: 1.5px dashed var(--trazo);
-  border-radius: 10px;
+  /* Transparente: debajo está el blanco del pliego, que es el papel de
+     verdad. Lo que marca la zona imprimible es el troquel de puntos, no
+     un relleno de otro color. */
+  background: transparent;
+  border: 1px dashed var(--trazo);
+  border-radius: 0;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.12s linear, border-color 0.12s linear;
 }
 
-/* Mientras se arrastra un archivo encima: el borde se enciende para que se
-   vea que se puede soltar ahí. */
+/* Mientras se arrastra un archivo encima: el filete pasa a azul técnico y
+   se cierra, para que se vea que se puede soltar ahí. */
 .soltando {
-  background: var(--zona-imagen);
-  border-color: var(--violeta);
+  background: var(--hueso);
+  border-color: var(--azul);
   border-style: solid;
 }
 
@@ -50,19 +53,20 @@
   background: var(--papel);
   border: 1px solid var(--linea);
   border-radius: var(--radio);
-  box-shadow: var(--sombra-chica);
+  box-shadow: none;
   overflow: hidden;
 }
 
-/* El único rastro de color de la pantalla. */
+/* Filete de bermellón arriba de la ficha: el único color de la pantalla,
+   y señala el único sitio donde hay algo que hacer. */
 .tarjeta::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 2px;
-  background: var(--ia);
+  height: 3px;
+  background: var(--bermellon);
 }
 
 .icono {
@@ -74,9 +78,10 @@
 }
 
 .titulo {
-  font-weight: 600;
-  font-size: 0.96rem;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 
 /* El botón de subir, dentro de la tarjeta. Es la acción principal de la
@@ -86,13 +91,16 @@
   width: 100%;
   min-height: 44px;
   padding-block: 0.6rem;
-  font-size: 0.92rem;
+  font-size: 0.72rem;
 }
 
 .ayuda {
-  font-size: 0.76rem;
-  line-height: 1.45;
-  color: var(--gris);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  color: var(--gris-claro);
 }
 
 /* Los tres pasos: lo que va a pasar con la imagen, en orden. */
@@ -106,6 +114,7 @@
   justify-items: start;
   font-size: 0.72rem;
   color: var(--gris);
+  text-align: left;
 }
 
 .paso {
@@ -117,24 +126,30 @@
 .pasoNumero {
   display: grid;
   place-items: center;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.15rem;
+  height: 1.15rem;
   flex: 0 0 auto;
   border: 1px solid var(--trazo);
-  border-radius: 999px;
-  font-size: 0.62rem;
+  border-radius: 0;
+  font-size: 0.58rem;
+  letter-spacing: 0;
   color: var(--gris-claro);
 }
 
 /* Cuánto mide de verdad lo que se puede imprimir, bajo la zona. */
+/* Cuánto mide de verdad lo que se puede imprimir, bajo la zona: una cota
+   en azul técnico, como la de un plano. */
 .medida {
   position: absolute;
   left: 50%;
-  bottom: 3.4%;
+  bottom: 1.4%;
   transform: translateX(-50%);
-  color: var(--gris-claro);
-  font-size: 0.56rem;
-  letter-spacing: 0.02em;
+  padding: 0 3px;
+  border: 1px solid var(--azul);
+  color: var(--azul);
+  background: var(--lienzo-blanco);
+  font-size: 0.54rem;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
 }

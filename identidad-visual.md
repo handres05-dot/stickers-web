@@ -1,5 +1,122 @@
 # Identidad visual de Visual
 
+**Versión 4 · 2026-12-09 · estilo «Atelier Suizo de Imprenta».** Sustituye a
+la v3 («Filete»: blanco, degradado RGB y sombras suaves). Lo que sigue en
+«Versión 3» y «Versión 2» queda solo como historia: donde choque, manda
+esta sección.
+
+**La idea:** la tienda se ve como la mesa de un taller de preimpresión.
+Papel de algodón crudo, tinta negra, retícula continua de 1 px, rótulos
+monoespaciados en mayúsculas y dos tintas planas — bermellón para actuar y
+azul de plano técnico para medir. Ni degradados, ni sombras, ni brillos: el
+único color vivo de la pantalla es el diseño del cliente.
+
+## Color
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--papel` | `#F7F5F0` | Papel de algodón crudo: fondo de toda la tienda |
+| `--hueso` | `#EFECE6` | Superficie secundaria: hover, agrupación, sub-bloques |
+| `--lienzo-blanco` | `#FFFFFF` | **Solo** el pliego y el lienzo de retoque: el blanco de mesa de luz |
+| `--tinta` | `#111111` | Texto principal y líneas estructurales |
+| `--gris` / `--gris-claro` | `#4A4A46` / `#787772` | Texto secundario / notas técnicas |
+| `--linea` | `#111111` | Divisiones principales de 1 px (la retícula) |
+| `--trazo` | `#C8C4BA` | Hilos de sub-bloque y bordes internos |
+| `--bermellon` / `--bermellon-hover` | `#FF3B1D` / `#E02E12` | Botón principal, paso activo, llamadas a la acción |
+| `--azul` / `--azul-oscuro` | `#0044FF` / `#0033CC` | Cotas en mm, herramienta puesta, interruptores, foco |
+| `--rosa` | `#C81E14` | Avisos, errores y lo que no tiene vuelta atrás |
+| `--cmyk-c/m/y/k` | `#00A0D2` `#E5007E` `#F5D400` `#111111` | Tiras de control del pliego (decorativas) |
+| `--rejilla` | cuadrícula de `--rejilla-linea` cada 32 px | Tablero de la mesa de trabajo |
+| `--marcas-corte` | cuatro escuadras de 10 px | Marcas de registro en las esquinas de una pieza |
+
+Los nombres heredados de la v3 (`--ia`, `--violeta`, `--cian`, `--magenta`,
+`--verde`) siguen existiendo para no tocar hoja por hoja lo que ya estaba
+bien resuelto, pero apuntan al sistema nuevo: `--ia` es bermellón plano, y
+los colores de luz son azul técnico o bermellón. **No queda ni un degradado
+en la tienda.**
+
+## Geometría
+
+- `--radio: 2px`. Esquinas rectas o micro-radio técnico. Nada de píldoras
+  de 999 px: lo único redondo que queda son las muestras de material.
+- `--sombra`, `--sombra-chica`, `--brillo` y `--brillo-fuerte` valen `none`.
+  La jerarquía la da la retícula, no la elevación.
+- `--halo` es un aro de 2 px de azul técnico, para lo que está puesto.
+
+## Tipografía
+
+Dos familias y ninguna más (`app/layout.tsx`). Fuera Unbounded, que llevaba
+el titular de la portada: una display geométrica se pelea con la neogrotesca
+en vez de acompañarla.
+
+| Familia | Dónde |
+|---|---|
+| **Geist** (neogrotesca) | Titulares (`h1`, `h2`, `h3`) en **mayúsculas**, peso 700 y tracking `-0.03em`; y el texto corrido |
+| **Geist Mono** | Etiquetas de sección (`01 //`), medidas (`320 × 450 mm`), precios, contadores, estados, botones y rótulos de grupo. Siempre en mayúsculas y con `font-variant-numeric: tabular-nums` |
+
+La clase `.dato` de `globals.css` es la que lleva la monoespaciada: cualquier
+cifra del sitio la usa, así que no hace falta repetir la familia en cada
+hoja. `.etiqueta` es el rótulo de sección.
+
+**Reglas**
+
+1. **Todo se divide por líneas, no por cajas flotantes.** La división
+   principal es `1px solid var(--linea)` (negra, de borde a borde); el hilo
+   interior, `1px solid var(--trazo)`.
+2. **Botón principal** (`.boton`): rectángulo de bermellón, letra blanca,
+   rótulo monoespaciado en mayúsculas. Uno por pantalla. El secundario es
+   papel con filete negro, y al acercarse se invierte a tinta.
+3. **Lo que está puesto** (`.herramienta--activa`, material elegido, grosor
+   del borde): azul técnico pleno con letra blanca, como el contacto de un
+   interruptor dado. Lo apagado es papel con hilo gris.
+4. **Ficha** (`.tarjeta`): papel, filete negro de 1 px, esquinas rectas y
+   ninguna sombra.
+5. **El blanco puro es del pliego.** `--lienzo-blanco` solo se usa en el
+   pliego (`SheetPreview`), en el lienzo de la mesa de trabajo y en el de
+   retoque. Todo lo demás es papel o hueso: si otra superficie fuese igual
+   de blanca, el pliego dejaría de leerse como una hoja.
+6. **La mesa de trabajo tiene tablero.** `.panelPliego` lleva la rejilla de
+   preimpresión (`--rejilla`) y su marco de 1 px; el pliego se apoya encima.
+7. **Las medidas vienen de las constantes de producción.** Las reglas
+   graduadas del pliego se dibujan con `calc(100% / 32)` y `calc(100% / 45)`
+   —el SRA3 mide 320 × 450 mm—, y las marcas de registro y la tira CMYK
+   cuelgan de `.areaUtil`, que el componente coloca desde `lib/packing`. Ni
+   un número de milímetros escrito a mano en una hoja de estilo.
+8. **Las cotas son azul técnico**: línea con topes perpendiculares y la
+   cifra en una casilla con filete azul sobre el blanco, como en un plano.
+9. **Lo decorativo del pliego no se imprime**: reglas, marcas de registro,
+   tiras de control CMYK y la línea fina de troquelado alrededor de cada
+   sticker son ayudas de vista. El corte lo marca el DXF y el PDF los pone
+   por su cuenta (`lib/production/marcas.ts`).
+10. **Avisos sin fondo de color.** Un aviso es papel con un filete de 3 px a
+    la izquierda: rojo para lo que falla, azul para la nota técnica.
+11. **Numeración técnica con contadores**, no escrita a mano: `01 //` en los
+    titulares de sección, `01 /` en cada material, `01.` en la barra de
+    pasos. Así no depende del idioma ni se queda vieja al reordenar.
+12. **Sin franjas en blanco.** En pantalla ancha, nada estrecho y alto se
+    queda solo en una fila. En la portada, los cinco acabados van como una
+    **lista de tarifas** a todo lo ancho, no como rejilla de tarjetas: con
+    cinco piezas la rejilla deja siempre media fila vacía, y una lista se
+    lee además de arriba abajo, que es como se compara un precio con otro.
+    (La página `/acabados` sí es rejilla: ahí cada ficha lleva muestra
+    grande y descripción, y una fila incompleta no deja hueco muerto.)
+    Mirar cada pantalla a 1300 px antes de darla por buena (julio,
+    29-11-2026).
+13. **El panel es denso.** Es una mesa de trabajo, no una pantalla para
+    pasear: lo que hace falta para despachar un pedido cabe arriba sin bajar
+    la página, y la lista de pedidos es una tabla de líneas juntas.
+14. Una elección importante del cliente (material, fondo, borde, imagen
+    añadida) saca una **etiqueta de imprenta** —rectángulo de tinta negra con
+    el dato en bermellón— que se va sola a los 2,6 s
+    (`components/editor/Cartel.tsx`).
+15. La marca es **VISUAL®** con el subtítulo técnico del taller debajo, en
+    monoespaciada (`components/marca/Marca.tsx`). El ® es el único punto de
+    bermellón de la cabecera.
+
+---
+
+# Versión 3 (histórica)
+
 **Versión 3 · 2026-11-28 · estilo «Filete».** Sustituye a la v2 (contorno
 negro, sombra dura y piel de cuaderno), que julio descartó por básica y muy
 vista. Lo que sigue en «Versión 2» queda solo como historia: donde choque,

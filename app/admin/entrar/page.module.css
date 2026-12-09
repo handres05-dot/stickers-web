@@ -31,7 +31,7 @@
   min-height: 48px;
   padding: 0.6rem 0.8rem;
   border: var(--borde);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
@@ -41,9 +41,10 @@
 .error {
   margin: 0;
   padding: 0.55rem 0.7rem;
-  border: 1.5px solid var(--rosa);
-  border-radius: 10px;
-  background: #fff5f7;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.87rem;
 }
 
@@ -65,7 +66,7 @@
 
 .pasos code {
   padding: 0.1rem 0.35rem;
-  border-radius: 5px;
+  border-radius: var(--radio);
   background: var(--hueso);
   border: 1px solid var(--linea);
   font-size: 0.85em;

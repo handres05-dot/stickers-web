@@ -4,27 +4,39 @@
   justify-items: center;
 }
 
-/* El mismo marco que llevaba el pliego dibujado: hoja blanca con hilo de
-   luz alrededor, para que el cambio sea el contenido y no el estilo. */
+/* Plancha de mesa de luz: blanco puro con el filete de tinta y, por fuera,
+   las marcas de corte de un original de imprenta. Nada de marco de color
+   ni esquinas redondeadas. */
 .hoja {
+  position: relative;
   width: 100%;
-  max-width: 420px;
-  padding: 12px;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia) border-box;
-  border: 1px solid transparent;
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  max-width: 460px;
+  padding: 0;
+  background: var(--lienzo-blanco);
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hoja::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  background: var(--marcas-corte);
+  pointer-events: none;
 }
 
 .video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  /* Un pelo menos que el marco, para que las esquinas vayan a la par. */
-  border-radius: calc(var(--radio) - 6px);
-  background: var(--papel);
+  border-radius: 0;
+  background: var(--lienzo-blanco);
 }
 
+@media (min-width: 1024px) {
+  .video {
+    aspect-ratio: 4 / 3;
+  }
+}

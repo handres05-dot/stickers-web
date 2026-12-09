@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Unbounded } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProveedorIdioma } from "@/components/idioma/ProveedorIdioma";
 import { idiomaActual } from "@/lib/idioma/servidor";
 
-// identidad-visual.md v3 (Filete): Geist para todo y Geist Mono solo para
-// medidas, precios y cantidades. Las dos son variables: un archivo por
-// familia, poco peso en móvil.
+// identidad-visual.md v4 (Atelier Suizo): dos familias y ninguna más.
+// Geist es la neogrotesca del taller — titulares en mayúsculas con tracking
+// cerrado y texto corrido. Geist Mono es la letra de la mesa técnica:
+// etiquetas de sección, milímetros, precios, contadores y estados.
+//
+// Fuera Unbounded, que llevaba el titular de la portada: una display
+// geométrica se pelea con la neogrotesca en vez de acompañarla, y en esta
+// identidad el carácter lo pone la retícula, no una segunda letra.
 const principal = Geist({
   subsets: ["latin"],
   variable: "--font-principal",
@@ -17,14 +22,6 @@ const principal = Geist({
 const mono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-});
-
-// Solo para el titular grande de la portada: una familia más geométrica y
-// marcada, que no se confunde con el resto de la tienda (Geist).
-const titular = Unbounded({
-  subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-titular",
 });
 
 const METADATOS = {
@@ -47,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const idioma = await idiomaActual();
   return (
-    <html lang={idioma} className={`${principal.variable} ${mono.variable} ${titular.variable}`}>
+    <html lang={idioma} className={`${principal.variable} ${mono.variable}`}>
       <body>
         <ProveedorIdioma idioma={idioma}>
           <Header />

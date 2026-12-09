@@ -16,9 +16,9 @@
   gap: var(--esp-2) var(--esp-2);
   padding: var(--esp-2);
   background: var(--papel);
-  border: var(--borde);
+  border: 1px solid var(--trazo);
   border-radius: var(--radio);
-  box-shadow: var(--sombra-chica);
+  box-shadow: none;
 }
 
 .miniatura {
@@ -26,15 +26,15 @@
   place-items: center;
   width: 60px;
   height: 60px;
-  border: var(--borde);
-  border-radius: 9px;
+  border: 1px solid var(--trazo);
+  border-radius: 0;
   overflow: hidden;
-  background-color: #fff;
+  background-color: var(--lienzo-blanco);
   background-image:
-    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
-    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+    linear-gradient(45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e1d9 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e1d9 75%);
   background-size: 10px 10px;
   background-position: 0 0, 0 5px, 5px -5px, -5px 0;
 }
@@ -55,16 +55,19 @@
    hasta que abre el sobre. */
 .medida {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--tinta);
   line-height: 1.2;
 }
 
 .medida small {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  color: var(--gris);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
 }
 
 .cuentas {
@@ -96,13 +99,17 @@
   gap: 0.3rem;
 }
 
+/* Lo que se le ha hecho a la imagen, en etiquetas de taller. */
 .etiqueta {
-  font-size: 0.68rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.58rem;
   font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--gris);
-  border: 1.5px solid var(--linea);
-  border-radius: 999px;
-  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
+  padding: 0.1rem 0.4rem;
 }
 
 /* Arriba, a la altura de la medida: el ojo lee la ficha de izquierda a
@@ -112,19 +119,22 @@
   min-height: 44px;
   padding: 0.4rem var(--esp-2);
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
-  font: inherit;
-  font-size: 0.82rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.12s linear, background-color 0.12s linear, color 0.12s linear;
 }
 
 .editar:hover {
-  border-color: var(--gris-claro);
-  background: var(--hueso);
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 /* En pantallas muy estrechas (por debajo de un iPhone SE) sí hace falta

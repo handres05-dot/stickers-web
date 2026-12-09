@@ -4,7 +4,7 @@
   justify-self: start;
   padding: 0.4rem 0.7rem;
   border: 1.5px dashed var(--trazo);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: transparent;
   color: var(--gris);
   font: inherit;
@@ -23,7 +23,7 @@
   gap: 0.4rem;
   padding: 0.8rem;
   border: var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio);
   background: var(--hueso);
 }
 
@@ -47,7 +47,7 @@
   margin-top: 0.3rem;
   padding: 0.55rem 0.7rem;
   border: var(--borde);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
@@ -96,7 +96,7 @@
   justify-items: start;
   padding: 0.6rem 0.75rem;
   border-left: 4px solid var(--tinta);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radio) var(--radio) 0;
   background: var(--hueso);
 }
 

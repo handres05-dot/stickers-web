@@ -35,7 +35,7 @@
 .estado {
   padding: 0.15rem 0.6rem;
   border: var(--borde);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--hueso);
   font-size: 0.78rem;
   font-weight: 500;
@@ -62,9 +62,10 @@
 .tarde {
   margin: 0 0 0.7rem;
   padding: 0.55rem 0.8rem;
-  border: 1.5px solid var(--rosa);
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: #fff5f7;
+  background: var(--papel);
   font-size: 0.9rem;
 }
 
@@ -140,7 +141,7 @@
   min-height: 34px;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--trazo);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font-size: 0.82rem;
@@ -187,7 +188,7 @@
   margin: 0 0 0.5rem;
   padding: 0.45rem 0.6rem;
   border: var(--borde);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: var(--hueso);
   font-size: 0.84rem;
   font-weight: 500;
@@ -255,9 +256,10 @@
 .avisoPerdida {
   margin: 0.6rem 0 0;
   padding: 0.5rem 0.65rem;
-  border: 1.5px solid var(--rosa);
-  border-radius: 10px;
-  background: #fff5f7;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.85rem;
 }
 
@@ -286,7 +288,7 @@
 .acabado {
   padding: 0.1rem 0.5rem;
   border: var(--borde);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--hueso);
   font-size: 0.74rem;
   font-weight: 500;
@@ -334,9 +336,10 @@
   gap: 0.1rem;
   margin: 0;
   padding: 0.5rem 0.65rem;
-  border: 1.5px solid var(--azul);
-  border-radius: 10px;
-  background: #f2f6ff;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--azul);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.9rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -365,7 +368,7 @@
   gap: 0.25rem 0.55rem;
   padding: 0.35rem 0.55rem;
   border: 1px solid var(--linea);
-  border-radius: 10px;
+  border-radius: var(--radio);
 }
 
 .medida {
@@ -424,7 +427,7 @@
   min-height: 44px;
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--gris);
   font: inherit;
@@ -473,7 +476,7 @@
   font-size: 1rem;
   padding: 0.5rem 0.7rem;
   border: 1.5px solid var(--trazo);
-  border-radius: 8px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
 }
@@ -488,7 +491,7 @@
 .confirmarDevolver {
   padding: 0.7rem 0.85rem;
   border: 1.5px solid var(--rosa);
-  border-radius: 10px;
+  border-radius: var(--radio);
   color: var(--tinta);
 }
 

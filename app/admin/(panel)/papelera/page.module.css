@@ -47,7 +47,7 @@
 .estado {
   padding: 0.1rem 0.55rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
   font-size: 0.74rem;
   color: var(--gris-claro);
 }

@@ -1,45 +1,56 @@
+/* Barra de pasos: la secuencia técnica del encargo, como el cajetín de un
+   plano. Papel de algodón, división principal de 1 px arriba y abajo, y los
+   pasos separados por hilos verticales. El que está en marcha va en
+   bermellón; los demás, en tinta o en gris. */
 .barra {
   background: var(--papel);
   border-bottom: 1px solid var(--linea);
 }
 
-/* --- Móvil: contador + barra fina --- */
+/* --- Móvil: contador + barra de avance --- */
 
 .movil {
   max-width: 1140px;
   margin: 0 auto;
-  padding: 0.7rem 18px 0.8rem;
+  padding: 0.6rem 18px 0.7rem;
 }
 
 .movilTexto {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 0.5rem;
-  font-size: 0.85rem;
-  color: var(--gris);
+  gap: 0.55rem;
+  margin: 0 0 0.45rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
 }
 
+/* El nombre del paso en el que está, en bermellón: es el único dato de la
+   franja que el cliente necesita leer. */
 .movilTitulo {
-  color: var(--tinta);
+  color: var(--bermellon);
   font-weight: 500;
+  letter-spacing: 0.06em;
 }
 
 .progreso {
-  height: 4px;
-  background: var(--linea);
-  border-radius: 999px;
+  height: 6px;
+  background: var(--hueso);
+  border: 1px solid var(--linea);
+  border-radius: 0;
   overflow: hidden;
 }
 
 .progresoRelleno {
   display: block;
   height: 100%;
-  background: var(--ia);
-  transition: width 0.3s ease;
+  background: var(--bermellon);
+  transition: width 0.3s linear;
 }
 
-/* --- Escritorio: los cuatro pasos con rótulo --- */
+/* --- Escritorio: los cuatro pasos, numerados y encadenados --- */
 
 .lista {
   display: none;
@@ -49,52 +60,79 @@
   padding: 0 28px;
   list-style: none;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 0;
 }
 
+/* Hilo vertical entre pasos: la retícula continúa, no hay huecos. */
 .paso {
   display: flex;
+  position: relative;
+  border-left: 1px solid var(--trazo);
+}
+
+.paso:first-child {
+  border-left: 0;
 }
 
 .enlace {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   width: 100%;
-  min-height: 44px;
-  padding: 0.6rem 1rem;
+  min-height: 46px;
+  padding: 0.6rem 0.9rem;
   text-decoration: none;
-  font-size: 0.9rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
   font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
+/* El número del paso, en caja recta y con el cero delante: 01, 02, 03, 04.
+   El cero lo pone la hoja de estilo, así que no hay un número escrito a
+   mano que se quede viejo si cambia el orden. */
 .circulo {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  grid-auto-flow: column;
+  min-width: 22px;
+  height: 20px;
+  padding-inline: 3px;
   border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 0.75rem;
+  border-radius: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
   flex-shrink: 0;
 }
 
-/* Paso actual: texto en violeta y el filete de luz debajo. */
+.circulo::before {
+  content: "0";
+}
+
+/* Paso en marcha: todo en bermellón y un filete de 2 px debajo, como el
+   rotulado de la carpeta que está sobre la mesa. */
 .actual .enlace {
   position: relative;
-  color: var(--azul);
-  font-weight: 600;
+  color: var(--bermellon);
+  font-weight: 500;
+}
+
+.actual .circulo {
+  background: var(--bermellon);
+  border-color: var(--bermellon);
+  color: #fff;
 }
 
 .actual .enlace::after {
   content: "";
   position: absolute;
-  left: 1rem;
-  right: 1rem;
+  left: 0;
+  right: 0;
   bottom: -1px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--ia);
+  border-radius: 0;
+  background: var(--bermellon);
 }
 
 .recorrido .enlace {

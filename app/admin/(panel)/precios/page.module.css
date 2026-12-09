@@ -54,7 +54,7 @@
   min-height: 44px;
   padding: 0.4rem 0.8rem;
   border: var(--borde);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
@@ -85,7 +85,7 @@
 .resumen {
   margin: 0;
   padding: 0.5rem 0.7rem;
-  border-radius: 12px;
+  border-radius: var(--radio);
   background: var(--hueso);
   font-size: 0.92rem;
   line-height: 1.5;
@@ -102,7 +102,7 @@
   padding: 0.45rem 0.8rem;
   font-size: 0.88rem;
   border: var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
@@ -131,7 +131,7 @@
   margin: 0;
   padding: 0.55rem 0.8rem;
   border: var(--borde);
-  border-radius: 12px;
+  border-radius: var(--radio);
   box-shadow: var(--sombra);
   background: var(--papel);
   font-size: 0.92rem;
@@ -139,7 +139,7 @@
 
 .mensajeMal {
   border-color: var(--rosa);
-  box-shadow: var(--sombra), var(--halo);
+  box-shadow: var(--halo);
   color: var(--rosa);
 }
 

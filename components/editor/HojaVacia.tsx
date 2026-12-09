@@ -97,7 +97,7 @@ function Marcas({ enX, enY }: { enX: (mm: number) => string; enY: (mm: number) =
   const lado = { width: enX(MARCA_LARGO_MM), height: enY(MARCA_LARGO_MM) };
   const x = enX(MARCA_INSERCION_MM);
   const y = enY(MARCA_INSERCION_MM);
-  const trazo = "1.5px solid var(--trazo)";
+  const trazo = "1px solid var(--tinta)";
 
   return (
     <>

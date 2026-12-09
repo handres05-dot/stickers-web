@@ -1,70 +1,114 @@
-/* Tokens de identidad-visual.md v3 (estilo Filete). Ningún componente define colores
-   propios: cambiar un valor aquí lo cambia en toda la tienda. */
+/* Tokens de identidad-visual.md v4 (estilo «Atelier Suizo de Imprenta»).
+   Ningún componente define colores propios: cambiar un valor aquí lo cambia
+   en toda la tienda.
+
+   La idea: la tienda se ve como la mesa de un taller de preimpresión. Papel
+   de algodón crudo, tinta negra, retícula continua de 1 px, rótulos
+   monoespaciados en mayúsculas y dos tintas planas — bermellón para actuar
+   y azul de plano técnico para medir. Ni degradados, ni sombras, ni brillos:
+   el único color vivo de la pantalla es el diseño del cliente. */
 
 :root {
-  /* Texto y superficies. Blanco puro: la página no compite con los
-     diseños del cliente, que son lo único que lleva color de verdad. */
-  --tinta: #0b0e1a;
-  --papel: #ffffff;
-  --hueso: #f6f7fb;
-  --gris: #525a78;
-  /* Subido de #8a92ad: no llegaba al contraste mínimo sobre blanco. */
-  --gris-claro: #6f7793;
-  --linea: #e1e6f2;
-  --trazo: #c9d0e4;
+  /* --- Superficies --- */
+  /* Papel de algodón crudo: el fondo de toda la tienda. */
+  --papel: #f7f5f0;
+  /* Hueso: agrupación, hover y fondos de sub-bloque. */
+  --hueso: #efece6;
+  /* Blanco puro de mesa de luz. SOLO el pliego y el lienzo de retoque: es
+     el papel de verdad, y nada más en la pantalla puede ser igual de
+     blanco, o el pliego deja de leerse como una hoja. */
+  --lienzo-blanco: #ffffff;
 
-  /* Fondos de zona: cada tipo de decisión tiene el suyo, para que los
-     bloques se distingan sin rayas ni marcos gruesos (Julio, 29-11-2026:
-     la página se veía blanca y vacía). El color es muy suave; el que
-     manda sigue siendo el diseño del cliente.
-       imagen   → violeta: lo que subes y montas
-       material → cian: lo que eliges para toda la hoja
-       resumen  → gris azulado: lo que ya está decidido */
-  --zona-imagen: #f4f1ff;
-  --zona-imagen-linea: #ddd4ff;
-  --zona-material: #ebf6ff;
-  --zona-material-linea: #c9e6f8;
-  --zona-resumen: #f6f7fb;
+  /* --- Tinta --- */
+  --tinta: #111111;
+  --gris: #4a4a46;
+  --gris-claro: #787772;
 
-  /* Luz RGB. Los filetes son hilos de 1px con este degradado. */
-  --cian: #00b8f5;
-  --violeta: #7a5cff;
-  --magenta: #ff2bd6;
-  --verde: #12c98f;
-  --ia: linear-gradient(100deg, var(--cian), var(--violeta) 48%, var(--magenta));
+  /* --- Retícula --- */
+  /* Divisiones principales: negras, de 1 px, continuas de borde a borde. */
+  --linea: #111111;
+  /* Sub-bloques internos: el mismo hilo, en gris piedra. */
+  --trazo: #c8c4ba;
 
-  /* Nombres heredados que usan los módulos. --rosa queda para avisos,
-     errores y lo que no tiene vuelta atrás. --azul sigue reservado a
-     "dónde estás": paso actual y foco de teclado. */
-  --rosa: #e5194a;
-  --rosa-oscuro: #c0103b;
-  --azul: #5a3dff;
-  --azul-oscuro: #4426e6;
+  /* --- Acento principal: Rojo Bermellón Internacional --- */
+  /* Botón principal, paso activo y llamadas a la acción. Nada más. */
+  --bermellon: #ff3b1d;
+  --bermellon-hover: #e02e12;
 
+  /* --- Acento técnico: Azul Plano Técnico --- */
+  /* Cotas en mm, herramienta puesta, interruptores, foco y botón
+     secundario con intención. */
+  --azul: #0044ff;
+  --azul-oscuro: #0033cc;
+
+  /* Tintas de las tiras de control del pliego. Decorativas: no salen en el
+     archivo que se imprime. */
+  --cmyk-c: #00a0d2;
+  --cmyk-m: #e5007e;
+  --cmyk-y: #f5d400;
+  --cmyk-k: #111111;
+
+  /* Nombres heredados que siguen usando los módulos. Se mantienen para no
+     tocar hoja por hoja lo que ya está bien resuelto, y apuntan al sistema
+     nuevo: no queda ni un degradado ni un color de luz en la tienda.
+       --ia      → tinta plana bermellón (antes el degradado RGB)
+       --rosa    → avisos, errores y lo que no tiene vuelta atrás
+       --violeta
+       --cian    → todo lo que antes era «luz» mide o señala: azul técnico
+       --magenta → lo que llamaba a actuar: bermellón
+       --verde   → confirmación */
+  --ia: var(--bermellon);
+  --rosa: #c81e14;
+  --rosa-oscuro: #a11710;
+  --violeta: var(--azul);
+  --cian: var(--azul);
+  --magenta: var(--bermellon);
+  --verde: #0f7a52;
+
+  /* --- Geometría --- */
+  /* Borde de sub-bloque: hilo gris piedra. Las divisiones principales usan
+     `1px solid var(--linea)` escrito a la vista, para que se lea que son
+     la retícula. */
   --borde: 1px solid var(--trazo);
-  --sombra: 0 1px 2px rgba(11, 14, 26, 0.04), 0 12px 32px -16px rgba(40, 44, 90, 0.22);
-  --sombra-chica: 0 1px 2px rgba(11, 14, 26, 0.05), 0 6px 16px -10px rgba(40, 44, 90, 0.25);
-  --halo: 0 0 0 4px rgba(122, 92, 255, 0.12);
-  /* Resplandor de luz bajo el botón principal: cian a un lado, magenta al
-     otro, violeta debajo. */
-  --brillo:
-    -10px 4px 22px -12px rgba(0, 184, 245, 0.55),
-    10px 4px 22px -12px rgba(255, 43, 214, 0.55),
-    0 8px 20px -12px rgba(122, 92, 255, 0.6);
-  --brillo-fuerte:
-    -12px 6px 28px -10px rgba(0, 184, 245, 0.6),
-    12px 6px 28px -10px rgba(255, 43, 214, 0.6),
-    0 10px 26px -10px rgba(122, 92, 255, 0.7);
-  --radio: 16px;
+  /* Esquinas rectas con micro-radio técnico. La jerarquía la da la
+     retícula, no la curva ni la elevación. */
+  --radio: 2px;
+  /* Nada de sombras difusas ni resplandores: en una mesa de taller todo
+     está apoyado. Se conservan los nombres para no romper los módulos. */
+  --sombra: none;
+  --sombra-chica: none;
+  --brillo: none;
+  --brillo-fuerte: none;
+  /* Lo que está puesto se marca con un aro de 2 px de azul técnico, como
+     el contacto de un interruptor. */
+  --halo: 0 0 0 2px var(--azul);
 
-  --cabecera-h: 56px;
+  /* Marcas de corte: cuatro escuadras de 10 px en las esquinas, del grosor
+     de un pelo. Se ponen con `background` sobre un pseudo-elemento mayor
+     que la pieza, así que no hacen falta ocho elementos vacíos. */
+  --marcas-corte:
+    linear-gradient(var(--trazo), var(--trazo)) 0 0 / 10px 1px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 0 0 / 1px 10px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 100% 0 / 10px 1px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 100% 0 / 1px 10px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 0 100% / 10px 1px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 0 100% / 1px 10px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 100% 100% / 10px 1px no-repeat,
+    linear-gradient(var(--trazo), var(--trazo)) 100% 100% / 1px 10px no-repeat;
+
+  /* Rejilla de preimpresión: cuadrícula de 8 mm sobre el papel, del grosor
+     de un pelo. Es lo que hay debajo del pliego en una mesa de montaje. */
+  --rejilla-linea: #e4e0d6;
+  --rejilla:
+    repeating-linear-gradient(to right, var(--rejilla-linea) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(to bottom, var(--rejilla-linea) 0 1px, transparent 1px 32px);
+
+  --cabecera-h: 60px;
 
   /* Escala de espacio: cada paso es el anterior por 1.618 (proporción
      áurea), desde una base de 8px. Un hueco entre controles de un mismo
      grupo usa un paso de los primeros; el hueco entre secciones enteras,
-     de los últimos. No todos los márgenes del sitio vienen de aquí —
-     donde ya encajaban no se tocaron—, pero es el criterio para lo nuevo
-     y para lo que se corrija. */
+     de los últimos. */
   --esp-1: 0.5rem; /* 8px: entre un control y su etiqueta */
   --esp-2: 0.8rem; /* 13px: entre botones de un mismo grupo */
   --esp-3: 1.3rem; /* 21px: entre bloques de un mismo panel */
@@ -72,14 +116,13 @@
   --esp-5: 3.4rem; /* 55px: entre secciones de página completa */
 
   /* Dos alturas de control, no siete: 44px es el mínimo táctil para
-     cualquier cosa que se toca (botón secundario, chip, paso numérico);
-     48px queda solo para `.boton`, la acción principal de cada pantalla. */
+     cualquier cosa que se toca; 48px queda solo para `.boton`. */
   --alto-control: 44px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --cabecera-h: 64px;
+    --cabecera-h: 68px;
   }
 }
 
@@ -96,28 +139,35 @@ body {
 body {
   background: var(--papel);
   color: var(--tinta);
-  font-family: var(--font-principal), system-ui, sans-serif;
+  font-family: var(--font-principal), "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Titulares: neogrotesca rotunda, mayúsculas y tracking cerrado. Es la voz
+   del taller — rótulo de caja, no titular de revista. */
 h1,
 h2,
 h3 {
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  text-transform: uppercase;
   text-wrap: balance;
   margin: 0 0 0.5em;
 }
 
 h1 {
-  font-size: clamp(2.25rem, 8vw, 4rem);
+  font-size: clamp(2.1rem, 7.5vw, 3.6rem);
 }
 
 h2 {
-  font-size: clamp(1.6rem, 4.5vw, 2.5rem);
+  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+}
+
+h3 {
+  font-size: 1.02rem;
 }
 
 p {
@@ -128,17 +178,32 @@ a {
   color: inherit;
 }
 
-/* Números que se comparan en columna: milímetros, precios, cantidades. */
+/* Rótulos técnicos: medidas en milímetros, precios, contadores, estados y
+   etiquetas de sección. Monoespaciada en mayúsculas, con las cifras del
+   mismo ancho para que alineen en columna. */
 .dato {
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
-/* El azul está reservado a "dónde estás": paso actual y foco de teclado. */
+/* Etiqueta de sección del taller: «01 //». Se dibuja con un contador, así
+   que no hay un número escrito a mano que se quede viejo al reordenar. */
+.etiqueta {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
+}
+
+/* El azul técnico marca el foco de teclado, como marca una cota. */
 :focus-visible {
   outline: 2px solid var(--azul);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: 2px;
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -163,134 +228,126 @@ a {
   }
 }
 
-/* Botón principal: relleno con la luz, letra blanca y resplandor debajo.
-   Mínimo 48px de alto para el pulgar. Uno por pantalla. */
+/* Botón principal: rectángulo de tinta bermellón, rótulo monoespaciado en
+   mayúsculas. Uno por pantalla. Sin sombra: está apoyado en la mesa. */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0.8rem 1.5rem;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  /* Relleno con la luz y letra blanca: la acción principal tiene que
-     verse desde el otro lado de la pantalla (Julio, 29-11-2026). Antes
-     era blanco con el filete girando, y se perdía entre tanto blanco. */
-  background: var(--ia);
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--bermellon);
+  border-radius: var(--radio);
+  background: var(--bermellon);
   color: #fff;
-  font: inherit;
-  font-weight: 600;
-  font-size: 1rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--brillo-fuerte);
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.12s linear, border-color 0.12s linear;
 }
 
 .boton:hover:not(:disabled) {
-  box-shadow: var(--brillo-fuerte);
-  filter: saturate(1.1) brightness(1.04);
+  background: var(--bermellon-hover);
+  border-color: var(--bermellon-hover);
+  filter: none;
 }
 
 .boton:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: none;
+  background: var(--tinta);
+  border-color: var(--tinta);
 }
 
 .boton:disabled {
   background: var(--hueso);
-  border-color: var(--linea);
+  border-color: var(--trazo);
   color: var(--gris-claro);
   box-shadow: none;
   animation: none;
   cursor: not-allowed;
 }
 
-/* Secundario: blanco con el trazo gris. Ahora que el principal va
-   relleno, la diferencia entre los dos se ve de un vistazo. */
+/* Secundario: papel con el filete negro de la retícula. */
 .boton--secundario {
   background: var(--papel);
-  border: 1.5px solid var(--trazo);
+  border: 1px solid var(--linea);
   color: var(--tinta);
   font-weight: 500;
   box-shadow: none;
 }
 
-
-
 .boton--secundario:hover:not(:disabled) {
-  background: var(--hueso);
-  border-color: var(--gris-claro);
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--papel);
 }
 
-/* Tarjeta: blanca, con un hilo gris y sombra suave. La luz solo aparece
-   en la arista de arriba, como un reflejo. */
+/* Ficha del taller: papel, filete negro de 1 px y esquinas rectas. Sin
+   sombra ni reflejo: la jerarquía la da la retícula. */
 .tarjeta {
   position: relative;
   background: var(--papel);
-  border: var(--borde);
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 
+/* La arista de luz de la v3 desaparece: un filete de color encima de cada
+   tarjeta era, multiplicado por cinco, el adorno que más ruido hacía. */
 .tarjeta::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 18px;
-  right: 18px;
-  height: 1px;
-  background: var(--ia);
-  opacity: 0.85;
-  pointer-events: none;
+  content: none;
 }
 
-/* Botón de herramienta: uno solo para toda la tienda, con el mismo aspecto
-   en todos los casos. Icono arriba y palabra debajo; un icono sin
-   etiqueta obliga a adivinar. 56px de alto, por encima del mínimo táctil.
-   Lo que distingue a unas herramientas de otras es dónde están agrupadas,
-   no cómo se ven. */
+/* Botón de herramienta: caja recta con el icono arriba y la palabra
+   debajo, en monoespaciada. Un icono sin etiqueta obliga a adivinar. */
 .herramienta {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 0.15rem;
+  gap: 0.2rem;
   min-width: 66px;
   min-height: 56px;
   padding: 0.4rem 0.5rem;
-  border: var(--borde);
-  border-radius: 12px;
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
-  font: inherit;
-  font-size: 0.72rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
   font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear;
 }
 
 .herramienta:hover:not(:disabled) {
   background: var(--hueso);
+  border-color: var(--linea);
 }
 
-/* Puesta: fondo lila muy claro, filete de luz y halo. Se distingue de un
-   vistazo de una herramienta apagada (que es gris y sin borde de color). */
+/* Puesta: azul técnico pleno, como el contacto de un interruptor dado.
+   Lo apagado es papel con hilo gris; no hay duda de cuál está en uso. */
 .herramienta--activa,
 .herramienta--activa:hover:not(:disabled) {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
-    var(--ia) border-box;
-  color: var(--tinta);
-  font-weight: 600;
-  box-shadow: var(--halo);
+  border: 1px solid var(--azul);
+  background: var(--azul);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
 }
 
 .herramienta:disabled {
   background: var(--hueso);
-  border-color: var(--linea);
+  border-color: var(--trazo);
   color: var(--gris-claro);
   cursor: not-allowed;
 }
@@ -302,20 +359,19 @@ a {
   color: var(--rosa);
 }
 
-/* Texto con el degradado de luz. Para una palabra o dos, nunca párrafos. */
+/* Palabra destacada: tinta bermellón plana. Para una palabra o dos. */
 .luz {
-  background: var(--ia);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--bermellon);
 }
 
-/* Filete suelto: separador de 1px con la luz. */
+/* División principal de la retícula. */
 .filete {
-  height: 1px;
+  height: 0;
   border: 0;
+  border-top: 1px solid var(--linea);
   margin: 0;
-  background: var(--ia);
+  background: none;
 }
-
-

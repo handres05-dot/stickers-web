@@ -17,15 +17,18 @@
   padding-bottom: 1.5rem;
 }
 
+/* Mesa de preimpresión: papel de algodón con la rejilla sutil del tablero,
+   enmarcada por la retícula. El pliego se apoya encima, en blanco puro. */
 .panelPliego {
   /* De aquí saca la hoja su ancho disponible (`cqw` en SheetPreview). */
   container-type: inline-size;
   display: grid;
   gap: var(--esp-2);
   justify-items: center;
-  background: var(--hueso);
-  padding-block: var(--esp-2) var(--esp-2);
-  border-bottom: 1px solid var(--linea);
+  background-color: var(--papel);
+  background-image: var(--rejilla);
+  padding: var(--esp-3) var(--esp-2);
+  border: 1px solid var(--linea);
 }
 
 /* Varias hojas, una al lado de otra. Si son muchas, se desplazan. */
@@ -46,7 +49,7 @@
   color: var(--gris);
   background: var(--papel);
   border: 1px solid var(--linea);
-  border-radius: 10px;
+  border-radius: var(--radio);
   padding: 0.5rem 0.8rem;
 }
 
@@ -64,36 +67,42 @@
   gap: var(--esp-1) var(--esp-2);
   margin: 0;
   padding-inline: var(--esp-2);
-  font-size: 0.9rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--gris);
 }
 
 /* La cifra va en una píldora del alto de la línea de texto: más grande
    competía con la hoja, que es lo que hay que mirar. */
+/* La cifra de piezas, en caja de tinta: es un contador de taller. */
 .contadorNumero {
   display: grid;
   place-items: center;
-  min-width: 1.618rem;
-  height: 1.618rem;
+  min-width: 1.5rem;
+  height: 1.4rem;
   padding-inline: var(--esp-1);
-  background: var(--ia);
-  color: #fff;
-  border-radius: 999px;
-  font-size: 0.85rem;
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: var(--radio);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
 }
 
 /* El material elegido, marcado con el filete de luz: es la decisión que
    define el precio y el tacto del sticker. */
+/* El material elegido, en etiqueta de azul técnico: es la decisión que
+   define el precio y el tacto del sticker. */
 .acabadoChip {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
-    var(--ia) border-box;
-  border-radius: 999px;
-  padding: 0.1rem var(--esp-2);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--tinta);
+  border: 1px solid var(--azul);
+  background: var(--papel);
+  border-radius: var(--radio);
+  padding: 0.14rem var(--esp-2);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--azul);
   white-space: nowrap;
 }
 
@@ -108,11 +117,12 @@
 
 .vistasTitulo {
   margin: 0;
-  font-size: 0.7rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
   font-weight: 500;
   color: var(--gris-claro);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
 }
 
 /* Los dos botones del mismo ancho: con el ancho de su palabra quedaban
@@ -127,13 +137,14 @@
 /* El detalle de las imágenes y "Repetir el pliego entero", debajo de la
    hoja: describen lo que hay en ella. Zona gris azulada: lo ya decidido,
    para leer, no para elegir. */
+/* Lo que lleva la hoja, para leer: fondo hueso y filete de la retícula. */
 .panelDetalle {
   display: grid;
   gap: var(--esp-3);
   align-content: start;
-  padding: var(--esp-2);
+  padding: var(--esp-3) var(--esp-2);
   border-radius: var(--radio);
-  background: var(--zona-resumen);
+  background: var(--hueso);
   border: 1px solid var(--linea);
 }
 
@@ -154,17 +165,19 @@
 .error,
 .aviso {
   margin: 0;
-  font-size: 0.88rem;
-  border: var(--borde);
+  font-size: 0.85rem;
+  border: 1px solid var(--trazo);
   border-radius: var(--radio);
-  padding: 0.75rem 0.9rem;
+  padding: 0.7rem 0.85rem;
   max-width: 44ch;
 }
 
-/* Aviso claro sin gritar: el rosa marca el borde, no inunda el bloque. */
+/* Aviso claro sin gritar: el rojo marca el filete de la izquierda, como el
+   sello de una hoja devuelta; no inunda el bloque. */
 .error {
   background: var(--papel);
   border-color: var(--rosa);
+  border-left-width: 3px;
   color: var(--tinta);
   font-weight: 500;
 }
@@ -174,18 +187,21 @@
   color: var(--gris);
 }
 
-/* Destello corto al llegar: llama la atención una vez y se apaga. */
+/* Destello corto al llegar: un aro de azul técnico que llama la atención
+   una vez y se apaga. */
 .materialesLlamada {
-  animation: llamada-material 0.9s ease-out 2;
-  border-radius: 12px;
+  animation: llamada-material 0.9s steps(1, end) 3;
+  border-radius: var(--radio);
 }
 
 @keyframes llamada-material {
-  0% {
-    box-shadow: 0 0 0 0 rgba(122, 92, 255, 0.4);
+  0%,
+  50% {
+    box-shadow: 0 0 0 2px var(--azul);
   }
+  51%,
   100% {
-    box-shadow: 0 0 0 12px rgba(122, 92, 255, 0);
+    box-shadow: 0 0 0 2px transparent;
   }
 }
 
@@ -217,6 +233,8 @@
    igual de alta que cualquier otro control (44px), no la caja de 56px
    que llevan las herramientas con icono. Centrada, porque en la rejilla
    todas miden lo mismo. */
+/* El material es una palabra, no un icono: una casilla de una línea, igual
+   de alta que cualquier otro control (44 px). */
 .materialOpcion {
   display: inline-flex;
   align-items: center;
@@ -225,34 +243,42 @@
   min-height: 44px;
   min-width: 0;
   padding: 0 0.4rem;
-  border: var(--borde);
-  border-radius: 999px;
+  border: 1px solid var(--trazo);
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   /* Siempre en una línea: "Vinilo blanco brillante" partido en dos hacía
-     esa píldora más alta que las otras. */
-  font-size: 0.8rem;
+     esa casilla más alta que las otras. */
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  white-space: nowrap;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  /* Dos líneas antes que salirse: "Vinilo blanco brillante" en
+     monoespaciada no cabe en media columna del panel. Las casillas de una
+     misma fila se estiran solas a la más alta, que es lo que mantiene la
+     rejilla cuadrada. */
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 0.3rem;
   cursor: pointer;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear;
 }
 
 .materialOpcion:hover {
   background: var(--hueso);
-  border-color: var(--gris-claro);
+  border-color: var(--linea);
 }
 
+/* Elegido: azul técnico pleno, como el interruptor dado de una máquina. */
 .materialOpcionActiva,
 .materialOpcionActiva:hover {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--papel), var(--papel)) padding-box,
-    var(--ia) border-box;
-  font-weight: 600;
-  box-shadow: var(--halo);
+  border: 1px solid var(--azul);
+  background: var(--azul);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
 }
 
 /* Solo con teclado: con `:focus-within`, tocar un material con el dedo le
@@ -274,6 +300,8 @@
   color: var(--gris);
 }
 
+/* Cajetín de pedido: franja fija abajo con el importe y el botón, separada
+   por una división principal de la retícula. */
 .barraCompra {
   position: fixed;
   bottom: 0;
@@ -301,23 +329,33 @@
 }
 
 .totalEtiqueta {
-  font-size: 0.75rem;
-  color: var(--gris);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gris-claro);
   font-weight: 500;
 }
 
+/* El importe, en monoespaciada tabular: es la cifra del albarán. */
 .totalImporte {
-  font-size: 1.618rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 /* Sin material no hay importe: lo que va en su sitio es una indicación,
    y se escribe como tal — a tamaño de texto y en gris, no con la cifra
    gorda que solo le corresponde a un precio. */
 .totalPendiente {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   line-height: 1.3;
   color: var(--gris);
 }
@@ -335,14 +373,17 @@
    hilo. Cada paso dice en qué estado está —hecho, ahora o después— con
    su marca, y solo el de ahora lleva la luz. Sustituye a los tres bloques
    de colores (violeta, cian, blanco) que competían entre sí. */
+/* Hoja de ruta del encargo: una ficha con los tres pasos en columna,
+   unidos por un hilo. Cada paso dice en qué estado está —hecho, ahora o
+   después— y solo el de ahora va en bermellón. */
 .recorrido {
   display: grid;
   gap: var(--esp-2);
   padding: var(--esp-3) var(--esp-2) var(--esp-2);
   background: var(--papel);
-  border: var(--borde);
+  border: 1px solid var(--linea);
   border-radius: var(--radio);
-  box-shadow: var(--sombra-chica);
+  box-shadow: none;
 }
 
 .pasos {
@@ -373,7 +414,7 @@
   top: 30px;
   bottom: 6px;
   width: 1px;
-  background: var(--linea);
+  background: var(--trazo);
 }
 
 .pasoHecho:not(:last-child)::before {
@@ -381,33 +422,36 @@
   opacity: 0.25;
 }
 
+/* La marca de estado de cada paso: una casilla recta, no un círculo. */
 .marca {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-top: 1px;
-  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
 }
 
+/* Hecho: casilla de tinta llena, como un visto estampado. */
 .marca_hecho {
   background: var(--tinta);
-  color: #fff;
+  color: var(--papel);
 }
 
-/* El paso de ahora: aro con la luz y un punto dentro. */
+/* Ahora: casilla de bermellón llena. Es el paso que está sobre la mesa. */
 .marca_ahora {
-  border: 2px solid transparent;
-  background:
-    radial-gradient(circle, var(--violeta) 0 4px, var(--papel) 4.5px) padding-box,
-    var(--ia) border-box;
-  box-shadow: var(--halo);
+  border: 1px solid var(--bermellon);
+  background: var(--bermellon);
+  box-shadow: none;
 }
 
+/* Después: casilla vacía con su filete. */
 .marca_despues {
-  border: 1.5px solid var(--trazo);
+  border: 1px solid var(--trazo);
   background: var(--papel);
 }
 
@@ -430,23 +474,30 @@
   min-height: 26px;
 }
 
+/* El título del paso, en monoespaciada y mayúsculas: es el rótulo de una
+   fase de producción. */
 .pasoTitulo {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--tinta);
 }
 
 .pasoAhora .pasoTitulo {
-  font-size: 1.08rem;
+  font-size: 0.8rem;
+  color: var(--bermellon);
 }
 
 .pasoDespues .pasoTitulo {
-  color: var(--gris);
+  color: var(--gris-claro);
 }
 
 .pasoDato {
-  font-size: 0.85rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
   color: var(--gris);
   white-space: nowrap;
 }
@@ -463,7 +514,7 @@
   width: 100%;
   min-height: 44px;
   padding-block: 0.55rem;
-  font-size: 0.95rem;
+  font-size: 0.72rem;
 }
 
 .anadir:focus-visible {
@@ -477,6 +528,12 @@
   float: left;
   width: 100%;
   padding: 0;
+}
+
+/* Rótulo de grupo del paso: el mismo que llevan los controles de medida. */
+.pasoCabeza {
+  border-bottom: 1px solid var(--trazo);
+  padding-bottom: 0.3rem;
 }
 
 .materiales {
@@ -500,7 +557,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  border-top: 1px solid var(--linea);
+  border-top: 1px solid var(--trazo);
   padding-top: var(--esp-2);
 }
 
@@ -607,7 +664,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
-    max-width: 560px;
+    max-width: 640px;
     margin-inline: auto;
     width: 100%;
   }

@@ -44,9 +44,10 @@
 .error {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border: 1.5px solid var(--rosa);
-  border-radius: 12px;
-  background: #fff5f7;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.9rem;
 }
 
@@ -56,8 +57,8 @@
   margin: 0;
   padding: 0.7rem 0.85rem;
   border: 2px dashed var(--azul);
-  border-radius: 12px;
-  background: #f2f6ff;
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.85rem;
   line-height: 1.45;
 }

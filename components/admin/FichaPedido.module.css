@@ -61,7 +61,7 @@
 .estado {
   padding: 0.15rem 0.6rem;
   border: var(--borde);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--hueso);
   font-size: 0.75rem;
   font-weight: 500;
@@ -98,9 +98,10 @@
   gap: 0.1rem;
   margin: 0;
   padding: 0.55rem 0.7rem;
-  border: 1.5px solid var(--azul);
-  border-radius: 10px;
-  background: #f2f6ff;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--azul);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.9rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -128,7 +129,7 @@
 .medidas li {
   padding: 0.05rem 0.45rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
 }
 
 .medidaAvisa {
@@ -180,7 +181,7 @@
   min-height: 48px;
   padding: 0 0.8rem;
   border: 2px solid currentColor;
-  border-radius: 10px;
+  border-radius: var(--radio);
   font-size: 1.05rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;

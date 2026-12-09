@@ -17,12 +17,16 @@
 
 /* El código de pedido acompaña, no compite: es la referencia para
    preguntar por él (FR-023a), no el protagonista de la pantalla. */
+/* El número de encargo, como el sello de una carpeta de trabajo. */
 .codigo {
   margin: 0;
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
-  font-size: 0.85rem;
+  border-radius: var(--radio);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--gris);
 }
 
@@ -68,7 +72,7 @@
   margin-right: 0.45rem;
   padding: 0.1rem 0.5rem;
   border: var(--borde);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--hueso);
   color: var(--tinta);
   font-size: 0.78rem;
@@ -110,7 +114,7 @@
   padding: 0.6rem 0.75rem;
   border-left: 4px solid var(--azul);
   background: var(--hueso);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radio) var(--radio) 0;
   font-size: 0.88rem;
   color: var(--gris);
 }
@@ -143,14 +147,14 @@
   width: 52px;
   height: 52px;
   border: var(--borde);
-  border-radius: 9px;
+  border-radius: var(--radio);
   overflow: hidden;
-  background-color: #fff;
+  background-color: var(--lienzo-blanco);
   background-image:
-    linear-gradient(45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(-45deg, #e8e6ec 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8e6ec 75%),
-    linear-gradient(-45deg, transparent 75%, #e8e6ec 75%);
+    linear-gradient(45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e1d9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e1d9 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e1d9 75%);
   background-size: 10px 10px;
   background-position: 0 0, 0 5px, 5px -5px, -5px 0;
 }
@@ -179,12 +183,15 @@
   color: var(--gris);
 }
 
+/* Nota al margen de una prueba de imprenta: filete rojo a la izquierda,
+   sin fondo de color. */
 .avisoResolucion {
   margin-top: 0.3rem;
-  padding: 0.5rem 0.6rem;
-  border: 1.5px solid var(--rosa);
-  border-radius: 10px;
-  background: #fff5f7;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
+  border-radius: var(--radio);
+  background: var(--papel);
   font-size: 0.83rem;
   line-height: 1.45;
   color: var(--tinta);
@@ -216,11 +223,26 @@
   padding: var(--esp-2);
 }
 
+/* El distintivo de verificación técnica delante del total: el pedido está
+   revisado y cuadrado. Va en la hoja de estilo porque no depende del
+   idioma. */
 .resumenTitulo {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
+  padding-bottom: var(--esp-1);
+  border-bottom: 1px solid var(--linea);
+}
+
+.resumenTitulo::before {
+  content: "[✓]";
+  margin-right: 0.5em;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--azul);
 }
 
 .cuentas {

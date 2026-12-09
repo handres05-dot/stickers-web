@@ -1,4 +1,4 @@
-/* ES / CA en mono, sin caja: el idioma puesto se subraya con la luz. */
+/* ES / CA en mono, sin caja: el idioma puesto se subraya en bermellón. */
 .selector {
   display: inline-flex;
   gap: 2px;
@@ -34,8 +34,8 @@
   left: 25%;
   right: 25%;
   bottom: 9px;
-  height: 1px;
-  background: var(--ia);
+  height: 2px;
+  background: var(--bermellon);
 }
 
 .opcion:focus-visible {

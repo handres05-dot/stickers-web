@@ -7,7 +7,7 @@
   padding: 0.9rem 1rem;
   border: 2px dashed var(--azul);
   border-radius: var(--radio);
-  background: #f2f6ff;
+  background: var(--papel);
 }
 
 .titulo {
@@ -29,7 +29,7 @@
   min-height: 44px;
   padding: 0.5rem 1rem;
   border: 1.5px solid var(--azul);
-  border-radius: 10px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--azul);
   font: inherit;

@@ -2,30 +2,44 @@
    está listo es peor que no tenerlo. */
 .aviso {
   padding: 0.9rem 1rem;
-  border: 1.5px solid var(--rosa);
+  border: 1px solid var(--trazo);
+  border-left: 3px solid var(--rosa);
   border-radius: var(--radio);
-  background: #fff5f7;
+  background: var(--papel);
 }
 
+/* Hueco por rellenar: una casilla con su filete rojo, como la que queda
+   en blanco en un formulario de imprenta. Sin fondo de color. */
 .falta {
-  padding: 0 0.25em;
-  border-radius: 4px;
-  background: #ffe4ea;
+  padding: 0 0.3em;
+  border: 1px dashed var(--rosa);
+  border-radius: var(--radio);
+  background: var(--papel);
   color: var(--rosa-oscuro);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.86em;
   font-weight: 500;
 }
 
 .fecha {
-  color: var(--gris);
-  font-size: 0.92rem;
+  color: var(--gris-claro);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
+/* Índice de las páginas legales: rótulos de taller sobre la retícula. */
 .indice {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1rem;
+  gap: 0.4rem 1.2rem;
   margin: 0 0 1.5rem;
-  padding: 0;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--trazo);
   list-style: none;
-  font-size: 0.95rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

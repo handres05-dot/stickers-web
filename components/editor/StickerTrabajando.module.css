@@ -4,21 +4,22 @@
   display: block;
 }
 
-/* La pieza: el relleno suave de "lo que sube el cliente". */
+/* La pieza: el papel del que se recorta. */
 .pieza {
-  fill: var(--zona-imagen);
-  stroke: var(--zona-imagen-linea);
+  fill: var(--hueso);
+  stroke: var(--trazo);
 }
 
-/* La línea de corte se va dibujando por donde ya ha pasado la cuchilla. */
+/* La línea de corte se va dibujando por donde ya ha pasado la cuchilla.
+   Azul técnico: es una línea de trazado, como la de un plano. */
 .corte {
-  stroke: var(--violeta);
+  stroke: var(--azul);
   stroke-dasharray: 100;
   animation: corte-traza 2.6s linear infinite;
 }
 
 .cuchilla {
-  fill: var(--cian);
+  fill: var(--bermellon);
   /* El mismo contorno que el trazado de arriba. */
   offset-path: path("M24.0 11.5 L27.64 20.48 L37.31 21.17 L29.9 27.42 L32.23 36.83 L24.0 31.7 L15.77 36.83 L18.1 27.42 L10.69 21.17 L20.36 20.48 Z");
   offset-rotate: 0deg;

@@ -59,7 +59,7 @@
 .repite {
   margin-left: 0.4rem;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--tinta);
   color: var(--papel);
   font-size: 0.7rem;

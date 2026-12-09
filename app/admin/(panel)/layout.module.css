@@ -28,16 +28,20 @@
   /* 44 px de zona tactil (principio XII): estaban en 36 y en un movil eso
      se falla con el pulgar. */
   min-height: 44px;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radio);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .enlace:hover {
-  background: var(--papel);
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 .buscador {
@@ -60,32 +64,35 @@
   min-height: 44px;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.85rem;
 }
 
 .entrada:hover {
-  border-color: var(--gris-claro);
+  border-color: var(--tinta);
 }
 
 .salir {
   margin-left: auto;
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--linea);
-  border-radius: 999px;
+  border-radius: var(--radio);
   background: transparent;
   color: var(--gris);
-  font: inherit;
-  font-size: 0.85rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .salir:hover {
-  border-color: var(--gris-claro);
-  color: var(--tinta);
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
 }
 
 /* Ocupa el mismo sitio que el botón de salir. Discreto a propósito: es un
@@ -94,10 +101,13 @@
 .abierto {
   margin-left: auto;
   padding: 0.4rem 0.8rem;
-  border: 1.5px dashed var(--trazo);
-  border-radius: 999px;
+  border: 1px dashed var(--trazo);
+  border-radius: var(--radio);
   color: var(--gris-claro);
-  font-size: 0.85rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: help;
 }

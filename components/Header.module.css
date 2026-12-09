@@ -1,23 +1,17 @@
-/* Cabecera blanca y translúcida. Su borde de abajo es el primer filete de
-   luz que ve el cliente. */
+/* Cabecera de taller: papel de algodón y una división principal de 1 px de
+   tinta negra que la separa del resto. Sin transparencia ni desenfoque —
+   es una pieza apoyada, no un cristal. */
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--cabecera-h);
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
-  backdrop-filter: saturate(1.4) blur(10px);
+  background: var(--papel);
+  border-bottom: 1px solid var(--linea);
 }
 
 .header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--ia);
+  content: none;
 }
 
 .interior {
@@ -42,45 +36,53 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
+/* Enlaces de la cabecera: rótulo monoespaciado en mayúsculas, como el
+   lomo de una carpeta de trabajo. */
 .navLink {
   display: none;
   color: var(--gris);
   text-decoration: none;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 500;
-  font-size: 0.92rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radio);
 }
 
 .navLink:hover {
-  color: var(--tinta);
-  background: var(--hueso);
+  color: var(--papel);
+  background: var(--tinta);
 }
 
-/* Acción principal: siempre visible, también en móvil. Píldora negra con
-   un hilo de luz: es lo único oscuro de la cabecera. */
+/* Acción principal: rectángulo de bermellón, siempre visible, también en
+   móvil. Es lo único con color pleno de la cabecera. */
 .accion {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0.4rem 1.1rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background:
-    linear-gradient(var(--tinta), var(--tinta)) padding-box,
-    var(--ia) border-box;
+  border: 1px solid var(--bermellon);
+  border-radius: var(--radio);
+  background: var(--bermellon);
   color: #fff;
   text-decoration: none;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 500;
-  font-size: 0.92rem;
-  transition: box-shadow 0.2s ease;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.12s linear, border-color 0.12s linear;
 }
 
 .accion:hover {
-  box-shadow: var(--halo);
+  box-shadow: none;
+  background: var(--bermellon-hover);
+  border-color: var(--bermellon-hover);
 }
 
 @media (min-width: 768px) {
