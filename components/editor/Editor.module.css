@@ -5,15 +5,33 @@
 /* Entre bloques, el paso grande de la escala áurea; dentro de cada bloque,
    los pequeños. Así se lee qué va junto sin necesidad de rayas. */
 .editor {
+  /* Lo que el editor NO tiene: cabecera pegada arriba, barra de pasos,
+     margen de la página y, en móvil, la barra de compra fija. De aquí sale
+     el alto de la hoja, para que quepa siempre en la pantalla en vez de
+     ocupar un porcentaje fijo que acierta en un móvil y falla en el
+     siguiente. Los dos números sueltos son los altos reales de la barra de
+     pasos (StepBar) y del margen de la página. */
+  --editor-fuera: calc(var(--cabecera-h) + 58px + 24px + 5rem);
+  /* La hoja se lleva poco más de la mitad de lo que queda: así, al llegar,
+     se ve entera y debajo asoma ya el primer paso. Con los dos tercios de
+     antes el paso quedaba fuera y había que desplazar para encontrarlo. */
+  --hoja-alto: calc((100svh - var(--editor-fuera)) * 0.58);
+  /* Lo mismo para la mesa de trabajo: la imagen se queda con lo que sobra
+     tras las herramientas, las medidas y "Listo" (unas 23rem), sin bajar
+     de 240px ni pasar de media pantalla. */
+  --lienzo-alto: max(240px, min(46svh, calc(100svh - var(--editor-fuera) - 23rem)));
+
   display: grid;
-  gap: var(--esp-3);
+  gap: var(--esp-2);
   /* Espacio para que la barra de compra fija no tape el último control. */
   padding-bottom: 5.5rem;
 }
 
 /* Con la mesa de trabajo abierta no hay barra de compra fija: el único
-   camino hacia adelante es "Añadir al pliego", y no hay que dejarle hueco. */
+   camino hacia adelante es "Añadir al pliego", y no hay que dejarle hueco
+   —tampoco al calcular cuánta pantalla queda para la imagen. */
 .editando {
+  --editor-fuera: calc(var(--cabecera-h) + 58px + 24px);
   padding-bottom: 1.5rem;
 }
 
@@ -21,10 +39,11 @@
   /* De aquí saca la hoja su ancho disponible (`cqw` en SheetPreview). */
   container-type: inline-size;
   display: grid;
-  gap: var(--esp-2);
+  gap: var(--esp-1);
   justify-items: center;
+  align-content: start;
   background: var(--hueso);
-  padding-block: var(--esp-2) var(--esp-2);
+  padding-block: var(--esp-1);
   border-bottom: 1px solid var(--linea);
 }
 
@@ -54,17 +73,25 @@
   color: var(--tinta);
 }
 
-/* Cifra, texto y material: si no caben en una línea, el material baja a
-   la siguiente en vez de salirse por el borde. */
-.contador {
+/* Todo lo que va bajo la hoja, en una sola franja: cuántos stickers lleva
+   y las dos ayudas de vista. Antes eran tres bloques apilados —cuenta,
+   rótulo y botones— y entre los tres se comían media pantalla de móvil. */
+.bajoHoja {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--esp-1) var(--esp-2);
-  margin: 0;
+  width: 100%;
   padding-inline: var(--esp-2);
-  font-size: 0.9rem;
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+  margin: 0;
+  font-size: 0.85rem;
   color: var(--gris);
 }
 
@@ -73,8 +100,8 @@
 .contadorNumero {
   display: grid;
   place-items: center;
-  min-width: 1.618rem;
-  height: 1.618rem;
+  min-width: 1.45rem;
+  height: 1.45rem;
   padding-inline: var(--esp-1);
   background: var(--ia);
   color: #fff;
@@ -82,46 +109,36 @@
   font-size: 0.85rem;
 }
 
-/* El material elegido, marcado con el filete de luz: es la decisión que
-   define el precio y el tacto del sticker. */
-.acabadoChip {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(#f4f1ff, #f4f1ff) padding-box,
-    var(--ia) border-box;
+/* Ayudas de vista: el mismo botón de siempre (.herramienta), pero tumbado
+   en píldora. Son dos interruptores de mirar, no acciones: al lado de la
+   cuenta pesan lo justo, y en caja de 56px competían con la hoja. El
+   rótulo "solo para ver · no se imprime" se queda como etiqueta del grupo
+   para quien usa lector; escrito en pantalla era jerga de taller que no
+   ayudaba a decidir nada. */
+.vistas {
+  display: flex;
+  gap: var(--esp-1);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.vistas :global(.herramienta) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  padding: 0.1rem var(--esp-2);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--tinta);
+  font-size: 0.78rem;
   white-space: nowrap;
 }
 
-/* Ayudas de vista: el botón es el mismo de siempre (.herramienta). Lo que
-   avisa de que esto no se imprime es el rótulo del grupo, no un aspecto
-   distinto. */
-.vistas {
-  display: grid;
-  gap: var(--esp-1);
-  justify-items: center;
-}
-
-.vistasTitulo {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: var(--gris-claro);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-/* Los dos botones del mismo ancho: con el ancho de su palabra quedaban
-   uno grande y otro pequeño, sin motivo. */
-.vistasBotones {
-  display: grid;
-  grid-template-columns: repeat(2, 8rem);
-  gap: var(--esp-2);
-  justify-content: center;
+.vistas :global(.herramienta) svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* El detalle de las imágenes y "Repetir el pliego entero", debajo de la
@@ -129,7 +146,7 @@
    para leer, no para elegir. */
 .panelDetalle {
   display: grid;
-  gap: var(--esp-3);
+  gap: var(--esp-2);
   align-content: start;
   padding: var(--esp-2);
   border-radius: var(--radio);
@@ -229,13 +246,14 @@
   border-radius: 999px;
   background: var(--papel);
   color: var(--tinta);
-  /* Siempre en una línea: "Vinilo blanco brillante" partido en dos hacía
-     esa píldora más alta que las otras. */
-  font-size: 0.8rem;
+  /* Dos líneas como mucho: en la columna estrecha del ordenador "Vinilo
+     blanco brillante" en una sola se salía de su píldora. Partido cabe, y
+     con 44px de alto mínimo la fila sigue midiendo lo mismo que las otras. */
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: 1.2;
-  white-space: nowrap;
+  line-height: 1.15;
+  padding-block: 0.3rem;
   cursor: pointer;
   transition: background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -338,7 +356,8 @@
 .recorrido {
   display: grid;
   gap: var(--esp-2);
-  padding: var(--esp-3) var(--esp-2) var(--esp-2);
+  align-content: start;
+  padding: var(--esp-2);
   background: var(--papel);
   border: var(--borde);
   border-radius: var(--radio);
@@ -359,7 +378,7 @@
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   column-gap: var(--esp-2);
-  padding-bottom: var(--esp-3);
+  padding-bottom: var(--esp-2);
 }
 
 .paso:last-child {
@@ -413,7 +432,7 @@
 
 .pasoCuerpo {
   display: grid;
-  gap: var(--esp-2);
+  gap: var(--esp-1);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -427,7 +446,7 @@
   justify-content: space-between;
   gap: var(--esp-2);
   margin: 0;
-  min-height: 26px;
+  min-height: 24px;
 }
 
 .pasoTitulo {
@@ -451,10 +470,18 @@
   white-space: nowrap;
 }
 
+/* La ayuda solo acompaña al paso en el que se está. En uno ya resuelto es
+   una frase que ya no hace falta leer y que empuja hacia abajo lo que sí.
+   El de después tampoco la necesita: su sitio es cuando llegue el turno. */
 .pasoAyuda {
-  margin: calc(var(--esp-1) - var(--esp-2)) 0 0;
-  font-size: 0.82rem;
+  margin: 0;
+  font-size: 0.8rem;
   color: var(--gris);
+}
+
+.pasoHecho .pasoAyuda,
+.pasoDespues .pasoAyuda {
+  display: none;
 }
 
 /* "Añadir otra imagen": botón secundario a lo ancho. Es la acción de
@@ -462,8 +489,8 @@
 .anadir {
   width: 100%;
   min-height: 44px;
-  padding-block: 0.55rem;
-  font-size: 0.95rem;
+  padding-block: 0.45rem;
+  font-size: 0.92rem;
 }
 
 .anadir:focus-visible {
@@ -528,26 +555,35 @@
 
 @media (min-width: 900px) {
   /*
-   * Izquierda: el recorrido, que acompaña al bajar (es lo único de esa
-   * columna, así que no puede pisar nada). Derecha: la hoja y, debajo,
-   * el detalle de lo que lleva.
+   * En ordenador el editor cabe en la pantalla, sin desplazar: una franja
+   * de alto fijo con lo que queda bajo la cabecera y la barra de pasos.
+   * Izquierda, el recorrido y debajo el detalle de lo que lleva la hoja;
+   * derecha, la hoja, a la altura de las dos.
    */
+  .editor,
+  .editando {
+    --editor-fuera: calc(var(--cabecera-h) + 45px + 5rem);
+  }
+
   .editor {
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    /* Tope de 600px: con pantallas muy altas la hoja se volvía enorme sin
+       enseñar nada más; lo que sobra se reparte como aire. */
+    --hoja-alto: min(calc(100svh - var(--editor-fuera) - 5.5rem), 600px);
+
+    grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
     grid-template-areas:
       "recorrido pliego"
-      "recorrido detalle";
-    grid-template-rows: auto 1fr;
+      "detalle pliego";
+    grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
-    gap: 2rem 3rem;
+    height: calc(100svh - var(--editor-fuera));
+    gap: var(--esp-3) var(--esp-4);
     padding-bottom: 0;
   }
 
   .recorrido {
     grid-area: recorrido;
     padding: var(--esp-3) var(--esp-3) var(--esp-2);
-    position: sticky;
-    top: calc(var(--cabecera-h) + var(--esp-3));
   }
 
   /* En ordenador el último paso vive en la tarjeta y no hay barra fija. */
@@ -556,7 +592,7 @@
   }
 
   .paso:nth-last-child(2) {
-    padding-bottom: var(--esp-3);
+    padding-bottom: var(--esp-2);
   }
 
   .paso:nth-last-child(2)::before {
@@ -580,21 +616,28 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
-    max-width: 640px;
+    height: auto;
+    /* La mesa, del ancho de lo que lleva dentro: con 640px la imagen
+       cuadrada quedaba pequeña en el centro de una tarjeta ancha. */
+    max-width: 560px;
     margin: 0 auto;
   }
 
   .panelPliego {
     grid-area: pliego;
+    align-self: start;
     padding-block: 0;
     border-bottom: 0;
   }
 
+  /* Si el pedido lleva muchas imágenes, la lista se desplaza dentro de su
+     columna: la hoja y los pasos no se mueven de donde están. */
   .panelDetalle {
     grid-area: detalle;
-    justify-self: center;
+    justify-self: stretch;
     width: 100%;
-    max-width: 520px;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .panelDetalle .copiasHoja {
@@ -607,6 +650,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
+    height: auto;
     max-width: 560px;
     margin-inline: auto;
     width: 100%;
@@ -614,5 +658,33 @@
 
   .vacio .panelPliego {
     grid-area: auto;
+  }
+}
+
+/* Desde aquí caben las tres columnas: lo que hay que hacer, la hoja y lo
+   que lleva puesto. Así nada queda fuera de la pantalla y la hoja no tiene
+   que crecer para llenar su columna. */
+@media (min-width: 1180px) {
+  .editor {
+    grid-template-columns: minmax(290px, 330px) minmax(0, 1fr) minmax(260px, 310px);
+    grid-template-areas: "recorrido pliego detalle";
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--esp-4);
+  }
+
+  /* Cada columna de los lados se desplaza por dentro si su contenido no
+     cabe; la hoja, nunca. */
+  .recorrido,
+  .panelDetalle {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .editando,
+  .vacio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    grid-template-rows: none;
   }
 }

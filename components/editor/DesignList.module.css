@@ -3,18 +3,20 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--esp-2);
+  gap: var(--esp-1);
 }
 
 /* Miniatura, datos y "Editar" en una sola fila, también en el móvil.
    Antes, en pantallas estrechas, "Editar" bajaba a una fila propia y la
    ficha crecía con un hueco blanco a la derecha de los datos. */
+/* Ficha estrecha: la miniatura y los botones encogidos lo justo para que
+   quepan tres imágenes sin desplazar en una columna de ordenador. */
 .item {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--esp-2) var(--esp-2);
-  padding: var(--esp-2);
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem var(--esp-1);
+  padding: var(--esp-1);
   background: var(--papel);
   border: var(--borde);
   border-radius: var(--radio);
@@ -24,8 +26,8 @@
 .miniatura {
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   border: var(--borde);
   border-radius: 9px;
   overflow: hidden;
@@ -55,7 +57,7 @@
    hasta que abre el sobre. */
 .medida {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--tinta);
   line-height: 1.2;
@@ -69,8 +71,11 @@
 
 .cuentas {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: var(--gris);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cuentas .dato {
@@ -108,9 +113,9 @@
 /* Arriba, a la altura de la medida: el ojo lee la ficha de izquierda a
    derecha y se encuentra la acción al final de la primera línea. */
 .editar {
-  align-self: start;
+  align-self: center;
   min-height: 44px;
-  padding: 0.4rem var(--esp-2);
+  padding: 0.4rem 0.7rem;
   border: 1px solid var(--linea);
   border-radius: 999px;
   background: var(--papel);
