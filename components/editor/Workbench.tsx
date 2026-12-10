@@ -252,6 +252,11 @@ export function Workbench({
         </button>
       </div>
 
+      {/* Todo lo que no es la imagen ni las herramientas: medidas, borde,
+          avisos y el botón de salida. En móvil no es nada (`display:
+          contents`); en ordenador ancho es la columna de la derecha, al
+          lado de la imagen, en vez de una pila debajo. */}
+      <div className={styles.controles}>
       {/* Los tres ajustes comparten control: flechas y número. */}
       <div className={styles.ajustes}>
         {/* FR-007: los dos lados van enlazados por la proporción del
@@ -376,6 +381,7 @@ export function Workbench({
       <button type="button" className={`boton ${styles.listo}`} onClick={onListo} disabled={ocupado}>
         {esNuevo ? t.anadirAlPliego : t.listo}
       </button>
+      </div>
     </section>
   );
 }
