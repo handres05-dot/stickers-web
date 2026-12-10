@@ -566,9 +566,11 @@
   }
 
   .editor {
-    /* Tope de 600px: con pantallas muy altas la hoja se volvía enorme sin
-       enseñar nada más; lo que sobra se reparte como aire. */
-    --hoja-alto: min(calc(100svh - var(--editor-fuera) - 5.5rem), 600px);
+    /* La hoja se queda con todo el alto de la pantalla menos la franja de
+       debajo (5.5rem). El tope de 760px es para pantallas muy altas, donde
+       crecer más no enseña nada nuevo; por debajo de 1000px de pantalla no
+       llega a tocar, así que manda siempre lo que de verdad cabe. */
+    --hoja-alto: min(calc(100svh - var(--editor-fuera) - 5.5rem), 760px);
 
     grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
     grid-template-areas:
@@ -576,7 +578,10 @@
       "detalle pliego";
     grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
-    height: calc(100svh - var(--editor-fuera));
+    /* Tope, no alto fijo: el editor nunca pasa de la pantalla, pero
+       cuando ocupa menos tampoco deja un hueco muerto debajo de las
+       columnas — el pie de la página sube a ocuparlo. */
+    max-height: calc(100svh - var(--editor-fuera));
     gap: var(--esp-3) var(--esp-4);
     padding-bottom: 0;
   }
@@ -616,7 +621,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
-    height: auto;
+    max-height: none;
     /* La mesa, del ancho de lo que lleva dentro: la imagen cuadrada y la
        barra de herramientas quedan casi del mismo ancho, en vez de una
        imagen pequeña en el centro de una tarjeta ancha. */
@@ -651,7 +656,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
-    height: auto;
+    max-height: none;
     max-width: 560px;
     margin-inline: auto;
     width: 100%;
@@ -666,8 +671,12 @@
    que lleva puesto. Así nada queda fuera de la pantalla y la hoja no tiene
    que crecer para llenar su columna. */
 @media (min-width: 1180px) {
+  /* Mesa de trabajo en horizontal: lo que hay que hacer a la izquierda, la
+     hoja en medio y lo que lleva puesto a la derecha, los tres a la vez y
+     del alto de la pantalla. Las columnas de los lados crecen con el marco
+     ancho: con 310px el detalle partía "6 copias · 9,69 €" en dos líneas. */
   .editor {
-    grid-template-columns: minmax(290px, 330px) minmax(0, 1fr) minmax(260px, 310px);
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr) minmax(280px, 360px);
     grid-template-areas: "recorrido pliego detalle";
     grid-template-rows: minmax(0, 1fr);
     gap: var(--esp-4);
@@ -687,5 +696,15 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
+  }
+
+  /* La mesa se pone en horizontal (ver Workbench.module.css), así que
+     necesita el ancho de las dos columnas; y la imagen, que ya no tiene
+     nada debajo salvo las herramientas, se queda con casi todo el alto:
+     las 9rem son esa barra más los márgenes de la tarjeta. */
+  .editando {
+    --lienzo-alto: max(240px, calc(100svh - var(--editor-fuera) - 9rem));
+
+    max-width: 980px;
   }
 }

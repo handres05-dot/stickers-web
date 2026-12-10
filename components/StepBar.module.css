@@ -6,7 +6,7 @@
 /* --- Móvil: contador + barra fina --- */
 
 .movil {
-  max-width: 1140px;
+  max-width: var(--marco-ancho, 1140px);
   margin: 0 auto;
   padding: 0.7rem 18px 0.8rem;
 }
@@ -44,7 +44,7 @@
 .lista {
   display: none;
   width: 100%;
-  max-width: 1140px;
+  max-width: var(--marco-ancho, 1140px);
   margin: 0 auto;
   padding: 0 28px;
   list-style: none;

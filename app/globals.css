@@ -150,11 +150,24 @@ a {
   }
 }
 
+/* El ancho de toda la tienda. Lo normal son 1140px, la medida de lectura;
+   una página puede pedir uno mayor marcándose con `data-marco="ancho"`, y
+   entonces la cabecera, la barra de pasos, el contenido y el pie se
+   ensanchan a la vez y siguen alineados entre sí. */
 .contenedor {
   width: 100%;
-  max-width: 1140px;
+  max-width: var(--marco-ancho, 1140px);
   margin: 0 auto;
   padding-inline: 18px;
+}
+
+/* El editor es una mesa de trabajo, no una página de lectura: desde esta
+   anchura la hoja y sus dos paneles caben de verdad uno al lado del otro,
+   y encerrarlos en 1140px dejaba media pantalla vacía. */
+@media (min-width: 1180px) {
+  body:has([data-marco="ancho"]) {
+    --marco-ancho: 1440px;
+  }
 }
 
 @media (min-width: 768px) {

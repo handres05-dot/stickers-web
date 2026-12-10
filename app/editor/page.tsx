@@ -34,7 +34,8 @@ export default async function EditorPage({
   return (
     <>
       <StepBar pasoActual={1} />
-      <div className={`contenedor ${styles.pagina}`}>
+      {/* Marco ancho: el editor usa toda la pantalla en ordenador. */}
+      <div className={`contenedor ${styles.pagina}`} data-marco="ancho">
         <ConfigQuitafondos
           urlModelo={process.env.URL_MODELO_FONDO ?? process.env.NEXT_PUBLIC_URL_MODELO_FONDO ?? ""}
           urlMotor={process.env.URL_MOTOR_FONDO ?? process.env.NEXT_PUBLIC_URL_MOTOR_FONDO ?? ""}

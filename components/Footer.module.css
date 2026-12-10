@@ -17,7 +17,7 @@
 
 .interior {
   width: 100%;
-  max-width: 1140px;
+  max-width: var(--marco-ancho, 1140px);
   margin: 0 auto;
   padding: 2.5rem 18px;
   display: grid;
