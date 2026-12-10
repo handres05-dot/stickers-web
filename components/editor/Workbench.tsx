@@ -155,7 +155,7 @@ export function Workbench({
       <div className={styles.herramientas} role="group" aria-label={t.herramientas}>
         <button
           type="button"
-          className={`herramienta ${diseno.sinFondo ? "herramienta--activa" : ""}`}
+          className={`${styles.util} ${diseno.sinFondo ? styles.utilActiva : ""}`}
           // Con la imagen ya retocada el fondo está quitado dentro del
           // archivo: volver a pasarle el quitafondos costaría cuota para
           // no cambiar nada.
@@ -177,7 +177,7 @@ export function Workbench({
             verdad los milímetros que marcan las cotas. */}
         <button
           type="button"
-          className={`herramienta ${diseno.sinMargenes ? "herramienta--activa" : ""}`}
+          className={`${styles.util} ${diseno.sinMargenes ? styles.utilActiva : ""}`}
           disabled={ocupado || !diseno.publicId}
           aria-pressed={diseno.sinMargenes}
           onClick={() => {
@@ -194,7 +194,7 @@ export function Workbench({
 
         <button
           type="button"
-          className={`herramienta ${diseno.bordeMm > 0 ? "herramienta--activa" : ""}`}
+          className={`${styles.util} ${diseno.bordeMm > 0 ? styles.utilActiva : ""}`}
           disabled={ocupado}
           aria-pressed={diseno.bordeMm > 0}
           onClick={() => {
@@ -215,7 +215,7 @@ export function Workbench({
             encontró: una herramienta que hay que adivinar no existe. */}
         <button
           type="button"
-          className="herramienta"
+          className={styles.util}
           disabled={ocupado || !diseno.publicId}
           onClick={onRetocar}
         >
@@ -223,7 +223,7 @@ export function Workbench({
           <span>{t.varita}</span>
         </button>
 
-        <button type="button" className="herramienta" disabled title={t.proximamente}>
+        <button type="button" className={styles.util} disabled title={t.proximamente}>
           <IconoRecortar />
           <span>{t.recortar}</span>
         </button>
@@ -233,7 +233,7 @@ export function Workbench({
             la máquina se equivoca. */}
         <button
           type="button"
-          className={`herramienta ${retocada ? "herramienta--activa" : ""}`}
+          className={`${styles.util} ${retocada ? styles.utilActiva : ""}`}
           disabled={ocupado || !diseno.publicId}
           aria-pressed={retocada}
           onClick={onRetocar}
@@ -244,7 +244,7 @@ export function Workbench({
 
         <button
           type="button"
-          className="herramienta herramienta--destructiva"
+          className={`${styles.util} ${styles.utilQuitar}`}
           onClick={onEliminar}
         >
           <IconoPapelera />

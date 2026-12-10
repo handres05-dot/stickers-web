@@ -19,7 +19,7 @@
   /* Lo mismo para la mesa de trabajo: la imagen se queda con lo que sobra
      tras las herramientas, las medidas y "Listo" (unas 23rem), sin bajar
      de 240px ni pasar de media pantalla. */
-  --lienzo-alto: max(240px, min(46svh, calc(100svh - var(--editor-fuera) - 23rem)));
+  --lienzo-alto: max(240px, min(46svh, calc(100svh - var(--editor-fuera) - 22rem)));
 
   display: grid;
   gap: var(--esp-2);
@@ -617,9 +617,10 @@
     grid-template-areas: none;
     grid-template-rows: none;
     height: auto;
-    /* La mesa, del ancho de lo que lleva dentro: con 640px la imagen
-       cuadrada quedaba pequeña en el centro de una tarjeta ancha. */
-    max-width: 560px;
+    /* La mesa, del ancho de lo que lleva dentro: la imagen cuadrada y la
+       barra de herramientas quedan casi del mismo ancho, en vez de una
+       imagen pequeña en el centro de una tarjeta ancha. */
+    max-width: 460px;
     margin: 0 auto;
   }
 

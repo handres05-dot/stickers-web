@@ -162,12 +162,102 @@
 /* El botón se define una sola vez en globals.css (.herramienta); aquí solo
    se coloca. Rejilla de columnas iguales: todas del mismo ancho y
    repartidas, en vez de flotando con huecos entre ellas. */
-/* Seis herramientas en dos filas de tres. Con columnas automáticas salían
-   cuatro arriba y dos huérfanas abajo, con medio renglón vacío. */
+/* Barra de herramientas: una sola tira, en una línea en cualquier
+   pantalla. Antes eran siete tarjetas sueltas de 56px que se repartían en
+   dos o tres filas y dejaban un renglón cojo; ahora es un control
+   segmentado, como el de las medidas de abajo: un marco, filetes de 1px
+   entre casilla y casilla y todas del mismo ancho. Es el lenguaje de una
+   herramienta de taller, no el de una fila de botones. */
 .herramientas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--esp-2);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: var(--borde);
+  border-radius: 12px;
+  background: var(--papel);
+  overflow: hidden;
+}
+
+/* La casilla: icono arriba, palabra debajo. Sin icono a secas —hay que
+   poder leer qué hace— y sin hueco entre casillas: las separa el filete. */
+.util {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.45rem 0.05rem 0.4rem;
+  border: 0;
+  border-left: 1px solid var(--linea);
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  /* En el móvil la casilla mide unos 44px, y la palabra más larga de la
+     barra («márgenes», «Recortar») tiene que caber entera: de ahí este
+     cuerpo. Si alguna vez no cupiera, se parte con guion, nunca cortada. */
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.util:first-child {
+  border-left: 0;
+}
+
+.util svg {
+  width: 17px;
+  height: 17px;
+}
+
+.util:hover:not(:disabled) {
+  background: var(--hueso);
+}
+
+.util:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+/* Puesta: fondo lila y el filete de luz arriba, dentro de la tira. Un
+   borde de color alrededor de la casilla rompería la tira entera. */
+.utilActiva,
+.utilActiva:hover:not(:disabled) {
+  background: #f4f1ff;
+  font-weight: 600;
+}
+
+.utilActiva::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ia);
+}
+
+.util:disabled {
+  background: var(--hueso);
+  color: var(--gris-claro);
+  cursor: not-allowed;
+}
+
+/* Quitar es irreversible: va al final, apartada por un filete más marcado,
+   y solo avisa al acercarse. */
+.utilQuitar {
+  border-left-color: var(--trazo);
+}
+
+.utilQuitar:hover:not(:disabled) {
+  background: var(--papel);
+  color: var(--rosa);
 }
 
 /* Los tres contadores caben en una fila: cada uno ocupa una línea, no un
@@ -197,13 +287,22 @@
 }
 
 @media (min-width: 620px) {
-  .herramientas {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .util {
+    gap: 0.25rem;
+    min-height: 58px;
+    font-size: 0.7rem;
   }
 
+  .util svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Las tres medidas en una fila, siempre: con `auto-fit` la tercera
+     bajaba sola en cuanto la mesa se estrechó. */
   .ajustes {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    column-gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--esp-2);
   }
 }
 
