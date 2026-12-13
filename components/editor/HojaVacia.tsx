@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useIdioma } from "@/components/idioma/ProveedorIdioma";
 import { TEXTOS_EDITOR } from "./textos";
-import { AREA_UTIL, HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
+import { HOJA_SRA3, MARGENES_MM } from "@/lib/packing";
 import { MARCA_INSERCION_MM, MARCA_LARGO_MM } from "@/lib/production/marcas";
 import { TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import styles from "./HojaVacia.module.css";
@@ -11,20 +11,26 @@ import styles from "./HojaVacia.module.css";
 /**
  * Lo primero que ve el cliente en el editor: la hoja todavía vacía.
  *
- * Antes era una hoja en blanco con "Tu pliego aparecerá aquí" y nada más.
- * Ahora la zona imprimible entera es la zona de soltar, con las marcas de
- * registro del plóter a escala y los tres pasos de lo que va a pasar con
- * la imagen. Todas las medidas salen de las constantes de producción: ni
- * un número escrito a mano, para que la vista no se separe nunca de lo que
- * se imprime de verdad.
+ * Son dos piezas que se montan juntas (las coloca el Editor):
+ *  - `HojaVacia`, dentro de la hoja: las marcas de registro a escala y la
+ *    zona imprimible entera convertida en zona de soltar.
+ *  - `TarjetaSubir`, al lado: lo que hay que hacer —el botón, los formatos
+ *    y los tres pasos—.
+ *
+ * En móvil la tarjeta se pone encima de la hoja, como hasta ahora. En
+ * ordenador van una al lado de la otra: metida dentro, la tarjeta se
+ * quedaba en 200 px de ancho, partía el botón en dos líneas y se salía de
+ * la hoja por abajo (Julio, 13-12-2026).
+ *
+ * Todas las medidas salen de las constantes de producción: ni un número
+ * escrito a mano, para que la vista no se separe nunca de lo que se
+ * imprime de verdad.
  */
 export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) => void }) {
-  const t = TEXTOS_EDITOR[useIdioma()];
   const [arrastrando, setArrastrando] = useState(false);
 
   const enX = (mm: number) => `${(mm / HOJA_SRA3.anchoMm) * 100}%`;
   const enY = (mm: number) => `${(mm / HOJA_SRA3.altoMm) * 100}%`;
-  const megas = Math.round(TAMANO_MAXIMO_BYTES / 1024 / 1024);
 
   return (
     <div className={styles.todo}>
@@ -32,8 +38,8 @@ export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) =>
 
       {/* Toda la zona imprimible es el sitio donde se suelta la imagen, y
           pulsar en cualquier parte de ella también abre el selector. Quien
-          va con el teclado usa el botón de dentro, que es el `label` del
-          input de siempre. */}
+          va con el teclado usa el botón de la tarjeta, que es el `label`
+          del input de siempre. */}
       <div
         className={`${styles.zona} ${arrastrando ? styles.soltando : ""}`}
         style={{
@@ -55,35 +61,40 @@ export function HojaVacia({ onArchivos }: { onArchivos?: (archivos: FileList) =>
           onArchivos(e.dataTransfer.files);
         }}
         onClick={(e) => {
-          // El botón de dentro ya abre el selector por su cuenta: sin esto
-          // se abriría dos veces al pulsarlo.
+          // El botón de la tarjeta ya abre el selector por su cuenta: sin
+          // esto se abriría dos veces al pulsarlo encima de la hoja.
           if ((e.target as Element).closest("label")) return;
           document.getElementById("subir-diseno")?.click();
         }}
-      >
-        <span className={styles.tarjeta}>
-          <IconoSubir />
-          <span className={styles.titulo}>{t.vacioTitulo}</span>
-          {/* El botón vive aquí dentro, no flotando encima de la hoja
-              (Julio, 7-12-2026). Es el `label` del input de siempre. */}
-          <label htmlFor="subir-diseno" className={`boton ${styles.boton}`}>
-            {t.subirPrimera}
-          </label>
-          <span className={styles.ayuda}>{t.vacioFormatos(megas)}</span>
-          <span className={styles.pasos}>
-            {t.vacioPasos.map((paso, i) => (
-              <span key={paso} className={styles.paso}>
-                <span className={`dato ${styles.pasoNumero}`}>{i + 1}</span>
-                <span>{paso}</span>
-              </span>
-            ))}
-          </span>
-        </span>
-      </div>
+      />
+    </div>
+  );
+}
 
-      <span className={`dato ${styles.medida}`} aria-hidden="true">
-        {t.vacioZona(AREA_UTIL.anchoMm, AREA_UTIL.altoMm)}
-      </span>
+/**
+ * Lo que hay que hacer, en una tarjeta: subir la imagen y qué pasará con
+ * ella. Vive fuera de la hoja; dónde se coloca lo decide el Editor.
+ */
+export function TarjetaSubir() {
+  const t = TEXTOS_EDITOR[useIdioma()];
+  const megas = Math.round(TAMANO_MAXIMO_BYTES / 1024 / 1024);
+
+  return (
+    <div className={styles.tarjeta}>
+      <IconoSubir />
+      <p className={styles.titulo}>{t.vacioTitulo}</p>
+      <label htmlFor="subir-diseno" className={`boton ${styles.boton}`}>
+        {t.subirPrimera}
+      </label>
+      <span className={styles.ayuda}>{t.vacioFormatos(megas)}</span>
+      <ol className={styles.pasos}>
+        {t.vacioPasos.map((paso, i) => (
+          <li key={paso} className={styles.paso}>
+            <span className={`dato ${styles.pasoNumero}`}>{i + 1}</span>
+            <span>{paso}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
