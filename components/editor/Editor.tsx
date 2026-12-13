@@ -8,6 +8,7 @@ import { DesignList } from "./DesignList";
 import { Workbench } from "./Workbench";
 import { Retoque } from "./Retoque";
 import { SheetPreview } from "./SheetPreview";
+import { TarjetaSubir } from "./HojaVacia";
 import { Cartel, type Elegido } from "./Cartel";
 import type { DisenoEditor } from "./diseno";
 import { empaquetarEnHojas, AREA_UTIL, SEPARACION_MM } from "@/lib/packing";
@@ -755,6 +756,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
       {!editando && (
         <>
           <section className={styles.panelPliego} aria-label={t.vistaPrevia}>
+            {acomodo.hojas.length > 0 && (
             <div className={styles.hojas}>
               {acomodo.hojas.map((hoja, i) => (
                 <SheetPreview
@@ -770,16 +772,28 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
                   }
                 />
               ))}
-              {acomodo.hojas.length === 0 && (
-                <SheetPreview
-                  disenos={enPliego}
-                  colocadas={[]}
-                  fondoCuadros={fondoCuadros}
-                  cotas={cotas}
-                  onArchivos={alElegirArchivos}
-                />
-              )}
             </div>
+            )}
+
+            {/* Hoja vacía: la hoja y, al lado (encima, en móvil), la
+                tarjeta con lo que hay que hacer. Metida dentro de la hoja
+                no le cabía en ordenador (Julio, 13-12-2026). */}
+            {acomodo.hojas.length === 0 && (
+              <div className={styles.vacioCaja}>
+                <div className={styles.vacioTarjeta}>
+                  <TarjetaSubir />
+                </div>
+                <div className={styles.vacioHoja}>
+                  <SheetPreview
+                    disenos={enPliego}
+                    colocadas={[]}
+                    fondoCuadros={fondoCuadros}
+                    cotas={cotas}
+                    onArchivos={alElegirArchivos}
+                  />
+                </div>
+              </div>
+            )}
 
             {/* Bajo la hoja, en una franja: lo que lleva puesto y las dos
                 ayudas de vista. El material elegido ya no se repite aquí:

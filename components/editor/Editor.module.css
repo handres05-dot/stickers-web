@@ -551,6 +551,27 @@
 /* Hoja vacía: no hay barra fija, así que no hace falta el hueco. */
 .vacio {
   padding-bottom: var(--esp-3);
+  /* Aquí la hoja no compite con nada —ni pasos debajo, ni barra de compra—,
+     así que se la deja crecer hasta donde el ancho del panel la frene
+     (SheetPreview la corta en `100cqw`). Con el 58% de la pantalla de
+     antes se quedaba en 250 px de ancho y la tarjeta no le cabía. */
+  --hoja-alto: min(calc(100svh - var(--editor-fuera)), 760px);
+}
+
+/* La hoja vacía y su tarjeta. En móvil la tarjeta va encima de la hoja,
+   centrada en la zona imprimible, como hasta ahora. */
+.vacioCaja {
+  position: relative;
+  width: 100%;
+}
+
+.vacioTarjeta {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(76cqw, 19rem);
+  z-index: 1;
 }
 
 @media (min-width: 900px) {
@@ -651,19 +672,79 @@
     text-align: center;
   }
 
-  /* Hoja vacía: una sola columna, centrada, con la hoja en medio. */
+  /*
+   * Hoja vacía, en ordenador: la tarjeta con lo que hay que hacer a la
+   * izquierda y la hoja a la derecha, a la altura de la pantalla.
+   *
+   * Antes la tarjeta iba metida dentro de la hoja, y como la hoja es
+   * vertical y su ancho sale de su alto, en una pantalla de portátil se
+   * quedaba en 210 px: el botón partía en dos líneas y los pasos se salían
+   * por abajo. Fuera de la hoja, la tarjeta tiene su ancho y la hoja el
+   * suyo, y ninguna de las dos aprieta a la otra.
+   */
   .vacio {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
     max-height: none;
-    max-width: 560px;
+    /* Justo lo que miden la tarjeta, el hueco y la hoja: más ancho dejaba
+       dos franjas grises a los lados del marco. */
+    max-width: 680px;
     margin-inline: auto;
     width: 100%;
+    /* Sin la franja de debajo (5.5rem), que con la hoja vacía no existe.
+       El tope es para pantallas muy altas: más grande no enseña nada. */
+    --hoja-alto: min(calc(100svh - var(--editor-fuera) - 3.5rem), 560px);
   }
 
   .vacio .panelPliego {
     grid-area: auto;
+    /* La mesa donde está la hoja: enmarcada, para que las dos piezas se
+       lean como una sola pantalla y no como dos cosas sueltas. */
+    background: var(--hueso);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    padding: var(--esp-3);
+  }
+
+  /* Las dos piezas, juntas y centradas: la tarjeta de ancho fijo y la
+     hoja del ancho que le pida su alto. Con columnas de rejilla la hoja
+     se iba al centro de media pantalla y quedaba un hueco muerto entre
+     las dos. */
+  .vacioCaja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-4);
+    width: 100%;
+  }
+
+  .vacioTarjeta {
+    flex: 0 1 300px;
+  }
+
+  .vacioHoja {
+    flex: 0 0 auto;
+  }
+
+
+  .vacioTarjeta {
+    position: static;
+    transform: none;
+    width: auto;
+  }
+
+  /* La hoja ocupa exactamente lo que su alto le pide (SRA3, 320 × 450),
+     y es ella quien mide el hueco de la hoja, no el panel entero: así la
+     hoja nunca se sale de su mitad. El ancho va escrito porque un
+     contenedor de consulta no puede sacarlo de lo que lleva dentro. */
+  .vacioHoja {
+    container-type: inline-size;
+    width: calc(var(--hoja-alto) * 320 / 450);
+    max-width: 100%;
+    display: grid;
+    justify-items: center;
+    min-width: 0;
   }
 }
 
@@ -696,6 +777,16 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: none;
     grid-template-rows: none;
+  }
+
+  /* Con sitio de sobra, la tarjeta respira un poco más y la hoja crece
+     con ella; el conjunto sigue centrado. */
+  .vacio {
+    max-width: 880px;
+  }
+
+  .vacioTarjeta {
+    flex-basis: 330px;
   }
 
   /* La mesa se pone en horizontal (ver Workbench.module.css), así que
