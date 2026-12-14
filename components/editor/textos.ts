@@ -139,7 +139,7 @@ const es = {
   gomaFina: "Goma más fina",
   gomaGruesa: "Goma más gruesa",
   cancelar: "Cancelar",
-  guardarRetoque: "Guardar el retoque",
+  guardarRetoque: "Aplicar",
   troquelVacio: "No queda nada del dibujo. Recupera alguna parte o vuelve al original.",
   troquelPartido: (n: number) =>
     `Has dejado el dibujo en ${n} trozos sueltos. Así el sticker saldrá cuadrado en vez de recortado por su silueta. Únelos o borra los que sobren.`,
@@ -273,7 +273,7 @@ const ca: typeof es = {
   gomaFina: "Goma més fina",
   gomaGruesa: "Goma més gruixuda",
   cancelar: "Cancel·lar",
-  guardarRetoque: "Desar el retoc",
+  guardarRetoque: "Aplica",
   troquelVacio: "No queda res del dibuix. Recupera'n alguna part o torna a l'original.",
   troquelPartido: (n) =>
     `Has deixat el dibuix en ${n} trossos solts. Així l'adhesiu sortirà quadrat en lloc de retallat per la seva silueta. Uneix-los o esborra els que sobrin.`,

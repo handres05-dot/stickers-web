@@ -416,6 +416,8 @@ export function Retoque({
     cerrarTrazo();
   };
 
+  const sinTocar = acciones.length === 0;
+
   const deshacer = () => {
     if (!medida) return;
     const quedan = acciones.slice(0, -1);
@@ -425,9 +427,19 @@ export function Retoque({
     revisarTroquel(medida);
   };
 
-  /** Saca el PNG con lo borrado ya cocido en la transparencia. */
+  /**
+   * Aplica el retoque y vuelve a la mesa de trabajo.
+   *
+   * Sin nada tocado no hay nada que subir: se vuelve sin más. Antes el
+   * botón se quedaba apagado, y desde el móvil parecía que la pantalla no
+   * tenía salida salvo cancelar (Julio, 14-12-2026).
+   */
   const guardar = async () => {
     if (!medida) return;
+    if (sinTocar) {
+      onCerrar();
+      return;
+    }
 
     const png = await pngDeTrabajo(medida, componer);
     if (!png) {
@@ -437,8 +449,6 @@ export function Retoque({
 
     onGuardar(png);
   };
-
-  const sinTocar = acciones.length === 0;
 
   return (
     <section className={styles.retoque} aria-label={t.retocarAMano}>
@@ -473,7 +483,7 @@ export function Retoque({
       <div className={styles.herramientas} role="group" aria-label={t.goma}>
         <button
           type="button"
-          className={`herramienta ${herramienta === "varita" ? "herramienta--activa" : ""}`}
+          className={`herramienta ${styles.util} ${herramienta === "varita" ? "herramienta--activa" : ""}`}
           aria-pressed={herramienta === "varita"}
           disabled={cargando || guardando}
           onClick={() => setHerramienta("varita")}
@@ -484,7 +494,7 @@ export function Retoque({
 
         <button
           type="button"
-          className={`herramienta ${herramienta === "borrar" ? "herramienta--activa" : ""}`}
+          className={`herramienta ${styles.util} ${herramienta === "borrar" ? "herramienta--activa" : ""}`}
           aria-pressed={herramienta === "borrar"}
           disabled={cargando || guardando}
           onClick={() => setHerramienta("borrar")}
@@ -495,7 +505,7 @@ export function Retoque({
 
         <button
           type="button"
-          className={`herramienta ${herramienta === "recuperar" ? "herramienta--activa" : ""}`}
+          className={`herramienta ${styles.util} ${herramienta === "recuperar" ? "herramienta--activa" : ""}`}
           aria-pressed={herramienta === "recuperar"}
           disabled={cargando || guardando}
           onClick={() => setHerramienta("recuperar")}
@@ -506,7 +516,7 @@ export function Retoque({
 
         <button
           type="button"
-          className="herramienta"
+          className={`herramienta ${styles.util}`}
           disabled={sinTocar || cargando || guardando}
           onClick={deshacer}
         >
@@ -518,7 +528,7 @@ export function Retoque({
         {diseno.publicIdOriginal && (
           <button
             type="button"
-            className="herramienta"
+            className={`herramienta ${styles.util}`}
             disabled={guardando}
             onClick={onVolverAlOriginal}
           >
@@ -603,7 +613,7 @@ export function Retoque({
         <button
           type="button"
           className="boton"
-          disabled={sinTocar || cargando || guardando}
+          disabled={cargando || guardando}
           onClick={guardar}
         >
           {guardando ? t.guardando : t.guardarRetoque}

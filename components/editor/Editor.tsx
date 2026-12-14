@@ -457,6 +457,10 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
         aviso: null,
       });
       setRetocando(false);
+      // De vuelta arriba del todo: al aplicar desde el móvil la página
+      // se quedaba donde estaba el botón, abajo, y la mesa de trabajo
+      // con el quitafondos quedaba fuera de la vista (Julio, 14-12-2026).
+      window.scrollTo({ top: 0 });
     });
   }
 
@@ -725,7 +729,10 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           guardando={subiendo}
           onGuardar={(png) => guardarRetoque(editando, png)}
           onVolverAlOriginal={() => volverAlOriginal(editando)}
-          onCerrar={() => setRetocando(false)}
+          onCerrar={() => {
+            setRetocando(false);
+            window.scrollTo({ top: 0 });
+          }}
         />
       )}
 
