@@ -20,8 +20,13 @@
   /* Sin proporción fija: la caja se ciñe a la imagen. Forzándola cuadrada,
      un dibujo apaisado dejaba media pantalla de hueco muerto debajo justo
      en un móvil, que es donde menos sobra. */
-  min-height: 32vh;
-  max-height: 56vh;
+  min-height: 32svh;
+  /* El mismo alto que la mesa de trabajo: lo calcula el editor con lo que
+     de verdad queda de pantalla, como la mesa de trabajo (PR #44). Debajo
+     del lienzo hay unas 27 rem de herramientas, ajuste y botones: sin
+     descontarlas, en ordenador la imagen crecía hasta empujar el botón de
+     aplicar fuera de la vista. */
+  max-height: max(220px, min(46svh, calc(100svh - 27rem)));
   padding: 0.6rem;
   border: var(--borde);
   border-radius: 10px;
@@ -79,11 +84,37 @@
 }
 
 /* El botón de herramienta se define una sola vez en globals.css; aquí solo
-   se coloca (constitución XII). */
+   se coloca (constitución XII).
+ *
+ * Las cinco van en una sola línea y centradas (Julio, 14-12-2026): en el
+ * móvil "Original" caía a una segunda fila él solo y parecía otra cosa,
+ * de otro grupo. En una línea se leen como lo que son, cinco maneras de
+ * tocar la misma imagen. */
 .herramientas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-  gap: 0.4rem;
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+/* Reparten el ancho a partes iguales y no se estiran de más en una
+   pantalla grande: una fila de botones gigantes no se lee mejor. */
+.util {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 108px;
+  padding-inline: 0.2rem;
+  font-size: 0.68rem;
+  /* La palabra más larga, "Recuperar", cabe en un móvil estrecho sin
+     partirse ni empujar a las demás. */
+  hyphens: none;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 360px) {
+  .util {
+    font-size: 0.62rem;
+  }
 }
 
 .ajustes {
@@ -126,15 +157,35 @@
   padding: 0.6rem 0.8rem;
 }
 
-/* Guardar pesa más que cancelar, y se nota en el ancho. */
+/* Aplicar pesa más que cancelar, y se nota en el ancho.
+ *
+ * La barra se queda pegada abajo mientras haya pantalla por debajo: el
+ * retoque es una columna larga y, desde el móvil, el botón de salir
+ * quedaba fuera de la vista: había que bajar a buscarlo para dar por
+ * bueno lo que ya se veía hecho (Julio, 14-12-2026). */
 .cierre {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.6rem;
+  margin: 0 -0.9rem -0.9rem;
+  padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
+  background: var(--papel);
+  border-top: 1px solid var(--linea);
+  border-radius: 0 0 var(--radio) var(--radio);
 }
 
+/* En ordenador la pareja no necesita todo el ancho: un botón de un metro
+   no se pulsa mejor. Se van a la derecha, donde termina la lectura. */
 @media (min-width: 900px) {
-  .lienzo {
-    max-height: none;
+  .cierre {
+    grid-template-columns: auto auto;
+    justify-content: end;
+  }
+
+  .cierre > :last-child {
+    min-width: 220px;
   }
 }
