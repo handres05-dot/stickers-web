@@ -9,8 +9,7 @@ import { StickerTrabajando } from "./StickerTrabajando";
 import {
   IconoDeshacer,
   IconoGoma,
-  IconoRetocar,
-  IconoVarita,
+  IconoRestaurar,
   IconoVolverAlOriginal,
 } from "./iconos";
 import type { DisenoEditor } from "./diseno";
@@ -22,19 +21,11 @@ import {
   medidaDeTrabajo,
   puntoEnLienzo,
   radioEnPixeles,
-  type Accion,
   type Medida,
   type Modo,
   type Punto,
   type Trazo,
 } from "@/lib/retoque/lienzo";
-import {
-  TOLERANCIA_INICIAL,
-  TOLERANCIA_MAX,
-  TOLERANCIA_MIN,
-  cuantosBorra,
-  mascaraDeVarita,
-} from "@/lib/retoque/varita";
 import { LADO_AVISO_PX, avisoDeTroquel, type AvisoTroquel } from "@/lib/retoque/aviso";
 
 /**
@@ -44,10 +35,12 @@ import { LADO_AVISO_PX, avisoDeTroquel, type AvisoTroquel } from "@/lib/retoque/
  * que hacía falta. Aquí el cliente lo arregla: borra lo que sobró y
  * recupera lo que se perdió.
  *
- * Son dos maneras de señalar lo mismo. La **goma** va a mano, y sirve
- * para rematar. La **varita** va por color: se pincha en el fondo y se va
- * la mancha de ese color (Julio, 29-11-2026, porque el recorte automático
- * deja el fondo puesto en dibujos pixelados y capturas de pantalla).
+ * Son dos pinceles y nada más (Julio, 17-12-2026): **Borrar** quita lo
+ * que sobró y **Restaurar** devuelve lo que se perdió. Antes había además
+ * una varita por color, con su tolerancia, y era la herramienta que salía
+ * puesta: el cliente tenía que entender qué era una tolerancia antes de
+ * poder tocar su imagen. Es también lo que hacen Canva y remove.bg, de
+ * donde viene lo que el cliente ya sabe usar.
  *
  * Lo que se ve es el original con una máscara encima. Borrar abre un
  * agujero en la máscara y recuperar lo tapa, así que volver atrás sale
@@ -84,15 +77,11 @@ export function Retoque({
   const origenRef = useRef<HTMLCanvasElement | null>(null);
   const mascaraRef = useRef<HTMLCanvasElement | null>(null);
   const trazoRef = useRef<Trazo | null>(null);
-  /** Los píxeles del original, que es con lo que mira la varita. */
-  const pixelesRef = useRef<ImageData | null>(null);
 
   const [medida, setMedida] = useState<Medida | null>(null);
-  const [herramienta, setHerramienta] = useState<Modo | "varita">("varita");
+  const [herramienta, setHerramienta] = useState<Modo>("borrar");
   const [gomaMm, setGomaMm] = useState(GOMA_INICIAL_MM);
-  const [tolerancia, setTolerancia] = useState(TOLERANCIA_INICIAL);
-  const [nota, setNota] = useState<string | null>(null);
-  const [acciones, setAcciones] = useState<Accion[]>([]);
+  const [acciones, setAcciones] = useState<Trazo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<AvisoTroquel | null>(null);
@@ -141,12 +130,8 @@ export function Retoque({
       const origen = document.createElement("canvas");
       origen.width = trabajo.ancho;
       origen.height = trabajo.alto;
-      const pincelOrigen = origen.getContext("2d", { willReadFrequently: true });
+      const pincelOrigen = origen.getContext("2d");
       pincelOrigen?.drawImage(imagen, 0, 0, trabajo.ancho, trabajo.alto);
-      // Los píxeles se leen una sola vez: la varita los mira en cada
-      // toque, y volver a pedirlos al lienzo cada vez se nota con el dedo.
-      pixelesRef.current =
-        pincelOrigen?.getImageData(0, 0, trabajo.ancho, trabajo.alto) ?? null;
 
       // La máscara arranca entera opaca: al principio se ve todo.
       const mascara = document.createElement("canvas");
@@ -173,7 +158,6 @@ export function Retoque({
       setMedida(trabajo);
       setAcciones([]);
       setAviso(null);
-      setNota(null);
       setCargando(false);
     };
 
@@ -229,54 +213,9 @@ export function Retoque({
     ctx.globalCompositeOperation = "source-over";
   }, []);
 
-  /**
-   * Un toque de varita: se va la mancha de color que hay bajo el dedo.
-   *
-   * La máscara se toca píxel a píxel, no con el pincel del lienzo: lo que
-   * se borra no tiene forma de trazo, tiene la forma de la mancha.
-   */
-  const varita = useCallback(
-    (accion: { punto: Punto; tolerancia: number }): number => {
-      const pixeles = pixelesRef.current;
-      const mascara = mascaraRef.current;
-      const ctx = mascara?.getContext("2d", { willReadFrequently: true });
-      if (!pixeles || !mascara || !ctx) return 0;
-
-      const borrado = mascaraDeVarita(
-        pixeles.data,
-        pixeles.width,
-        pixeles.height,
-        accion.punto,
-        accion.tolerancia,
-      );
-
-      const cuantos = cuantosBorra(borrado);
-      if (cuantos === 0) return 0;
-
-      const capa = ctx.getImageData(0, 0, mascara.width, mascara.height);
-      for (let i = 0; i < borrado.length; i += 1) {
-        if (borrado[i] === 0) continue;
-        const alfa = i * 4 + 3;
-        capa.data[alfa] = Math.round(capa.data[alfa] * (1 - borrado[i] / 255));
-      }
-      ctx.putImageData(capa, 0, 0);
-
-      return cuantos;
-    },
-    [],
-  );
-
-  const aplicar = useCallback(
-    (accion: Accion) => {
-      if (accion.tipo === "varita") varita(accion);
-      else trazar(accion);
-    },
-    [trazar, varita],
-  );
-
   /** Rehace la máscara desde cero. Es lo que hace posible deshacer. */
   const rehacerMascara = useCallback(
-    (lista: Accion[]) => {
+    (lista: Trazo[]) => {
       const mascara = mascaraRef.current;
       const ctx = mascara?.getContext("2d");
       if (!mascara || !ctx) return;
@@ -286,10 +225,10 @@ export function Retoque({
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, mascara.width, mascara.height);
 
-      for (const accion of lista) aplicar(accion);
+      for (const trazo of lista) trazar(trazo);
       pintarVista();
     },
-    [aplicar, pintarVista],
+    [trazar, pintarVista],
   );
 
   /**
@@ -352,7 +291,7 @@ export function Retoque({
     trazoRef.current = null;
     if (!trazo || !medida) return;
 
-    setAcciones((previas) => [...previas, { tipo: "goma", ...trazo }]);
+    setAcciones((previas) => [...previas, trazo]);
     revisarTroquel(medida);
   };
 
@@ -360,21 +299,6 @@ export function Retoque({
     if (cargando || guardando) return;
     const punto = puntoDelEvento(evento);
     if (!punto) return;
-
-    // La varita es de un toque: no se arrastra, así que no abre trazo.
-    if (herramienta === "varita") {
-      if (!medida) return;
-      const accion: Accion = { tipo: "varita", punto, tolerancia };
-      if (varita(accion) === 0) {
-        setNota(t.varitaNada);
-        return;
-      }
-      setNota(null);
-      pintarVista();
-      setAcciones((previas) => [...previas, accion]);
-      revisarTroquel(medida);
-      return;
-    }
 
     // Con la captura, el trazo sigue al dedo aunque se salga del lienzo.
     try {
@@ -384,7 +308,6 @@ export function Retoque({
       // se salga. No es motivo para no dejar pintar.
     }
 
-    // Aquí la herramienta ya no puede ser la varita: sale arriba.
     trazoRef.current = { puntos: [punto], radio, modo: herramienta };
     trazar(trazoRef.current);
     pintarVista();
@@ -422,7 +345,6 @@ export function Retoque({
     if (!medida) return;
     const quedan = acciones.slice(0, -1);
     setAcciones(quedan);
-    setNota(null);
     rehacerMascara(quedan);
     revisarTroquel(medida);
   };
@@ -476,22 +398,11 @@ export function Retoque({
         )}
       </div>
 
-      {/* FR-031: borrar lo que sobró y recuperar lo que se perdió. Las dos
-          hacen falta: con la goma sola, pasarse no tiene arreglo. Y la
-          varita delante, porque es la que resuelve el caso corriente:
-          quitar un fondo de un color. */}
+      {/* FR-031: borrar lo que sobró y restaurar lo que se perdió. Las dos
+          hacen falta: con la goma sola, pasarse no tiene arreglo. Son los
+          dos pinceles de siempre, los mismos que trae cualquier editor de
+          fotos, y no hay nada más que elegir antes de empezar a tocar. */}
       <div className={styles.herramientas} role="group" aria-label={t.goma}>
-        <button
-          type="button"
-          className={`herramienta ${styles.util} ${herramienta === "varita" ? "herramienta--activa" : ""}`}
-          aria-pressed={herramienta === "varita"}
-          disabled={cargando || guardando}
-          onClick={() => setHerramienta("varita")}
-        >
-          <IconoVarita />
-          <span>{t.varita}</span>
-        </button>
-
         <button
           type="button"
           className={`herramienta ${styles.util} ${herramienta === "borrar" ? "herramienta--activa" : ""}`}
@@ -510,8 +421,8 @@ export function Retoque({
           disabled={cargando || guardando}
           onClick={() => setHerramienta("recuperar")}
         >
-          <IconoRetocar />
-          <span>{t.recuperar}</span>
+          <IconoRestaurar />
+          <span>{t.restaurar}</span>
         </button>
 
         <button
@@ -538,48 +449,23 @@ export function Retoque({
         )}
       </div>
 
-      {/* Cada herramienta trae su propio ajuste, y solo el suyo: un
-          control que no hace nada ahora mismo es un control que estorba. */}
+      {/* Un único ajuste, el grosor del pincel, y vale para los dos. No
+          hace falta decir cómo se usa un pincel. */}
       <div className={styles.ajustes}>
-        {herramienta === "varita" ? (
-          <>
-            <ControlPasos
-              titulo={t.tolerancia}
-              valor={tolerancia}
-              unidad="%"
-              min={TOLERANCIA_MIN}
-              max={TOLERANCIA_MAX}
-              paso={1}
-              decimales={0}
-              deshabilitado={cargando || guardando}
-              etiquetaMenos={t.toleranciaMenos}
-              etiquetaMas={t.toleranciaMas}
-              onCambiar={setTolerancia}
-            />
-            <p className={styles.ayuda}>{t.varitaAyuda}</p>
-          </>
-        ) : (
-          <ControlPasos
-            titulo={t.tamanoGoma}
-            valor={gomaMm}
-            unidad="mm"
-            min={GOMA_MIN_MM}
-            max={GOMA_MAX_MM}
-            paso={0.5}
-            decimales={1}
-            deshabilitado={cargando || guardando}
-            etiquetaMenos={t.gomaFina}
-            etiquetaMas={t.gomaGruesa}
-            onCambiar={setGomaMm}
-          />
-        )}
+        <ControlPasos
+          titulo={t.tamanoGoma}
+          valor={gomaMm}
+          unidad="mm"
+          min={GOMA_MIN_MM}
+          max={GOMA_MAX_MM}
+          paso={0.5}
+          decimales={1}
+          deshabilitado={cargando || guardando}
+          etiquetaMenos={t.gomaFina}
+          etiquetaMas={t.gomaGruesa}
+          onCambiar={setGomaMm}
+        />
       </div>
-
-      {nota && (
-        <p className={styles.ayuda} role="status">
-          {nota}
-        </p>
-      )}
 
       {/* El aviso que evita la sorpresa al abrir el paquete: el plóter
           corta siguiendo la transparencia, así que borrar por el medio

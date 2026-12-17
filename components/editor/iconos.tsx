@@ -36,16 +36,6 @@ export function IconoBorde(props: Props) {
   );
 }
 
-/** Recortar: las dos escuadras del encuadre. */
-export function IconoRecortar(props: Props) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M6 2v14a2 2 0 0 0 2 2h14" />
-      <path d="M18 22V8a2 2 0 0 0-2-2H2" />
-    </svg>
-  );
-}
-
 /** Retocar a mano: el pincel. */
 export function IconoRetocar(props: Props) {
   return (
@@ -56,13 +46,13 @@ export function IconoRetocar(props: Props) {
   );
 }
 
-/** Varita mágica: la varita con sus chispas. */
-export function IconoVarita(props: Props) {
+/** Restaurar: el pincel que devuelve lo borrado, con su signo de más. */
+export function IconoRestaurar(props: Props) {
   return (
     <svg {...base} {...props}>
-      <path d="M4 21l11-11" />
-      <path d="M15.5 9.5l-1-1 3-3 1 1-3 3z" />
-      <path d="M18 3V1M22 7h2M19.5 4.5l1.5-1.5M19.5 9.5l1.5 1.5" />
+      <path d="M7.5 13.4l7.1-7.1a2.5 2.5 0 0 1 3.5 3.5l-7.1 7.1" />
+      <path d="M5.8 16c-1.5 0-2.6 1.2-2.6 2.6 0 1.2-2.2 1.3-1.8 1.8.9 1 2.2 1.8 3.5 1.8 1.9 0 3.5-1.6 3.5-3.6A2.6 2.6 0 0 0 5.8 16z" />
+      <path d="M19 2v5M16.5 4.5h5" />
     </svg>
   );
 }

@@ -86,10 +86,10 @@
 /* El botón de herramienta se define una sola vez en globals.css; aquí solo
    se coloca (constitución XII).
  *
- * Las cinco van en una sola línea y centradas (Julio, 14-12-2026): en el
- * móvil "Original" caía a una segunda fila él solo y parecía otra cosa,
- * de otro grupo. En una línea se leen como lo que son, cinco maneras de
- * tocar la misma imagen. */
+ * Van en una sola línea y centradas (Julio, 14-12-2026): en el móvil
+ * "Original" caía a una segunda fila él solo y parecía otra cosa, de otro
+ * grupo. Desde el 17-12-2026 son dos pinceles, deshacer y, si hay adónde
+ * volver, el original: como mucho cuatro. */
 .herramientas {
   display: flex;
   justify-content: center;
@@ -105,7 +105,7 @@
   max-width: 108px;
   padding-inline: 0.2rem;
   font-size: 0.68rem;
-  /* La palabra más larga, "Recuperar", cabe en un móvil estrecho sin
+  /* La palabra más larga, "Restaurar", cabe en un móvil estrecho sin
      partirse ni empujar a las demás. */
   hyphens: none;
   overflow-wrap: normal;
