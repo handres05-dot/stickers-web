@@ -51,17 +51,21 @@
   border-radius: calc(var(--radio) - 6px);
 }
 
+/* El papel: blanco, hilo gris y sombra, como la hoja del editor. */
 .hoja {
   display: block;
-  width: 92px;
-  height: auto;
-  filter: drop-shadow(0 2px 6px rgba(40, 44, 90, 0.12));
+  width: 100px;
+  padding: 5%;
+  background: var(--papel);
+  border: 1px solid var(--trazo);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(40, 44, 90, 0.12);
 }
 
-/* Relleno sin trazo: varias siluetas se montan con óvalos superpuestos y
-   el hilo dibujaba las costuras de dentro. */
-.pieza {
-  fill: var(--linea);
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .cuerpo {
@@ -101,7 +105,7 @@
   }
 
   .hoja {
-    width: 128px;
+    width: 160px;
   }
 
   .nombre {
