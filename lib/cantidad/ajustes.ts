@@ -14,16 +14,24 @@ import { tramosDeVolumen, type TramoVolumen } from "@/lib/pricing";
  */
 
 export type AjustesCantidad = {
-  activa: boolean;
   /** Lados que se ofrecen, en milímetros, de menor a mayor. */
   tamanosMm: number[];
   minimoHojas: number;
   tramos: TramoVolumen[];
 };
 
-/** Lo que vale mientras nadie configure nada: apagado y sin descuentos. */
-export const CANTIDAD_APAGADA: AjustesCantidad = {
-  activa: false,
+/**
+ * Lo que vale mientras nadie configure nada: cuatro tamaños y ningún
+ * descuento.
+ *
+ * **Ya no hay interruptor** (Julio, 17-12-2026: «tiene que aparecer las dos
+ * opciones»). Los dos productos son la portada, no una opción avanzada que
+ * haya que acordarse de encender: el recorrido funciona con estos valores
+ * desde el primer día, y la tabla solo sirve para afinarlos. Sin descuentos
+ * porque la escalera es una decisión suya: hasta que la escriba, cada hoja
+ * cuesta lo que cuesta hoy, que es lo que no sorprende a nadie.
+ */
+export const CANTIDAD_POR_DEFECTO: AjustesCantidad = {
   tamanosMm: [30, 50, 70, 100],
   minimoHojas: 1,
   tramos: [],
@@ -81,13 +89,12 @@ export async function tablaDeCantidadLista(): Promise<boolean> {
 
 export async function ajustesDeCantidad(): Promise<AjustesCantidad> {
   const fila = await filaDeCantidad();
-  if (!fila) return CANTIDAD_APAGADA;
+  if (!fila) return CANTIDAD_POR_DEFECTO;
 
   const tamanos = leerTamanos(fila.tamanosMm);
 
   return {
-    activa: fila.activa && tamanos.length > 0,
-    tamanosMm: tamanos.length > 0 ? tamanos : CANTIDAD_APAGADA.tamanosMm,
+    tamanosMm: tamanos.length > 0 ? tamanos : CANTIDAD_POR_DEFECTO.tamanosMm,
     minimoHojas: Math.max(1, fila.minimoHojas),
     tramos: tramosDeVolumen(fila),
   };

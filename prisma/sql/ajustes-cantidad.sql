@@ -7,7 +7,7 @@
 
 CREATE TABLE IF NOT EXISTS "AjustesCantidad" (
   "id"                    INTEGER      NOT NULL DEFAULT 1,
-  "activa"                BOOLEAN      NOT NULL DEFAULT false,
+  "activa"                BOOLEAN      NOT NULL DEFAULT true,
   "tamanosMm"             TEXT         NOT NULL DEFAULT '30,50,70,100',
   "minimoHojas"           INTEGER      NOT NULL DEFAULT 1,
   "volumenTramo1Desde"    INTEGER      NOT NULL DEFAULT 2,

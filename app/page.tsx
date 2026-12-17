@@ -1,7 +1,6 @@
 import Link from "next/link";
 import styles from "./page.module.css";
 import { acabadosActivos } from "@/lib/catalog";
-import { ajustesDeCantidad } from "@/lib/cantidad/ajustes";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
 import { OpcionesPortada } from "@/components/OpcionesPortada";
@@ -16,7 +15,6 @@ const TEXTOS = {
     entradilla:
       "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
     opciones: "Dos formas de pedir",
-    unaOpcion: "Así se pide",
     cantidad: [
       "Stickers por cantidad",
       "Un solo diseño repetido. Eliges el tamaño y cuántos quieres.",
@@ -42,7 +40,6 @@ const TEXTOS = {
     entradilla:
       "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
     opciones: "Dues formes de demanar",
-    unaOpcion: "Així es demana",
     cantidad: [
       "Adhesius per quantitat",
       "Un sol disseny repetit. Tries la mida i quants en vols.",
@@ -89,7 +86,6 @@ function estiloAcabado(muestra: string) {
 export default async function Home() {
   const acabados = await acabadosActivos();
   const idioma = await idiomaActual();
-  const { activa: hayCantidad } = await ajustesDeCantidad();
   const t = TEXTOS[idioma];
 
   return (
@@ -112,23 +108,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* La tarjeta de "por cantidad" solo sale cuando el producto está
-          encendido en Panel › Costes: si no, llevaría a una página que no
-          existe. Con uno solo, el titular deja de prometer dos formas. */}
       <OpcionesPortada
-        titulo={hayCantidad ? t.opciones : t.unaOpcion}
+        titulo={t.opciones}
         opciones={[
-          ...(hayCantidad
-            ? [
-                {
-                  href: "/cantidad",
-                  dibujo: "cantidad" as const,
-                  titulo: t.cantidad[0],
-                  texto: t.cantidad[1],
-                  accion: t.cantidad[2],
-                },
-              ]
-            : []),
+          {
+            href: "/cantidad",
+            dibujo: "cantidad" as const,
+            titulo: t.cantidad[0],
+            texto: t.cantidad[1],
+            accion: t.cantidad[2],
+          },
           {
             href: "/editor",
             dibujo: "mezcla" as const,

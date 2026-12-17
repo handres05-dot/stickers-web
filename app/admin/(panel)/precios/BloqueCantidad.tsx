@@ -38,7 +38,6 @@ import styles from "./page.module.css";
  */
 
 export type AjustesCantidadPanel = {
-  activa: boolean;
   tamanosMm: number[];
   minimoHojas: number;
   volumenTramo1Desde: number;
@@ -154,27 +153,16 @@ export function BloqueCantidad({ inicial, material, taller, tramosCorte, sinTabl
       <p className={styles.explica}>
         Un diseño repetido hasta llenar la hoja. El cliente elige tamaño y unidades; las unidades
         son siempre hojas llenas, porque media hoja se imprime, se corta y se paga igual que una
-        entera.
+        entera. Se ofrece siempre en la tienda: aquí solo se afina.
       </p>
 
       {sinTabla && (
         <p className={`${styles.mensaje} ${styles.mensajeMal}`}>
-          La tabla de pedidos por cantidad todavía no existe en esta base de datos. Mira
-          DESPLIEGUE.md: hay un SQL que crearla.
+          La tabla de pedidos por cantidad todavía no existe en esta base de datos, así que lo
+          de aquí no se puede guardar: la tienda usa los tamaños de serie y no descuenta nada.
+          Mira DESPLIEGUE.md, que lleva el SQL para crearla.
         </p>
       )}
-
-      <label className={styles.interruptor}>
-        <input
-          type="checkbox"
-          checked={ajustes.activa}
-          onChange={(evento) => cambiar({ activa: evento.target.checked })}
-        />
-        <span>Ofrecer stickers por cantidad en la tienda</span>
-      </label>
-      <p className={styles.explica}>
-        Apagado, la tarjeta desaparece de la portada y la dirección /cantidad no existe.
-      </p>
 
       <p className={styles.grupoTitulo}>Tamaños que se ofrecen</p>
       <div className={styles.chips}>
