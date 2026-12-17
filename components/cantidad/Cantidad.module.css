@@ -226,3 +226,57 @@
     max-width: 420px;
   }
 }
+
+/* Los dos campos libres: escribir el tamaño en cm y las unidades. Van bajo
+   las opciones rápidas, porque la mayoría elige una de ellas. */
+
+.campo {
+  display: grid;
+  gap: 4px;
+  margin: var(--esp-2) 0 0;
+  max-width: 17rem;
+}
+
+.campoRotulo {
+  font-size: 0.8rem;
+  color: var(--gris);
+}
+
+.campoCaja {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 10px;
+  padding: 0 0.7rem;
+  min-height: var(--alto-control);
+}
+
+.campoCaja:focus-within {
+  border-color: var(--violeta);
+  box-shadow: var(--halo);
+}
+
+.campoInput {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--tinta);
+  border: 0;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0;
+}
+
+.campoUnidad {
+  color: var(--gris-claro);
+  font-size: 0.86rem;
+}
+
+.campoAyuda {
+  font-size: 0.78rem;
+  color: var(--gris-claro);
+}
