@@ -1,4 +1,10 @@
 import { db } from "@/lib/db";
+import {
+  CANTIDAD_APAGADA,
+  filaDeCantidad,
+  leerTamanos,
+  tablaDeCantidadLista,
+} from "@/lib/cantidad/ajustes";
 import { TRAMOS_CORTE_INICIALES } from "@/lib/pricing";
 import { VentanaCostes } from "./VentanaCostes";
 
@@ -14,10 +20,12 @@ export const metadata = { title: "Costes — Panel" };
  * material y los tramos del suplemento de corte.
  */
 export default async function Precios() {
-  const [materiales, ajustes] = await Promise.all([
+  const [materiales, ajustes, cantidad] = await Promise.all([
     db.acabado.findMany({ orderBy: [{ orden: "asc" }, { nombre: "asc" }] }),
     db.ajustes.findUnique({ where: { id: 1 } }),
+    filaDeCantidad(),
   ]);
+  const hayTablaCantidad = cantidad !== null || (await tablaDeCantidadLista());
 
   return (
     <VentanaCostes
@@ -52,6 +60,22 @@ export default async function Precios() {
         corteTramo3Cents: ajustes?.corteTramo3Cents ?? TRAMOS_CORTE_INICIALES.corteTramo3Cents,
       }}
       ivaPorMil={ajustes?.ivaPorMil ?? 210}
+      cantidad={{
+        activa: cantidad?.activa ?? false,
+        tamanosMm: cantidad
+          ? leerTamanos(cantidad.tamanosMm)
+          : CANTIDAD_APAGADA.tamanosMm,
+        minimoHojas: cantidad?.minimoHojas ?? 1,
+        volumenTramo1Desde: cantidad?.volumenTramo1Desde ?? 2,
+        volumenTramo1PorMil: cantidad?.volumenTramo1PorMil ?? 0,
+        volumenTramo2Desde: cantidad?.volumenTramo2Desde ?? 5,
+        volumenTramo2PorMil: cantidad?.volumenTramo2PorMil ?? 0,
+        volumenTramo3Desde: cantidad?.volumenTramo3Desde ?? 10,
+        volumenTramo3PorMil: cantidad?.volumenTramo3PorMil ?? 0,
+        volumenTramo4Desde: cantidad?.volumenTramo4Desde ?? 25,
+        volumenTramo4PorMil: cantidad?.volumenTramo4PorMil ?? 0,
+      }}
+      cantidadSinTabla={!hayTablaCantidad}
     />
   );
 }

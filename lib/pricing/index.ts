@@ -35,20 +35,38 @@ export {
   type Venta,
 } from "./hoja";
 
+export {
+  SIN_DESCUENTO,
+  conDescuento,
+  descuentoPorVolumen,
+  tramosDeVolumen,
+  type TramoVolumen,
+  type TramosVolumenGuardados,
+} from "./volumen";
+
+import { SIN_DESCUENTO, conDescuento, descuentoPorVolumen, type TramoVolumen } from "./volumen";
+
 export type LineaPliego = {
   /** Lo que vale cada hoja de un juego, ya resuelta cada una por su contenido. */
   preciosPorHojaCents: number[];
   /** Veces que se repite el juego de hojas entero (FR-011). */
   copiasCompletas: number;
+  /** Escalera de volumen; sin ella, cada hoja vale lo que vale. */
+  volumen?: TramoVolumen[];
 };
 
 export function precioPliegoCents(linea: LineaPliego): number {
   enteroPositivo(linea.copiasCompletas, "copiasCompletas");
 
+  // El descuento mira las hojas del pliego entero, copias incluidas: lo que
+  // abarata es el pedido grande, no el juego de hojas.
+  const hojas = linea.preciosPorHojaCents.length * linea.copiasCompletas;
+  const descuento = descuentoPorVolumen(hojas, linea.volumen ?? SIN_DESCUENTO);
+
   let juego = 0;
   for (const precio of linea.preciosPorHojaCents) {
     enteroNoNegativo(precio, "precioHojaCents");
-    juego += precio;
+    juego += conDescuento(precio, descuento);
   }
 
   return juego * linea.copiasCompletas;

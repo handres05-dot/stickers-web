@@ -23,24 +23,34 @@ model Acabado {
   // porque FR-025 dice "sin tocar código": un material creado desde el panel
   // tiene que salir con su descripción puesta.
   descripcion String @default("")
-  /** Clave de la muestra visual: brillante | mate | holograma. */
+  /**
+   * Clave de la muestra visual: brillante | mate | holograma.
+   */
   muestra     String @default("mate")
 
   // Lo que consume una hoja de este material (FR-040). Son los tres conceptos
   // que dependen del material; el resto del coste lo pone el taller y está en
   // Ajustes, porque es igual para todos.
-  /** Vinilo o papel adhesivo SRA3. */
+  /**
+   * /** Vinilo o papel adhesivo SRA3.
+   */
   materialCents Int @default(0)
-  /** Tóner o tinta, a cobertura media. */
+  /**
+   * Tóner o tinta, a cobertura media.
+   */
   tintaCents    Int @default(0)
-  /** Laminado mate o brillo. Cero si este material no lo lleva. */
+  /**
+   * Laminado mate o brillo. Cero si este material no lo lleva.
+   */
   laminadoCents Int @default(0)
 
   // Lo que se cobra (SDD §6): un precio fijo por hoja de este material, con
   // el IVA dentro. Cada hoja empezada se cobra entera. El suplemento de corte
   // es del taller y está en Ajustes. El coste de arriba ya no fija el precio:
   // sirve para que el panel enseñe el margen.
-  /** Precio de una hoja de este material, IVA incluido. */
+  /**
+   * /** Precio de una hoja de este material, IVA incluido.
+   */
   precioHojaCents Int @default(1800)
 
   // Sin uso desde el precio fijo por hoja (nov 2026). Se dejan para no
@@ -69,22 +79,38 @@ model Ajustes {
   // borraría de la cuenta. El cálculo se lleva por dentro en milésimas y
   // solo redondea al final, así que no se pierde nada por el camino.
 
-  /** Cargar la máquina, vigilarla y empaquetar. No depende de las piezas. */
-  manoDeObraCents Int @default(100)
-  /** Recorrer el contorno de cada pieza en el plóter, cada 100 piezas. */
-  corteCentsPor100Piezas Int @default(150)
-  /** Despegar a mano el sobrante de cada pieza, cada 100 piezas. */
-  retirarCentsPor100Piezas Int @default(42)
-  /** Bolsa, cartón protector y soporte, por hoja. */
-  embalajeCents Int @default(3)
-  /** Luz de imprimir y cortar, por 100 hojas. Es menos del 1 % del coste. */
+  /**
+   * Cargar la máquina, vigilarla y empaquetar. No depende de las piezas.
+   */
+  manoDeObraCents              Int @default(100)
+  /**
+   * Recorrer el contorno de cada pieza en el plóter, cada 100 piezas.
+   */
+  corteCentsPor100Piezas       Int @default(150)
+  /**
+   * Despegar a mano el sobrante de cada pieza, cada 100 piezas.
+   */
+  retirarCentsPor100Piezas     Int @default(42)
+  /**
+   * Bolsa, cartón protector y soporte, por hoja.
+   */
+  embalajeCents                Int @default(3)
+  /**
+   * Luz de imprimir y cortar, por 100 hojas. Es menos del 1 % del coste.
+   */
   energiaPor100HojasCents      Int @default(45)
-  /** Máquinas repartidas entre las hojas de su vida útil, por 100 hojas. */
+  /**
+   * Máquinas repartidas entre las hojas de su vida útil, por 100 hojas.
+   */
   amortizacionPor100HojasCents Int @default(1350)
-  /** Hojas que se estropean: pruebas de color, fallos de registro. */
-  mermaCents Int @default(2)
-  /** Alquiler, seguros... lo que no es de una hoja en concreto. */
-  gastosGeneralesCents Int @default(23)
+  /**
+   * Hojas que se estropean: pruebas de color, fallos de registro.
+   */
+  mermaCents                   Int @default(2)
+  /**
+   * Alquiler, seguros... lo que no es de una hoja en concreto.
+   */
+  gastosGeneralesCents         Int @default(23)
 
   // Suplemento de corte por hoja, según las piezas que lleve (SDD §6). Tres
   // tramos: a partir de "desde" piezas se suma su suplemento, IVA incluido.
@@ -95,26 +121,72 @@ model Ajustes {
   corteTramo3Desde Int @default(51)
   corteTramo3Cents Int @default(900)
 
-  /** Lo que se paga una vez por pedido: sobre y etiqueta. */
+  /**
+   * Lo que se paga una vez por pedido: sobre y etiqueta.
+   */
   costeFijoPedidoCents Int @default(0)
   // Franja reservada por borde para las marcas del plóter (ADR-009).
-  margenRegistroMm               Int @default(15)
-  diasProduccionMin              Int @default(1)
-  diasProduccionMax              Int @default(2)
+  margenRegistroMm     Int @default(15)
+  diasProduccionMin    Int @default(1)
+  diasProduccionMax    Int @default(2)
 
   // Los precios que se escriben en el panel llevan el IVA dentro, porque es
   // el precio final lo que hay que enseñarle al consumidor. El margen se
   // calcula sobre el neto: hacerlo sobre el bruto sería engañarse en el 21 %.
   ivaPorMil          Int @default(210)
-  /** Por debajo de esto, la ventana de precios avisa. */
+  /**
+   * Por debajo de esto, la ventana de precios avisa.
+   */
   margenMinimoPorMil Int @default(550)
 
-  actualizadoEn DateTime @updatedAt @default(now())
+  actualizadoEn DateTime @default(now()) @updatedAt
+}
+
+/**
+ * Los pedidos por cantidad: un diseño repetido, medido en hojas (17-12-2026).
+ * Tabla aparte y no columnas de Ajustes a propósito: así el código nuevo se
+ * puede publicar antes de tocar la base de producción. Mientras la tabla no
+ * exista, `lib/cantidad/ajustes` devuelve los valores de abajo y el producto
+ * sale apagado, en vez de romper la tienda entera.
+ */
+model AjustesCantidad {
+  id Int @id @default(1)
+
+  /**
+   * Mientras está apagado no hay tarjeta en la portada ni página /cantidad.
+   */
+  activa Boolean @default(false)
+
+  /**
+   * Lados que se ofrecen, en milímetros, separados por comas.
+   */
+  tamanosMm   String @default("30,50,70,100")
+  /**
+   * Hojas mínimas de un pedido por cantidad.
+   */
+  minimoHojas Int    @default(1)
+
+  // Escalera de volumen: a partir de "desde" hojas, cada hoja del pliego se
+  // cobra con ese descuento. Manda el tramo más alto que se alcance, y el
+  // descuento va en por mil (240 = 24 %) para no arrastrar decimales.
+  //
+  // Empiezan a cero: hasta que el dueño escriba sus números, un pedido
+  // grande cuesta lo que costaba, que es lo que no sorprende a nadie.
+  volumenTramo1Desde  Int @default(2)
+  volumenTramo1PorMil Int @default(0)
+  volumenTramo2Desde  Int @default(5)
+  volumenTramo2PorMil Int @default(0)
+  volumenTramo3Desde  Int @default(10)
+  volumenTramo3PorMil Int @default(0)
+  volumenTramo4Desde  Int @default(25)
+  volumenTramo4PorMil Int @default(0)
+
+  actualizadoEn DateTime @default(now()) @updatedAt
 }
 
 model Usuario {
-  id    String @id @default(cuid())
-  email String @unique
+  id       String   @id @default(cuid())
+  email    String   @unique
   // Se recoge en el paso de envio, cuando exista. Hasta entonces esta
   // vacio y en el archivo de produccion se usa el correo (FR-042).
   nombre   String?
@@ -125,11 +197,9 @@ model Usuario {
 
 /**
  * Municipios de España por codigo postal (FR-016c).
- *
  * Se carga del callejero del INE (ver prisma/datos/FUENTE.md). Un codigo
  * postal puede cubrir varios municipios —el 18 % lo hace—, asi que aqui
  * hay una fila por cada pareja.
- *
  * La provincia sale de los dos primeros digitos del **municipio**, no del
  * codigo postal: hay codigos que cruzan la frontera provincial.
  */
@@ -146,11 +216,9 @@ model CodigoPostal {
 
 /**
  * Una forma de enviar, tal y como la ve el cliente (FR-018).
- *
  * El precio va en dos tramos: una tarifa plana hasta cierto numero de
  * pliegos, y a partir de ahi un suplemento por pliego. El punto de corte y
  * los importes se configuran desde el panel, no estan fijos en el codigo.
- *
  * `transportista` y `servicioCodigo` estan vacios de momento: son los que
  * usara la integracion con la API de cada transportista cuando se escriba.
  */
@@ -167,8 +235,8 @@ model MetodoEnvio {
   // sola parada para muchos paquetes, y por eso se ofrece.
   entrega String @default("domicilio")
 
-  precioBaseCents          Int
-  pliegosIncluidos         Int @default(10)
+  precioBaseCents           Int
+  pliegosIncluidos          Int @default(10)
   precioPorPliegoExtraCents Int @default(0)
 
   /**
@@ -188,8 +256,8 @@ model MetodoEnvio {
   diasMax Int @default(3)
 
   // Para cuando se conecte la API del transportista.
-  transportista   String?
-  servicioCodigo  String?
+  transportista  String?
+  servicioCodigo String?
 
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
@@ -197,7 +265,9 @@ model MetodoEnvio {
   envios Envio[]
 }
 
-/** Adonde va el pedido y como (HU-6, FR-016, FR-018). */
+/**
+ * Adonde va el pedido y como (HU-6, FR-016, FR-018).
+ */
 model Envio {
   id       String @id @default(cuid())
   pedidoId String @unique
@@ -215,7 +285,7 @@ model Envio {
   provincia    String
   pais         String  @default("ES")
 
-  metodoId String?
+  metodoId     String?
   // Copia del nombre y del precio al elegirlo: si manana cambia la tarifa,
   // lo que se cobro no se mueve (mismo motivo que FR-015a).
   metodoNombre String
@@ -243,7 +313,6 @@ model Envio {
 /**
  * Un sitio al que el cliente puede ir a buscar su pedido (locker, punto de
  * conveniencia, el propio taller).
- *
  * La lista la escribe el duenyo en el panel y es corta a proposito: no es un
  * directorio de todos los lockers de Espanya, son los sitios a los que este
  * taller manda de verdad. Mientras no haya ninguno activo, la forma de envio
@@ -272,18 +341,18 @@ model PuntoDeRecogida {
 }
 
 model Pedido {
-  id            String   @id @default(cuid())
-  codigo        String   @unique
-  sessionToken  String
-  usuarioId     String?
-  estado        String   @default("borrador")
+  id           String    @id @default(cuid())
+  codigo       String    @unique
+  sessionToken String
+  usuarioId    String?
+  estado       String    @default("borrador")
   // Cuando entro el dinero. Es la fecha que marca el reloj del plazo de
   // produccion (FR-019): desde aqui cuentan los dias habiles prometidos.
-  pagadoEn      DateTime?
+  pagadoEn     DateTime?
   // Papelera (FR-046): un pedido con fecha aqui desaparece de todas las
   // pantallas de trabajo, pero sigue existiendo y se puede recuperar.
   // Borrar de verdad es otra cosa, y solo vale para lo que nunca se pago.
-  borradoEn     DateTime?
+  borradoEn    DateTime?
 
   // --- Pago (HU-7, FR-020) ---
   // Referencia de la sesion de pago del proveedor. Aqui NO hay nada de la
@@ -294,11 +363,11 @@ model Pedido {
 
   // Consentimientos, con la hora en que se dieron: en una reclamacion hay
   // que poder enseñar que el cliente los acepto antes de pagar.
-  aceptoCondicionesEn    DateTime?
+  aceptoCondicionesEn      DateTime?
   aceptoSinDesistimientoEn DateTime?
 
   // Idioma en el que compro el cliente: "es" o "ca". Es el de sus correos.
-  idioma        String   @default("es")
+  idioma             String    @default("es")
   // Cuando salio cada correo al cliente. Sirven para no mandar dos veces
   // el mismo: el aviso de pago puede llegar repetido y el estado se puede
   // mover adelante y atras desde el panel.
@@ -308,16 +377,16 @@ model Pedido {
 
   // --- Devoluciones ---
   // Suma de todo lo devuelto al cliente. Nunca pasa de cobradoCents.
-  reembolsadoCents Int @default(0)
+  reembolsadoCents Int       @default(0)
   // Cuando se cancelo. Un pedido cancelado tiene estado "cancelado" y ya
   // no se imprime ni se envia.
-  canceladoEn   DateTime?
-  creadoEn      DateTime @default(now())
-  actualizadoEn DateTime @updatedAt
+  canceladoEn      DateTime?
+  creadoEn         DateTime  @default(now())
+  actualizadoEn    DateTime  @updatedAt
 
-  usuario Usuario? @relation(fields: [usuarioId], references: [id])
-  pliegos Pliego[]
-  envio   Envio?
+  usuario    Usuario?    @relation(fields: [usuarioId], references: [id])
+  pliegos    Pliego[]
+  envio      Envio?
   reembolsos Reembolso[]
 
   @@index([sessionToken])
@@ -326,17 +395,17 @@ model Pedido {
 // Cada devolucion de dinero, total o parcial. Es el historial que se
 // ensena en el panel y lo que pide el gestor para la factura rectificativa.
 model Reembolso {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   pedidoId     String
   importeCents Int
   // Por que se devolvio. Es interno: no sale en el correo al cliente.
   motivo       String
   // Si con esta devolucion se cancelo el pedido.
-  cancela      Boolean  @default(false)
+  cancela      Boolean   @default(false)
   // Referencia del reembolso en el proveedor de pago.
-  referencia   String   @unique
+  referencia   String    @unique
   correoEn     DateTime?
-  creadoEn     DateTime @default(now())
+  creadoEn     DateTime  @default(now())
 
   pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
 
@@ -344,14 +413,14 @@ model Reembolso {
 }
 
 model Pliego {
-  id              String   @id @default(cuid())
-  pedidoId        String
-  acabadoId       String
-  copiasCompletas Int      @default(1)
+  id                   String   @id @default(cuid())
+  pedidoId             String
+  acabadoId            String
+  copiasCompletas      Int      @default(1)
   // Aclaracion que escribe el cliente en el paso 2 (FR-044). Es una
   // instruccion para el taller, no un dato decorativo: se enseña en el
   // panel y se marca en el archivo de produccion.
-  nota            String?
+  nota                 String?
   // Se fija al pagar y ya no cambia, aunque luego se edite la escala de
   // precios (FR-015a). Null mientras el pedido es borrador.
   //
@@ -362,14 +431,13 @@ model Pliego {
   precioCongeladoCents Int?
   /**
    * [OBSOLETO] El precio por copia congelado del modelo anterior.
-   *
    * Se conserva mientras quede algún pedido pagado sin convertir: es el dato
    * del que sale `precioCongeladoCents` en `migrarPrecioCongelado()`. Se
    * quita cuando la conversión esté hecha en todas las bases.
    */
-  precioPorCopiaCents Int?
-  creadoEn        DateTime @default(now())
-  actualizadoEn   DateTime @updatedAt
+  precioPorCopiaCents  Int?
+  creadoEn             DateTime @default(now())
+  actualizadoEn        DateTime @updatedAt
 
   pedido  Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   acabado Acabado          @relation(fields: [acabadoId], references: [id])
@@ -384,12 +452,12 @@ model DisenoEnPliego {
 
   // De este identificador salen todas las versiones de la imagen; las
   // herramientas aplicadas se guardan como estado, no como URLs sueltas.
-  publicId     String
-  sinFondo     Boolean @default(false)
-  sinMargenes  Boolean @default(false)
-  bordeMm      Float   @default(0)
+  publicId    String
+  sinFondo    Boolean @default(false)
+  sinMargenes Boolean @default(false)
+  bordeMm     Float   @default(0)
   // Clave de COLORES_BORDE (lib/piezas/limites.ts).
-  bordeColor   String  @default("blanco")
+  bordeColor  String  @default("blanco")
 
   // La imagen de la que salió esta, cuando el cliente la retocó a mano
   // (FR-031). La goma es destructiva —sube una imagen nueva con lo

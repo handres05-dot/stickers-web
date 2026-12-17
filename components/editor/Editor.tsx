@@ -173,7 +173,11 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
     : [];
 
   const precioJuegoCents = preciosPorHojaCents.reduce((total, p) => total + p, 0);
-  const precioCents = precioPliegoCents({ preciosPorHojaCents, copiasCompletas });
+  const precioCents = precioPliegoCents({
+    preciosPorHojaCents,
+    copiasCompletas,
+    volumen: acabado?.precio.volumen,
+  });
 
   function alElegirArchivos(archivos: FileList | null) {
     if (!archivos?.length) return;
