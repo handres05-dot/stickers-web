@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import {
-  CANTIDAD_APAGADA,
+  CANTIDAD_POR_DEFECTO,
   filaDeCantidad,
   leerTamanos,
   tablaDeCantidadLista,
@@ -61,10 +61,9 @@ export default async function Precios() {
       }}
       ivaPorMil={ajustes?.ivaPorMil ?? 210}
       cantidad={{
-        activa: cantidad?.activa ?? false,
         tamanosMm: cantidad
           ? leerTamanos(cantidad.tamanosMm)
-          : CANTIDAD_APAGADA.tamanosMm,
+          : CANTIDAD_POR_DEFECTO.tamanosMm,
         minimoHojas: cantidad?.minimoHojas ?? 1,
         volumenTramo1Desde: cantidad?.volumenTramo1Desde ?? 2,
         volumenTramo1PorMil: cantidad?.volumenTramo1PorMil ?? 0,

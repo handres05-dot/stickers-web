@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { Cantidad } from "@/components/cantidad/Cantidad";
 import { StepBar } from "@/components/StepBar";
 import { acabadosActivos } from "@/lib/catalog";
@@ -11,13 +10,12 @@ import { delCatalogo } from "@/lib/idioma/catalogo";
 /**
  * "Stickers por cantidad": un diseño repetido hasta llenar la hoja.
  *
- * Mientras el dueño no lo encienda en Panel › Costes, esta dirección no
- * existe: el producto se publica con el interruptor apagado y se abre
- * cuando los tramos de precio están puestos.
+ * Funciona siempre, con los tamaños de serie y sin descuento, aunque nadie
+ * haya configurado nada todavía: es uno de los dos productos de la tienda,
+ * no un extra que haya que encender (Julio, 17-12-2026).
  */
 export default async function CantidadPage() {
   const ajustesCantidad = await ajustesDeCantidad();
-  if (!ajustesCantidad.activa) notFound();
 
   const [acabados, ajustes, idioma] = await Promise.all([
     acabadosActivos(),

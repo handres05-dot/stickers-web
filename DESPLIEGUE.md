@@ -165,20 +165,20 @@ en `.env.produccion`, que está ignorado por git.
 ### Pedidos por cantidad: una tabla nueva (17-12-2026)
 
 El producto "stickers por cantidad" guarda sus ajustes en una tabla nueva,
-`AjustesCantidad`. El código se puede publicar sin ella: mientras no exista,
-el producto sale apagado, la portada enseña una sola tarjeta y `/cantidad`
-devuelve un 404. Nada más se entera.
+`AjustesCantidad`. **El producto funciona sin ella**: la portada enseña las
+dos tarjetas y `/cantidad` abre con los tamaños de serie (3, 5, 7 y 10 cm) y
+sin ningún descuento por volumen. La tabla solo hace falta para afinar eso.
 
-Para encenderlo hay que crearla en Neon, de una de estas dos formas:
+Para poder configurarlo hay que crearla en Neon, de una de estas dos formas:
 
 - pegar `prisma/sql/ajustes-cantidad.sql` en la consola SQL de Neon, que no
   toca ninguna otra tabla; o
 - `prisma db push` contra la conexión **directa**, como cualquier otro cambio
   de esquema (mirando antes qué cambiaría).
 
-Después, en **Panel › Costes**, al final: encender el interruptor, elegir los
-tamaños y poner la escalera de descuento. La tabla de comprobación enseña el
-precio y el precio por unidad de cada cantidad antes de guardar.
+Después, en **Panel › Costes**, al final: elegir los tamaños y poner la
+escalera de descuento. La tabla de comprobación enseña el precio y el precio
+por unidad de cada cantidad antes de guardar.
 
 ## Lo que falta para vender de verdad
 

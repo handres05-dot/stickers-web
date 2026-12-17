@@ -155,7 +155,7 @@ model AjustesCantidad {
   /**
    * Mientras está apagado no hay tarjeta en la portada ni página /cantidad.
    */
-  activa Boolean @default(false)
+  activa Boolean @default(true)
 
   /**
    * Lados que se ofrecen, en milímetros, separados por comas.

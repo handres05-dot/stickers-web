@@ -167,21 +167,6 @@
 
 /* ---------- Pedidos por cantidad ---------- */
 
-.interruptor {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 0.3rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.interruptor input {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: var(--violeta);
-}
-
 .chipPie {
   color: var(--gris-claro);
   font-weight: 400;

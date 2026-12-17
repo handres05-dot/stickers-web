@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { ajustesDeCantidad } from "@/lib/cantidad/ajustes";
+import { CANTIDAD_POR_DEFECTO, ajustesDeCantidad } from "@/lib/cantidad/ajustes";
 import { guardarCantidad, type EntradaCantidad } from "./cantidad";
 
 const BIEN: EntradaCantidad = {
-  activa: true,
   tamanosMm: [30, 50, 70],
   minimoHojas: 1,
   volumenTramo1Desde: 2,
@@ -26,7 +25,6 @@ describe("guardarCantidad", () => {
     expect(await guardarCantidad(BIEN)).toEqual({ ok: true });
 
     const ajustes = await ajustesDeCantidad();
-    expect(ajustes.activa).toBe(true);
     expect(ajustes.tamanosMm).toEqual([30, 50, 70]);
     expect(ajustes.tramos).toEqual([
       { desdeHojas: 2, descuentoPorMil: 240 },
@@ -38,8 +36,8 @@ describe("guardarCantidad", () => {
 
   it("vuelve a guardar sobre lo que ya había", async () => {
     await guardarCantidad(BIEN);
-    expect(await guardarCantidad({ ...BIEN, activa: false })).toEqual({ ok: true });
-    expect((await ajustesDeCantidad()).activa).toBe(false);
+    expect(await guardarCantidad({ ...BIEN, minimoHojas: 3 })).toEqual({ ok: true });
+    expect((await ajustesDeCantidad()).minimoHojas).toBe(3);
   });
 
   it("sin ningún tamaño no se guarda", async () => {
@@ -62,8 +60,8 @@ describe("guardarCantidad", () => {
     expect(respuesta.ok).toBe(false);
   });
 
-  it("sin tamaños válidos el producto sale apagado aunque esté encendido", async () => {
-    await db.ajustesCantidad.create({ data: { id: 1, activa: true, tamanosMm: "0,9999" } });
-    expect((await ajustesDeCantidad()).activa).toBe(false);
+  it("con tamaños imposibles guardados se vuelve a los de serie", async () => {
+    await db.ajustesCantidad.create({ data: { id: 1, tamanosMm: "0,9999" } });
+    expect((await ajustesDeCantidad()).tamanosMm).toEqual(CANTIDAD_POR_DEFECTO.tamanosMm);
   });
 });

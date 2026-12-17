@@ -24,7 +24,6 @@ const porMil = z.number().int().min(0).max(900);
 
 const cantidadSchema = z
   .object({
-    activa: z.boolean(),
     tamanosMm: z
       .array(z.number().int().min(TAMANO_MIN_MM).max(TAMANO_MAX_MM))
       .min(1, "Deja al menos un tamaño.")
