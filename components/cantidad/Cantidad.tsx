@@ -23,6 +23,7 @@ import {
   NIVEL_BORDE_INICIAL,
   bordeParaNivel,
   ladosDesde,
+  rangoLado,
 } from "@/lib/piezas/limites";
 
 /**
@@ -70,6 +71,10 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
   const [tamanoMm, setTamanoMm] = useState<number | null>(null);
   const [hojas, setHojas] = useState<number | null>(null);
   const [acabadoId, setAcabadoId] = useState<string | null>(null);
+  // Lo que el cliente escribe a mano en los dos campos libres. Se guardan
+  // como texto para no pelearse con el teclado mientras escribe.
+  const [tamanoEscrito, setTamanoEscrito] = useState("");
+  const [unidadesEscritas, setUnidadesEscritas] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [fase, setFase] = useState<"quieto" | "subiendo" | "fondo">("quieto");
@@ -87,6 +92,35 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
   }, [subido, tamanoMm]);
 
   const porHoja = medida ? piezasPorHojaDe(medida.anchoMm, medida.altoMm) : 0;
+
+  // Hasta dónde puede estirarse el lado largo con la forma de esta imagen.
+  // Son los mismos límites que el editor: de 3 cm a un A4.
+  const eje = subido && subido.proporcion < 1 ? "alto" : "ancho";
+  const limites = subido ? rangoLado(subido.proporcion, eje) : { min: 30, max: 210 };
+
+  /** Un tamaño escrito a mano, en cm, llevado a milímetros y a sus límites. */
+  function ponerTamanoEscrito(texto: string) {
+    setTamanoEscrito(texto);
+    const cm = Number(texto.replace(",", "."));
+    if (!Number.isFinite(cm) || cm <= 0) return;
+    const mm = Math.round(cm * 10);
+    if (mm < limites.min || mm > limites.max) return;
+    setTamanoMm(mm);
+    setHojas(null);
+    setUnidadesEscritas("");
+  }
+
+  /**
+   * Una cantidad escrita a mano. Se sube a la hoja llena siguiente: media
+   * hoja se imprime, se corta y se paga igual que una entera, así que
+   * cobrarla a medias sería cobrar de más por menos stickers.
+   */
+  function ponerUnidadesEscritas(texto: string) {
+    setUnidadesEscritas(texto);
+    const pedidas = Math.round(Number(texto));
+    if (!Number.isFinite(pedidas) || pedidas < 1 || porHoja < 1) return;
+    setHojas(Math.max(minimoHojas, Math.ceil(pedidas / porHoja)));
+  }
 
   const opciones = useMemo(
     () => opcionesDeHojas(porHoja, minimoHojas),
@@ -318,7 +352,8 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
               {t.paso2}
             </h2>
             {subido ? (
-              <ul className={styles.opciones}>
+              <>
+                <ul className={styles.opciones}>
                 {tamanosMm.map((mm) => {
                   const eje = subido.proporcion >= 1 ? "ancho" : "alto";
                   const lados = ladosDesde(mm, eje, subido.proporcion);
@@ -343,7 +378,28 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
                     </li>
                   );
                 })}
-              </ul>
+                </ul>
+                <label className={styles.campo}>
+                  <span className={styles.campoRotulo}>{t.otroTamano}</span>
+                  <span className={styles.campoCaja}>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={limites.min / 10}
+                      max={limites.max / 10}
+                      step="0.5"
+                      value={tamanoEscrito}
+                      onChange={(evento) => ponerTamanoEscrito(evento.target.value)}
+                      className={styles.campoInput}
+                    />
+                    <span className={styles.campoUnidad}>{t.cm}</span>
+                  </span>
+                  <span className={styles.campoAyuda}>
+                    {t.entre(String(limites.min / 10), String(limites.max / 10))}
+                    {tamanoMm !== null && porHoja > 0 ? ` · ${t.porHoja(porHoja)}` : ""}
+                  </span>
+                </label>
+              </>
             ) : (
               <p className={styles.ayuda}>{t.primeroElDiseno}</p>
             )}
@@ -362,7 +418,10 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
                     type="button"
                     className={`${styles.opcion} ${hojas === opcion.hojas ? styles.elegida : ""}`}
                     aria-pressed={hojas === opcion.hojas}
-                    onClick={() => setHojas(opcion.hojas)}
+                    onClick={() => {
+                      setHojas(opcion.hojas);
+                      setUnidadesEscritas("");
+                    }}
                   >
                     <span className={styles.opcionDato}>{t.unidades(opcion.unidades)}</span>
                     <span className={styles.opcionPie}>{t.hojas(opcion.hojas)}</span>
@@ -370,6 +429,28 @@ export function Cantidad({ acabados, tamanosMm, minimoHojas }: Props) {
                 </li>
               ))}
             </ul>
+            {porHoja > 0 && (
+              <label className={styles.campo}>
+                <span className={styles.campoRotulo}>{t.otraCantidad}</span>
+                <span className={styles.campoCaja}>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
+                    value={unidadesEscritas}
+                    onChange={(evento) => ponerUnidadesEscritas(evento.target.value)}
+                    className={styles.campoInput}
+                  />
+                  <span className={styles.campoUnidad}>{t.uds}</span>
+                </span>
+                {unidadesEscritas !== "" && hojas !== null && (
+                  <span className={styles.campoAyuda}>
+                    {t.redondeado(hojas * porHoja, hojas)}
+                  </span>
+                )}
+              </label>
+            )}
           </section>
 
           {/* 4 · El material */}
