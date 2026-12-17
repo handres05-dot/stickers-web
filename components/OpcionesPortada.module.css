@@ -54,7 +54,7 @@
 /* El papel: blanco, hilo gris y sombra, como la hoja del editor. */
 .hoja {
   display: block;
-  width: 100px;
+  width: 84px;
   padding: 5%;
   background: var(--papel);
   border: 1px solid var(--trazo);

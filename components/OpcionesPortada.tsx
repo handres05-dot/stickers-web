@@ -9,16 +9,19 @@ import styles from "./OpcionesPortada.module.css";
  * al botón único: con dos productos, un "Crear mis stickers" genérico no
  * dice a cuál de los dos lleva.
  *
- * Las dos hojas son dibujos de Julio (17 dic 2026), recortados al campo de
- * stickers: el titular y el pie que traían se quitaron porque la tarjeta ya
- * los dice, en los dos idiomas, y a este tamaño solo serían manchas. El
- * papel blanco, el hilo del borde y la sombra los pone el CSS, así que la
- * hoja se ve igual que el resto de la tienda.
+ * La hoja a medida es un dibujo de Julio (17 dic 2026), recortado al papel:
+ * el fondo gris y la sombra del montaje se quitaron porque el papel, el hilo
+ * del borde y la sombra los pone el CSS, como en el editor.
+ *
+ * La hoja por cantidad está dibujada aquí: una marca abstracta (arco y punto
+ * en el degradado de la marca) repetida 5 × 7 en pieza cuadrada, que es como
+ * se ve el encargo de un comercio. El original en vector queda en
+ * `disenos/hoja-por-cantidad.svg`, para poder rehacerla.
  */
 
 const DIBUJOS = {
-  cantidad: "/imagenes/hoja-por-cantidad.webp",
-  mezcla: "/imagenes/hoja-a-medida.webp",
+  cantidad: { src: "/imagenes/hoja-por-cantidad-color.webp", ancho: 760, alto: 1075 },
+  mezcla: { src: "/imagenes/hoja-a-medida-color.webp", ancho: 760, alto: 1056 },
 } as const;
 
 export type Opcion = {
@@ -46,10 +49,10 @@ export function OpcionesPortada({
               <span className={styles.marco}>
                 <span className={styles.hoja}>
                   <Image
-                    src={DIBUJOS[opcion.dibujo]}
+                    src={DIBUJOS[opcion.dibujo].src}
                     alt=""
-                    width={760}
-                    height={970}
+                    width={DIBUJOS[opcion.dibujo].ancho}
+                    height={DIBUJOS[opcion.dibujo].alto}
                     className={styles.dibujo}
                     sizes="160px"
                   />
