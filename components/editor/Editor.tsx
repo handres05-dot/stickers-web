@@ -33,13 +33,35 @@ import {
 } from "@/lib/fondo";
 import { yaSinFondo } from "@/lib/images/urls";
 import { COLOR_BORDE_INICIAL } from "@/lib/piezas/limites";
-import { bordeParaNivel, claveVariante, encajarMedida, urlVisible } from "./diseno";
+import {
+  NIVEL_BORDE_INICIAL,
+  bordeParaNivel,
+  claveVariante,
+  encajarMedida,
+  urlVisible,
+} from "./diseno";
 import { FORMATOS_ACEPTADOS, TAMANO_MAXIMO_BYTES } from "@/lib/images/upload";
 import { IconoCotas, IconoCuadros } from "./iconos";
 import { ControlPasos } from "./ControlPasos";
 import { MAX_COPIAS_COMPLETAS } from "@/lib/piezas/limites";
 
 const TAMANO_INICIAL_MM = 40;
+
+/**
+ * El borde blanco va puesto desde el primer momento (Julio, 17-12-2026).
+ *
+ * Es lo que hace el resto del sector —Sticker Mule prueba todo con 2,5 mm
+ * y StickerApp exige 2 mm de margen— y por dos motivos que aquí valen
+ * igual: tapa los defectos de un recorte automático que no salió fino, y
+ * deja sitio a la tolerancia de la cuchilla, que es de unas décimas. Un
+ * sticker sin borde es un sticker en el que cualquier desvío del plóter se
+ * ve. Quien no lo quiera lo quita en la barra de herramientas.
+ */
+const BORDE_INICIAL_MM = bordeParaNivel(
+  NIVEL_BORDE_INICIAL,
+  TAMANO_INICIAL_MM,
+  TAMANO_INICIAL_MM,
+);
 
 export type AcabadoEditor = { id: string; nombre: string; precio: ConfiguracionDePrecio };
 
@@ -180,8 +202,8 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
         variantes: {},
         sinFondo: false,
         sinMargenes: false,
-        bordeMm: 0,
-        bordeNivel: null,
+        bordeMm: BORDE_INICIAL_MM,
+        bordeNivel: NIVEL_BORDE_INICIAL,
         bordeColor: COLOR_BORDE_INICIAL,
         proporcion: 1,
         anchoMm: TAMANO_INICIAL_MM,

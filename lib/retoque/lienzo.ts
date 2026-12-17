@@ -19,23 +19,18 @@ export type Recuadro = { izquierda: number; arriba: number; ancho: number; alto:
 
 export type Modo = "borrar" | "recuperar";
 
-/** Una pasada de la goma, en píxeles del lienzo de trabajo. */
+/**
+ * Una pasada de un pincel, en píxeles del lienzo de trabajo.
+ *
+ * Los trazos se guardan en una lista y la máscara se rehace desde cero
+ * con ella, que es lo que hace que deshacer salga exacto sin guardar
+ * píxeles de nada.
+ */
 export type Trazo = {
   puntos: Punto[];
   radio: number;
   modo: Modo;
 };
-
-/**
- * Algo que el cliente ha hecho sobre la imagen: una pasada de la goma o
- * un toque de la varita.
- *
- * Se guardan en una lista y la máscara se rehace desde cero con ella, que
- * es lo que hace que deshacer salga exacto sin guardar píxeles de nada.
- */
-export type Accion =
-  | ({ tipo: "goma" } & Trazo)
-  | { tipo: "varita"; punto: Punto; tolerancia: number };
 
 /**
  * Lado máximo del lienzo donde se borra.

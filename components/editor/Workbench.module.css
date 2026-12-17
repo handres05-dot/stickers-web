@@ -167,10 +167,14 @@
    dos o tres filas y dejaban un renglón cojo; ahora es un control
    segmentado, como el de las medidas de abajo: un marco, filetes de 1px
    entre casilla y casilla y todas del mismo ancho. Es el lenguaje de una
-   herramienta de taller, no el de una fila de botones. */
+   herramienta de taller, no el de una fila de botones.
+
+   Son cinco desde el 17-12-2026: fuera la varita, que repetía la entrada a
+   Retocar, y fuera «Recortar», que llevaba meses apagado. Con cinco
+   casillas la palabra cabe entera incluso en un móvil estrecho. */
 .herramientas {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border: var(--borde);
   border-radius: 12px;
   background: var(--papel);
@@ -193,10 +197,10 @@
   background: var(--papel);
   color: var(--tinta);
   font: inherit;
-  /* En el móvil la casilla mide unos 44px, y la palabra más larga de la
-     barra («márgenes», «Recortar») tiene que caber entera: de ahí este
-     cuerpo. Si alguna vez no cupiera, se parte con guion, nunca cortada. */
-  font-size: 0.56rem;
+  /* En el móvil la casilla mide ahora unos 62px y la palabra más larga
+     («márgenes») cabe holgada. Si alguna vez no cupiera, se parte con
+     guion, nunca cortada. */
+  font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.1;

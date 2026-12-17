@@ -158,10 +158,10 @@ producirlos.
 *Distinción que ordena este grupo: FR-029 a FR-031 cambian lo que se
 imprime; FR-032 y FR-033 solo cambian lo que el cliente ve en pantalla.*
 
-- **FR-029** El cliente puede añadir un borde blanco alrededor de la pieza recortada, con grosor ajustable, para darle el acabado de pegatina troquelada.
-- **FR-030** El cliente puede recortar o encuadrar su imagen, quedándose solo con la parte que quiere imprimir.
-- **FR-031** El cliente puede retocar el recorte a mano: borrar lo que el recorte automático dejó de más, o recuperar lo que eliminó de menos.
-- **FR-031a** El cliente puede quitar el fondo señalándolo: pincha en un color y desaparece la mancha de ese color que toca el punto tocado, con una tolerancia que él ajusta. Es la salida para las imágenes en las que el recorte automático no reconoce una figura —dibujos pixelados, capturas de pantalla, fondos de papel— y deja el fondo puesto. Funciona en el navegador, también con el dedo, y se deshace como cualquier otro retoque.
+- **FR-029** Cada imagen lleva un borde blanco alrededor de la pieza recortada desde que se sube, con grosor ajustable, para darle el acabado de pegatina troquelada. El cliente puede quitarlo. Va puesto de serie porque tapa los defectos de un recorte automático que no salió fino y deja sitio a la tolerancia de la cuchilla, y porque es lo que hace el resto del sector.
+- **FR-030** El cliente puede recortar o encuadrar su imagen, quedándose solo con la parte que quiere imprimir. *Sin hacer: hasta el 17-12-2026 la barra de herramientas enseñaba una casilla «Recortar» apagada; se quitó, porque un botón que nunca responde es ruido.*
+- **FR-031** El cliente puede retocar el recorte a mano con dos pinceles, Borrar y Restaurar: borra lo que el recorte automático dejó de más y devuelve lo que eliminó de menos. No hay más herramientas ni más ajustes que el grosor del pincel.
+- ~~**FR-031a**~~ *Retirado el 17-12-2026.* Había una varita que quitaba el fondo por color, con una tolerancia que el cliente ajustaba. Era la herramienta que salía puesta al entrar a retocar, y obligaba a entender qué es una tolerancia antes de poder tocar la imagen. Las imágenes que no reconoce el recorte automático se arreglan con los dos pinceles de FR-031.
 - **FR-032** El cliente puede activar una vista con fondo a cuadros que distingue las zonas transparentes de las blancas. Es una ayuda visual: no altera el archivo que se imprime.
 - **FR-033** El sistema muestra sobre la vista previa la medida física de la pieza (cotas en milímetros), para que el cliente sepa de qué tamaño real es su sticker. También es ayuda visual y no se imprime.
 - **FR-034** Al subir una imagen, el cliente la ve ampliada en una zona de trabajo donde puede apreciar el detalle y aplicarle las herramientas. Solo cuando está conforme la añade al pliego. Puede volver a abrir en esa misma zona cualquier diseño ya añadido, para seguir ajustándolo.
