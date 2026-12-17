@@ -1,0 +1,110 @@
+/* Las dos formas de pedir. Misma tarjeta blanca que los acabados: hilo gris
+   que se enciende al acercarse, sin color propio. */
+
+.seccion {
+  padding-block: var(--esp-4) var(--esp-2);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.tarjeta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1.1rem;
+  height: 100%;
+  padding: 1.2rem;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  text-decoration: none;
+  color: var(--tinta);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tarjeta:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--papel), var(--papel)) padding-box,
+    var(--ia) border-box;
+  box-shadow: var(--sombra), var(--halo);
+  transform: translateY(-2px);
+}
+
+.tarjeta:active {
+  transform: translateY(0);
+}
+
+/* La hoja descansa sobre el gris de zona, como en la mesa del editor. */
+.marco {
+  display: grid;
+  place-items: center;
+  padding: 0.7rem;
+  background: var(--hueso);
+  border-radius: calc(var(--radio) - 6px);
+}
+
+.hoja {
+  display: block;
+  width: 92px;
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgba(40, 44, 90, 0.12));
+}
+
+.pieza {
+  fill: var(--linea);
+  stroke: var(--trazo);
+  stroke-width: 0.8;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.nombre {
+  font-weight: 600;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.texto {
+  color: var(--gris);
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+
+.accion {
+  margin-top: 0.35rem;
+  font-weight: 500;
+  font-size: 0.88rem;
+  color: var(--azul);
+}
+
+@media (min-width: 768px) {
+  .lista {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .tarjeta {
+    padding: 1.4rem;
+    gap: 1.4rem;
+  }
+
+  .hoja {
+    width: 128px;
+  }
+
+  .nombre {
+    font-size: 1.22rem;
+  }
+}

@@ -86,14 +86,7 @@
   font-size: 1.08rem;
   color: var(--gris);
   max-width: 44ch;
-  margin-bottom: 1.8rem;
-}
-
-.acciones {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
+  margin-bottom: 0;
 }
 
 .pasos {
@@ -265,12 +258,6 @@
     align-items: center;
     gap: var(--esp-5);
     padding-block: var(--esp-5);
-  }
-
-  .acciones {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.2rem;
   }
 
   .listaPasos,

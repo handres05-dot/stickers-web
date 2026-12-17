@@ -3,6 +3,7 @@ import styles from "./page.module.css";
 import { acabadosActivos } from "@/lib/catalog";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
+import { OpcionesPortada } from "@/components/OpcionesPortada";
 import { IntroLogo } from "@/components/IntroLogo";
 import { idiomaActual } from "@/lib/idioma/servidor";
 import { nombreDeMaterial } from "@/lib/idioma/catalogo";
@@ -13,7 +14,17 @@ const TEXTOS = {
     titulo2: "hechos stickers.",
     entradilla:
       "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
-    crear: "Crear mis stickers",
+    opciones: "Dos formas de pedir",
+    cantidad: [
+      "Stickers por cantidad",
+      "Un solo diseño repetido. Eliges el tamaño y cuántos quieres.",
+      "Elegir tamaño y cantidad →",
+    ],
+    mezcla: [
+      "Una hoja a tu medida",
+      "Varios diseños en la misma hoja A4, cada uno del tamaño que quieras.",
+      "Montar mi hoja →",
+    ],
     pasos: "Tres pasos y ya",
     paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
     paso2: ["Quita el fondo", "Un toque y tu dibujo queda recortado, listo para pegar."],
@@ -28,7 +39,17 @@ const TEXTOS = {
     titulo2: "fets adhesius.",
     entradilla:
       "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
-    crear: "Crear els meus adhesius",
+    opciones: "Dues formes de demanar",
+    cantidad: [
+      "Adhesius per quantitat",
+      "Un sol disseny repetit. Tries la mida i quants en vols.",
+      "Triar mida i quantitat →",
+    ],
+    mezcla: [
+      "Un full a la teva mida",
+      "Diversos dissenys al mateix full A4, cadascun de la mida que vulguis.",
+      "Muntar el meu full →",
+    ],
     pasos: "Tres passos i llestos",
     paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
     paso2: ["Treu el fons", "Un toc i el teu dibuix queda retallat, a punt per enganxar."],
@@ -81,16 +102,31 @@ export default async function Home() {
               </span>
             </h1>
             <p className={styles.entradilla}>{t.entradilla}</p>
-            <div className={styles.acciones}>
-              <Link href="/editor" className="boton">
-                {t.crear}
-              </Link>
-            </div>
           </div>
 
           <HeroVideo />
         </div>
       </section>
+
+      <OpcionesPortada
+        titulo={t.opciones}
+        opciones={[
+          {
+            href: "/editor?modo=cantidad",
+            dibujo: "cantidad",
+            titulo: t.cantidad[0],
+            texto: t.cantidad[1],
+            accion: t.cantidad[2],
+          },
+          {
+            href: "/editor",
+            dibujo: "mezcla",
+            titulo: t.mezcla[0],
+            texto: t.mezcla[1],
+            accion: t.mezcla[2],
+          },
+        ]}
+      />
 
       <section className={`contenedor ${styles.pasos}`}>
         <h2>{t.pasos}</h2>
