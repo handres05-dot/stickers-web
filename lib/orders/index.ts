@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { escaleraDeVolumen } from "@/lib/cantidad/ajustes";
 import { configuracionDePrecio } from "@/lib/pricing";
 import { ErrorDeCliente } from "@/lib/errores";
 import { generarCodigo } from "./codigo";
@@ -482,6 +483,10 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
   if (!pedido) return null;
 
   const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
+  // Un pedido de muchas hojas se cobra igual vengan de donde vengan: quien
+  // encarga veinte hojas en el editor merece el mismo trato que quien pide
+  // veinte iguales por el recorrido de cantidad (17-12-2026).
+  const volumen = await escaleraDeVolumen();
 
   const pliegos: PliegoResumen[] = pedido.pliegos.map((pliego) => {
     const calculo = calcularPliego(
@@ -492,7 +497,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
         copias: d.copias,
       })),
       {
-        ...configuracionDePrecio(pliego.acabado, ajustes),
+        ...configuracionDePrecio(pliego.acabado, ajustes, volumen),
         copiasCompletas: pliego.copiasCompletas,
         precioCongeladoCents: pliego.precioCongeladoCents,
       },

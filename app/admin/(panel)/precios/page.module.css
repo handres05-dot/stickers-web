@@ -164,3 +164,50 @@
 .tramo {
   display: contents;
 }
+
+/* ---------- Pedidos por cantidad ---------- */
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.3rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.interruptor input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--violeta);
+}
+
+.chipPie {
+  color: var(--gris-claro);
+  font-weight: 400;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+}
+
+.tabla th,
+.tabla td {
+  text-align: right;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.tabla th {
+  color: var(--gris);
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}

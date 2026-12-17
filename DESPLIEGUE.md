@@ -162,6 +162,24 @@ Para tocar las tablas de producción desde tu ordenador hace falta la conexión
 **directa** (la de `-pooler` no sirve para crear tablas). Las dos cadenas están
 en `.env.produccion`, que está ignorado por git.
 
+### Pedidos por cantidad: una tabla nueva (17-12-2026)
+
+El producto "stickers por cantidad" guarda sus ajustes en una tabla nueva,
+`AjustesCantidad`. El código se puede publicar sin ella: mientras no exista,
+el producto sale apagado, la portada enseña una sola tarjeta y `/cantidad`
+devuelve un 404. Nada más se entera.
+
+Para encenderlo hay que crearla en Neon, de una de estas dos formas:
+
+- pegar `prisma/sql/ajustes-cantidad.sql` en la consola SQL de Neon, que no
+  toca ninguna otra tabla; o
+- `prisma db push` contra la conexión **directa**, como cualquier otro cambio
+  de esquema (mirando antes qué cambiaría).
+
+Después, en **Panel › Costes**, al final: encender el interruptor, elegir los
+tamaños y poner la escalera de descuento. La tabla de comprobación enseña el
+precio y el precio por unidad de cada cantidad antes de guardar.
+
 ## Lo que falta para vender de verdad
 
 Nada de esto impide enseñarla. Todo esto impide cobrar.

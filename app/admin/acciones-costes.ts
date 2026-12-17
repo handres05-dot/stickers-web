@@ -9,6 +9,7 @@ import {
   guardarTaller,
   type Respuesta,
 } from "@/lib/admin/costes";
+import { guardarCantidad } from "@/lib/admin/cantidad";
 
 /**
  * Las acciones de la ventana de Costes.
@@ -52,6 +53,7 @@ function refrescar(): void {
   revalidatePath("/acabados");
   revalidatePath("/editor");
   revalidatePath("/pedido");
+  revalidatePath("/cantidad");
   revalidatePath("/admin/precios");
 }
 
@@ -69,4 +71,8 @@ export async function accionArchivarMaterial(acabadoId: string): Promise<Respues
 
 export async function accionBorrarMaterial(acabadoId: string): Promise<Respuesta> {
   return conSesion(() => borrarMaterial(acabadoId));
+}
+
+export async function accionGuardarCantidad(entrada: unknown): Promise<Respuesta> {
+  return conSesion(() => guardarCantidad(entrada));
 }

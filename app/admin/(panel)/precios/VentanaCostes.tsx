@@ -20,6 +20,7 @@ import {
   accionGuardarMaterial,
   accionGuardarTaller,
 } from "@/app/admin/acciones-costes";
+import { BloqueCantidad, type AjustesCantidadPanel } from "./BloqueCantidad";
 import styles from "./page.module.css";
 
 export type Material = Consumibles & {
@@ -46,11 +47,15 @@ export function VentanaCostes({
   taller: tallerInicial,
   tramos: tramosIniciales,
   ivaPorMil,
+  cantidad,
+  cantidadSinTabla,
 }: {
   materiales: Material[];
   taller: Taller;
   tramos: TramosGuardados;
   ivaPorMil: number;
+  cantidad: AjustesCantidadPanel;
+  cantidadSinTabla: boolean;
 }) {
   const [elegido, setElegido] = useState(materiales[0]?.id ?? "");
   const [borradores, setBorradores] = useState<Record<string, Material>>(() =>
@@ -412,6 +417,20 @@ export function VentanaCostes({
           </div>
         </section>
       </div>
+
+      <BloqueCantidad
+        inicial={cantidad}
+        material={{
+          nombre: material.nombre,
+          materialCents: material.materialCents,
+          tintaCents: material.tintaCents,
+          laminadoCents: material.laminadoCents,
+          precioHojaCents: material.precioHojaCents,
+        }}
+        taller={taller}
+        tramosCorte={tramos}
+        sinTabla={cantidadSinTabla}
+      />
 
       {aviso && (
         <p

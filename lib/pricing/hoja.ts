@@ -1,3 +1,4 @@
+import type { TramoVolumen } from "./volumen";
 // Lo que cuesta y lo que vale una hoja SRA3 impresa y troquelada.
 //
 // Once partidas, cada una un número suelto que escribe el dueño — nada se
@@ -318,6 +319,8 @@ export type ConfiguracionDePrecio = {
   consumibles: Consumibles;
   taller: Taller;
   venta: Venta;
+  /** Escalera de volumen, vacía mientras el dueño no la configure. */
+  volumen: TramoVolumen[];
 };
 
 /** Un taller sin configurar: todo a cero. */
@@ -362,6 +365,7 @@ export function tramosDeCorte(guardados: TramosGuardados): TramoCorte[] {
 export function configuracionDePrecio(
   material: MaterialGuardado,
   ajustes: AjustesGuardados,
+  volumen: TramoVolumen[] = [],
 ): ConfiguracionDePrecio {
   return {
     consumibles: {
@@ -385,6 +389,7 @@ export function configuracionDePrecio(
       precioHojaCents: material.precioHojaCents,
       suplementosCorte: tramosDeCorte(ajustes ?? TRAMOS_CORTE_INICIALES),
     },
+    volumen,
   };
 }
 

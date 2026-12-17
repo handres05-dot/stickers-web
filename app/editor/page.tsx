@@ -1,6 +1,7 @@
 import { ConfigQuitafondos } from "@/components/editor/ConfigQuitafondos";
 import { acabadosActivos } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { escaleraDeVolumen } from "@/lib/cantidad/ajustes";
 import { configuracionDePrecio } from "@/lib/pricing";
 import { StepBar } from "@/components/StepBar";
 import { Editor } from "@/components/editor/Editor";
@@ -25,6 +26,9 @@ export default async function EditorPage({
 
   // Los costes de cortar y manipular son del taller, no del material.
   const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
+  // El descuento por hojas vale igual aquí: lo que se cobra no depende de
+  // por qué puerta entró el cliente (17-12-2026).
+  const volumen = await escaleraDeVolumen();
 
   // FR-013: se vuelve a abrir un pliego que ya estaba en el pedido, con sus
   // diseños y sus medidas tal y como se guardaron. Si el pliego no es de
@@ -44,7 +48,7 @@ export default async function EditorPage({
           acabados={acabados.map((acabado) => ({
             id: acabado.id,
             nombre: delCatalogo(acabado.nombre, idioma),
-            precio: configuracionDePrecio(acabado, ajustes),
+            precio: configuracionDePrecio(acabado, ajustes, volumen),
           }))}
           acabadoInicialId={
             acabados.find((a) => a.id === (acabadoId ?? pliego?.acabadoId))?.id ?? null

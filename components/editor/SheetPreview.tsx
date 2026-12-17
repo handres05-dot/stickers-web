@@ -27,6 +27,12 @@ type Props = {
   compacta?: boolean;
   /** Suelta de archivos sobre la hoja vacía; sin esto, solo se puede pulsar. */
   onArchivos?: (archivos: FileList) => void;
+  /**
+   * Esconde la barra de llenado. En el recorrido por cantidad la hoja va
+   * tan llena como permite el tamaño elegido, así que decirle al cliente
+   * que "aún le cabe más" sería mentira: lo que le cabe es otro tamaño.
+   */
+  sinLlenado?: boolean;
 };
 
 // FR-006: la hoja se dibuja a escala real. Cada pieza está donde el
@@ -39,6 +45,7 @@ export function SheetPreview({
   etiqueta,
   compacta = false,
   onArchivos,
+  sinLlenado = false,
 }: Props) {
   const t = TEXTOS_EDITOR[useIdioma()];
   const hojaRef = useRef<HTMLDivElement>(null);
@@ -151,7 +158,7 @@ export function SheetPreview({
         )}
       </div>
 
-      {!compacta && colocadas.length > 0 && <Llenado fraccion={llenadoDeHoja(colocadas)} />}
+      {!compacta && !sinLlenado && colocadas.length > 0 && <Llenado fraccion={llenadoDeHoja(colocadas)} />}
 
       {/* Solo "Hoja 2 de 3", y solo cuando hay más de una. El tamaño del
           papel ya no se enseña aquí (Julio, 7-12-2026): al cliente le dice

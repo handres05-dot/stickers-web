@@ -3,6 +3,7 @@ import {
   precioDeHoja,
   precioPliegoCents,
   type Consumibles,
+  type TramoVolumen,
   type Taller,
   type Venta,
 } from "@/lib/pricing";
@@ -38,6 +39,8 @@ export type OpcionesCalculo = {
   /** Cómo se pasa del coste al precio de este material. */
   venta: Venta;
   copiasCompletas: number;
+  /** Escalera de descuento por hojas del pliego. Vacía, no descuenta nada. */
+  volumen?: TramoVolumen[];
   /** Importe ya congelado del pliego entero (FR-015a). Si viene, manda. */
   precioCongeladoCents?: number | null;
   maxHojas?: number;
@@ -136,7 +139,7 @@ export function calcularPliego(
   // cambiar los precios en el panel no reescribe una factura ya emitida.
   const precioCents =
     opciones.precioCongeladoCents ??
-    precioPliegoCents({ preciosPorHojaCents, copiasCompletas });
+    precioPliegoCents({ preciosPorHojaCents, copiasCompletas, volumen: opciones.volumen });
 
   return {
     hojas: acomodo.hojas,

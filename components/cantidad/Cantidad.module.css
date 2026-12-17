@@ -1,0 +1,228 @@
+/* El recorrido "por cantidad": cuatro decisiones a la izquierda y la hoja
+   a la derecha. Mismo lenguaje que el editor: tarjeta blanca sobre hueso,
+   hilos grises de 1 px y el degradado --ia reservado para lo elegido. */
+
+.pagina {
+  padding: var(--esp-3) 0 7rem;
+}
+
+.cabecera h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin: 0 0 var(--esp-1);
+}
+
+.entradilla {
+  color: var(--gris);
+  margin: 0 0 var(--esp-3);
+  max-width: 48ch;
+}
+
+.caja {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.pasos {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.paso {
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-chica);
+  padding: var(--esp-3);
+}
+
+.pasoTitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: 1rem;
+  margin: 0 0 var(--esp-2);
+}
+
+.numero {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  border: var(--borde);
+  color: var(--gris);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.inputArchivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.botonSubir {
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.ayuda {
+  color: var(--gris-claro);
+  font-size: 0.86rem;
+  margin: var(--esp-1) 0 0;
+}
+
+.disenoPuesto {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.miniatura {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: var(--hueso);
+  border: var(--borde);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.trabajando,
+.aviso {
+  font-size: 0.86rem;
+  margin: var(--esp-2) 0 0;
+  color: var(--gris);
+}
+
+.opciones,
+.materiales {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+}
+
+.opcion,
+.material {
+  font: inherit;
+  cursor: pointer;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  min-height: var(--alto-control);
+  color: var(--tinta);
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.opcion:hover:not(:disabled),
+.material:hover {
+  border-color: var(--gris-claro);
+}
+
+.opcion:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.opcionDato {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.opcionPie {
+  font-size: 0.78rem;
+  color: var(--gris-claro);
+}
+
+.elegida {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--violeta);
+}
+
+.hoja {
+  background: var(--hueso);
+  border: var(--borde);
+  border-radius: var(--radio);
+  padding: var(--esp-3);
+}
+
+.hojaTitulo {
+  margin: 0 0 var(--esp-2);
+  font-size: 0.86rem;
+  color: var(--gris);
+}
+
+.barra {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(0.7rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 999px;
+  box-shadow: var(--sombra);
+  padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+}
+
+.importe {
+  display: grid;
+  min-width: 0;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-1);
+}
+
+.totalRotulo {
+  font-size: 0.8rem;
+  color: var(--gris-claro);
+}
+
+.total strong {
+  font-size: 1.1rem;
+}
+
+.porUnidad {
+  font-size: 0.78rem;
+  color: var(--gris-claro);
+}
+
+.error {
+  margin: var(--esp-2) 0 0;
+  color: var(--rosa);
+  font-size: 0.9rem;
+}
+
+.otra {
+  margin: var(--esp-3) 0 0;
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+@media (min-width: 900px) {
+  .caja {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    align-items: start;
+  }
+
+  .barra {
+    left: auto;
+    right: 24px;
+    max-width: 420px;
+  }
+}
