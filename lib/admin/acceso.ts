@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { tiendaAbierta } from "../puerta";
 import { verificarClave } from "./clave";
 import { crearFicha, verificarFicha } from "./sesion";
@@ -23,8 +23,65 @@ const ESPERA_MAXIMA_MS = 15 * 60_000;
 // Vive en memoria, así que se reinicia con el servidor. Para un panel de
 // una sola persona es suficiente; si algún día hay varios servidores,
 // tendrá que pasar a la base de datos.
-let fallosSeguidos = 0;
-let bloqueadoHasta = 0;
+//
+// Se cuenta **por dirección de red**, no en un único contador: con uno
+// global, cualquiera que fallara cinco veces dejaba al dueño sin poder
+// entrar durante quince minutos, y repitiéndolo lo dejaba fuera para
+// siempre (revisión del 27-12-2026).
+type Intentos = { fallos: number; bloqueadoHasta: number; visto: number };
+const intentosPorRed = new Map<string, Intentos>();
+
+/** Una hora sin fallar y la red vuelve a empezar de cero. */
+const OLVIDO_MS = 60 * 60_000;
+
+function intentosDe(red: string): Intentos {
+  const ahora = Date.now();
+  if (intentosPorRed.size > 1000) {
+    for (const [clave, fila] of intentosPorRed) {
+      if (ahora - fila.visto > OLVIDO_MS) intentosPorRed.delete(clave);
+    }
+  }
+
+  const fila = intentosPorRed.get(red);
+  if (fila && ahora - fila.visto <= OLVIDO_MS) {
+    fila.visto = ahora;
+    return fila;
+  }
+
+  const nueva = { fallos: 0, bloqueadoHasta: 0, visto: ahora };
+  intentosPorRed.set(red, nueva);
+  return nueva;
+}
+
+/** Para las pruebas: deja la puerta como recién arrancada. */
+export function olvidarIntentos(): void {
+  intentosPorRed.clear();
+}
+
+/**
+ * Los intentos se atienden de uno en uno.
+ *
+ * Comprobar la contraseña cuesta ~100 ms de scrypt con 64 MB de memoria.
+ * Sin esta cola, mil peticiones lanzadas a la vez pasaban todas el control
+ * de intentos antes de que ninguna llegara a sumar un fallo —el tope de
+ * cinco solo frenaba a quien probaba de uno en uno— y de paso tumbaban el
+ * servidor a base de scrypt simultáneos.
+ */
+let cola: Promise<unknown> = Promise.resolve();
+
+function enLaCola<T>(tarea: () => Promise<T>): Promise<T> {
+  const turno = cola.then(tarea, tarea);
+  cola = turno.catch(() => {});
+  return turno;
+}
+
+/** De qué dirección viene quien intenta entrar. */
+async function redDeLaPeticion(): Promise<string> {
+  const cabeceras = await headers();
+  const reenviada = cabeceras.get("x-forwarded-for");
+  if (reenviada) return reenviada.split(",")[0]!.trim();
+  return cabeceras.get("x-real-ip")?.trim() || "desconocida";
+}
 
 export type ConfigAdmin = { huella: string; secreto: string };
 
@@ -65,6 +122,11 @@ export function panelSinClave(): boolean {
   // producción tenía ADMIN_SIN_CLAVE=si). Lo de abajo solo vale en el
   // ordenador de desarrollo.
   if (process.env.NODE_ENV === "production") return false;
+  // Y si hay contraseña configurada, se pide: que el panel se abra solo
+  // porque `NODE_ENV` no dice "production" convertía cualquier despliegue
+  // fuera del Dockerfile —un `node server.js` a mano, un `next dev` en un
+  // servidor— en un panel abierto de par en par.
+  if (process.env.ADMIN_CLAVE_HUELLA?.trim()) return false;
   if (dijoQueSi(process.env.ADMIN_SIN_CLAVE)) return true;
   return !tiendaAbierta();
 }
@@ -106,7 +168,9 @@ export async function entrarComoAdmin(clave: string): Promise<ResultadoEntrada> 
     };
   }
 
-  const espera = bloqueadoHasta - Date.now();
+  const intentos = intentosDe(await redDeLaPeticion());
+
+  const espera = intentos.bloqueadoHasta - Date.now();
   if (espera > 0) {
     return {
       ok: false,
@@ -114,22 +178,28 @@ export async function entrarComoAdmin(clave: string): Promise<ResultadoEntrada> 
     };
   }
 
-  if (!(await verificarClave(clave, config.huella))) {
-    fallosSeguidos++;
-    if (fallosSeguidos >= MAX_INTENTOS) {
-      // Cada tanda de fallos dobla la espera: el primer despiste cuesta un
-      // minuto, insistir cuesta cada vez más.
-      const tandas = fallosSeguidos - MAX_INTENTOS;
-      bloqueadoHasta =
-        Date.now() + Math.min(ESPERA_BASE_MS * 2 ** tandas, ESPERA_MAXIMA_MS);
-    }
+  // El fallo se apunta **antes** de comprobar nada, y se borra al acertar.
+  // Al revés, los cien milisegundos que tarda el scrypt eran una ventana
+  // por la que cabían todos los intentos que quisiera quien los lanzara a
+  // la vez.
+  intentos.fallos++;
+  if (intentos.fallos >= MAX_INTENTOS) {
+    // Cada tanda de fallos dobla la espera: el primer despiste cuesta un
+    // minuto, insistir cuesta cada vez más.
+    const tandas = intentos.fallos - MAX_INTENTOS;
+    intentos.bloqueadoHasta =
+      Date.now() + Math.min(ESPERA_BASE_MS * 2 ** tandas, ESPERA_MAXIMA_MS);
+  }
+
+  // En cola: un scrypt cada vez, no mil a la vez.
+  if (!(await enLaCola(() => verificarClave(clave, config.huella)))) {
     // No se dice si falló la contraseña o cualquier otra cosa: cuanto menos
     // sepa quien está probando, mejor.
     return { ok: false, error: "Contraseña incorrecta." };
   }
 
-  fallosSeguidos = 0;
-  bloqueadoHasta = 0;
+  intentos.fallos = 0;
+  intentos.bloqueadoHasta = 0;
 
   (await cookies()).set(NOMBRE_COOKIE, crearFicha(config.secreto, DURACION_SEGUNDOS), {
     httpOnly: true,

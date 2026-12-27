@@ -1,5 +1,10 @@
 import { db } from "@/lib/db";
-import { resumenDePedidoId, type ResumenPedido } from "@/lib/orders";
+import {
+  contextoDePrecios,
+  resumenDePedidoId,
+  type ContextoPrecios,
+  type ResumenPedido,
+} from "@/lib/orders";
 import { costePedidoCents, margenCents } from "@/lib/orders/costes";
 import { normalizarCodigo } from "@/lib/orders/codigo";
 import { diasHabilesDesde } from "@/lib/fechas";
@@ -211,21 +216,27 @@ export type DetallePedido = {
   costeFijoCents: number;
 };
 
-export async function detalleDePedido(codigoBuscado: string): Promise<DetallePedido | null> {
+export async function detalleDePedido(
+  codigoBuscado: string,
+  contexto?: ContextoPrecios,
+): Promise<DetallePedido | null> {
   const codigo = normalizarCodigo(codigoBuscado);
   if (!codigo) return null;
 
   const pedido = await db.pedido.findUnique({
     where: { codigo },
-    include: { usuario: true, pliegos: { include: { acabado: true } } },
+    select: { id: true, estado: true, creadoEn: true, pagadoEn: true, usuario: true },
   });
   if (!pedido) return null;
 
-  const resumen = await resumenDePedidoId(pedido.id);
+  // Los ajustes se leen una sola vez para toda la pantalla cuando quien
+  // llama ya los trae: la cola del panel pinta veinte pedidos de golpe.
+  const precios = contexto ?? (await contextoDePrecios());
+
+  const resumen = await resumenDePedidoId(pedido.id, { contexto: precios });
   if (!resumen) return null;
 
-  const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
-  const costeFijoPedidoCents = ajustes?.costeFijoPedidoCents ?? 0;
+  const costeFijoPedidoCents = precios.ajustes?.costeFijoPedidoCents ?? 0;
 
   // El coste de cada pliego ya viene calculado: `calcularPliego` es quien sabe
   // cómo quedaron acomodadas las piezas y cuánto perímetro hay que cortar.
@@ -272,8 +283,27 @@ export async function detalleDePedido(codigoBuscado: string): Promise<DetallePed
  */
 export async function colaDeTrabajo(estado: Estado, limite = 20): Promise<DetallePedido[]> {
   const filas = await listaDePedidos({ estado, limite, orden: "cola" });
-  const detalles = await Promise.all(filas.map((fila) => detalleDePedido(fila.codigo)));
+  // Los ajustes del taller y la escalera de volumen son los mismos para los
+  // veinte pedidos: se leen una vez y se pasan, en vez de dos consultas por
+  // pedido. Y los detalles se piden de cinco en cinco, no los veinte a la
+  // vez: Neon tiene un número de conexiones y esta pantalla no es la única
+  // que las usa.
+  const contexto = await contextoDePrecios();
+  const detalles = await enTandas(filas, 5, (fila) => detalleDePedido(fila.codigo, contexto));
   return detalles.filter((detalle): detalle is DetallePedido => detalle !== null);
+}
+
+/** Corre la misma tarea sobre una lista, como mucho `tanda` a la vez. */
+async function enTandas<T, R>(
+  lista: T[],
+  tanda: number,
+  tarea: (elemento: T) => Promise<R>,
+): Promise<R[]> {
+  const salida: R[] = [];
+  for (let i = 0; i < lista.length; i += tanda) {
+    salida.push(...(await Promise.all(lista.slice(i, i + tanda).map(tarea))));
+  }
+  return salida;
 }
 
 export type FilaCliente = {
@@ -292,41 +322,43 @@ export type FilaCliente = {
  *
  * Solo cuenta lo que se ha pagado: un carrito abandonado no es un cliente.
  */
-export async function listaDeClientes(): Promise<FilaCliente[]> {
-  const pedidos = await db.pedido.findMany({
-    where: { ...FUERA_DE_LA_PAPELERA, estado: { not: "borrador" }, usuario: { isNot: null } },
-    include: { usuario: true },
-    orderBy: { creadoEn: "desc" },
+export async function listaDeClientes(limite = 200): Promise<FilaCliente[]> {
+  // Lo suma la base de datos, no nosotros. Antes se traían todos los
+  // pedidos pagados que hubiera —sin tope— y se recalculaba el resumen de
+  // cada uno: con quinientos pedidos eran mil quinientas consultas. Lo
+  // gastado ya está escrito en el pedido desde que se cobró.
+  const grupos = await db.pedido.groupBy({
+    by: ["usuarioId"],
+    where: { ...FUERA_DE_LA_PAPELERA, estado: { not: "borrador" }, usuarioId: { not: null } },
+    _count: { _all: true },
+    _sum: { cobradoCents: true, reembolsadoCents: true },
+    _max: { creadoEn: true },
   });
 
-  const porCorreo = new Map<string, { pedidos: string[]; ultimoEn: Date }>();
-  for (const pedido of pedidos) {
-    const email = pedido.usuario?.email;
-    if (!email) continue;
+  const usuarios = await db.usuario.findMany({
+    where: { id: { in: grupos.map((g) => g.usuarioId).filter((id): id is string => id !== null) } },
+    select: { id: true, email: true },
+  });
+  const correoDe = new Map(usuarios.map((u) => [u.id, u.email]));
 
-    const ficha = porCorreo.get(email);
-    if (ficha) {
-      ficha.pedidos.push(pedido.id);
-      if (pedido.creadoEn > ficha.ultimoEn) ficha.ultimoEn = pedido.creadoEn;
-    } else {
-      porCorreo.set(email, { pedidos: [pedido.id], ultimoEn: pedido.creadoEn });
-    }
-  }
+  const clientes = grupos.flatMap((grupo) => {
+    const email = grupo.usuarioId ? correoDe.get(grupo.usuarioId) : undefined;
+    if (!email) return [];
 
-  const clientes = await Promise.all(
-    [...porCorreo.entries()].map(async ([email, ficha]) => {
-      const resumenes = await Promise.all(ficha.pedidos.map(resumenDePedidoId));
-      return {
+    return [
+      {
         email,
-        pedidos: ficha.pedidos.length,
-        gastadoCents: resumenes.reduce((total, r) => total + (r?.totalCents ?? 0), 0),
-        ultimoEn: ficha.ultimoEn,
-      };
-    }),
-  );
+        pedidos: grupo._count._all,
+        // Lo devuelto no es dinero que se quedara en casa: lo que cuenta
+        // para saber a quién cuidar es lo que de verdad pagó.
+        gastadoCents: (grupo._sum.cobradoCents ?? 0) - (grupo._sum.reembolsadoCents ?? 0),
+        ultimoEn: grupo._max.creadoEn ?? new Date(0),
+      },
+    ];
+  });
 
   // Primero quien más ha gastado: es a quien más cuida un taller pequeño.
-  return clientes.sort((a, b) => b.gastadoCents - a.gastadoCents);
+  return clientes.sort((a, b) => b.gastadoCents - a.gastadoCents).slice(0, limite);
 }
 
 /**

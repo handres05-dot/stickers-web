@@ -11,6 +11,15 @@ export const EN_PREPARACION = 423;
 export type OpcionesEspera = {
   /** Tiempo total que se espera, contando todos los intentos. */
   plazoMs?: number;
+  /**
+   * Cuando solo interesa saber si la imagen ya está lista, se suelta el
+   * cuerpo de la respuesta en vez de dejarlo colgando.
+   *
+   * Sin esto el servidor se bajaba el PNG entero de 1.500 px en cada clic
+   * de herramienta para mirar únicamente el código de estado: tráfico
+   * pagado dos veces y una conexión que no se liberaba.
+   */
+  soloComprobar?: boolean;
   /** Pausa entre un intento y el siguiente. */
   pausaMs?: number;
   /** Para las pruebas. */
@@ -34,6 +43,7 @@ export async function pedirCuandoEsteLista(
     pedir = fetch,
     dormir = dormirDeVerdad,
     ahora = Date.now,
+    soloComprobar = false,
   }: OpcionesEspera = {},
 ): Promise<Response> {
   const limite = ahora() + plazoMs;
@@ -41,7 +51,10 @@ export async function pedirCuandoEsteLista(
   for (;;) {
     const queda = Math.max(1, limite - ahora());
     const respuesta = await pedir(url, { method: "GET", signal: AbortSignal.timeout(queda) });
-    if (respuesta.status !== EN_PREPARACION) return respuesta;
+    if (respuesta.status !== EN_PREPARACION) {
+      if (soloComprobar) await respuesta.body?.cancel().catch(() => {});
+      return respuesta;
+    }
 
     // Se suelta la respuesta para no dejar la conexión ocupada.
     await respuesta.body?.cancel().catch(() => {});

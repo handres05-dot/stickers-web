@@ -69,6 +69,16 @@ export interface PasarelaDePago {
   verificarAviso(cuerpo: string, firma: string | null): Promise<PagoConfirmado | null>;
 
   /**
+   * Cierra una sesión de pago abierta que nadie llegó a pagar, si el
+   * proveedor sabe hacerlo.
+   *
+   * Sirve para que un pedido no tenga dos sesiones vivas con importes
+   * distintos cuando el cliente vuelve atrás y lo cambia. Es opcional: la
+   * simulación de desarrollo no tiene nada que cerrar.
+   */
+  cancelar?(referencia: string): Promise<void>;
+
+  /**
    * Devuelve dinero de un pago ya cobrado, todo o una parte. El dinero
    * vuelve a la tarjeta con la que se pagó: aquí no entra ningún dato de
    * ella. Lanza si el proveedor lo rechaza.

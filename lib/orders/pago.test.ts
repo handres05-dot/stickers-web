@@ -202,6 +202,103 @@ describe("confirmar el pago (FR-020)", () => {
     expect(resumen).not.toBeNull();
     expect(resumen!.pliegos).toHaveLength(1);
   });
+
+  // El agujero de la revisión del 27-12-2026: el precio se congelaba al
+  // pasar por la pasarela y no se soltaba nunca, así que volver atrás y
+  // ampliar el pedido salía al precio del pedido pequeño.
+  it("al ampliar el pliego después de pasar por la pasarela, se cobra lo nuevo", async () => {
+    await pedidoListoParaPagar();
+    const primero = await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
+    expect(primero.importeCents).toBe(3000 + 495);
+
+    // El cliente vuelve al editor y pide diez copias de la hoja.
+    const pliego = await db.pliego.findFirstOrThrow({
+      where: { pedido: { sessionToken: SESION } },
+      include: { disenos: true },
+    });
+    await guardarPliego(SESION, {
+      pliegoId: pliego.id,
+      acabadoId,
+      copiasCompletas: 10,
+      disenos: pliego.disenos.map((d) => ({
+        publicId: d.publicId,
+        sinFondo: d.sinFondo,
+        sinMargenes: d.sinMargenes,
+        bordeMm: d.bordeMm,
+        anchoPx: d.anchoPx,
+        altoPx: d.altoPx,
+        anchoMm: d.anchoMm,
+        altoMm: d.altoMm,
+        copias: d.copias,
+      })),
+    });
+
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.totalCents).toBe(3000 * 10);
+
+    const segundo = await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
+    expect(segundo.importeCents).toBe(30_000 + 495);
+
+    const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo: segundo.codigo } });
+    expect(pedido.cobradoCents).toBe(30_000 + 495);
+  });
+
+  // Lo mismo con el envío: la tarifa cobra 0,25 € por hoja a partir de la
+  // décima, y se fijaba en el paso 3 con el pedido de entonces.
+  it("el envío se recalcula con las hojas que el pedido tiene al cobrar", async () => {
+    await pedidoListoParaPagar();
+
+    const pliego = await db.pliego.findFirstOrThrow({
+      where: { pedido: { sessionToken: SESION } },
+      include: { disenos: true },
+    });
+    await guardarPliego(SESION, {
+      pliegoId: pliego.id,
+      acabadoId,
+      copiasCompletas: 20,
+      disenos: pliego.disenos.map((d) => ({
+        publicId: d.publicId,
+        sinFondo: d.sinFondo,
+        sinMargenes: d.sinMargenes,
+        bordeMm: d.bordeMm,
+        anchoPx: d.anchoPx,
+        altoPx: d.altoPx,
+        anchoMm: d.anchoMm,
+        altoMm: d.altoMm,
+        copias: d.copias,
+      })),
+    });
+
+    // 20 hojas: 10 incluidas y 10 a 0,25 €.
+    const esperado = 495 + 10 * 25;
+    const resumen = await resumenDePedido(SESION);
+    expect(resumen!.envio!.precioCents).toBe(esperado);
+
+    const { codigo } = await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
+    const envio = await db.envio.findFirstOrThrow({ where: { pedido: { codigo } } });
+    expect(envio.precioCents).toBe(esperado);
+  });
+
+  // Dos sesiones de pago abiertas: la vieja ya no encaja por referencia,
+  // pero el código del pedido viene firmado en el aviso y sí encaja. Sin
+  // esto el cliente pagaba y el pedido se quedaba en borrador.
+  it("confirma un pago hecho en una sesión vieja, por el código del pedido", async () => {
+    await pedidoListoParaPagar();
+    const viejo = await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
+    await prepararPago(SESION, CONSENTIMIENTOS, URLS, pasarela);
+
+    const resultado = await confirmarPago({
+      referencia: viejo.referencia,
+      codigo: viejo.codigo,
+      importeCents: viejo.importeCents,
+    });
+
+    expect(resultado.yaEstaba).toBe(false);
+    const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo: viejo.codigo } });
+    expect(pedido.estado).toBe("pagado");
+    // Y se apunta lo que de verdad se cobró, no lo que esperábamos cobrar.
+    expect(pedido.cobradoCents).toBe(viejo.importeCents);
+  });
 });
 
 describe("completar sin pagar, solo en pruebas", () => {

@@ -47,7 +47,23 @@ const MEMORIA_MAX = 64 * 1024 * 1024;
  */
 const SEPARADOR = ".";
 
+/**
+ * Lo mínimo que puede medir la contraseña del panel.
+ *
+ * Vivía solo en `scripts/clave-admin.ts`, así que una huella de una sola
+ * letra se podía generar a mano y el servidor la aceptaba tan contento:
+ * todo el trabajo de scrypt no sirve de nada si el primer intento acierta.
+ * Ahora no hay forma de crear una huella corta.
+ */
+export const LARGO_MINIMO_CLAVE = 12;
+
 export async function crearHuella(clave: string): Promise<string> {
+  if (normalizar(clave).length < LARGO_MINIMO_CLAVE) {
+    throw new Error(
+      `La contraseña del panel tiene que medir al menos ${LARGO_MINIMO_CLAVE} caracteres.`,
+    );
+  }
+
   const sal = randomBytes(LARGO_SAL);
   const huella = await scryptAsync(normalizar(clave), sal, LARGO_HUELLA, {
     N: COSTE,

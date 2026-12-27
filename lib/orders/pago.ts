@@ -28,6 +28,15 @@ export type Consentimientos = {
   sinDesistimiento: boolean;
 };
 
+/**
+ * Lo menos que Stripe deja cobrar con tarjeta en euros (0,50 €).
+ *
+ * Por debajo de eso la sesión de pago se rechaza, así que se para antes y
+ * con un mensaje que se entiende, en vez de dejar al cliente delante de un
+ * "inténtalo otra vez" que no va a funcionar nunca.
+ */
+const IMPORTE_MINIMO_CENTS = 50;
+
 export type UrlsDeVuelta = {
   /** Puede llevar `{codigo}`, que se sustituye por el del pedido. */
   urlVuelta: string;
@@ -67,13 +76,35 @@ export async function prepararPago(
     throw new ErrorDeCliente("Falta la dirección de envío.");
   }
 
+  // Si el pedido ha crecido hasta no caber en la forma de envío que el
+  // cliente eligió en el paso 3, no se cobra: se le manda a elegir otra.
+  // Cobrar un envío que el transportista va a rechazar es peor negocio
+  // que pedirle que vuelva un paso atrás.
+  if (!resumen.envio.valido) {
+    throw new ErrorDeCliente(
+      "Tu pedido ya no cabe en la forma de envío que elegiste. Vuelve al paso de envío y elige otra.",
+    );
+  }
+
   // FR-015a: se congela ahora, que es cuando el cliente ve el importe y
-  // decide. Lo que vea es lo que se le cobra.
+  // decide. Lo que vea es lo que se le cobra. Incluye el envío, que se
+  // recalcula con las hojas que el pedido tiene en este momento.
   await congelarPrecios(borrador.id);
   const congelado = await resumenDePedidoId(borrador.id);
   if (!congelado?.envio) throw new Error("El pedido perdió su envío al congelar precios");
 
   const importeCents = congelado.totalConEnvioCents;
+  if (importeCents < IMPORTE_MINIMO_CENTS) {
+    throw new ErrorDeCliente(
+      "El importe de este pedido es demasiado pequeño para cobrarlo con tarjeta. Escríbenos y lo resolvemos.",
+    );
+  }
+
+  // Si ya había una sesión de pago abierta de un intento anterior, se
+  // cierra antes de abrir la nueva: dos sesiones vivas del mismo pedido
+  // son dos importes distintos que el cliente puede pagar, y solo uno es
+  // el que está viendo.
+  await cerrarSesionAnterior(borrador.id, pasarela);
 
   const cobro = await pasarela.iniciar({
     codigo: congelado.codigo,
@@ -116,6 +147,30 @@ export async function prepararPago(
   };
 }
 
+/**
+ * Cierra en el proveedor la sesión de pago que quedó abierta de un intento
+ * anterior, si la hay y si el proveedor sabe cerrarlas.
+ *
+ * Es de mejor esfuerzo a propósito: que no se pueda cerrar la vieja no es
+ * motivo para dejar al cliente sin pagar. Si falla, el aviso de la sesión
+ * vieja se sigue encajando por el código del pedido (`confirmarPago`).
+ */
+async function cerrarSesionAnterior(pedidoId: string, pasarela: PasarelaDePago): Promise<void> {
+  if (!pasarela.cancelar) return;
+
+  const pedido = await db.pedido.findUnique({
+    where: { id: pedidoId },
+    select: { referenciaPago: true, pagadoEn: true },
+  });
+  if (!pedido?.referenciaPago || pedido.pagadoEn !== null) return;
+
+  try {
+    await pasarela.cancelar(pedido.referenciaPago);
+  } catch (error) {
+    console.warn(`[pago] no se pudo cerrar la sesión ${pedido.referenciaPago}:`, error);
+  }
+}
+
 export type ResultadoConfirmacion = { yaEstaba: boolean; codigo: string };
 
 /**
@@ -126,9 +181,14 @@ export type ResultadoConfirmacion = { yaEstaba: boolean; codigo: string };
  * moviera algo, el reloj del plazo de producción se reiniciaría solo.
  */
 export async function confirmarPago(pago: PagoConfirmado): Promise<ResultadoConfirmacion> {
-  const pedido = await db.pedido.findUnique({
-    where: { referenciaPago: pago.referencia },
-  });
+  // Se busca primero por la referencia, y si no aparece, por el código del
+  // pedido. Hace falta el segundo camino: el cliente puede haber abierto
+  // varias sesiones de pago y `referenciaPago` solo guarda la última, así
+  // que un pago hecho en una pestaña vieja no encaja por referencia. Sin
+  // esta red, ese pedido se quedaba cobrado y en borrador para siempre.
+  const pedido =
+    (await db.pedido.findUnique({ where: { referenciaPago: pago.referencia } })) ??
+    (await db.pedido.findUnique({ where: { codigo: pago.codigo } }));
 
   if (!pedido) {
     throw new Error(`No hay ningún pedido con la referencia de pago ${pago.referencia}`);
@@ -143,18 +203,34 @@ export async function confirmarPago(pago: PagoConfirmado): Promise<ResultadoConf
     return { yaEstaba: true, codigo: pedido.codigo };
   }
 
-  // Si el importe no cuadra con lo que se congeló, se cobra igual pero
-  // queda escrito: es el aviso de que algo no encaja y hay que mirarlo.
-  if (pedido.cobradoCents !== null && pago.importeCents !== pedido.cobradoCents) {
+  // Si el importe no cuadra con lo que se congeló, queda escrito en el
+  // registro **y** en el pedido: lo que se apunta como cobrado es lo que
+  // el proveedor dice haber cobrado de verdad, que es lo que tiene que
+  // llegar al CSV del gestor y a la cuota de IVA.
+  const descuadre = pedido.cobradoCents !== null && pago.importeCents !== pedido.cobradoCents;
+  if (descuadre) {
     console.error(
-      `[pago] ${pedido.codigo}: esperábamos ${formatearEuros(pedido.cobradoCents)} y el proveedor dice ${formatearEuros(pago.importeCents)}`,
+      `[pago] ${pedido.codigo}: esperábamos ${formatearEuros(pedido.cobradoCents ?? 0)} y el proveedor dice ${formatearEuros(pago.importeCents)}`,
     );
   }
 
-  await db.pedido.update({
-    where: { id: pedido.id },
-    data: { estado: "pagado", pagadoEn: new Date() },
+  // `updateMany` con `pagadoEn: null` en la condición, no `update`: el
+  // proveedor reintenta el aviso cuando no recibe respuesta a tiempo, y
+  // dos avisos a la vez pasarían los dos la comprobación de arriba. Así la
+  // base de datos deja pasar solo al primero, y el segundo no mueve el
+  // reloj del plazo de producción (principio VI).
+  const escrito = await db.pedido.updateMany({
+    where: { id: pedido.id, pagadoEn: null },
+    data: {
+      estado: "pagado",
+      pagadoEn: new Date(),
+      cobradoCents: pago.importeCents,
+      referenciaPago: pago.referencia,
+    },
   });
+  if (escrito.count === 0) {
+    return { yaEstaba: true, codigo: pedido.codigo };
+  }
 
   // El correo de confirmación. Si falla, el pago sigue confirmado: el
   // correo se apunta en el registro y nunca deshace un cobro.

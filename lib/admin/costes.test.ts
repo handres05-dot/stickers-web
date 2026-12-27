@@ -145,7 +145,7 @@ describe("archivarMaterial / borrarMaterial", () => {
       copiasCompletas: 1,
       disenos: [
         {
-          publicId: "prueba/uno",
+          publicId: "disenos/uno",
           sinFondo: false,
           sinMargenes: false,
           bordeMm: 0,

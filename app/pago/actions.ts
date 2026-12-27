@@ -10,6 +10,7 @@ import { enSuIdioma } from "@/lib/idioma/respuesta";
 import { idiomaActual } from "@/lib/idioma/servidor";
 import { guardarIdioma } from "@/lib/orders";
 import { avisoSimulado, cobroConfigurado } from "@/lib/payments";
+import { cabeOtra } from "@/lib/freno";
 
 export type EstadoPago = { error: string } | null;
 
@@ -87,7 +88,23 @@ export async function consultarPago(
   codigo: string,
 ): Promise<{ pagado: boolean; cobradoCents: number | null } | null> {
   if (typeof codigo !== "string" || codigo.length > 20) return null;
+
+  // Con freno: la pantalla de vuelta pregunta cada pocos segundos, pero
+  // esta dirección es pública y adivinar códigos a ciegas no tiene por qué
+  // salir gratis. 120 consultas por hora dan para una espera larguísima.
+  if (!(await cabeConsultar())) return null;
+
   return estadoDelPago(codigo);
+}
+
+async function cabeConsultar(): Promise<boolean> {
+  const cabeceras = await headers();
+  const red =
+    cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    cabeceras.get("x-real-ip")?.trim() ||
+    "desconocida";
+
+  return cabeOtra(`consulta-pago:${red}`, { veces: 120, ventanaMs: 60 * 60 * 1000 });
 }
 
 /** El origen desde el que se ha pedido la página, para las URL de vuelta. */

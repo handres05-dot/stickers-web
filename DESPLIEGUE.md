@@ -162,6 +162,33 @@ Para tocar las tablas de producción desde tu ordenador hace falta la conexión
 **directa** (la de `-pooler` no sirve para crear tablas). Las dos cadenas están
 en `.env.produccion`, que está ignorado por git.
 
+El SQL que ya se aplicó en su día está guardado en
+`prisma/sql/ya-aplicados/`, solo como historia: **no se vuelve a pegar**,
+porque crea tablas y columnas que el esquema de hoy ya no tiene. Lo que hay
+que ejecutar en una base nueva está en `prisma/sql/`, un archivo por cambio.
+
+### La cadena de conexión del servicio (importante)
+
+La tienda, en Cloud Run, tiene que usar la cadena **con `-pooler`** y con
+estos parámetros al final:
+
+```
+?pgbouncer=true&connection_limit=5&pool_timeout=20
+```
+
+Sin ellos, Prisma abre su propio pool en **cada instancia** que levanta Cloud
+Run (unas cuantas conexiones por instancia), y las conexiones de Neon se
+agotan justo cuando llega gente, que es cuando hay más instancias. La cadena
+directa, sin `-pooler`, se queda solo para `prisma db push` desde tu
+ordenador.
+
+### Índices (27-12-2026)
+
+`prisma/sql/indices-2026-12-27.sql` crea los índices que faltaban en
+`Pedido`, `Pliego` y `Envio`. No borra ni cambia nada, y si ya existen no
+hace nada. Con pocos pedidos no se nota; con unos cientos, cada pestaña del
+panel recorre la tabla entera.
+
 ### Pedidos por cantidad: una tabla nueva (17-12-2026)
 
 El producto "stickers por cantidad" guarda sus ajustes en una tabla nueva,
@@ -184,6 +211,11 @@ por unidad de cada cantidad antes de guardar.
 
 Nada de esto impide enseñarla. Todo esto impide cobrar.
 
+0. **La clave de Resend**. Hoy no está puesta en Cloud Run, así que **ningún
+   cliente recibe el correo de confirmación**. Desde el 27-12-2026 la tienda
+   publicada falla en voz alta en vez de dar el correo por enviado, pero
+   sigue sin salir: hay que crear la clave en Resend y añadirla como secreto
+   `RESEND_API_KEY`, junto con `CORREO_REMITENTE`.
 1. **Alta**: modelo 036 y autónomos.
 2. **Datos fiscales** en `/legal/condiciones` y `/legal/privacidad`. Ahora
    llevan datos de relleno.

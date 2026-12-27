@@ -11,8 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const haySesionAdmin = vi.fn();
 const detalleDePedido = vi.fn();
-const pdfDeMaterial = vi.fn();
-const cortesDeMaterial = vi.fn();
+const archivosDeMaterial = vi.fn();
 
 vi.mock("@/lib/admin/acceso", () => ({ haySesionAdmin }));
 vi.mock("@/lib/admin/pedidos", () => ({ detalleDePedido }));
@@ -21,7 +20,7 @@ vi.mock("@/lib/production/pdf", async () => {
   const real = await vi.importActual<typeof import("@/lib/production/pdf")>(
     "@/lib/production/pdf",
   );
-  return { materialesDePedido: real.materialesDePedido, pdfDeMaterial, cortesDeMaterial };
+  return { materialesDePedido: real.materialesDePedido, archivosDeMaterial };
 });
 
 const { GET } = await import("./route");
@@ -75,10 +74,12 @@ const params = Promise.resolve({ codigo: "H6AQ-GYJX" });
 beforeEach(() => {
   vi.clearAllMocks();
   haySesionAdmin.mockResolvedValue(true);
-  pdfDeMaterial.mockResolvedValue(Buffer.from("%PDF-1.7 de prueba"));
-  cortesDeMaterial.mockImplementation(async (_resumen, _pedido, acabadoId: string) => [
-    { medioCorteDxf: `medio de ${acabadoId}`, perforadoDxf: `perforado de ${acabadoId}`, svg: "" },
-  ]);
+  archivosDeMaterial.mockImplementation(async (_resumen, _pedido, acabadoId: string) => ({
+    pdf: Buffer.from("%PDF-1.7 de prueba"),
+    cortes: [
+      { medioCorteDxf: `medio de ${acabadoId}`, perforadoDxf: `perforado de ${acabadoId}`, svg: "" },
+    ],
+  }));
 });
 
 describe("GET /admin/pedidos/[codigo]/archivos", () => {
@@ -131,7 +132,7 @@ describe("GET /admin/pedidos/[codigo]/archivos", () => {
     ]);
 
     // La fecha del pedido que se estampa en el archivo es la del pago.
-    expect(pdfDeMaterial.mock.calls[0][1]).toMatchObject({
+    expect(archivosDeMaterial.mock.calls[0][1]).toMatchObject({
       codigo: "H6AQ-GYJX",
       fechaPedido: new Date("2026-11-28T10:00:00Z"),
     });
@@ -152,7 +153,7 @@ describe("GET /admin/pedidos/[codigo]/archivos", () => {
 
   it("avisa sin romperse cuando no se puede generar un archivo", async () => {
     detalleDePedido.mockResolvedValue(pedidoCon([pliego("p1", "mate", "Vinilo mate", 1)]));
-    pdfDeMaterial.mockRejectedValue(new Error("Cloudinary no contesta"));
+    archivosDeMaterial.mockRejectedValue(new Error("Cloudinary no contesta"));
     const callado = vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect((await GET(peticion, { params })).status).toBe(500);

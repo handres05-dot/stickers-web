@@ -68,9 +68,27 @@ export async function filaDeCantidad(): Promise<FilaCantidad | null> {
   try {
     return await db.ajustesCantidad.findUnique({ where: { id: 1 } });
   } catch (error) {
-    console.error("[cantidad] no se pudo leer AjustesCantidad:", error);
+    // Solo se perdona que falte la tabla o una columna, que es el caso para
+    // el que existe esta red. Una base caída o un pool agotado tienen que
+    // llegar arriba: taparlos aquí significaba cobrar el pedido en silencio
+    // sin los descuentos por volumen que el cliente estaba viendo.
+    if (!esTablaQueFalta(error)) throw error;
+
+    console.error("[cantidad] todavía no existe AjustesCantidad:", error);
     return null;
   }
+}
+
+/** P2021: la tabla no existe. P2022: la columna no existe. */
+function esTablaQueFalta(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const codigo = (error as { code?: unknown }).code;
+  if (codigo === "P2021" || codigo === "P2022") return true;
+
+  // SQLite (las pruebas) y Postgres dicen lo mismo sin código de Prisma
+  // cuando la consulta se manda en crudo.
+  const mensaje = error instanceof Error ? error.message : "";
+  return /no such table|does not exist|relation .* does not exist/i.test(mensaje);
 }
 
 /**

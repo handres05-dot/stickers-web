@@ -25,7 +25,16 @@ const URL_RESEND = "https://api.resend.com/emails";
 export const carteroResend: Cartero = async ({ para, correo, idempotencia }) => {
   const clave = process.env.RESEND_API_KEY;
   if (!clave) {
-    console.info(`[correo] (simulado, sin RESEND_API_KEY) a ${para}: ${correo.asunto}`);
+    // En la tienda publicada, no mandar el correo es un fallo, no un modo
+    // de trabajo: el cliente que acaba de pagar se queda sin confirmación.
+    // Antes esto devolvía «enviado» y el pedido se marcaba como avisado,
+    // así que el correo ya no se podía recuperar nunca.
+    if (process.env.NODE_ENV === "production") {
+      return { ok: false, error: "Falta RESEND_API_KEY: la tienda no puede mandar correos" };
+    }
+    // Sin la dirección del cliente: el registro del servidor lo lee
+    // cualquiera que tenga acceso a Cloud Logging (RGPD).
+    console.info(`[correo] (simulado, sin RESEND_API_KEY) «${correo.asunto}»`);
     return { ok: true, simulado: true };
   }
 

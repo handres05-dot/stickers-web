@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import Stripe from "stripe";
 import type {
   CobroIniciado,
@@ -19,6 +20,16 @@ import type {
  * y la firma cuadra. La vuelta del navegador no vale: cualquiera puede
  * escribir esa dirección a mano.
  */
+
+/**
+ * La versión de la API de Stripe con la que está escrito esto.
+ *
+ * Es la que trae hoy el paquete `stripe` (22.6). Se escribe aquí para que
+ * actualizarlo no cambie el comportamiento del cobro por su cuenta: subir
+ * de versión pasa a ser una decisión, con sus pruebas, y no un efecto
+ * secundario de un `npm update`.
+ */
+const VERSION_API = "2026-08-26.dahlia" as const;
 
 export type ConfigStripe = { claveSecreta: string; secretoWebhook: string };
 
@@ -44,6 +55,28 @@ export function esClaveDePruebas(claveSecreta: string): boolean {
   return /^[a-z]+_test_/.test(claveSecreta.trim());
 }
 
+/**
+ * La clave que hace que un reintento de red no abra dos sesiones de pago.
+ *
+ * Lleva el código del pedido y un resumen de lo que se pide (importe y
+ * conceptos): dos intentos idénticos comparten clave y Stripe devuelve la
+ * misma sesión, y un intento con otro importe estrena clave en vez de
+ * chocar con la anterior.
+ */
+function claveDeIntento(peticion: PeticionDeCobro): string {
+  const huella = createHash("sha256")
+    .update(
+      JSON.stringify([
+        peticion.importeCents,
+        peticion.conceptos.map((c) => [c.descripcion, c.importeCents]),
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 16);
+
+  return `pedido-${peticion.codigo}-${huella}`;
+}
+
 export class PasarelaStripe implements PasarelaDePago {
   readonly nombre = "Stripe";
   readonly esReal = true;
@@ -52,7 +85,10 @@ export class PasarelaStripe implements PasarelaDePago {
   private readonly secretoWebhook: string;
 
   constructor(config: ConfigStripe) {
-    this.stripe = new Stripe(config.claveSecreta);
+    // La versión de la API va escrita a mano: si se deja al azar de la que
+    // traiga el paquete, una actualización de rutina puede cambiar el
+    // comportamiento del cobro sin que nadie haya tocado los pagos.
+    this.stripe = new Stripe(config.claveSecreta, { apiVersion: VERSION_API });
     this.secretoWebhook = config.secretoWebhook;
   }
 
@@ -79,13 +115,23 @@ export class PasarelaStripe implements PasarelaDePago {
       {
         // Principio VI: si esta llamada se repite por un reintento de red,
         // Stripe devuelve la misma sesión en vez de cobrar dos veces.
-        idempotencyKey: `pedido-${peticion.codigo}`,
+        //
+        // La clave lleva dentro lo que se está pidiendo, no solo el código
+        // del pedido: Stripe rechaza una clave repetida con parámetros
+        // distintos, así que una clave fija dejaba al cliente sin poder
+        // pagar en cuanto editaba el pedido.
+        idempotencyKey: claveDeIntento(peticion),
       },
     );
 
     if (!sesion.url) throw new Error("Stripe no devolvió una URL de pago");
 
     return { referencia: sesion.id, url: sesion.url };
+  }
+
+  /** Cierra una sesión de pago que quedó abierta y nadie llegó a pagar. */
+  async cancelar(referencia: string): Promise<void> {
+    await this.stripe.checkout.sessions.expire(referencia);
   }
 
   async verificarAviso(cuerpo: string, firma: string | null): Promise<PagoConfirmado | null> {
@@ -95,7 +141,16 @@ export class PasarelaStripe implements PasarelaDePago {
     // un aviso sin firma válida no es de Stripe.
     const evento = this.stripe.webhooks.constructEvent(cuerpo, firma, this.secretoWebhook);
 
-    if (evento.type !== "checkout.session.completed") return null;
+    // También el pago diferido: con tarjeta el cobro se confirma en el
+    // acto, pero métodos como SEPA o Bizum se activan desde el panel de
+    // Stripe, sin tocar este código, y avisan después con otro evento. Sin
+    // escucharlo, esos pedidos se quedarían pagados y sin confirmar.
+    if (
+      evento.type !== "checkout.session.completed" &&
+      evento.type !== "checkout.session.async_payment_succeeded"
+    ) {
+      return null;
+    }
 
     const sesion = evento.data.object as Stripe.Checkout.Session;
     if (sesion.payment_status !== "paid") return null;
