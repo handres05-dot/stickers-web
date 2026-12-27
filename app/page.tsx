@@ -1,6 +1,7 @@
 import Link from "next/link";
 import styles from "./page.module.css";
 import { acabadosActivos } from "@/lib/catalog";
+import { ajustesDeCantidad } from "@/lib/cantidad/ajustes";
 import { formatearEuros } from "@/lib/money";
 import { HeroVideo } from "@/components/HeroVideo";
 import { OpcionesPortada } from "@/components/OpcionesPortada";
@@ -14,17 +15,24 @@ const TEXTOS = {
     titulo2: "hechos stickers.",
     entradilla:
       "Sube tus imágenes, quítales el fondo de un toque y llena una hoja entera. Para el portátil, el móvil, la botella o lo que se te ocurra.",
-    opciones: "Dos formas de pedir",
+    opciones: "¿Cómo quieres tu hoja?",
+    opcionesEntradilla:
+      "Las dos salen en una hoja del acabado que elijas. Lo que cambia es lo que va dentro.",
     cantidad: [
+      "Un diseño repetido",
       "Stickers por cantidad",
-      "Un solo diseño repetido. Eliges el tamaño y cuántos quieres.",
-      "Elegir tamaño y cantidad →",
+      "Eliges el tamaño y cuántos quieres; nosotros llenamos la hoja.",
+      "Elegir tamaño y cantidad",
     ],
     mezcla: [
+      "Varios diseños",
       "Una hoja a tu medida",
-      "Varios diseños en la misma hoja A4, cada uno del tamaño que quieras.",
-      "Montar mi hoja →",
+      "Montas tu propia hoja con las imágenes que subas, cada una a su tamaño.",
+      "Montar mi hoja",
     ],
+    tamanosCantidad: (lista: string) => `Tamaños de ${lista}`,
+    tamanoLibre: "De 3 cm a la hoja entera",
+    unirTamanos: " y ",
     pasos: "Tres pasos y ya",
     paso1: ["Sube lo que quieras", "Una foto, un dibujo, varios distintos. Todos caben en la misma hoja."],
     paso2: ["Quita el fondo", "Un toque y tu dibujo queda recortado, listo para pegar."],
@@ -39,17 +47,24 @@ const TEXTOS = {
     titulo2: "fets adhesius.",
     entradilla:
       "Puja les teves imatges, treu-los el fons d'un toc i omple un full sencer. Per al portàtil, el mòbil, l'ampolla o el que se t'acudeixi.",
-    opciones: "Dues formes de demanar",
+    opciones: "Com vols el teu full?",
+    opcionesEntradilla:
+      "Tots dos surten en un full de l'acabat que triïs. El que canvia és el que hi va dins.",
     cantidad: [
+      "Un disseny repetit",
       "Adhesius per quantitat",
-      "Un sol disseny repetit. Tries la mida i quants en vols.",
-      "Triar mida i quantitat →",
+      "Tries la mida i quants en vols; nosaltres omplim el full.",
+      "Triar mida i quantitat",
     ],
     mezcla: [
+      "Diversos dissenys",
       "Un full a la teva mida",
-      "Diversos dissenys al mateix full A4, cadascun de la mida que vulguis.",
-      "Muntar el meu full →",
+      "Muntes el teu full amb les imatges que pugis, cadascuna a la seva mida.",
+      "Muntar el meu full",
     ],
+    tamanosCantidad: (lista: string) => `Mides de ${lista}`,
+    tamanoLibre: "De 3 cm al full sencer",
+    unirTamanos: " i ",
     pasos: "Tres passos i llestos",
     paso1: ["Puja el que vulguis", "Una foto, un dibuix, uns quants de diferents. Tots caben al mateix full."],
     paso2: ["Treu el fons", "Un toc i el teu dibuix queda retallat, a punt per enganxar."],
@@ -76,6 +91,17 @@ export const dynamic = "force-dynamic";
 // La muestra la elige el dueño en el panel para cada material.
 const MUESTRAS_CONOCIDAS = ["brillante", "mate", "holograma", "transparente", "papel"];
 
+/**
+ * "3, 5, 7 y 10 cm". Los tamaños salen del panel, así que la portada no
+ * puede llevarlos escritos a mano: si Julio quita uno, la tarjeta mentiría.
+ */
+function listaDeTamanos(mm: number[], union: string) {
+  const cm = mm.map((x) => `${x / 10}`);
+  if (cm.length === 0) return "";
+  if (cm.length === 1) return `${cm[0]} cm`;
+  return `${cm.slice(0, -1).join(", ")}${union}${cm[cm.length - 1]} cm`;
+}
+
 function estiloAcabado(muestra: string) {
   const tipo = MUESTRAS_CONOCIDAS.includes(muestra) ? muestra : "otro";
   return { tipo, nuevo: tipo === "holograma" };
@@ -85,6 +111,7 @@ function estiloAcabado(muestra: string) {
 // de hacer scroll y se repite al final. Nada de página larga de marketing.
 export default async function Home() {
   const acabados = await acabadosActivos();
+  const { tamanosMm } = await ajustesDeCantidad();
   const idioma = await idiomaActual();
   const t = TEXTOS[idioma];
 
@@ -110,20 +137,25 @@ export default async function Home() {
 
       <OpcionesPortada
         titulo={t.opciones}
+        entradilla={t.opcionesEntradilla}
         opciones={[
           {
             href: "/cantidad",
             dibujo: "cantidad" as const,
-            titulo: t.cantidad[0],
-            texto: t.cantidad[1],
-            accion: t.cantidad[2],
+            etiqueta: t.cantidad[0],
+            titulo: t.cantidad[1],
+            texto: t.cantidad[2],
+            dato: t.tamanosCantidad(listaDeTamanos(tamanosMm, t.unirTamanos)),
+            accion: t.cantidad[3],
           },
           {
             href: "/editor",
             dibujo: "mezcla" as const,
-            titulo: t.mezcla[0],
-            texto: t.mezcla[1],
-            accion: t.mezcla[2],
+            etiqueta: t.mezcla[0],
+            titulo: t.mezcla[1],
+            texto: t.mezcla[2],
+            dato: t.tamanoLibre,
+            accion: t.mezcla[3],
           },
         ]}
       />

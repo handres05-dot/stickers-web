@@ -1,8 +1,29 @@
-/* Las dos formas de pedir. Misma tarjeta blanca que los acabados: hilo gris
-   que se enciende al acercarse, sin color propio. */
+/* Las dos formas de pedir. Misma tarjeta blanca que el resto de la portada:
+   hilo gris, filete de luz arriba (de `.tarjeta`) y ningún color propio. El
+   único color del bloque aparece al acercarse, dentro del botón. */
 
 .seccion {
   padding-block: var(--esp-4) var(--esp-2);
+}
+
+.encabezado {
+  max-width: 50ch;
+  margin-bottom: var(--esp-3);
+}
+
+.encabezado h2 {
+  margin-bottom: 0.25em;
+}
+
+/* Lo que de verdad decide: las dos salen igual de la imprenta, lo que
+   cambia es lo que va dentro. Sin esta línea hay que leer las dos tarjetas
+   enteras para entender que no son dos tiendas distintas. */
+.entradilla {
+  margin: 0;
+  color: var(--gris);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .lista {
@@ -13,17 +34,18 @@
   gap: 1rem;
 }
 
+.lista > li {
+  display: flex;
+}
+
+/* La tarjeta se lee de arriba abajo: la hoja, lo que es y la acción. En
+   columna las dos quedan del mismo alto y con la misma proporción, que es
+   lo que no pasaba cuando el dibujo iba a un lado y el texto al otro. */
 .tarjeta {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 1.1rem;
-  height: 100%;
-  padding: 1.2rem;
-  background: var(--papel);
-  border: var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
   text-decoration: none;
   color: var(--tinta);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -42,42 +64,57 @@
   transform: translateY(0);
 }
 
-/* La hoja descansa sobre el gris de zona, como en la mesa del editor. */
-.marco {
+/* El visor: la mesa gris donde descansa la hoja, con la misma proporción en
+   las dos tarjetas. La hoja se mide por el alto del visor, así que las dos
+   se ven exactamente igual de grandes aunque los dibujos no midan lo mismo. */
+.visor {
   display: grid;
   place-items: center;
-  padding: 0.7rem;
+  aspect-ratio: 16 / 10;
   background: var(--hueso);
-  border-radius: calc(var(--radio) - 6px);
+  border-radius: calc(var(--radio) - 1px) calc(var(--radio) - 1px) 0 0;
 }
 
 /* El papel: blanco, hilo gris y sombra, como la hoja del editor. */
 .hoja {
   display: block;
-  width: 84px;
-  padding: 5%;
+  height: 88%;
+  padding: 1.6%;
   background: var(--papel);
   border: 1px solid var(--trazo);
   border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(40, 44, 90, 0.12);
+  box-shadow: 0 3px 12px rgba(40, 44, 90, 0.16);
 }
 
 .dibujo {
   display: block;
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
 }
 
 .cuerpo {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.25rem;
+  padding: 1.1rem 1.1rem 0;
+}
+
+/* En qué se diferencia, antes del nombre: es lo que se compara de un
+   vistazo entre las dos tarjetas. */
+.etiqueta {
+  color: var(--gris-claro);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .nombre {
   font-weight: 600;
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .texto {
@@ -86,11 +123,41 @@
   line-height: 1.45;
 }
 
+/* El dato que quita la duda antes de entrar (qué tamaños hay). Va al pie
+   del texto, en gris claro, para que no compita con el nombre. */
+.dato {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  color: var(--gris-claro);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Botón de verdad en lugar del enlace azul: blanco con el trazo gris, y la
+   luz de la marca solo cuando se señala la tarjeta. */
 .accion {
-  margin-top: 0.35rem;
-  font-weight: 500;
-  font-size: 0.88rem;
-  color: var(--azul);
+  display: flex;
+  margin: 1rem 1.1rem 1.1rem;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alto-control);
+  padding: 0.5rem 1.2rem;
+  border: 1.5px solid var(--trazo);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tarjeta:hover .accion {
+  border-color: transparent;
+  background: var(--ia);
+  color: #fff;
+  box-shadow: var(--brillo);
 }
 
 @media (min-width: 768px) {
@@ -99,13 +166,44 @@
     gap: 1.25rem;
   }
 
+  /* En ordenador la tarjeta se parte en dos: la mesa con la hoja ocupa el
+     lado izquierdo de punta a punta y el texto el derecho, con el botón al
+     pie. Así no queda ni un hueco vacío y las dos tarjetas son iguales. */
   .tarjeta {
-    padding: 1.4rem;
-    gap: 1.4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+
+  .visor {
+    grid-row: 1 / -1;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 15rem;
+    border-radius: calc(var(--radio) - 1px) 0 0 calc(var(--radio) - 1px);
   }
 
   .hoja {
-    width: 160px;
+    height: min(84%, 13.5rem);
+  }
+
+  .cuerpo {
+    justify-content: center;
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  /* En columna el texto ya va centrado: el dato va pegado a él, no
+     empujado al fondo. */
+  .dato {
+    margin-top: 0;
+  }
+
+  .accion {
+    justify-self: start;
+    align-self: center;
+    margin: 1rem 1.5rem 1.5rem;
+    padding-inline: 1.5rem;
   }
 
   .nombre {
