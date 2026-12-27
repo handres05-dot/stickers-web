@@ -21,18 +21,20 @@ import styles from "./OpcionesPortada.module.css";
  * el trazo gris, que se enciende con la luz de la marca al pasar por la
  * tarjeta: el color solo aparece en lo que se va a pulsar.
  *
- * La hoja a medida es un dibujo de Julio (17 dic 2026), recortado al papel:
- * el fondo gris y la sombra del montaje se quitaron porque el papel, el hilo
- * del borde y la sombra los pone el CSS, como en el editor.
+ * Las dos hojas se dibujan con el mismo trazo (27 dic 2026): la de "a
+ * medida" es la lámina de Julio y la de "por cantidad" repite uno de sus
+ * stickers en rejilla, con `disenos/hoja-cantidad-repetida.py`. La marca
+ * abstracta de antes (arco y punto en degradado, en cuadrados de color) no
+ * se parecía a una hoja de stickers y chocaba con la lámina de al lado.
  *
- * La hoja por cantidad está dibujada aquí: una marca abstracta (arco y punto
- * en el degradado de la marca) repetida 5 × 7 en pieza cuadrada, que es como
- * se ve el encargo de un comercio. El original en vector queda en
- * `disenos/hoja-por-cantidad.svg`, para poder rehacerla.
+ * Las dos van dentro de un visor de la misma proporción, con la hoja a la
+ * misma altura: así se comparan dos productos, y no dos dibujos de distinto
+ * tamaño. El papel, el hilo del borde y la sombra los pone el CSS, como en
+ * el editor.
  */
 
 const DIBUJOS = {
-  cantidad: { src: "/imagenes/hoja-por-cantidad-color.webp", ancho: 760, alto: 1075 },
+  cantidad: { src: "/imagenes/hoja-cantidad-repetida.webp", ancho: 760, alto: 1075 },
   mezcla: { src: "/imagenes/hoja-a-medida-color.webp", ancho: 760, alto: 1056 },
 } as const;
 
@@ -65,15 +67,17 @@ export function OpcionesPortada({
         {opciones.map((opcion) => (
           <li key={opcion.href}>
             <Link href={opcion.href} className={`tarjeta ${styles.tarjeta}`}>
-              <span className={styles.hoja}>
-                <Image
-                  src={DIBUJOS[opcion.dibujo].src}
-                  alt=""
-                  width={DIBUJOS[opcion.dibujo].ancho}
-                  height={DIBUJOS[opcion.dibujo].alto}
-                  className={styles.dibujo}
-                  sizes="(min-width: 768px) 170px, 110px"
-                />
+              <span className={styles.visor}>
+                <span className={styles.hoja}>
+                  <Image
+                    src={DIBUJOS[opcion.dibujo].src}
+                    alt=""
+                    width={DIBUJOS[opcion.dibujo].ancho}
+                    height={DIBUJOS[opcion.dibujo].alto}
+                    className={styles.dibujo}
+                    sizes="(min-width: 768px) 220px, 170px"
+                  />
+                </span>
               </span>
               <span className={styles.cuerpo}>
                 <span className={styles.etiqueta}>{opcion.etiqueta}</span>

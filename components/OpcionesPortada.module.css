@@ -38,15 +38,14 @@
   display: flex;
 }
 
-/* Móvil: la hoja y el texto, uno al lado del otro; el botón cruza la
-   tarjeta entera por debajo, que es donde cae el pulgar. */
+/* La tarjeta se lee de arriba abajo: la hoja, lo que es y la acción. En
+   columna las dos quedan del mismo alto y con la misma proporción, que es
+   lo que no pasaba cuando el dibujo iba a un lado y el texto al otro. */
 .tarjeta {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 0.9rem 1.1rem;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding: 1.1rem;
+  padding: 0;
   text-decoration: none;
   color: var(--tinta);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -65,29 +64,40 @@
   transform: translateY(0);
 }
 
-/* El papel, sin la caja gris que lo rodeaba: blanco, hilo gris y sombra,
-   como la hoja del editor. Una moldura dentro de otra moldura hacía que el
-   dibujo, que es lo que explica el producto, se viera pequeño. */
+/* El visor: la mesa gris donde descansa la hoja, con la misma proporción en
+   las dos tarjetas. La hoja se mide por el alto del visor, así que las dos
+   se ven exactamente igual de grandes aunque los dibujos no midan lo mismo. */
+.visor {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background: var(--hueso);
+  border-radius: calc(var(--radio) - 1px) calc(var(--radio) - 1px) 0 0;
+}
+
+/* El papel: blanco, hilo gris y sombra, como la hoja del editor. */
 .hoja {
   display: block;
-  width: 110px;
-  padding: 5%;
+  height: 88%;
+  padding: 1.6%;
   background: var(--papel);
   border: 1px solid var(--trazo);
   border-radius: 4px;
-  box-shadow: 0 2px 10px rgba(40, 44, 90, 0.14);
+  box-shadow: 0 3px 12px rgba(40, 44, 90, 0.16);
 }
 
 .dibujo {
   display: block;
-  width: 100%;
-  height: auto;
+  width: auto;
+  height: 100%;
 }
 
 .cuerpo {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.25rem;
+  padding: 1.1rem 1.1rem 0;
 }
 
 /* En qué se diferencia, antes del nombre: es lo que se compara de un
@@ -102,7 +112,7 @@
 
 .nombre {
   font-weight: 600;
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -113,10 +123,11 @@
   line-height: 1.45;
 }
 
-/* El dato que quita la duda antes de entrar (qué tamaños hay). Va pegado
-   al texto, en gris claro, para que no compita con el nombre. */
+/* El dato que quita la duda antes de entrar (qué tamaños hay). Va al pie
+   del texto, en gris claro, para que no compita con el nombre. */
 .dato {
-  margin-top: 0.15rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
   color: var(--gris-claro);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
@@ -125,8 +136,8 @@
 /* Botón de verdad en lugar del enlace azul: blanco con el trazo gris, y la
    luz de la marca solo cuando se señala la tarjeta. */
 .accion {
-  grid-column: 1 / -1;
   display: flex;
+  margin: 1rem 1.1rem 1.1rem;
   align-items: center;
   justify-content: center;
   min-height: var(--alto-control);
@@ -155,29 +166,47 @@
     gap: 1.25rem;
   }
 
-  /* Ordenador: la hoja a la izquierda de punta a punta y, a su lado, una
-     columna de texto que llega hasta abajo, con el botón al pie. Antes el
-     texto flotaba en medio y sobraba media tarjeta vacía a la derecha. */
+  /* En ordenador la tarjeta se parte en dos: la mesa con la hoja ocupa el
+     lado izquierdo de punta a punta y el texto el derecho, con el botón al
+     pie. Así no queda ni un hueco vacío y las dos tarjetas son iguales. */
   .tarjeta {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-content: center;
-    gap: 0.7rem 1.4rem;
-    padding: 1.4rem;
+  }
+
+  .visor {
+    grid-row: 1 / -1;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 15rem;
+    border-radius: calc(var(--radio) - 1px) 0 0 calc(var(--radio) - 1px);
   }
 
   .hoja {
-    grid-row: 1 / -1;
-    width: 150px;
-    align-self: center;
+    height: min(84%, 13.5rem);
   }
 
   .cuerpo {
-    gap: 0.3rem;
+    justify-content: center;
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  /* En columna el texto ya va centrado: el dato va pegado a él, no
+     empujado al fondo. */
+  .dato {
+    margin-top: 0;
   }
 
   .accion {
-    grid-column: 2;
     justify-self: start;
+    align-self: center;
+    margin: 1rem 1.5rem 1.5rem;
     padding-inline: 1.5rem;
+  }
+
+  .nombre {
+    font-size: 1.22rem;
   }
 }
