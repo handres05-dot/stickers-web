@@ -74,7 +74,13 @@ describe("limpieza", () => {
 
     const r = await limpiar({ ahora: AHORA, almacen });
 
-    expect(r).toEqual({ pedidosBorrados: 1, imagenesBorradas: 3, imagenesRevisadas: 6 });
+    expect(r).toEqual({
+      pedidosBorrados: 1,
+      pedidosAnonimizados: 0,
+      imagenesBorradas: 3,
+      imagenesRevisadas: 6,
+      quedanImagenes: false,
+    });
     expect(borradas.sort()).toEqual(["disenos/abandonada", "disenos/sin-pedido-vieja", "retoques/vieja"]);
     const quedan = (await db.pedido.findMany({ select: { codigo: true } })).map((p) => p.codigo).sort();
     expect(quedan).toEqual(["NUEVO1", "PAGADO"]);
@@ -84,8 +90,10 @@ describe("limpieza", () => {
     await pedido({ codigo: "VIEJO2", actualizado: VIEJO });
     expect(await limpiar({ ahora: AHORA, almacen: null })).toEqual({
       pedidosBorrados: 1,
+      pedidosAnonimizados: 0,
       imagenesBorradas: 0,
       imagenesRevisadas: null,
+      quedanImagenes: false,
     });
   });
 

@@ -309,10 +309,19 @@ export function empaquetarEnHojas(
   maxHojas = 100,
 ): ResultadoEnHojas {
   const enFilas = repartir(empaquetarEnFilas, piezas, opciones, maxHojas);
-  const apretado = repartir(empaquetarMaxRects, piezas, opciones, maxHojas);
 
   const pendientes = (r: ResultadoEnHojas) =>
     r.sinColocar.reduce((total, s) => total + s.copias, 0);
+
+  // MaxRects solo se prueba cuando las filas han dejado algo fuera o han
+  // necesitado más de una hoja: si todo cupo en una, no hay nada que
+  // mejorar y recorrerlo otra vez es trabajo tirado. Importa porque esto
+  // corre en el navegador del cliente cada vez que mueve un control, y con
+  // muchas piezas la pestaña se queda quieta (revisión del 27-12-2026).
+  const mejorable = pendientes(enFilas) > 0 || enFilas.hojas.length > 1;
+  if (!mejorable) return enFilas;
+
+  const apretado = repartir(empaquetarMaxRects, piezas, opciones, maxHojas);
 
   const mejorApretado =
     pendientes(apretado) < pendientes(enFilas) ||

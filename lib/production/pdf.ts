@@ -13,7 +13,7 @@ import {
   SANGRE_DE_CORTE_MM,
   contornoExterior,
   dilatar,
-  mascaraDeAlfa,
+  mascaraReducida,
   rellenar,
   simplificar,
   trozosSueltos,
@@ -121,11 +121,93 @@ type HojaDelPlan = { datos: DatosDeHoja; piezas: PiezaDelPlan[] };
  * Todo lo que llevan las hojas de un material: qué imagen va dónde y por
  * dónde se corta. De aquí salen los dos archivos.
  */
-async function planDeMaterial(
+/**
+ * Descarga y traza cada diseño una sola vez por medida, de varias en
+ * varias. Devuelve el mapa que el plan usa después sin esperar a nada.
+ */
+async function prepararPiezas(
+  pliegos: PliegoResumen[],
+  codigo: string,
+): Promise<Map<string, PiezaPreparada>> {
+  const { cloudName } = configCloudinary();
+
+  // Lo que hay que traer, sin repetir. Las copias del pliego no cuentan:
+  // la misma pieza en la copia 1 y en la 7 es el mismo archivo.
+  const pedidas = new Map<string, { url: string; anchoMm: number; altoMm: number; disenoId: string }>();
+
+  for (const pliego of pliegos) {
+    const porId = new Map(pliego.disenos.map((d) => [d.id, d]));
+
+    for (const hoja of pliego.calculo.hojas) {
+      for (const pieza of hoja.colocadas) {
+        const diseno = porId.get(pieza.id);
+        if (!diseno) continue;
+
+        const clave = `${diseno.id}@${pieza.anchoMm}x${pieza.altoMm}`;
+        if (pedidas.has(clave)) continue;
+
+        // El dibujo se pide un milímetro más pequeño por cada lado: ese
+        // hueco es por donde pasará la cuchilla, y va dentro del tamaño
+        // que pidió el cliente.
+        const anchoMm = Math.max(1, pieza.anchoMm - SANGRE_DE_CORTE_MM * 2);
+        const altoMm = Math.max(1, pieza.altoMm - SANGRE_DE_CORTE_MM * 2);
+
+        pedidas.set(clave, {
+          disenoId: diseno.id,
+          anchoMm,
+          altoMm,
+          url: urlPieza(cloudName, diseno.publicId, {
+            anchoMm,
+            altoMm,
+            sinFondo: diseno.sinFondo,
+            sinMargenes: diseno.sinMargenes,
+            bordeMm: diseno.bordeMm,
+            bordeHex: hexDeColorBorde(diseno.bordeColor),
+          }),
+        });
+      }
+    }
+  }
+
+  const preparadas = new Map<string, PiezaPreparada>();
+  const entradas = [...pedidas.entries()];
+
+  for (let i = 0; i < entradas.length; i += DESCARGAS_A_LA_VEZ) {
+    await Promise.all(
+      entradas.slice(i, i + DESCARGAS_A_LA_VEZ).map(async ([clave, pedida]) => {
+        const bytes = await descargar(pedida.url);
+        const preparada: PiezaPreparada = {
+          bytes,
+          dibujoAnchoMm: pedida.anchoMm,
+          dibujoAltoMm: pedida.altoMm,
+          corte: siluetaDeCorte(bytes, pedida.anchoMm, pedida.altoMm),
+        };
+        preparadas.set(clave, preparada);
+
+        // Constitución XI: cuando el corte se rinde y sale un rectángulo,
+        // queda dicho, una vez por diseño y medida.
+        if (preparada.corte.tipo === "rectangulo") {
+          console.warn(
+            `[corte] ${codigo} · diseño ${pedida.disenoId} · sale cuadrado: ${preparada.corte.motivo}`,
+          );
+        }
+      }),
+    );
+  }
+
+  return preparadas;
+}
+
+export type PlanDeMaterial = { material: string; hojas: HojaDelPlan[] };
+
+/** Cuántas piezas se descargan a la vez. Ni una por una, ni todas de golpe. */
+const DESCARGAS_A_LA_VEZ = 4;
+
+export async function planDeMaterial(
   resumen: ResumenPedido,
   datos: DatosDelPedido,
   acabadoId?: string,
-): Promise<{ material: string; hojas: HojaDelPlan[] }> {
+): Promise<PlanDeMaterial> {
   const pliegos = acabadoId
     ? resumen.pliegos.filter((pliego) => pliego.acabado.id === acabadoId)
     : resumen.pliegos;
@@ -134,10 +216,12 @@ async function planDeMaterial(
     throw new Error(`El pedido ${resumen.codigo} no tiene pliegos de ese material`);
   }
 
-  const { cloudName } = configCloudinary();
   // Cada diseño se descarga y se traza una sola vez por medida: una hoja
   // con veinte stickers iguales son veinte dibujos, pero una descarga.
-  const preparadas = new Map<string, PiezaPreparada>();
+  // Primero se mira todo lo que hará falta y se trae de varias en varias;
+  // antes se pedía una pieza, se esperaba, y se pedía la siguiente, con lo
+  // que un pedido mediano no cabía en el plazo de la petición.
+  const preparadas = await prepararPiezas(pliegos, resumen.codigo);
   const hojas: HojaDelPlan[] = [];
 
   for (const pliego of pliegos) {
@@ -152,42 +236,8 @@ async function planDeMaterial(
           if (!diseno) continue;
 
           const clave = `${diseno.id}@${pieza.anchoMm}x${pieza.altoMm}`;
-          let preparada = preparadas.get(clave);
-
-          if (!preparada) {
-            // El dibujo se pide un milímetro más pequeño por cada lado: ese
-            // hueco es por donde pasará la cuchilla, y va dentro del tamaño
-            // que pidió el cliente.
-            const dibujoAnchoMm = Math.max(1, pieza.anchoMm - SANGRE_DE_CORTE_MM * 2);
-            const dibujoAltoMm = Math.max(1, pieza.altoMm - SANGRE_DE_CORTE_MM * 2);
-
-            const url = urlPieza(cloudName, diseno.publicId, {
-              anchoMm: dibujoAnchoMm,
-              altoMm: dibujoAltoMm,
-              sinFondo: diseno.sinFondo,
-              sinMargenes: diseno.sinMargenes,
-              bordeMm: diseno.bordeMm,
-              bordeHex: hexDeColorBorde(diseno.bordeColor),
-            });
-
-            const bytes = await descargar(url);
-            preparada = {
-              bytes,
-              dibujoAnchoMm,
-              dibujoAltoMm,
-              corte: siluetaDeCorte(bytes, dibujoAnchoMm, dibujoAltoMm),
-            };
-            preparadas.set(clave, preparada);
-
-            // Constitución XI: cuando el corte se rinde y sale un
-            // rectángulo, queda dicho, una vez por diseño y medida.
-            if (preparada.corte.tipo === "rectangulo") {
-              console.warn(
-                `[corte] ${resumen.codigo} · diseño ${diseno.id} · ` +
-                  `sale cuadrado: ${preparada.corte.motivo}`,
-              );
-            }
-          }
+          const preparada = preparadas.get(clave);
+          if (!preparada) continue;
 
           const posicion = posicionEnPagina(pieza, { margenes: MARGENES_MM, pagina: HOJA_SRA3 });
           const x = posicion.xMm + (pieza.anchoMm - preparada.dibujoAnchoMm) / 2;
@@ -247,11 +297,14 @@ export async function pdfDeMaterial(
   datos: DatosDelPedido,
   acabadoId?: string,
 ): Promise<Uint8Array> {
-  const plan = await planDeMaterial(resumen, datos, acabadoId);
+  return pdfDelPlan(await planDeMaterial(resumen, datos, acabadoId), resumen.codigo);
+}
 
+/** El PDF de un plan ya calculado (ver `archivosDeMaterial`). */
+export async function pdfDelPlan(plan: PlanDeMaterial, codigo: string): Promise<Uint8Array> {
   const documento = await PDFDocument.create();
   const tipografia = await documento.embedFont(StandardFonts.Helvetica);
-  documento.setTitle(`Produccion ${resumen.codigo} ${plan.material}`);
+  documento.setTitle(`Produccion ${codigo} ${plan.material}`);
   documento.setCreator("Visual");
 
   const imagenes = new Map<string, PDFImage>();
@@ -300,7 +353,31 @@ export async function cortesDeMaterial(
   datos: DatosDelPedido,
   acabadoId?: string,
 ): Promise<ArchivosDeCorte[]> {
+  return cortesDelPlan(await planDeMaterial(resumen, datos, acabadoId), resumen.codigo);
+}
+
+/**
+ * Los dos archivos a la vez, con **un solo** plan.
+ *
+ * Pedir el PDF y luego los cortes calculaba el plan dos veces: se
+ * descargaban y se volvían a trazar todas las piezas, en serie, con un
+ * plazo de 60 s por pieza cada vez. Es lo que hacía que un pedido mediano
+ * no terminara dentro del tiempo de la petición.
+ */
+export async function archivosDeMaterial(
+  resumen: ResumenPedido,
+  datos: DatosDelPedido,
+  acabadoId?: string,
+): Promise<{ pdf: Uint8Array; cortes: ArchivosDeCorte[] }> {
   const plan = await planDeMaterial(resumen, datos, acabadoId);
+  return {
+    pdf: await pdfDelPlan(plan, resumen.codigo),
+    cortes: cortesDelPlan(plan, resumen.codigo),
+  };
+}
+
+/** Los archivos de corte de un plan ya calculado. */
+export function cortesDelPlan(plan: PlanDeMaterial, codigo: string): ArchivosDeCorte[] {
   const alto = HOJA_SRA3.altoMm;
 
   return plan.hojas.map((hoja, i) => {
@@ -312,7 +389,7 @@ export async function cortesDeMaterial(
         ...HOJA_SRA3,
         caminos,
         exteriores,
-        titulo: `${resumen.codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
+        titulo: `${codigo} · ${plan.material} · página ${i + 1} de ${plan.hojas.length}`,
       }),
       medioCorteDxf: dxfDeCorte({ ...HOJA_SRA3, caminos, capa: "medio-corte", color: 6 }),
       perforadoDxf: dxfDeCorte({ ...HOJA_SRA3, caminos: exteriores, capa: "perforado", color: 4 }),
@@ -416,6 +493,12 @@ export type Corte =
  * corta el rectángulo: rodear solo el trozo más grande dejaría el resto sin
  * cortar, o peor, lo cortaría por la mitad.
  */
+/**
+ * Lo más grande sobre lo que se traza una silueta. Por encima se reduce:
+ * ver `mascaraReducida`.
+ */
+const LADO_MAXIMO_TRAZADO_PX = 2000;
+
 export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: number): Corte {
   try {
     const png = PNG.sync.read(Buffer.from(bytes));
@@ -424,8 +507,20 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
     // proporción, que no tiene por qué ser exactamente la de la pieza
     // redondeada a milímetros, y aplicar la escala horizontal al eje
     // vertical descoloca el corte.
-    const pxPorMmX = png.width / anchoMm;
-    const pxPorMmY = png.height / altoMm;
+    // El trazado se hace sobre una versión reducida cuando la imagen es
+    // enorme: un A4 a 300 ppp son 8,7 millones de píxeles y cada paso
+    // reserva un array de ese tamaño, varias veces por pieza. A 2.000 px de
+    // lado quedan casi siete píxeles por milímetro, muy por encima de las
+    // dos décimas de tolerancia con las que corta la cuchilla.
+    const { mascara } = mascaraReducida(
+      png.data,
+      png.width,
+      png.height,
+      LADO_MAXIMO_TRAZADO_PX,
+    );
+
+    const pxPorMmX = mascara.ancho / anchoMm;
+    const pxPorMmY = mascara.alto / altoMm;
 
     // El radio se toma de la escala mayor para que la separación sea de al
     // menos un milímetro también en el eje más apretado.
@@ -441,7 +536,7 @@ export function siluetaDeCorte(bytes: ArrayBuffer, anchoMm: number, altoMm: numb
     // él, un dibujo que llega al filo —una foto recortada por los hombros—
     // se queda sin separación justo por ese lado y el corte sale
     // descentrado.
-    const conSitio = rellenar(mascaraDeAlfa(png.data, png.width, png.height), radioExterior);
+    const conSitio = rellenar(mascara, radioExterior);
     const engordada = dilatar(conSitio, radio);
 
     const trozos = trozosSueltos(engordada, 3);

@@ -55,6 +55,14 @@ export async function avisarAlCliente(
       return "fallo";
     }
 
+    // Un correo simulado no se apunta como enviado: si se apuntara, el día
+    // que se configure Resend esos avisos ya no saldrían nunca, porque el
+    // pedido diría que ya los recibió.
+    if (resultado.simulado) {
+      console.info(`[correo] ${pedido.codigo}: «${tipo}» simulado, no se apunta como enviado`);
+      return "enviado";
+    }
+
     await db.pedido.update({ where: { id: pedidoId }, data: { [CAMPO[tipo]]: new Date() } });
     return "enviado";
   } catch (error) {

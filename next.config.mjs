@@ -15,12 +15,17 @@ const nextConfig = {
   },
   experimental: {
     serverActions: {
-      // FR-001 admite imágenes de hasta 20 MB, y la imagen viaja al
-      // servidor dentro de una Server Action. Next corta el cuerpo de esas
-      // peticiones en 1 MB si no se dice otra cosa, así que cualquier foto
-      // de móvil fallaba con un error que el cliente no podía entender.
-      // El margen de más es para lo que acompaña al archivo.
-      bodySizeLimit: "24mb",
+      // La imagen viaja al servidor dentro de una Server Action, y Next
+      // corta el cuerpo de esas peticiones en 1 MB si no se dice otra cosa:
+      // cualquier foto de móvil fallaba con un error que el cliente no
+      // podía entender.
+      //
+      // Justo por encima del tope real de 10 MB por imagen
+      // (`lib/images/upload`), con un megabyte para lo que acompaña al
+      // archivo. Antes eran 24 MB: Next guarda el cuerpo entero en memoria
+      // antes de que nadie lo valide, así que los catorce de diferencia
+      // eran memoria regalada por cada petición a la vez.
+      bodySizeLimit: "11mb",
     },
   },
 };

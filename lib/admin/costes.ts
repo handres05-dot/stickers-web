@@ -32,8 +32,12 @@ const materialSchema = z.object({
   tintaCents: cents,
   laminadoCents: cents,
 
-  /** Precio de una hoja, IVA incluido (SDD §6). */
-  precioHojaCents: cents,
+  /**
+   * Precio de una hoja, IVA incluido (SDD §6). Mínimo un céntimo: un
+   * material a 0 € deja el pedido en un importe que la pasarela rechaza,
+   * y el cliente solo ve un "inténtalo otra vez" que no va a funcionar.
+   */
+  precioHojaCents: cents.min(1),
 });
 
 /** Las once partidas del coste de una hoja, ver `lib/pricing/hoja.ts`. */

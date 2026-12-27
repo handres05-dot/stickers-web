@@ -236,6 +236,7 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
           if (!respuesta.ok) {
             setErrorGeneral(respuesta.error);
             setEditandoId(null);
+            soltarUrlLocal(d.urlLocal);
             return [];
           }
           return [
@@ -550,7 +551,13 @@ export function Editor({ acabados, acabadoInicialId, pliego }: Props) {
   }
 
   function eliminar(id: string) {
-    setDisenos((previos) => previos.filter((d) => d.id !== id));
+    setDisenos((previos) =>
+      previos.filter((d) => {
+        if (d.id !== id) return true;
+        soltarUrlLocal(d.urlLocal);
+        return false;
+      }),
+    );
     setEditandoId(null);
   }
 
@@ -978,6 +985,17 @@ function conBordeAlDia(d: DisenoEditor): DisenoEditor {
  * La marca de cada paso: un círculo relleno con un visto si está hecho,
  * un aro con la luz si es el de ahora y un aro gris si viene después.
  */
+/**
+ * Suelta la dirección temporal de una imagen del disco del cliente.
+ *
+ * `URL.createObjectURL` deja el archivo entero retenido en memoria hasta
+ * que se suelta o hasta que se cierra la pestaña: con unas cuantas fotos de
+ * móvil son cientos de megas que no se devuelven solos.
+ */
+function soltarUrlLocal(url: string | null | undefined): void {
+  if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+}
+
 function Marca({ estado, texto }: { estado: "hecho" | "ahora" | "despues"; texto: string }) {
   return (
     <span className={`${styles.marca} ${styles[`marca_${estado}`]}`}>

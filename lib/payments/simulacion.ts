@@ -20,7 +20,17 @@ import type {
  * pedido sea exactamente el mismo con Stripe y sin él.
  */
 
-const SECRETO = randomBytes(32).toString("hex");
+/**
+ * El secreto con el que se firma el aviso simulado.
+ *
+ * Sale de la variable `PAGO_SIMULADO_SECRETO` cuando está puesta, y si no,
+ * de un valor al azar que vive lo que viva el proceso. Con el valor al azar
+ * la firma deja de cuadrar al reiniciar el servidor o si hay más de una
+ * instancia, y el pedido de prueba se queda a medias; con la variable
+ * puesta, la prueba aguanta los reinicios. En producción no se usa ninguno
+ * de los dos: ahí la simulación no existe.
+ */
+const SECRETO = process.env.PAGO_SIMULADO_SECRETO?.trim() || randomBytes(32).toString("hex");
 
 export class PasarelaSimulada implements PasarelaDePago {
   readonly nombre = "Simulación de desarrollo";

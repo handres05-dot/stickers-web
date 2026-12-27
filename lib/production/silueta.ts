@@ -64,6 +64,55 @@ export function mascaraDeAlfa(
 }
 
 /**
+ * La misma máscara, pero sin pasar de `maxLado` píxeles de lado.
+ *
+ * Trazar el corte sobre la imagen a 300 ppp cuesta memoria de verdad: un A4
+ * son 8,7 millones de píxeles y cada paso del trazado reserva un array de
+ * ese tamaño —`dilatar` uno de cuatro bytes por píxel—, varias veces por
+ * pieza. Con 512 MiB de contenedor, un pedido de stickers grandes lo tira.
+ *
+ * Reducir no le quita precisión al corte donde importa: la cuchilla trabaja
+ * con una tolerancia de dos décimas de milímetro, y a 2.000 px de lado un
+ * A4 todavía da casi siete píxeles por milímetro. Los stickers pequeños
+ * —los normales— no llegan a este tope y se trazan tal cual.
+ *
+ * El muestreo es por vecino más cercano a propósito: es una máscara de sí o
+ * no, no una foto, y promediar bordes solo emborronaría la silueta.
+ */
+export function mascaraReducida(
+  rgba: Uint8Array | Uint8ClampedArray,
+  ancho: number,
+  alto: number,
+  maxLado: number,
+  umbral = UMBRAL_ALFA,
+): { mascara: Mascara; escala: number } {
+  const escala = Math.min(1, maxLado / Math.max(ancho, alto));
+  if (escala >= 1) {
+    return { mascara: mascaraDeAlfa(rgba, ancho, alto, umbral), escala: 1 };
+  }
+
+  const anchoNuevo = Math.max(1, Math.round(ancho * escala));
+  const altoNuevo = Math.max(1, Math.round(alto * escala));
+  const datos = new Uint8Array(anchoNuevo * altoNuevo);
+
+  for (let y = 0; y < altoNuevo; y++) {
+    const origenY = Math.min(alto - 1, Math.floor(y / escala));
+    for (let x = 0; x < anchoNuevo; x++) {
+      const origenX = Math.min(ancho - 1, Math.floor(x / escala));
+      datos[y * anchoNuevo + x] =
+        rgba[(origenY * ancho + origenX) * 4 + 3] >= umbral ? 1 : 0;
+    }
+  }
+
+  return {
+    mascara: { ancho: anchoNuevo, alto: altoNuevo, datos },
+    // La escala de verdad, no la pedida: el redondeo a píxeles enteros la
+    // mueve, y quien convierte a milímetros necesita la que se aplicó.
+    escala: anchoNuevo / ancho,
+  };
+}
+
+/**
  * Deja un marco vacío alrededor de la silueta.
  *
  * Hace falta antes de engordar. Si el dibujo llega al filo de su imagen

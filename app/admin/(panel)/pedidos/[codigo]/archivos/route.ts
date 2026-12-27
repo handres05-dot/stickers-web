@@ -1,6 +1,6 @@
 import { haySesionAdmin } from "@/lib/admin/acceso";
 import { detalleDePedido } from "@/lib/admin/pedidos";
-import { cortesDeMaterial, materialesDePedido, pdfDeMaterial } from "@/lib/production/pdf";
+import { archivosDeMaterial, materialesDePedido } from "@/lib/production/pdf";
 import { hacerZip, nombreLimpio, type ArchivoZip } from "@/lib/production/zip";
 
 /**
@@ -50,13 +50,18 @@ export async function GET(
       const carpeta =
         materiales.length > 1 ? `${pedido.codigo}/${nombreMaterial}/` : `${pedido.codigo}/`;
 
-      const pdf = await pdfDeMaterial(detalle.resumen, pedido, material.acabadoId);
+      // Un solo plan para los dos archivos: calcularlo dos veces volvía a
+      // descargar y a trazar todas las piezas del pedido.
+      const { pdf, cortes } = await archivosDeMaterial(
+        detalle.resumen,
+        pedido,
+        material.acabadoId,
+      );
       archivos.push({
         nombre: `${carpeta}${pedido.codigo}-${nombreMaterial}.pdf`,
         contenido: new Uint8Array(pdf),
       });
 
-      const cortes = await cortesDeMaterial(detalle.resumen, pedido, material.acabadoId);
       cortes.forEach((pagina, indice) => {
         const base = `${carpeta}${pedido.codigo}-${nombreMaterial}-${indice + 1}`;
         archivos.push({

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { escaleraDeVolumen } from "@/lib/cantidad/ajustes";
 import { configuracionDePrecio } from "@/lib/pricing";
 import { ErrorDeCliente } from "@/lib/errores";
+import { publicIdValido } from "@/lib/images/publicId";
 import { generarCodigo } from "./codigo";
 import {
   avisoDeResolucion,
@@ -53,9 +54,16 @@ const ESTADO_BORRADOR = "borrador";
 export { LARGO_MAXIMO_NOTA };
 
 const disenoSchema = z.object({
-  publicId: z.string().min(1).max(300),
+  // Carpeta conocida y nombre de Cloudinary, no texto libre: este
+  // identificador acaba dentro de la URL de entrega, y como texto libre se
+  // podían colar transformaciones inventadas (ver `lib/images/publicId`).
+  publicId: z.string().max(300).refine(publicIdValido, { message: "Imagen no válida" }),
   // Solo viene cuando el cliente ha retocado la imagen a mano (FR-031).
-  publicIdOriginal: z.string().min(1).max(300).nullish(),
+  publicIdOriginal: z
+    .string()
+    .max(300)
+    .refine(publicIdValido, { message: "Imagen no válida" })
+    .nullish(),
   sinFondo: z.boolean(),
   sinMargenes: z.boolean(),
   bordeMm: z.number().min(0).max(BORDE_MAX_MM),
@@ -192,7 +200,15 @@ export async function guardarPliego(
     const pliego = datos.pliegoId
       ? await tx.pliego.update({
           where: { id: datos.pliegoId },
-          data: { acabadoId: datos.acabadoId, copiasCompletas: datos.copiasCompletas },
+          data: {
+            acabadoId: datos.acabadoId,
+            copiasCompletas: datos.copiasCompletas,
+            // FR-015a: tocar el pliego suelta su precio congelado. El
+            // pedido sigue siendo editable después de pasar por la
+            // pasarela sin pagar, y cobrar el importe de antes por un
+            // pedido que ya es otro sería regalar la diferencia.
+            precioCongeladoCents: null,
+          },
         })
       : await tx.pliego.create({
           data: {
@@ -437,6 +453,15 @@ export type EnvioResumen = {
   metodoId: string | null;
   metodoNombre: string;
   precioCents: number;
+  /**
+   * Si esa forma de envío sigue sirviendo para lo que el pedido lleva ahora.
+   *
+   * Se pone en false cuando el cliente fijó la dirección con un pedido
+   * pequeño y después le añadió hojas hasta pasarse del peso del método.
+   * El paso 4 lo mira antes de cobrar: mandarlo a elegir otra forma es
+   * mejor que cobrar un envío que el transportista no va a aceptar.
+   */
+  valido: boolean;
   /** Si lo recoge él, cuál es el sitio; si no, null (FR-018a). */
   puntoId: string | null;
   puntoNombre: string | null;
@@ -466,7 +491,47 @@ export async function resumenDePedido(sessionToken: string): Promise<ResumenPedi
   return resumenDePedidoId(borrador.id);
 }
 
-export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido | null> {
+/**
+ * Los ajustes que hacen falta para poner precio, leídos una sola vez.
+ *
+ * El panel pinta veinte pedidos de golpe, y cada resumen pedía por su
+ * cuenta los ajustes del taller y la escalera de volumen: cuarenta
+ * consultas para traer dos filas que son las mismas para todos. Quien
+ * calcula muchos resúmenes seguidos las lee una vez con
+ * `contextoDePrecios()` y las pasa.
+ */
+export type ContextoPrecios = {
+  ajustes: Awaited<ReturnType<typeof leerAjustes>>;
+  volumen: Awaited<ReturnType<typeof escaleraDeVolumen>>;
+};
+
+function leerAjustes() {
+  return db.ajustes.findUnique({ where: { id: 1 } });
+}
+
+export async function contextoDePrecios(): Promise<ContextoPrecios> {
+  const [ajustes, volumen] = await Promise.all([leerAjustes(), escaleraDeVolumen()]);
+  return { ajustes, volumen };
+}
+
+export type OpcionesResumen = {
+  /**
+   * Calcula los precios desde cero, como si nada estuviera congelado.
+   *
+   * Lo usa `congelarPrecios` para no congelar otra vez el número viejo: si
+   * releyera el resumen normal, el importe congelado se congelaría a sí
+   * mismo y editar el pedido después de pasar por la pasarela saldría
+   * gratis.
+   */
+  ignorarCongelado?: boolean;
+  /** Ajustes y escalera ya leídos, para no pedirlos una vez por pedido. */
+  contexto?: ContextoPrecios;
+};
+
+export async function resumenDePedidoId(
+  pedidoId: string,
+  opciones: OpcionesResumen = {},
+): Promise<ResumenPedido | null> {
   const pedido = await db.pedido.findUnique({
     where: { id: pedidoId },
     include: {
@@ -482,11 +547,10 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
   });
   if (!pedido) return null;
 
-  const ajustes = await db.ajustes.findUnique({ where: { id: 1 } });
   // Un pedido de muchas hojas se cobra igual vengan de donde vengan: quien
   // encarga veinte hojas en el editor merece el mismo trato que quien pide
   // veinte iguales por el recorrido de cantidad (17-12-2026).
-  const volumen = await escaleraDeVolumen();
+  const { ajustes, volumen } = opciones.contexto ?? (await contextoDePrecios());
 
   const pliegos: PliegoResumen[] = pedido.pliegos.map((pliego) => {
     const calculo = calcularPliego(
@@ -499,7 +563,7 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
       {
         ...configuracionDePrecio(pliego.acabado, ajustes, volumen),
         copiasCompletas: pliego.copiasCompletas,
-        precioCongeladoCents: pliego.precioCongeladoCents,
+        precioCongeladoCents: opciones.ignorarCongelado ? null : pliego.precioCongeladoCents,
       },
     );
 
@@ -530,43 +594,86 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
   });
 
   const totalCents = pliegos.reduce((total, p) => total + p.calculo.precioCents, 0);
+  const hojasTotales = pliegos.reduce(
+    (total, p) => total + p.calculo.hojas.length * p.copiasCompletas,
+    0,
+  );
+  const areaStickersMm2 = pliegos.reduce((total, p) => total + p.calculo.areaStickersMm2, 0);
+
+  // El envío se vuelve a calcular mientras el pedido sea un borrador
+  // (FR-016): el cliente pone la dirección en el paso 3 y después puede
+  // volver al editor y añadir hojas, y el precio guardado era el de
+  // entonces. Una vez pagado manda la copia guardada, que es lo que se
+  // cobró y lo que tiene que seguir diciendo la factura.
+  const envio = pedido.envio
+    ? await envioDelResumen(pedido.envio, pedido.pagadoEn, { hojasTotales, areaStickersMm2 })
+    : null;
 
   return {
     id: pedido.id,
     codigo: pedido.codigo,
     estado: pedido.estado,
     pliegos,
-    hojasTotales: pliegos.reduce(
-      (total, p) => total + p.calculo.hojas.length * p.copiasCompletas,
-      0,
-    ),
+    hojasTotales,
     stickersTotales: pliegos.reduce((total, p) => total + p.calculo.stickersTotales, 0),
-    areaStickersMm2: pliegos.reduce((total, p) => total + p.calculo.areaStickersMm2, 0),
+    areaStickersMm2,
     totalCents,
-    totalConEnvioCents: totalCents + (pedido.envio?.precioCents ?? 0),
-    envio: pedido.envio
-      ? {
-          nombre: pedido.envio.nombre,
-          email: pedido.envio.email,
-          telefono: pedido.envio.telefono,
-          calle: pedido.envio.calle,
-          detalle: pedido.envio.detalle,
-          codigoPostal: pedido.envio.codigoPostal,
-          ciudad: pedido.envio.ciudad,
-          provincia: pedido.envio.provincia,
-          pais: pedido.envio.pais,
-          metodoId: pedido.envio.metodoId,
-          metodoNombre: pedido.envio.metodoNombre,
-          precioCents: pedido.envio.precioCents,
-          puntoId: pedido.envio.puntoId,
-          puntoNombre: pedido.envio.puntoNombre,
-        }
-      : null,
+    totalConEnvioCents: totalCents + (envio?.precioCents ?? 0),
+    envio,
     produccion: {
       diasMin: ajustes?.diasProduccionMin ?? 1,
       diasMax: ajustes?.diasProduccionMax ?? 2,
     },
   };
+}
+
+type FilaEnvio = {
+  nombre: string;
+  email: string;
+  telefono: string;
+  calle: string;
+  detalle: string | null;
+  codigoPostal: string;
+  ciudad: string;
+  provincia: string;
+  pais: string;
+  metodoId: string | null;
+  metodoNombre: string;
+  precioCents: number;
+  puntoId: string | null;
+  puntoNombre: string | null;
+};
+
+/**
+ * El envío tal y como hay que enseñarlo y cobrarlo hoy.
+ *
+ * Mientras el pedido es un borrador, el precio sale de volver a aplicar la
+ * tarifa del método a las hojas y el peso que lleva **ahora**. Si el pedido
+ * ha crecido hasta no caber en esa forma de envío, se devuelve
+ * `valido: false` y el paso 4 lo para antes de cobrar.
+ */
+async function envioDelResumen(
+  fila: FilaEnvio,
+  pagadoEn: Date | null,
+  paqueteAhora: { hojasTotales: number; areaStickersMm2: number },
+): Promise<EnvioResumen> {
+  const guardado: EnvioResumen = { ...fila, valido: true };
+  if (pagadoEn !== null || !fila.metodoId) return guardado;
+
+  const metodo = await db.metodoEnvio.findFirst({
+    where: { id: fila.metodoId, activo: true },
+  });
+  // El método ya no existe o lo han apagado: se deja lo guardado y se
+  // marca para que el paso 4 mande a elegir otra vez.
+  if (!metodo) return { ...guardado, valido: false };
+
+  const paquete = {
+    hojas: Math.max(1, paqueteAhora.hojasTotales),
+    gramos: pesoDelEnvioGramos(paqueteAhora.areaStickersMm2),
+  };
+  if (!admitePaquete(metodo, paquete)) return { ...guardado, valido: false };
+
+  return { ...guardado, precioCents: precioEnvioCents(metodo, paquete) };
 }
 
 /**
@@ -581,18 +688,31 @@ export async function resumenDePedidoId(pedidoId: string): Promise<ResumenPedido
  * número por copia no describiría lo cobrado.
  */
 export async function congelarPrecios(pedidoId: string): Promise<void> {
-  const resumen = await resumenDePedidoId(pedidoId);
+  // Desde cero, sin mirar lo que hubiera congelado: si el cliente pasó por
+  // la pasarela, volvió al editor y añadió hojas, hay que congelar el
+  // pedido que tiene ahora y no el que llevó entonces.
+  const resumen = await resumenDePedidoId(pedidoId, { ignorarCongelado: true });
   if (!resumen) throw new Error(`No existe el pedido ${pedidoId}`);
 
-  await db.$transaction(
-    resumen.pliegos.map((pliego) =>
+  await db.$transaction([
+    ...resumen.pliegos.map((pliego) =>
       db.pliego.update({
         where: { id: pliego.id },
         data: { precioCongeladoCents: pliego.calculo.precioCents },
       }),
     ),
-  );
+    // El envío también: lo que se congela es el total que el cliente ve.
+    ...(resumen.envio
+      ? [
+          db.envio.update({
+            where: { pedidoId },
+            data: { precioCents: resumen.envio.precioCents },
+          }),
+        ]
+      : []),
+  ]);
 }
+
 
 function esCodigoRepetido(error: unknown): boolean {
   return (

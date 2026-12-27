@@ -33,9 +33,24 @@ export async function POST(peticion: Request) {
     );
     return Response.json({ recibido: true, aplicado: true });
   } catch (error) {
+    if (esAvisoQueNoEncaja(error)) {
+      // La firma era buena pero el pago no se puede encajar con ningún
+      // pedido. Devolver 400 aquí hacía que el proveedor reintentara tres
+      // días contra la pared y después se rindiera, dejando un cobro sin
+      // rastro. Se acepta el aviso y queda el grito en el registro, que es
+      // lo que hay que mirar cuando un cliente dice que pagó.
+      console.error("[pago] AVISO SIN PEDIDO, revisar a mano:", error);
+      return Response.json({ recibido: true, aplicado: false });
+    }
+
     // Firma que no cuadra o aviso ilegible: se rechaza y no se toca ningún
     // pedido. Con 400 el proveedor no lo reintenta sin parar.
     console.error("[pago] aviso rechazado:", error);
     return new Response("Aviso de pago rechazado", { status: 400 });
   }
+}
+
+/** Un aviso firmado de verdad que no corresponde a ningún pedido nuestro. */
+function esAvisoQueNoEncaja(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith("No hay ningún pedido");
 }

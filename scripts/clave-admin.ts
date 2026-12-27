@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { crearHuella } from "../lib/admin/clave";
+import { crearHuella, LARGO_MINIMO_CLAVE } from "../lib/admin/clave";
 
 /**
  * Prepara el acceso al panel: pregunta una contraseña, calcula su huella y
@@ -12,7 +12,7 @@ import { crearHuella } from "../lib/admin/clave";
  * Se ejecuta con:  npm run admin:clave
  */
 
-const LARGO_MINIMO = 12;
+
 
 const FIN_DE_LINEA = /\r\n|\n|\r/;
 const CTRL_C = "";
@@ -22,14 +22,14 @@ const BORRAR = /[]/;
 async function main() {
   console.log("\n  Contraseña del panel de administración");
   console.log("  ──────────────────────────────────────");
-  console.log(`  Al menos ${LARGO_MINIMO} caracteres. No se guarda: solo se calcula su huella.\n`);
+  console.log(`  Al menos ${LARGO_MINIMO_CLAVE} caracteres. No se guarda: solo se calcula su huella.\n`);
 
   const clave = await preguntarOculta("  Contraseña: ");
   const repetida = await preguntarOculta("  Repítela:   ");
   process.stdin.pause();
 
-  if (clave.length < LARGO_MINIMO) {
-    console.error(`\n  Demasiado corta: hacen falta ${LARGO_MINIMO} caracteres o más.\n`);
+  if (clave.length < LARGO_MINIMO_CLAVE) {
+    console.error(`\n  Demasiado corta: hacen falta ${LARGO_MINIMO_CLAVE} caracteres o más.\n`);
     process.exit(1);
   }
   if (clave !== repetida) {

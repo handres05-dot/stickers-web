@@ -52,7 +52,11 @@ export async function devolverDinero(
     include: { envio: true, _count: { select: { reembolsos: true } } },
   });
   if (!pedido) return { ok: false, error: `No existe el pedido ${codigo}.` };
-  if (!pedido.referenciaPago || pedido.cobradoCents === null) {
+  // Las tres cosas, no solo la referencia: `referenciaPago` y
+  // `cobradoCents` se escriben al abrir la sesión de pago, **antes** de que
+  // el cliente pague, así que un carrito abandonado que llegó a la pasarela
+  // aparecía como devolvible por todo su importe.
+  if (!pedido.referenciaPago || pedido.cobradoCents === null || pedido.pagadoEn === null) {
     return { ok: false, error: "Este pedido no se ha cobrado: no hay nada que devolver." };
   }
 
@@ -85,8 +89,10 @@ export async function devolverDinero(
   }
 
   // Una clave por devolución: si el botón se pulsa dos veces a la vez, las
-  // dos llevan la misma y el proveedor solo devuelve una.
-  const idempotencia = `${codigo}-reembolso-${pedido._count.reembolsos + 1}`;
+  // dos llevan la misma y el proveedor solo devuelve una. Lleva dentro el
+  // importe porque dos devoluciones distintas pulsadas a la vez llevarían
+  // si no la misma clave, y el proveedor haría solo la primera.
+  const idempotencia = `${codigo}-reembolso-${pedido._count.reembolsos + 1}-${importe}`;
 
   let referencia: string;
   try {
@@ -205,7 +211,9 @@ export async function devolucionesDe(codigoBuscado: string): Promise<{
   return {
     cobradoCents: pedido.cobradoCents,
     reembolsadoCents: pedido.reembolsadoCents,
-    devolvibleCents: pedido.referenciaPago ? devolvible(pedido) : 0,
+    // Solo se ofrece devolver lo que de verdad se cobró: un carrito que
+    // llegó a la pasarela y nadie pagó ya tiene referencia e importe.
+    devolvibleCents: pedido.referenciaPago && pedido.pagadoEn ? devolvible(pedido) : 0,
     estado: pedido.estado,
     lista: pedido.reembolsos.map((r) => ({
       importeCents: r.importeCents,

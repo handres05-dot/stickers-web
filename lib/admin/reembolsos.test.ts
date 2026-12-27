@@ -77,7 +77,7 @@ describe("devolver dinero", () => {
     const r = await devolverDinero(codigo, { importeCents: 500, motivo: "Un sticker salió movido", cancelar: false }, { pasarela, cartero });
 
     expect(r).toEqual({ ok: true, importeCents: 500, cancelado: false, correo: "enviado" });
-    expect(llamadas[0]).toEqual({ referenciaPago: "cs_prueba_1", importeCents: 500, idempotencia: `${codigo}-reembolso-1` });
+    expect(llamadas[0]).toEqual({ referenciaPago: "cs_prueba_1", importeCents: 500, idempotencia: `${codigo}-reembolso-1-500` });
     const pedido = await db.pedido.findUniqueOrThrow({ where: { codigo } });
     expect(pedido.reembolsadoCents).toBe(500);
     expect(pedido.estado).toBe("pagado");

@@ -56,6 +56,19 @@ const EN_CATALAN: Record<string, string> = {
   "Tu pedido está vacío.": "La teva comanda és buida.",
   "Falta la dirección de envío.": "Falta l'adreça d'enviament.",
   "No hemos podido abrir el pago. Inténtalo otra vez.": "No hem pogut obrir el pagament. Torna-ho a provar.",
+  // Imágenes
+  "Ese archivo no es una imagen JPG, PNG o WEBP.": "Aquest fitxer no és una imatge JPG, PNG o WEBP.",
+  "Esa imagen tiene demasiados píxeles. Prueba con una algo más pequeña.":
+    "Aquesta imatge té massa píxels. Prova amb una una mica més petita.",
+  "Esa imagen no se puede leer. Prueba con otra.": "Aquesta imatge no es pot llegir. Prova amb una altra.",
+  "Esa imagen ya no está disponible. Vuelve a subirla.":
+    "Aquesta imatge ja no està disponible. Torna-la a pujar.",
+  "Has hecho muchos cambios seguidos. Espera un momento y vuelve a probar.":
+    "Has fet molts canvis seguits. Espera un moment i torna-ho a provar.",
+  "Tu pedido ya no cabe en la forma de envío que elegiste. Vuelve al paso de envío y elige otra.":
+    "La teva comanda ja no hi cap en la forma d'enviament que vas triar. Torna al pas d'enviament i tria'n una altra.",
+  "El importe de este pedido es demasiado pequeño para cobrarlo con tarjeta. Escríbenos y lo resolvemos.":
+    "L'import d'aquesta comanda és massa petit per cobrar-lo amb targeta. Escriu-nos i ho resolem.",
 };
 
 /** Un mensaje para el cliente en su idioma. */

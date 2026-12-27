@@ -308,6 +308,11 @@ model Envio {
   pedido Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   metodo MetodoEnvio?     @relation(fields: [metodoId], references: [id])
   punto  PuntoDeRecogida? @relation(fields: [puntoId], references: [id])
+
+  // Las dos claves foraneas: Postgres no las indexa solo, y borrar un
+  // metodo o un punto tiene que poder mirar quien lo usa.
+  @@index([metodoId])
+  @@index([puntoId])
 }
 
 /**
@@ -390,6 +395,12 @@ model Pedido {
   reembolsos Reembolso[]
 
   @@index([sessionToken])
+  // Lo que de verdad se consulta en el panel: el conteo por estado, los
+  // filtros de cada pestaña y la cola de trabajo por fecha de pago.
+  // Postgres no crea indices solos, ni siquiera para las claves foraneas.
+  @@index([estado, borradoEn])
+  @@index([pagadoEn])
+  @@index([usuarioId])
 }
 
 // Cada devolucion de dinero, total o parcial. Es el historial que se
@@ -444,6 +455,8 @@ model Pliego {
   disenos DisenoEnPliego[]
 
   @@index([pedidoId])
+  // El panel de costes cuenta pliegos por acabado.
+  @@index([acabadoId])
 }
 
 model DisenoEnPliego {

@@ -58,6 +58,11 @@ RUN npm run build
 FROM node:24-slim AS servidor
 WORKDIR /app
 ENV NODE_ENV=production
+# El contenedor va en hora de Madrid. El código que formatea fechas ya pide
+# la zona explícitamente, pero esto hace que el registro del servidor y
+# cualquier cuenta nueva que se escriba sin pensarlo cuadren con la hora a
+# la que trabaja el taller, en vez de con UTC.
+ENV TZ=Europe/Madrid
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \

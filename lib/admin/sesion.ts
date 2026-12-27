@@ -11,22 +11,37 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Lo que esto impide, que es lo importante: cambiar la caducidad para no
  * salir nunca. La caducidad va firmada, así que si se toca, la firma deja
  * de cuadrar.
+ *
+ * Y lleva un número de versión, también firmado, para poder echar de golpe
+ * a todas las sesiones abiertas: si la cookie se escapa —queda en un
+ * registro, en un ordenador prestado—, vale ocho horas y no había forma de
+ * cortarla sin cambiar el secreto entero y tener que volver a configurar el
+ * panel. Basta con subir `ADMIN_SESION_VERSION` en Cloud Run.
  */
+
+/** Sesiones emitidas con otra versión dejan de valer al momento. */
+export function versionDeSesion(): string {
+  const valor = process.env.ADMIN_SESION_VERSION?.trim();
+  return valor && /^[0-9]{1,6}$/.test(valor) ? valor : "1";
+}
 
 export function crearFicha(secreto: string, duracionSegundos: number): string {
   const caducidad = Date.now() + duracionSegundos * 1000;
-  return `${caducidad}.${firmar(String(caducidad), secreto)}`;
+  const version = versionDeSesion();
+  return `${version}.${caducidad}.${firmar(`${version}.${caducidad}`, secreto)}`;
 }
 
 export function verificarFicha(ficha: string, secreto: string): boolean {
   const partes = ficha.split(".");
-  if (partes.length !== 2) return false;
+  if (partes.length !== 3) return false;
 
-  const [caducidadTexto, firma] = partes;
+  const [version, caducidadTexto, firma] = partes;
+  if (version !== versionDeSesion()) return false;
+
   const caducidad = Number(caducidadTexto);
   if (!Number.isSafeInteger(caducidad)) return false;
 
-  const esperada = firmar(caducidadTexto, secreto);
+  const esperada = firmar(`${version}.${caducidadTexto}`, secreto);
   if (firma.length !== esperada.length) return false;
   if (!timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return false;
 

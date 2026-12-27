@@ -4,7 +4,9 @@ import { pedirCuandoEsteLista } from "@/lib/images/esperar";
 import { redirect } from "next/navigation";
 import { PNG } from "pngjs";
 import { quitarRestos } from "@/lib/images/restos";
-import { subirImagen, validarArchivo } from "@/lib/images/upload";
+import { asegurarMedidas, medidasDePng, subirImagen, validarArchivo } from "@/lib/images/upload";
+import { asegurarPublicId } from "@/lib/images/publicId";
+import { frenarAccion } from "@/lib/freno";
 import { urlVistaPrevia } from "@/lib/images/resolution";
 import { mensajeParaCliente } from "@/lib/errores";
 import { enSuIdioma } from "@/lib/idioma/respuesta";
@@ -13,6 +15,40 @@ import { asegurarTokenDeSesion } from "@/lib/orders/sesion";
 
 // Server Actions del editor. Todo lo que toca credenciales o cuesta dinero
 // pasa por aquí: el navegador nunca habla con Cloudinary directamente.
+//
+// Y por eso todas empiezan igual: con la sesión del cliente y con un freno.
+// Una Server Action es una dirección pública que cualquiera puede llamar en
+// bucle, y aquí cada llamada se paga —el almacenamiento de Cloudinary, y 75
+// unidades de cuota por cada recorte con IA—. Sin esto, la factura la
+// escribe quien quiera (revisión del 27-12-2026).
+
+/**
+ * Lo que cabe hacer desde un mismo navegador en una hora. Son números
+ * holgados para quien está diseñando de verdad: un pliego admite 30
+ * imágenes, así que con 80 subidas caben dos pliegos llenos y las pruebas.
+ */
+const SUBIDAS_POR_SESION = { veces: 80, ventanaMs: 60 * 60 * 1000 };
+const SUBIDAS_POR_RED = { veces: 300, ventanaMs: 60 * 60 * 1000 };
+/** Los recortes con IA son los que cuestan cuota, así que van más cortos. */
+const RENDERS_POR_SESION = { veces: 150, ventanaMs: 60 * 60 * 1000 };
+const RENDERS_POR_RED = { veces: 500, ventanaMs: 60 * 60 * 1000 };
+
+/**
+ * La sesión del cliente, con el freno de esta acción ya aplicado.
+ *
+ * La sesión no identifica a nadie —es un número al azar en una cookie—,
+ * pero sirve para contar por navegador en vez de por el mundo entero.
+ */
+async function sesionConFreno(accion: "subida" | "render"): Promise<string> {
+  const sesion = await asegurarTokenDeSesion();
+  await frenarAccion(
+    accion,
+    sesion,
+    accion === "subida" ? SUBIDAS_POR_SESION : RENDERS_POR_SESION,
+    accion === "subida" ? SUBIDAS_POR_RED : RENDERS_POR_RED,
+  );
+  return sesion;
+}
 
 export type RespuestaSubida =
   | { ok: true; publicId: string; url: string; anchoPx: number; altoPx: number }
@@ -26,6 +62,7 @@ export async function subirDiseno(formulario: FormData): Promise<RespuestaSubida
   }
 
   try {
+    await sesionConFreno("subida");
     // Principio IX: se revalida en el servidor lo que el navegador ya
     // comprobó, porque la comprobación del navegador es una cortesía.
     validarArchivo(archivo);
@@ -72,6 +109,7 @@ export async function subirRetoque(formulario: FormData): Promise<RespuestaSubid
   }
 
   try {
+    await sesionConFreno("subida");
     validarArchivo(archivo);
     const subida = await subirImagen(archivo, "retoques");
 
@@ -112,6 +150,7 @@ export async function subirRecorte(formulario: FormData): Promise<RespuestaSubid
   }
 
   try {
+    await sesionConFreno("subida");
     validarArchivo(archivo);
     // Lo que sobra del recorte (manchas sueltas) se quita antes de guardar.
     const limpio = await sinRestos(archivo);
@@ -153,12 +192,25 @@ export async function generarVista(
   publicId: string,
   opciones: OpcionesVista,
 ): Promise<RespuestaVista> {
-  const url = urlVistaPrevia(publicId, opciones);
+  let url: string;
+  try {
+    await sesionConFreno("render");
+    url = urlVistaPrevia(asegurarPublicId(publicId), opciones);
+  } catch (error) {
+    console.error("[vista] llamada rechazada:", error);
+    return {
+      ok: false,
+      error: await enSuIdioma(
+        mensajeParaCliente(error, "No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está."),
+      ),
+    };
+  }
 
   try {
     // NFR-01: el 95 % debe responder en menos de 8 s; se corta a los 20.
     // Si el recorte con IA aún se está haciendo, se espera a que salga.
-    const respuesta = await pedirCuandoEsteLista(url, { plazoMs: 20_000 });
+    // Solo interesa saber que ya está lista: el PNG lo pedirá el navegador.
+    const respuesta = await pedirCuandoEsteLista(url, { plazoMs: 20_000, soloComprobar: true });
 
     if (!respuesta.ok) {
       throw new Error(`Cloudinary respondió ${respuesta.status}`);
@@ -224,7 +276,14 @@ function esRedireccion(error: unknown): boolean {
  */
 async function sinRestos(archivo: Blob): Promise<File | null> {
   try {
-    const png = PNG.sync.read(Buffer.from(await archivo.arrayBuffer()));
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    // Las medidas se comprueban en la cabecera **antes** de decodificar: un
+    // PNG de dos megas puede declarar 20.000 × 20.000 y abrirlo pide 1,6 GB,
+    // más de lo que tiene el contenedor entero.
+    const medidas = medidasDePng(bytes);
+    if (medidas) asegurarMedidas(medidas.ancho, medidas.alto);
+
+    const png = PNG.sync.read(Buffer.from(bytes));
     const resultado = quitarRestos(png.data, png.width, png.height);
     if (resultado.pixelesBorrados === 0) return null;
     console.info(
@@ -257,7 +316,22 @@ export async function quitarFondoLimpio(
   publicId: string,
   sinMargenes: boolean,
 ): Promise<RespuestaFondoLimpio> {
-  const urlSinFondo = urlVistaPrevia(publicId, { sinFondo: true, sinMargenes: false });
+  let urlSinFondo: string;
+  try {
+    await sesionConFreno("render");
+    urlSinFondo = urlVistaPrevia(asegurarPublicId(publicId), {
+      sinFondo: true,
+      sinMargenes: false,
+    });
+  } catch (error) {
+    console.error("[fondo limpio] llamada rechazada:", error);
+    return {
+      ok: false,
+      error: await enSuIdioma(
+        mensajeParaCliente(error, "No hemos podido aplicar ese cambio. Puedes seguir con la imagen como está."),
+      ),
+    };
+  }
 
   try {
     const respuesta = await pedirCuandoEsteLista(urlSinFondo, { plazoMs: 20_000 });

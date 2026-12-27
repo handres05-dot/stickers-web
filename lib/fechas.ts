@@ -7,6 +7,17 @@
  * taller no imprime en domingo.
  */
 
+/**
+ * La tienda vive en hora de Madrid, no en la del servidor.
+ *
+ * En Cloud Run el servidor va en UTC, así que un pedido pagado a las 00:30
+ * de Madrid en verano (22:30 UTC) se enseñaba con la fecha del día
+ * anterior, y el conteo de días hábiles del aviso de retraso bailaba un día
+ * entero. `lib/admin/ventas.ts` ya hacía bien esta cuenta para el CSV del
+ * gestor; esto es lo mismo para el resto del panel.
+ */
+export const ZONA = "Europe/Madrid";
+
 const MINUTO = 60 * 1000;
 const HORA = 60 * MINUTO;
 const DIA = 24 * HORA;
@@ -42,32 +53,52 @@ export function haceCuanto(desde: Date, ahora: Date = new Date()): string {
  * fin de semana haría saltar avisos que no tocan.
  */
 export function diasHabilesDesde(desde: Date, ahora: Date = new Date()): number {
-  const inicio = soloFecha(desde);
-  const fin = soloFecha(ahora);
-  if (fin <= inicio) return 0;
+  const inicio = diaEnMadrid(desde);
+  const fin = diaEnMadrid(ahora);
+  if (fin.numero <= inicio.numero) return 0;
 
   let habiles = 0;
-  const dia = new Date(inicio);
-
-  while (dia < fin) {
-    dia.setDate(dia.getDate() + 1);
-    const semana = dia.getDay();
+  for (let numero = inicio.numero + 1; numero <= fin.numero; numero++) {
+    const semana = (inicio.semana + (numero - inicio.numero)) % 7;
     if (semana !== 0 && semana !== 6) habiles++;
   }
 
   return habiles;
 }
 
-function soloFecha(fecha: Date): Date {
-  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+/**
+ * El día al que pertenece una fecha **en Madrid**, como número comparable.
+ *
+ * Se usa para contar días hábiles: lo único que hace falta es poder decir
+ * qué día era y qué día de la semana cayó, los dos en hora de Madrid.
+ */
+function diaEnMadrid(fecha: Date): { numero: number; semana: number } {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONA,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(fecha);
+
+  const [anio, mes, dia] = partes.split("-").map(Number);
+  // Mediodía UTC: lejos de cualquier cambio de día o de hora, así que
+  // `getUTCDay` da el día de la semana que vio el cliente en Madrid.
+  const comoUtc = Date.UTC(anio!, mes! - 1, dia!, 12);
+
+  return { numero: Math.floor(comoUtc / DIA), semana: new Date(comoUtc).getUTCDay() };
 }
 
 export function fechaCorta(fecha: Date): string {
-  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(fecha);
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone: ZONA,
+    day: "numeric",
+    month: "short",
+  }).format(fecha);
 }
 
 export function fechaLarga(fecha: Date): string {
   return new Intl.DateTimeFormat("es-ES", {
+    timeZone: ZONA,
     day: "numeric",
     month: "long",
     year: "numeric",
