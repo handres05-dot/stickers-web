@@ -9,6 +9,18 @@ import styles from "./OpcionesPortada.module.css";
  * al botón único: con dos productos, un "Crear mis stickers" genérico no
  * dice a cuál de los dos lleva.
  *
+ * La tarjeta se lee de arriba abajo en este orden: en qué se diferencian
+ * (la etiqueta), cómo se llama, qué es, el dato que ayuda a decidir y la
+ * acción. La etiqueta va primero porque quien llega por primera vez no
+ * está eligiendo entre dos nombres, sino entre repetir un diseño o mezclar
+ * varios; el nombre solo sirve cuando ya sabe cuál quiere.
+ *
+ * El enlace de texto azul de antes ("Elegir tamaño y cantidad →") era la
+ * única mancha de color del bloque y repetía lo que la tarjeta entera ya
+ * hacía, pero sin parecer pulsable. Ahora es un botón de verdad, blanco con
+ * el trazo gris, que se enciende con la luz de la marca al pasar por la
+ * tarjeta: el color solo aparece en lo que se va a pulsar.
+ *
  * La hoja a medida es un dibujo de Julio (17 dic 2026), recortado al papel:
  * el fondo gris y la sombra del montaje se quitaron porque el papel, el hilo
  * del borde y la sombra los pone el CSS, como en el editor.
@@ -26,43 +38,50 @@ const DIBUJOS = {
 
 export type Opcion = {
   href: string;
+  etiqueta: string;
   titulo: string;
   texto: string;
+  dato: string;
   accion: string;
   dibujo: keyof typeof DIBUJOS;
 };
 
 export function OpcionesPortada({
   titulo,
+  entradilla,
   opciones,
 }: {
   titulo: string;
+  entradilla: string;
   opciones: Opcion[];
 }) {
   return (
     <section className={`contenedor ${styles.seccion}`}>
-      <h2>{titulo}</h2>
+      <div className={styles.encabezado}>
+        <h2>{titulo}</h2>
+        <p className={styles.entradilla}>{entradilla}</p>
+      </div>
       <ul className={styles.lista}>
         {opciones.map((opcion) => (
           <li key={opcion.href}>
-            <Link href={opcion.href} className={styles.tarjeta}>
-              <span className={styles.marco}>
-                <span className={styles.hoja}>
-                  <Image
-                    src={DIBUJOS[opcion.dibujo].src}
-                    alt=""
-                    width={DIBUJOS[opcion.dibujo].ancho}
-                    height={DIBUJOS[opcion.dibujo].alto}
-                    className={styles.dibujo}
-                    sizes="160px"
-                  />
-                </span>
+            <Link href={opcion.href} className={`tarjeta ${styles.tarjeta}`}>
+              <span className={styles.hoja}>
+                <Image
+                  src={DIBUJOS[opcion.dibujo].src}
+                  alt=""
+                  width={DIBUJOS[opcion.dibujo].ancho}
+                  height={DIBUJOS[opcion.dibujo].alto}
+                  className={styles.dibujo}
+                  sizes="(min-width: 768px) 170px, 110px"
+                />
               </span>
               <span className={styles.cuerpo}>
+                <span className={styles.etiqueta}>{opcion.etiqueta}</span>
                 <span className={styles.nombre}>{opcion.titulo}</span>
                 <span className={styles.texto}>{opcion.texto}</span>
-                <span className={styles.accion}>{opcion.accion}</span>
+                <span className={styles.dato}>{opcion.dato}</span>
               </span>
+              <span className={styles.accion}>{opcion.accion}</span>
             </Link>
           </li>
         ))}
